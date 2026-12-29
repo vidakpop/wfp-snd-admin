@@ -7,8 +7,10 @@
 import { PageHeader } from "@/components/ui";
 import { GameAuthoring } from "@/components/content/GameAuthoring";
 import { GAME_ACTIVITIES, getModule, moduleContextLabel } from "@/lib/demo/content";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
-export default function GamesPage() {
+function GamesPageDemo() {
   // Serializable map — functions cannot cross the server→client boundary.
   const moduleLabels: Record<string, string> = Object.fromEntries(
     GAME_ACTIVITIES.map((g) => {
@@ -31,4 +33,24 @@ export default function GamesPage() {
       <GameAuthoring games={GAME_ACTIVITIES} moduleLabels={moduleLabels} />
     </>
   );
+}
+
+export default function GamesPage() {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="Game authoring"
+          subtitle="Configure picture cards, spoken questions, reveal content and scoring without forcing one response per session."
+        />
+        <LivePending
+          title="Game authoring"
+          service="Content package registry"
+          detail="Game decks are JSON documents inside signed content packages. The authoring endpoints ship with the content service."
+          ticket="WFP-46"
+        />
+      </>
+    );
+  }
+  return GamesPageDemo();
 }

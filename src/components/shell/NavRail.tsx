@@ -1,18 +1,21 @@
 "use client";
 
 /**
- * Navigation rail (client island): brand block with the Live/Demo data
- * indicator, grouped nav with active state (mint pill + 2px teal inset
- * bar), section labels, and a staff chip showing the REAL identity from
- * GET /auth/me (session context) with sign-out and MFA self-enrollment.
- * The desktop rail is a sticky aside; mobile gets a top bar that opens the
- * same content in a Sheet. Suspense-wrapped by AppShell so route
- * prerendering never blocks on URL data (Next 16).
+ * Navigation rail (client island): brand block with the real WFP + SND
+ * lockups and the Live/Demo data indicator, grouped nav with active state
+ * (mint pill + 2px teal inset bar), section labels, and a staff chip showing
+ * the REAL identity from GET /auth/me (session context) with sign-out and
+ * MFA self-enrollment. The desktop rail collapses to an icon rail — the
+ * preference is persisted to localStorage and only ever applies at the lg+
+ * breakpoint, so mobile never sees a collapsed rail (uniti pattern). In a
+ * live session the alerts badge is the real open-alert count from
+ * GET /admin/alerts. Mobile gets a top bar that opens the same rail in a
+ * Sheet. Suspense-wrapped by AppShell so route prerendering never blocks.
  */
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   BadgeCheck,
@@ -27,6 +30,8 @@ import {
   LifeBuoy,
   LogOutIcon,
   MenuIcon,
+  PanelLeftClose,
+  PanelLeftOpen,
   PhoneCall,
   ShieldCheck,
   TabletSmartphone,
@@ -34,6 +39,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { cn } from "cn";
+import { useSyncExternalStore } from "react";
 import { Button as ButtonPrimitive } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -47,6 +53,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MfaEnrollSheet } from "@/components/shell/MfaEnrollSheet";
+import { DEMO_MODE, getAlerts } from "@/lib/api";
 import {
   initialsFromEmail,
   isLiveSession,
@@ -98,6 +105,42 @@ const NAV: NavGroup[] = [
  * data as-of); live sessions show the real current date instead. */
 const DEMO_DATE = "28 Dec 2026 · EAT";
 
+const COLLAPSE_KEY = "wfp-snd-rail-collapsed";
+const COLLAPSE_EVENT = "wfp-snd-rail-collapse";
+
+function subscribeRail(callback: () => void) {
+  window.addEventListener(COLLAPSE_EVENT, callback);
+  window.addEventListener("storage", callback);
+  const mq = window.matchMedia("(min-width: 1024px)");
+  mq.addEventListener("change", callback);
+  return () => {
+    window.removeEventListener(COLLAPSE_EVENT, callback);
+    window.removeEventListener("storage", callback);
+    mq.removeEventListener("change", callback);
+  };
+}
+
+/** Collapsed preference — persisted to localStorage and observed via
+ * useSyncExternalStore, but only applied at the lg+ breakpoint so the
+ * mobile sheet always renders the full rail. */
+function useCollapsed(): [boolean, (next: boolean) => void] {
+  const collapsed = useSyncExternalStore(
+    subscribeRail,
+    () => window.localStorage.getItem(COLLAPSE_KEY) === "1",
+    () => false,
+  );
+  const desktop = useSyncExternalStore(
+    subscribeRail,
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => true,
+  );
+  const toggle = (next: boolean) => {
+    window.localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+    window.dispatchEvent(new Event(COLLAPSE_EVENT));
+  };
+  return [collapsed && desktop, toggle];
+}
+
 /** Live/Demo indicator: live = a configured API base AND a stored JWT.
  * Everything else renders the deterministic demo fixtures. Wording follows
  * the walkthrough rail: "Project admin • Demo data". */
@@ -105,11 +148,11 @@ function DataModeBadge() {
   return isLiveSession() ? (
     <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">
       <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-      Project admin • Live data
+      Live
     </span>
   ) : (
     <span className="ms-auto shrink-0 rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-medium text-warning">
-      Project admin • Demo data
+      Demo
     </span>
   );
 }
@@ -136,26 +179,47 @@ function RailFooterDate() {
   );
 }
 
-function BrandBlock() {
-  return (
-    <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-sm font-bold tracking-tight text-primary-foreground">
-        WS
-      </span>
-      <div className="min-w-0 leading-tight">
-        <p className="text-sm font-semibold tracking-tight text-foreground">
-          WFP SND
-        </p>
-        <p className="text-[11px] text-muted-foreground">
-          Internal administration
-        </p>
+/** Brand block — the official WFP + SND lockups side by side (the design's
+ * brand strip), with the internal-administration caption. Collapsed mode
+ * keeps just the WFP emblem centered. */
+function BrandBlock({ collapsed = false }: { collapsed?: boolean }) {
+  if (collapsed) {
+    return (
+      <div className="flex h-16 shrink-0 items-center justify-center border-b border-border px-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/wfp-logo.png"
+          alt="World Food Programme"
+          className="h-8 w-auto"
+        />
       </div>
-      <DataModeBadge />
+    );
+  }
+  return (
+    <div className="flex h-16 shrink-0 flex-col justify-center border-b border-border px-4">
+      <div className="flex items-center gap-2.5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/wfp-logo.png"
+          alt="World Food Programme"
+          className="h-8 w-auto"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/snd-logo.png"
+          alt="Strategies for Northern Development"
+          className="h-[22px] w-auto"
+        />
+        <DataModeBadge />
+      </div>
+      <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+        Samburu SBCC programme · Internal administration
+      </p>
     </div>
   );
 }
 
-function StaffChip() {
+function StaffChip({ collapsed = false }: { collapsed?: boolean }) {
   const router = useRouter();
   const { user, refresh } = useSession();
   const [mfaOpen, setMfaOpen] = useState(false);
@@ -172,25 +236,35 @@ function StaffChip() {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left transition-colors outline-none hover:bg-secondary/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-secondary/60 data-[state=open]:[&_svg]:rotate-180">
+        <DropdownMenuTrigger
+          className={cn(
+            "flex items-center gap-2.5 rounded-lg p-2 text-left transition-colors outline-none hover:bg-secondary/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-secondary/60",
+            collapsed ? "w-full justify-center" : "w-full",
+          )}
+          title={collapsed ? `${user.email} · ${role}` : undefined}
+        >
           <span
             aria-hidden
             className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
           >
             {initials}
           </span>
-          <span className="min-w-0 flex-1 leading-tight">
-            <span
-              className="block truncate text-sm font-medium text-foreground"
-              title={user.email}
-            >
-              {user.email}
+          {!collapsed && (
+            <span className="min-w-0 flex-1 leading-tight">
+              <span
+                className="block truncate text-sm font-medium text-foreground"
+                title={user.email}
+              >
+                {user.email}
+              </span>
+              <span className="block text-[11px] text-muted-foreground">
+                {role}
+              </span>
             </span>
-            <span className="block text-[11px] text-muted-foreground">
-              {role}
-            </span>
-          </span>
-          <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform" />
+          )}
+          {!collapsed && (
+            <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform" />
+          )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" side="top">
           <DropdownMenuLabel>
@@ -228,51 +302,88 @@ function StaffChip() {
   );
 }
 
+/** Live alerts count — replaces the demo badge numbers in a live session so
+ * the rail never shows a fabricated count next to real pages. */
+function useLiveOpenAlerts(): number | undefined {
+  const [open, setOpen] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    if (DEMO_MODE || !isLiveSession()) return;
+    let cancelled = false;
+    getAlerts("open")
+      .then((rows) => {
+        if (!cancelled) setOpen(rows.length);
+      })
+      .catch(() => {
+        /* the rail badge is best-effort; the alerts page owns the error state */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return open;
+}
+
 function RailContent({
   badges,
+  collapsed = false,
+  onToggleCollapsed,
   onNavigate,
 }: {
   badges: Record<string, number>;
+  collapsed?: boolean;
+  onToggleCollapsed?: (next: boolean) => void;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  /* The badges passed in are computed from the demo registry (AppShell is a
-   * server component and cannot read the browser session). In a live
-   * session they would be demo numbers sitting next to live pages — the
-   * exact mixing the data contract forbids — so they are suppressed until
-   * they can be wired from live endpoints. */
   const live = isLiveSession();
+  const liveAlerts = useLiveOpenAlerts();
+
+  const alertCount = live ? liveAlerts : badges["/alerts"];
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <BrandBlock />
-      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+      <BrandBlock collapsed={collapsed} />
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Main">
         <div className="flex flex-col gap-5">
           {NAV.map((group) => (
             <div key={group.group} className="flex flex-col">
-              <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                {group.group}
-              </p>
-              <ul className="flex flex-col gap-0.5">
+              {!collapsed && (
+                <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  {group.group}
+                </p>
+              )}
+              <ul className={cn("flex flex-col gap-0.5", collapsed && "px-0")}>
                 {group.items.map((item) => {
                   const active = pathname.startsWith(item.href);
-                  const count = live ? undefined : badges[item.href];
+                  const count = item.href === "/alerts" ? alertCount : live ? undefined : badges[item.href];
                   return (
                     <li key={item.href}>
                       <Link
                         href={item.href}
                         onClick={onNavigate}
                         aria-current={active ? "page" : undefined}
+                        title={collapsed ? item.label : undefined}
                         className={cn(
-                          "flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors",
+                          "flex h-9 items-center rounded-lg text-sm transition-colors",
+                          collapsed
+                            ? "relative justify-center px-0"
+                            : "gap-2.5 px-3",
                           active
                             ? "bg-secondary font-medium text-secondary-foreground shadow-[inset_2px_0_0_0_var(--color-primary)]"
                             : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
                         )}
                       >
                         <item.icon className="size-4 shrink-0" />
-                        <span className="flex-1 truncate">{item.label}</span>
+                        {!collapsed && (
+                          <span className="flex-1 truncate">{item.label}</span>
+                        )}
                         {count ? (
-                          <span className="shrink-0 rounded-full bg-destructive px-1.5 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums">
+                          <span
+                            className={cn(
+                              "shrink-0 rounded-full bg-destructive px-1.5 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums",
+                              collapsed && "absolute right-3 top-1.5 px-1",
+                            )}
+                          >
                             {count}
                           </span>
                         ) : null}
@@ -286,26 +397,59 @@ function RailContent({
         </div>
       </nav>
       <div className="shrink-0 border-t border-border p-3">
-        <RailFooterDate />
-        <p className="px-2 pb-1.5 text-[11px] text-muted-foreground">
-          Internal staff only
-        </p>
-        <StaffChip />
+        <div className="mb-2 flex items-center justify-between gap-2">
+          {!collapsed && <RailFooterDate />}
+          {onToggleCollapsed ? (
+            <button
+              type="button"
+              onClick={() => onToggleCollapsed(!collapsed)}
+              aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+              aria-pressed={collapsed}
+              className={cn(
+                "grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+                collapsed && "mx-auto",
+              )}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="size-4" />
+              ) : (
+                <PanelLeftClose className="size-4" />
+              )}
+            </button>
+          ) : null}
+        </div>
+        {!collapsed && (
+          <p className="px-2 pb-1.5 text-[11px] text-muted-foreground">
+            Internal staff only
+          </p>
+        )}
+        <StaffChip collapsed={collapsed} />
       </div>
     </div>
   );
 }
 
-/** Desktop rail — sticky, full viewport height, pathname-aware. */
+/** Desktop rail — sticky, full viewport height, pathname-aware; collapses
+ * to a 72px icon rail when the persisted (lg-gated) preference is on. */
 export function NavRail({ badges }: { badges: Record<string, number> }) {
+  const [collapsed, toggleCollapsed] = useCollapsed();
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-card lg:flex">
-      <RailContent badges={badges} />
+    <aside
+      className={cn(
+        "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 lg:flex",
+        collapsed ? "w-[4.5rem]" : "w-64",
+      )}
+    >
+      <RailContent
+        badges={badges}
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
+      />
     </aside>
   );
 }
 
-/** Mobile top bar — same content via a left Sheet. */
+/** Mobile top bar — same content via a left Sheet (always expanded). */
 export function MobileNav({ badges }: { badges: Record<string, number> }) {
   const [open, setOpen] = useState(false);
   return (
@@ -333,9 +477,18 @@ export function MobileNav({ badges }: { badges: Record<string, number> }) {
           <RailContent badges={badges} onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
-      <p className="text-sm font-semibold tracking-tight text-foreground">
-        WFP SND
-      </p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/wfp-logo.png"
+        alt="World Food Programme"
+        className="h-6 w-auto"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/snd-logo.png"
+        alt="Strategies for Northern Development"
+        className="h-3.5 w-auto"
+      />
       <DataModeBadge />
     </div>
   );

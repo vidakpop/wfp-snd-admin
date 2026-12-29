@@ -1,4 +1,4 @@
-import { Card, CardHeader, FreshnessNote } from "@/components/ui";
+import {PageHeader,  Card, CardHeader, FreshnessNote } from "@/components/ui";
 import { EligibilityTable } from "@/components/ivr/EligibilityTable";
 import {
   DEMO_AS_OF,
@@ -7,6 +7,8 @@ import {
   getCampaign,
 } from "@/lib/demo/ivr";
 import { notFound } from "next/navigation";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
 /**
  * Eligibility (design p27 tab, brief §11): milestone records with consent
@@ -14,7 +16,7 @@ import { notFound } from "next/navigation";
  * explicitly: eligibility is evaluated only after event + consent sync;
  * withdrawal stops future calls.
  */
-export default async function EligibilityPage({
+async function EligibilityPageDemo({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -65,4 +67,24 @@ export default async function EligibilityPage({
       </Card>
     </div>
   );
+}
+
+export default function EligibilityPage(props: Parameters<typeof EligibilityPageDemo>[0]) {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="IVR eligibility"
+          subtitle="Eligibility and pacing queue."
+        />
+        <LivePending
+          title="IVR eligibility"
+          service="IVR reconciliation service"
+          detail="Eligibility queues ship with the IVR reconciliation epic."
+          ticket="WFP-48"
+        />
+      </>
+    );
+  }
+  return EligibilityPageDemo(props);
 }

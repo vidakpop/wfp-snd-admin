@@ -3,12 +3,14 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 import { AnalyticsTabs } from "@/components/analytics/AnalyticsTabs";
 import { ParticipantDetail } from "@/components/analytics/ParticipantDetail";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Participant activity timeline — WFP SND Admin",
 };
 
-export default async function ParticipantActivityDetailPage({
+async function ParticipantActivityDetailPageDemo({
   params,
 }: {
   params: Promise<{ code: string }>;
@@ -51,4 +53,24 @@ export default async function ParticipantActivityDetailPage({
       <ParticipantDetail code={decodeURIComponent(code)} />
     </>
   );
+}
+
+export default function ParticipantActivityDetailPage(props: Parameters<typeof ParticipantActivityDetailPageDemo>[0]) {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="Participant activity"
+          subtitle="Per-participant attempt history."
+        />
+        <LivePending
+          title="Participant activity"
+          service="Analytics aggregation service"
+          detail="Per-participant activity reads the aggregated sync rollups, which ship with the sync analytics epic."
+          ticket="WFP-47"
+        />
+      </>
+    );
+  }
+  return ParticipantActivityDetailPageDemo(props);
 }

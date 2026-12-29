@@ -7,6 +7,8 @@ import {
   SUPPORT_CONTACTS,
   SUPPORT_INCIDENTS,
 } from "@/lib/demo/support";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
 /**
  * Support contacts & escalation (ticket WFP-42, admin brief §05).
@@ -14,7 +16,7 @@ import {
  * FastAPI backend is connected; only the directory/queue interactions are
  * client-side.
  */
-export default function SupportPage() {
+function SupportPageDemo() {
   return (
     <>
       <PageHeader
@@ -29,4 +31,24 @@ export default function SupportPage() {
       </div>
     </>
   );
+}
+
+export default function SupportPage() {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="Support contacts and escalation"
+          subtitle="Maintain the offline help directory for community-specific and programme-wide support, and triage the admin support queue."
+        />
+        <LivePending
+          title="Support contacts"
+          service="Support directory service"
+          detail="Support contacts are maintained by SND programme staff through the support directory service. The bundled directory entries are walkthrough fixtures and are not shown in connected deployments."
+          ticket="WFP-49"
+        />
+      </>
+    );
+  }
+  return SupportPageDemo();
 }

@@ -7,8 +7,10 @@ import { PageHeader } from "@/components/ui";
 import { AssetLibrary } from "@/components/content/AssetLibrary";
 import { AssetUploadForm } from "@/components/content/AssetUploadForm";
 import { CONTENT_AS_OF, CONTENT_ASSETS, getModule } from "@/lib/demo/content";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
-export default async function AssetsPage({
+async function AssetsPageDemo({
   searchParams,
 }: {
   searchParams: Promise<{ module?: string }>;
@@ -66,4 +68,24 @@ export default async function AssetsPage({
       </div>
     </>
   );
+}
+
+export default function AssetsPage(props: Parameters<typeof AssetsPageDemo>[0]) {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="Media library"
+          subtitle="Upload versioned videos, read-aloud clips, images, jingles, captions and game assets for offline packages."
+        />
+        <LivePending
+          title="Media library"
+          service="Asset registry"
+          detail="Assets are registered with SHA-256 checksums as part of signed content packages. The asset registry ships with the content service."
+          ticket="WFP-46"
+        />
+      </>
+    );
+  }
+  return AssetsPageDemo(props);
 }

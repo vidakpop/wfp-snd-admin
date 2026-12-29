@@ -15,11 +15,13 @@ import {
   moduleStatusMeta,
   releaseEventsForModule,
 } from "@/lib/demo/content";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
 const linkButtonClass =
   "inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft";
 
-export default async function ModuleEditorPage({
+async function ModuleEditorPageDemo({
   params,
 }: {
   params: Promise<{ moduleId: string }>;
@@ -176,4 +178,24 @@ export default async function ModuleEditorPage({
       <ModuleEditor module={moduleRecord} assets={assets} games={games} history={history} />
     </>
   );
+}
+
+export default function ModuleEditorPage(props: Parameters<typeof ModuleEditorPageDemo>[0]) {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="Module editor"
+          subtitle="Edit the module screen sequence, narration and assets."
+        />
+        <LivePending
+          title="Module editor"
+          service="Content package registry"
+          detail="Module authoring writes to the content registry, which ships with the content service. Until then this editor would show fixture data, which connected deployments never present as real."
+          ticket="WFP-46"
+        />
+      </>
+    );
+  }
+  return ModuleEditorPageDemo(props);
 }

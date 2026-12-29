@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/ui";
 import { CampaignConfigForm } from "@/components/ivr/CampaignConfigForm";
 import {
   AUDIO_ASSETS,
@@ -7,6 +8,8 @@ import {
   fmtDateTime,
   getCampaign,
 } from "@/lib/demo/ivr";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
 /**
  * Campaign overview — configuration page (design p26, brief §11): audio
@@ -14,7 +17,7 @@ import {
  * interval/max, opt-out handling, and the test & approval gates. No
  * dispatch without consent: the precondition is explicit.
  */
-export default async function CampaignOverviewPage({
+async function CampaignOverviewPageDemo({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -57,4 +60,24 @@ export default async function CampaignOverviewPage({
       />
     </div>
   );
+}
+
+export default function CampaignOverviewPage(props: Parameters<typeof CampaignOverviewPageDemo>[0]) {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="IVR campaign"
+          subtitle="Campaign reach, attempts and exceptions."
+        />
+        <LivePending
+          title="IVR campaign"
+          service="IVR reconciliation service"
+          detail="Campaign monitoring ships with the IVR reconciliation epic."
+          ticket="WFP-48"
+        />
+      </>
+    );
+  }
+  return CampaignOverviewPageDemo(props);
 }

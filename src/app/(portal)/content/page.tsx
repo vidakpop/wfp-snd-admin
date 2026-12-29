@@ -17,6 +17,8 @@ import {
   moduleStatusMeta,
   modulesForPathway,
 } from "@/lib/demo/content";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
 const TAB_BASE =
   "rounded-lg px-3.5 py-2 text-sm font-medium transition-colors";
@@ -142,7 +144,7 @@ function ModuleTable({ modules }: { modules: Module[] }) {
   );
 }
 
-export default async function CourseLibraryPage({
+async function CourseLibraryPageDemo({
   searchParams,
 }: {
   searchParams: Promise<{ pathway?: string }>;
@@ -265,4 +267,24 @@ export default async function CourseLibraryPage({
       </div>
     </>
   );
+}
+
+export default function CourseLibraryPage(props: Parameters<typeof CourseLibraryPageDemo>[0]) {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="Course library"
+          subtitle="Organise modules by audience and delivery mode, keeping facilitator sessions distinct from PBW household learning."
+        />
+        <LivePending
+          title="Course library"
+          service="Content package registry"
+          detail="Modules, game decks and assets are managed as signed offline content packages. The registry endpoints ship with the content service; once live, this page lists modules from the programme database."
+          ticket="WFP-46"
+        />
+      </>
+    );
+  }
+  return CourseLibraryPageDemo(props);
 }
