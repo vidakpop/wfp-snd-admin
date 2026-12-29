@@ -1,16 +1,21 @@
-import { PageHeader, EmptyState } from "@/components/ui";
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/ui";
+import { AnalyticsTabs } from "@/components/analytics/AnalyticsTabs";
+import { OverviewScreen } from "@/components/analytics/OverviewScreen";
+
+export const metadata: Metadata = {
+  title: "Learning analytics — WFP SND Admin",
+};
 
 export default function AnalyticsPage() {
   return (
     <>
       <PageHeader
-        title="Learning analytics"
-        subtitle="Funnel, question, media and facilitator analytics."
+        title="Learning analytics overview"
+        subtitle="Measure engagement, efficiency and comprehension proxies with denominators, filters and clear separation of learning modes."
       />
-      <EmptyState
-        title="Learning analytics — scaffolded"
-        description="This section is pre-wired and ready for its feature build. Data layer: src/lib/api.ts (demo fixtures until the FastAPI backend is connected)."
-      />
+      <AnalyticsTabs active="overview" />
+      <OverviewScreen />
     </>
   );
 }

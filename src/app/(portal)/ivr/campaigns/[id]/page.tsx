@@ -1,0 +1,60 @@
+import { notFound } from "next/navigation";
+import { CampaignConfigForm } from "@/components/ivr/CampaignConfigForm";
+import {
+  AUDIO_ASSETS,
+  campaignKpis,
+  fmtDate,
+  fmtDateTime,
+  getCampaign,
+} from "@/lib/demo/ivr";
+
+/**
+ * Campaign overview — configuration page (design p26, brief §11): audio
+ * selection, trigger rule, language, schedule + contact window, retry
+ * interval/max, opt-out handling, and the test & approval gates. No
+ * dispatch without consent: the precondition is explicit.
+ */
+export default async function CampaignOverviewPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const campaign = getCampaign(id);
+  if (!campaign) notFound();
+
+  const kpis = campaignKpis(id);
+
+  return (
+    <div className="space-y-4">
+      <p className="text-xs text-muted">
+        Configuration last updated{" "}
+        <span className="font-medium text-teal-dark">
+          {fmtDateTime(campaign.updatedAt)}
+        </span>{" "}
+        (EAT) · created {fmtDate(campaign.createdAt)} ·{" "}
+        {campaign.groups.map((g) => `${g.id} (${g.community})`).join(" · ")}
+      </p>
+      {campaign.summary ? (
+        <div className="rounded-xl border border-border bg-sky-soft px-5 py-3 text-xs leading-relaxed text-sky">
+          {campaign.summary}
+        </div>
+      ) : null}
+      <CampaignConfigForm
+        mode="edit"
+        campaign={campaign}
+        audioAssets={AUDIO_ASSETS}
+        consentStats={
+          kpis.hasData
+            ? {
+                eligible: kpis.eligible,
+                withdrawn: kpis.optedOut,
+                noConsent: kpis.noConsent,
+                milestoneSynced: kpis.milestoneSynced,
+              }
+            : null
+        }
+      />
+    </div>
+  );
+}

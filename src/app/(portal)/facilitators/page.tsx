@@ -1,16 +1,106 @@
-import { PageHeader, EmptyState } from "@/components/ui";
+/**
+ * Facilitators — staff roster (walkthrough: "Facilitators" screen).
+ * Server component: stats, freshness and the client filterable table.
+ */
+import Link from "next/link";
+import {
+  Button,
+  Card,
+  FreshnessNote,
+  PageHeader,
+  StatCard,
+} from "@/components/ui";
+import { FacilitatorTable } from "@/components/facilitators/facilitator-table";
+import {
+  AS_OF_LABEL,
+  FACILITATOR_TABLETS_STORED,
+  fetchFacilitators,
+  rosterSummary,
+} from "@/lib/demo/facilitators";
 
-export default function FacilitatorsPage() {
+export const metadata = { title: "Facilitators — WFP SND admin" };
+
+export default async function FacilitatorsPage() {
+  const facilitators = await fetchFacilitators();
+  const summary = rosterSummary(facilitators);
+
   return (
     <>
       <PageHeader
         title="Facilitators"
-        subtitle="Staff records, assignments, devices and delivery history."
+        subtitle="Manage staff records, group assignments, device ownership and delivery history."
+        actions={
+          <>
+            <Link
+              href="/facilitators/upload"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
+            >
+              Upload facilitators
+            </Link>
+            <span
+              title="Demo build — single-record creation ships with the roster service; use the bulk upload workflow."
+            >
+              <Button disabled>Add facilitator</Button>
+            </span>
+          </>
+        }
       />
-      <EmptyState
-        title="Facilitators — scaffolded"
-        description="This section is pre-wired and ready for its feature build. Data layer: src/lib/api.ts (demo fixtures until the FastAPI backend is connected)."
-      />
+
+      <div className="mb-4">
+        <FreshnessNote asOf={AS_OF_LABEL} />
+      </div>
+
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="On roster"
+          value={String(summary.total)}
+          hint={`${summary.active} active · ${summary.onLeave} on approved leave`}
+        />
+        <StatCard
+          label="Group assignments current"
+          value={String(summary.assignmentsCurrent)}
+          denominator={String(summary.groupsTotal)}
+          hint={`${summary.groupsUnassigned} groups awaiting facilitator assignment`}
+        />
+        <StatCard
+          label="Sessions delivered (all cohorts)"
+          value={String(summary.sessionsDelivered)}
+          denominator={String(summary.sessionsPlanned)}
+          hint="Completed checklists vs planned meetings"
+        />
+        <StatCard
+          label="Facilitator tablets assigned"
+          value={String(summary.tabletsAssigned)}
+          denominator={String(summary.tabletsDeployed)}
+          hint={`${FACILITATOR_TABLETS_STORED} additional tablets in store`}
+        />
+      </div>
+
+      <FacilitatorTable facilitators={facilitators} />
+
+      <Card className="mt-6 px-5 py-4">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted">
+          Operating notes
+        </p>
+        <div className="mt-3 grid gap-4 text-xs text-muted sm:grid-cols-3">
+          <p>
+            <span className="font-semibold text-teal-dark">Account.</span> Use a
+            distinct facilitator account; never reuse participant credentials.
+            Account activity is tracked separately from participants.
+          </p>
+          <p>
+            <span className="font-semibold text-teal-dark">Import.</span> Upload a
+            validated staff roster; provision login codes after approval. The
+            roster and permissions reach only assigned tablets on next successful
+            sync.
+          </p>
+          <p>
+            <span className="font-semibold text-teal-dark">Monitoring.</span>{" "}
+            Compare planned and delivered sessions, sync freshness and open
+            incidents. Pending or unknown values show “—”, never zero.
+          </p>
+        </div>
+      </Card>
     </>
   );
 }

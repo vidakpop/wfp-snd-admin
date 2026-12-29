@@ -1,0 +1,40 @@
+import Link from "next/link";
+import { PageHeader } from "@/components/ui";
+import { CampaignConfigForm } from "@/components/ivr/CampaignConfigForm";
+import { AUDIO_ASSETS } from "@/lib/demo/ivr";
+
+/**
+ * New IVR campaign (design p26): select approved jingle/message, trigger
+ * rule, language, schedule + contact window, retries and opt-out before any
+ * calls are dispatched. Consent is a precondition, not a field.
+ */
+export default function NewCampaignPage() {
+  return (
+    <>
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-3 flex items-center gap-2 text-xs text-muted"
+      >
+        <Link href="/ivr" className="text-teal hover:underline">
+          IVR tracking
+        </Link>
+        <span aria-hidden>/</span>
+        <span aria-current="page" className="font-medium text-teal-dark">
+          New campaign
+        </span>
+      </nav>
+      <PageHeader
+        title="New IVR campaign"
+        subtitle="Select approved audio, trigger rule, language, schedule, retries and opt-out before any calls are dispatched. No dispatch without recorded consent."
+      />
+      <div className="mt-4">
+        <CampaignConfigForm
+          mode="create"
+          campaign={null}
+          audioAssets={AUDIO_ASSETS}
+          consentStats={null}
+        />
+      </div>
+    </>
+  );
+}
