@@ -112,7 +112,7 @@ function PublishBoardContent({
       }
     },
     {
-      successMessage: "Content package published — the minted version is shown above.",
+      successMessage: "Content package published.",
       onDone: () => {
         setPending(null);
         onRefresh();
@@ -275,7 +275,7 @@ function GroupCard({
                 <th scope="col" className="px-4 py-3">Module</th>
                 <th scope="col" className="px-4 py-3">Title</th>
                 <th scope="col" className="px-4 py-3">Audience</th>
-                <th scope="col" className="px-4 py-3">Sign-off</th>
+                <th scope="col" className="px-4 py-3">Publishable</th>
                 <th scope="col" className="px-4 py-3">Assets</th>
                 <th scope="col" className="px-4 py-3">Updated</th>
                 <th scope="col" className="px-4 py-3 text-right">
@@ -285,14 +285,13 @@ function GroupCard({
             </thead>
             <tbody>
               {modules.map((module) => {
-                // For blocked rows the status blocker never applies (they
-                // are in review) — what remains is the honest short list
-                // of missing preconditions.
+                // Blocked rows are in review by construction, so their
+                // blockers are exactly the still-missing preconditions.
                 const blockers = publishBlockers({
                   status: module.status,
                   publishable: module.publishable,
                   assetCount: module.asset_count,
-                }).filter((blocker) => !blocker.startsWith("status is"));
+                });
                 return (
                   <tr key={module.module_code} className="table-row">
                     <td className="table-cell">
@@ -346,7 +345,7 @@ function GroupCard({
                       ) : (
                         <div className="text-xs leading-relaxed text-muted">
                           <span className="sr-only">Blocked: </span>
-                          Waiting on {blockers.join(" and ")}.
+                          Waiting on: {blockers.join(" · ")}.
                         </div>
                       )}
                     </td>

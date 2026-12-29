@@ -84,9 +84,6 @@ export function ModuleDetailLive({ moduleCode }: { moduleCode: string }) {
     }
     return (
       <>
-        <div className="mb-3 flex justify-end">
-          <DataSourceChip source="live" />
-        </div>
         <PageHeader
           title="Module detail"
           subtitle="Registry state for one curriculum module."
@@ -350,8 +347,7 @@ function ModuleAdminControls({
       }
     },
     {
-      successMessage:
-        "Content package published — the minted version is shown below.",
+      successMessage: "Content package published.",
       onDone: onRefresh,
     },
   );

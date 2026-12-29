@@ -109,20 +109,21 @@ export interface PublishPreconditions {
  * The server's publish preconditions (POST /publish requires status
  * "review" + publishable + at least one registered asset) as honest UI
  * reasons — a blocked publish button always says which precondition is
- * missing, in the server's own vocabulary.
+ * missing, in the server's own vocabulary. (Rows already in review never
+ * carry the status blocker.)
  */
 export function publishBlockers(m: PublishPreconditions): string[] {
   const blockers: string[] = [];
   if (m.status !== "review") {
     blockers.push(
-      `status is “${moduleStatusMeta(m.status).label}” — publishing starts from In review`,
+      `a move to In review (current status: “${moduleStatusMeta(m.status).label}”)`,
     );
   }
   if (!m.publishable) {
-    blockers.push("not cleared for publishing (programme sign-off)");
+    blockers.push("programme sign-off (publishable)");
   }
   if (m.assetCount < 1) {
-    blockers.push("no registered assets");
+    blockers.push("at least one registered asset");
   }
   return blockers;
 }
