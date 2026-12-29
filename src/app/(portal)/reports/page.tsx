@@ -44,64 +44,81 @@ export default function ReportsPage() {
         title="Reports and exports"
         subtitle="Produce WFP-facing summaries and restricted internal extracts with filters, cut-off and data dictionary."
         actions={
-          <Link
-            href="#export-history"
-            className="inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
-          >
-            View export log
-          </Link>
+          DEMO_MODE ? (
+            <Link
+              href="#export-history"
+              className="inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
+            >
+              View export log
+            </Link>
+          ) : null
         }
       />
 
-      {/* Cut-off / freshness strip (walkthrough p. 32) */}
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <FreshnessNote asOf={DATA_AS_OF} />
-        <Badge tone="sky">{DEVICES_RECEIVED} devices received</Badge>
-        <Badge tone="gray">No phone/PIN/name in exports</Badge>
-        <Badge tone="mint">
-          Snapshot {SNAPSHOT_ID} · {SNAPSHOT_VERSION}
-        </Badge>
-      </div>
-
-      {/* Report catalogue */}
-      <Card className="mb-6">
-        <CardHeader
-          title="Report catalogue"
-          description="Seven approved reports. WFP receives reviewed, aggregated exports; detailed extracts are internal and pseudonymous."
-        />
-        <div className="grid gap-4 px-5 py-5 md:grid-cols-2 xl:grid-cols-3">
-          {REPORTS.map((report) => (
-            <ReportCard key={report.id} report={report} />
-          ))}
+      {/* Cut-off / freshness strip (walkthrough p. 32) — demo fixtures only */}
+      {DEMO_MODE ? (
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <FreshnessNote asOf={DATA_AS_OF} />
+          <Badge tone="sky">{DEVICES_RECEIVED} devices received</Badge>
+          <Badge tone="gray">No phone/PIN/name in exports</Badge>
+          <Badge tone="mint">
+            Snapshot {SNAPSHOT_ID} · {SNAPSHOT_VERSION}
+          </Badge>
         </div>
-      </Card>
+      ) : (
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <Badge tone="gray">No phone/PIN/name in exports</Badge>
+        </div>
+      )}
+
+      {/* Report catalogue — demo fixture cards; hidden in live mode where
+          the LiveExports card above is the real workbook source. */}
+      {DEMO_MODE ? (
+        <Card className="mb-6">
+          <CardHeader
+            title="Report catalogue"
+            description="Seven approved reports. WFP receives reviewed, aggregated exports; detailed extracts are internal and pseudonymous."
+          />
+          <div className="grid gap-4 px-5 py-5 md:grid-cols-2 xl:grid-cols-3">
+            {REPORTS.map((report) => (
+              <ReportCard key={report.id} report={report} />
+            ))}
+          </div>
+        </Card>
+      ) : null}
 
       {/* Generate report (walkthrough p. 32) */}
       <Card className="mb-6">
         <CardHeader
           title="Generate report"
-          description="Filter by period, community, audience, module, language and version; preview before generating."
+          description={
+            DEMO_MODE
+              ? "Filter by period, community, audience, module, language and version; preview before generating."
+              : "Download the approved workbooks generated live from the programme database."
+          }
         />
         {!DEMO_MODE ? <LiveExports /> : null}
 
-      <GenerateReportPanel
-          reports={REPORTS.map((r) => ({
-            id: r.id,
-            title: r.title,
-            scope: r.scope,
-            sheets: r.sheets.map((s) => s.name),
-          }))}
-          options={{
-            audiences: AUDIENCE_OPTIONS,
-            communities: COMMUNITY_OPTIONS,
-            periods: PERIOD_OPTIONS,
-            formats: FORMAT_OPTIONS,
-            purposes: PURPOSE_OPTIONS,
-          }}
-          asOf={DATA_AS_OF}
-          snapshotId={SNAPSHOT_ID}
-          snapshotVersion={SNAPSHOT_VERSION}
-        />
+        {DEMO_MODE ? (
+          <GenerateReportPanel
+            reports={REPORTS.map((r) => ({
+              id: r.id,
+              title: r.title,
+              scope: r.scope,
+              sheets: r.sheets.map((s) => s.name),
+            }))}
+            options={{
+              audiences: AUDIENCE_OPTIONS,
+              communities: COMMUNITY_OPTIONS,
+              periods: PERIOD_OPTIONS,
+              formats: FORMAT_OPTIONS,
+              purposes: PURPOSE_OPTIONS,
+            }}
+            asOf={DATA_AS_OF}
+            snapshotId={SNAPSHOT_ID}
+            snapshotVersion={SNAPSHOT_VERSION}
+          />
+        ) : null}
       </Card>
 
       {/* Export safeguards */}
@@ -155,16 +172,19 @@ export default function ReportsPage() {
         </dl>
       </Card>
 
-      {/* Download history / audit table */}
-      <div id="export-history" className="scroll-mt-24">
-        <Card>
-          <CardHeader
-            title="Download history"
-            description="Every delivered report is logged with creator, cut-off, version and purpose."
-          />
-          <DownloadHistoryTable entries={historyRows} />
-        </Card>
-      </div>
+      {/* Download history / audit table — demo fixtures; the live export
+          audit trail lives in the backend sync/export logs. */}
+      {DEMO_MODE ? (
+        <div id="export-history" className="scroll-mt-24">
+          <Card>
+            <CardHeader
+              title="Download history"
+              description="Every delivered report is logged with creator, cut-off, version and purpose."
+            />
+            <DownloadHistoryTable entries={historyRows} />
+          </Card>
+        </div>
+      ) : null}
     </>
   );
 }

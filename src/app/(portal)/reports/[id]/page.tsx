@@ -13,6 +13,7 @@ import { PreviewSheetTable } from "@/components/reports/PreviewSheetTable";
 import { ScopeBadge } from "@/components/reports/ReportCard";
 import { DemoFileButton } from "@/components/reports/DemoFileButton";
 import { STATUS_TONE } from "@/components/reports/DownloadHistoryTable";
+import { DEMO_MODE } from "@/lib/api";
 import {
   DATA_AS_OF,
   DEVICES_RECEIVED,
@@ -41,6 +42,44 @@ export default async function ReportPreviewPage({
   const { id } = await params;
   const report = getReport(id);
   if (!report) notFound();
+
+  // Live mode: the demo preview fixtures must never be presented as real
+  // programme data — the live workbook downloads live on /reports.
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">
+            Reports &amp; exports / Preview
+          </p>
+          <Link
+            href="/reports"
+            className="text-xs font-medium text-teal hover:underline"
+          >
+            Back to reports
+          </Link>
+        </div>
+        <PageHeader
+          title="Report preview is not available"
+          subtitle="This preview walkthrough is part of the demo catalogue and is served only when the portal is not connected to the API."
+        />
+        <Card>
+          <EmptyState
+            title="Use the live exports instead"
+            description="Connected deployments download the real WFP and M&E workbooks generated from the programme database on the Reports page."
+          />
+          <div className="flex justify-center px-5 pb-5">
+            <Link
+              href="/reports"
+              className="inline-flex items-center rounded-lg bg-teal px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-dark"
+            >
+              Go to live exports
+            </Link>
+          </div>
+        </Card>
+      </>
+    );
+  }
 
   const isWfp = report.scope === "wfp";
   const history = historyForReport(report.id);
