@@ -300,7 +300,7 @@ function AlertsLiveContent({
               description="Adjust the status, severity or type filter."
             />
           ) : (
-            <div className="overflow-x-auto">
+            <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[1080px] text-left">
                 <caption className="sr-only">
                   Alert queue from the live API — status filter runs

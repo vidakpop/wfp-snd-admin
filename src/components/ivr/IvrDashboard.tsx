@@ -253,7 +253,7 @@ export function IvrDashboard({
           title="Campaigns"
           description="Select a campaign to view configuration, eligible, queued, attempts and outcomes."
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[1080px] border-collapse">
             <thead className="table-head">
               <tr className="table-row">

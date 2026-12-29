@@ -35,7 +35,7 @@ export function LanguageReviewTable({
     );
   }
   return (
-    <div className="overflow-x-auto">
+    <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[820px] text-left">
         <thead className="table-head">
           <tr>

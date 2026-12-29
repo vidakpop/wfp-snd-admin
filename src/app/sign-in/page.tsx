@@ -238,11 +238,11 @@ export default function SignInPage() {
               className="animate-in fade-in slide-in-from-bottom-1 duration-200"
             >
               <h1 className="text-xl font-semibold tracking-tight text-foreground">
-                Sign in
+                Secure admin sign-in
               </h1>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                Internal administration · Developed in partnership with MSC
-                &amp; OLM
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                Only authorised project staff may enter the administration
+                portal. WFP receives reviewed exports, not accounts.
               </p>
 
               {unreachable ? <UnreachablePanel onRetry={retryAfterUnreachable} /> : null}
@@ -346,6 +346,9 @@ export default function SignInPage() {
                   )}
                 </Button>
               </form>
+              <p className="mt-3 text-center text-[11px] text-muted-foreground">
+                Require MFA on first sign-in
+              </p>
             </div>
           ) : (
             <div
@@ -499,8 +502,12 @@ function DemoEntry() {
         </div>
         <Card className="p-8">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            Review demo
+            Secure admin sign-in
           </h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            Only authorised project staff may enter the administration
+            portal. WFP receives reviewed exports, not accounts.
+          </p>
           <p className="mt-1.5 text-sm text-muted-foreground">
             This deployment is not connected to the live API — sign-in is
             disabled and the portal runs on deterministic demo fixtures.

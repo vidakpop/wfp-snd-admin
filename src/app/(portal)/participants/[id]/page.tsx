@@ -240,7 +240,7 @@ function HistoryTab({ modules }: { modules: ModuleProgress[] }) {
         title="Learning history"
         description="Client event time and last receipt time per module; content and language version identified"
       />
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[780px]">
           <thead className="table-head">
             <tr>
@@ -311,7 +311,7 @@ function AttendanceTab({ attendance }: { attendance: AttendanceRecord[] }) {
         title="Group attendance"
         description="Attendance is not individual comprehension — group history and household analytics are reported separately"
       />
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[760px]">
           <thead className="table-head">
             <tr>
@@ -416,7 +416,7 @@ function AuditTab({ audit }: { audit: AuditEntry[] }) {
         title="Audit trail"
         description="Consent changes and credential lifecycle are recorded; PIN values and phone numbers are never written here"
       />
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[720px]">
           <thead className="table-head">
             <tr>

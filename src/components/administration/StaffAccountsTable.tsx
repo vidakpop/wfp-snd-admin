@@ -88,7 +88,7 @@ export function StaffAccountsTable({
             description="Adjust role, MFA or status filters to see accounts."
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-w-full overflow-x-auto">
             <table className="w-full text-left">
               <caption className="sr-only">
                 Staff accounts: name, role, server-enforced scope, MFA status,

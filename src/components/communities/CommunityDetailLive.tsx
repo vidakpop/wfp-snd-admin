@@ -97,8 +97,8 @@ function CommunityDetailLiveContent({ detail }: { detail: CommunityDetail }) {
         ]}
       />
       <PageHeader
-        title={community.display_name}
-        subtitle={`${community.community_code} · ${orDash(community.county)} County · ${orDash(community.subcounty)} · ${orDash(community.ward)} ward · default language ${titleCase(community.default_language)}`}
+        title="Community detail"
+        subtitle="View and manage groups within a selected community; open an assigned cohort to inspect users or devices."
         actions={
           <span
             title="Editing and archiving require the community write endpoints — not yet exposed by the live API"
@@ -107,6 +107,17 @@ function CommunityDetailLiveContent({ detail }: { detail: CommunityDetail }) {
           </span>
         }
       />
+
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
+        <p className="text-lg font-semibold tracking-tight text-foreground">
+          {community.display_name}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {community.community_code} · {orDash(community.county)} County ·{" "}
+          {orDash(community.subcounty)} · {orDash(community.ward)} ward ·
+          default language {titleCase(community.default_language)}
+        </p>
+      </div>
 
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -138,7 +149,7 @@ function CommunityDetailLiveContent({ detail }: { detail: CommunityDetail }) {
           title="Cohorts"
           description="Roster, module and meeting schedule per cohort; the facilitator column shows the current assignment (replacements and transfers are kept in the history)."
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[1080px] text-left">
             <caption className="sr-only">
               Cohorts of {community.display_name} from the live API

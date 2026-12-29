@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 import { AnalyticsTabs } from "@/components/analytics/AnalyticsTabs";
 import { ParticipantDetail } from "@/components/analytics/ParticipantDetail";
@@ -13,13 +14,39 @@ export default async function ParticipantActivityDetailPage({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
+  const decoded = decodeURIComponent(code);
 
   return (
     <>
+      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-muted">
+        <Link href="/analytics" className="font-medium text-teal hover:underline">
+          Analytics
+        </Link>
+        <span aria-hidden="true"> / </span>
+        <Link
+          href="/analytics/participants"
+          className="font-medium text-teal hover:underline"
+        >
+          Participant activity
+        </Link>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">{decoded}</span>
+      </nav>
       <PageHeader
         title="Activity timeline"
-        subtitle="Received login, media, question, skip and module events for this participant code — pseudonymous, no name, PIN or phone."
+        subtitle="Trace login, active duration, question attempts, media replays and explicit skips within a participant session."
+        actions={
+          <span
+            title="Export requires the analytics export endpoints — not yet exposed by the live API"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal"
+          >
+            Export events
+          </span>
+        }
       />
+      <p className="mb-2 text-lg font-semibold tracking-tight text-foreground">
+        Activity timeline • {decoded}
+      </p>
       <AnalyticsTabs active="participants" />
       <ParticipantDetail code={decodeURIComponent(code)} />
     </>

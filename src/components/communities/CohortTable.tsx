@@ -71,7 +71,7 @@ export function CohortTable({
           {notice}
         </p>
       ) : null}
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[900px]">
           <caption className="sr-only">
             Cohorts for {communityId}. Select a cohort row to expand its full

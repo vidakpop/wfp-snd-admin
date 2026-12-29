@@ -483,7 +483,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
                 title="Validate"
                 description="Check group existence, duplicated facilitator ID, device conflicts and assignment dates."
               />
-              <div className="overflow-x-auto">
+              <div className="max-w-full overflow-x-auto">
                 <table className="w-full min-w-[860px] border-collapse text-left">
                   <caption className="sr-only">Row-level validation results</caption>
                   <thead className="table-head">
@@ -567,7 +567,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
                   title="Confirm valid rows"
                   description="No records are written before confirmation — a duplicate import must not create duplicates."
                 />
-                <div className="overflow-x-auto">
+                <div className="max-w-full overflow-x-auto">
                   <table className="w-full min-w-[980px] border-collapse text-left">
                     <caption className="sr-only">Valid rows queued for import</caption>
                     <thead className="table-head">

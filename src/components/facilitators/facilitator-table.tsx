@@ -152,7 +152,7 @@ export function FacilitatorTable({
             }
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-w-full overflow-x-auto">
             <table className="w-full min-w-[1120px] border-collapse text-left">
               <caption className="sr-only">
                 Facilitator roster: assignments, languages, devices, sessions, login

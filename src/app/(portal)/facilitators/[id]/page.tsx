@@ -55,7 +55,7 @@ export default async function FacilitatorProfilePage({
       </nav>
 
       <PageHeader
-        title={`Facilitator ${facilitator.facilitator_id}`}
+        title="Facilitator profile and sessions"
         subtitle="Inspect assigned cohorts and device, attendance, session checklist and game participation without inferring individual scores."
         actions={
           <span
@@ -68,6 +68,9 @@ export default async function FacilitatorProfilePage({
         }
       />
 
+      <p className="mb-2 text-lg font-semibold tracking-tight text-foreground">
+        Facilitator {facilitator.facilitator_id}
+      </p>
       <p className="mb-3 text-sm text-muted">{context}</p>
       <div className="mb-3 flex justify-end">
         <DataSourceChip source="demo" />

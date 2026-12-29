@@ -57,6 +57,10 @@ export function QuestionsScreen() {
 
   return (
     <div>
+      <p className="mb-2 text-lg font-semibold tracking-tight text-foreground">
+        Questions • PBW household{" "}
+        {moduleId === MODULE_ALL ? "— all modules" : moduleId}
+      </p>
       <FilterBar>
         <FilterSelect label="Module" options={[MODULE_ALL, ...HOUSEHOLD_MODULES.map((m) => m.id)]} value={moduleId} onChange={setModuleId} />
         <FilterSelect label="Language" options={[LANGUAGE_ALL, "Samburu", "Swahili"]} value={language} onChange={setLanguage} />
@@ -126,7 +130,7 @@ export function QuestionsScreen() {
             description="No received question data matches the active filters (—). Pending device data is never shown as zero."
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-w-full overflow-x-auto">
             <table className="w-full min-w-[1080px]">
               <thead>
                 <tr className="table-head">

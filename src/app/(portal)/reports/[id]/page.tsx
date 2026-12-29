@@ -63,7 +63,7 @@ export default async function ReportPreviewPage({
         title={report.title}
         subtitle={
           isWfp
-            ? "WFP report preview — confirm period, filters, aggregation and exclusion of identifiers before generating."
+            ? "Verify what WFP will receive before generating the export. Record each approved export version and audit access."
             : "Internal report preview — pseudonymous codes only; identifiable fields are excluded."
         }
         actions={

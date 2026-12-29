@@ -20,7 +20,7 @@ export function LanguageCatalogueTable({
         title="Language catalogue"
         description="Dec 29 meeting decision — five languages approved for the Samburu programme. Stable language IDs are independent of display labels."
       />
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[900px] text-left">
           <thead className="table-head">
             <tr>

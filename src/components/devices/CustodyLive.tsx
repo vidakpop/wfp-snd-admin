@@ -94,7 +94,7 @@ function CustodyDemoFallback() {
           title="Current custody by tablet"
           description="Last reported custody per tablet — demo registry fixtures."
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[760px] text-left">
             <thead className="table-head">
               <tr>
@@ -167,7 +167,7 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
           title="Current custody by tablet"
           description="Last reported custody per tablet — transfers recorded on the tablet or in the facilitator register sync later. Never a live location."
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[820px] text-left">
             <caption className="sr-only">
               Household tablets and their last reported custodian (live API)

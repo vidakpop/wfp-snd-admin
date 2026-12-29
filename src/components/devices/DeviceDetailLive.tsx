@@ -95,8 +95,8 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
       </nav>
 
       <PageHeader
-        title={`Device ${device.tablet_device_id}`}
-        subtitle={`${orDash(device.asset_tag)} · ${device.device_profile === "FACILITATOR" ? "Facilitator tablet" : "Household rotation tablet"} · ${device.community_name ?? "no community"}`}
+        title="Device detail and sync log"
+        subtitle="Separate confirmed server receipt from device-reported state; retry safely without duplicating learning events."
         actions={
           <>
             <Link
@@ -115,6 +115,19 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
           </>
         }
       />
+
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
+        <p className="text-lg font-semibold tracking-tight text-foreground">
+          Device {device.tablet_device_id}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {orDash(device.asset_tag)} ·{" "}
+          {device.device_profile === "FACILITATOR"
+            ? "Facilitator tablet"
+            : "Household rotation tablet"}{" "}
+          · {device.community_name ?? "no community"}
+        </p>
+      </div>
 
       {/* Status strip — walkthrough: "Device detail and sync log" */}
       <Card className="mb-6 px-5 py-4">

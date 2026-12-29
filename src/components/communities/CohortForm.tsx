@@ -359,7 +359,7 @@ export function CohortForm({
               title="Linked devices"
               description="One facilitator tablet and one household rotation tablet per planned allocation where applicable. Reassignments preserve the historical allocation record."
             />
-            <div className="overflow-x-auto">
+            <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[560px]">
                 <thead className="table-head">
                   <tr>

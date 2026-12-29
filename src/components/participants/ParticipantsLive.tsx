@@ -270,7 +270,7 @@ function ParticipantsLiveContent({
             description={`Adjust the search or filters — the live register returned ${data.register.rows.length} rows for ${scopeLabel}.`}
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-w-full overflow-x-auto">
             <table className="w-full min-w-[820px]">
               <caption className="sr-only">
                 Coded participant roster from the live API — 50 rows per page.

@@ -26,7 +26,7 @@ export default function UploadParticipantsPage() {
         ]}
       />
       <PageHeader
-        title="Import participants"
+        title="Bulk participant upload"
         subtitle="Preview and validate an approved CSV/XLSX roster before committing records or publishing to tablets."
         actions={<LinkButton href="/participants">Participant register</LinkButton>}
       />

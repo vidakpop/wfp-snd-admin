@@ -204,7 +204,7 @@ export function QuestionDetail({
           title="Per-community detail"
           description={`Exact version ${selected.contentVersion} · ${languageLabel(selected.languageId)} — received rows per community.`}
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[820px]">
             <thead>
               <tr className="table-head">
@@ -252,7 +252,7 @@ export function QuestionDetail({
           title="Language × version comparison"
           description="Same question across received languages and versions — compare, never merge."
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[760px]">
             <thead>
               <tr className="table-head">

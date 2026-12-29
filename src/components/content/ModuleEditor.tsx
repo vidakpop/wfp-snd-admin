@@ -683,7 +683,7 @@ export function ModuleEditor({
               }
             />
           ) : (
-            <div className="overflow-x-auto">
+            <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[46rem]">
                 <thead>
                   <tr className="table-head">

@@ -99,16 +99,17 @@ const NAV: NavGroup[] = [
 const DEMO_DATE = "28 Dec 2026 · EAT";
 
 /** Live/Demo indicator: live = a configured API base AND a stored JWT.
- * Everything else renders the deterministic demo fixtures. */
+ * Everything else renders the deterministic demo fixtures. Wording follows
+ * the walkthrough rail: "Project admin • Demo data". */
 function DataModeBadge() {
   return isLiveSession() ? (
     <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">
       <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-      Live data
+      Project admin • Live data
     </span>
   ) : (
     <span className="ms-auto shrink-0 rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-medium text-warning">
-      Demo data
+      Project admin • Demo data
     </span>
   );
 }
@@ -145,7 +146,9 @@ function BrandBlock() {
         <p className="text-sm font-semibold tracking-tight text-foreground">
           WFP SND
         </p>
-        <p className="text-[11px] text-muted-foreground">Internal admin</p>
+        <p className="text-[11px] text-muted-foreground">
+          Internal administration
+        </p>
       </div>
       <DataModeBadge />
     </div>
@@ -284,6 +287,9 @@ function RailContent({
       </nav>
       <div className="shrink-0 border-t border-border p-3">
         <RailFooterDate />
+        <p className="px-2 pb-1.5 text-[11px] text-muted-foreground">
+          Internal staff only
+        </p>
         <StaffChip />
       </div>
     </div>

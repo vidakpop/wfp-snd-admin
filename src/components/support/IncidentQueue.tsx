@@ -180,7 +180,7 @@ export function IncidentQueue({
           />
         </FilterBar>
       </div>
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="min-w-full border-collapse">
           <thead className="table-head">
             <tr>

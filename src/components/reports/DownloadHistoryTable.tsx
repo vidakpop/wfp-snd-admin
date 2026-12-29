@@ -24,7 +24,7 @@ export function DownloadHistoryTable({
   entries: HistoryRow[];
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[1100px] border-collapse">
         <thead>
           <tr>

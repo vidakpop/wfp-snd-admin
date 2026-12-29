@@ -53,7 +53,7 @@ const groupLabel = (moduleId: string): string =>
 
 export function AllLanguagesMatrix({ rows }: { rows: AllLanguagesRow[] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="max-w-full overflow-x-auto">
       <p className="border-b border-border/70 px-5 py-2.5 text-xs text-muted">
         Legend — <span className="font-mono font-semibold">T</span> text ·{" "}
         <span className="font-mono font-semibold">A</span> read-aloud audio ·{" "}

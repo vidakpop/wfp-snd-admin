@@ -28,7 +28,7 @@ import type { DeviceOut } from "@/lib/api";
 
 export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[1240px] text-left">
         <caption className="sr-only">
           Tablet fleet from the live API — queue, battery and storage are the

@@ -38,7 +38,7 @@ export function ReadAloudMappingTable({
           description={`No read-aloud assets are recorded for ${languageName} yet. Upload approved pre-recorded narration per screen key.`}
         />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[880px] text-left">
             <thead className="table-head">
               <tr>

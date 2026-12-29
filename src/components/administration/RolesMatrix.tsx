@@ -12,7 +12,7 @@ export function RolesMatrix() {
         title="Roles & permissions"
         description="Role matrix per admin brief §14 — scopes are enforced server-side (FastAPI), never only hidden navigation."
       />
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="w-full text-left">
           <caption className="sr-only">
             Role matrix: core rights and restrictions per staff role

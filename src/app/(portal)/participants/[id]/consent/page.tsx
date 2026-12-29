@@ -31,7 +31,7 @@ export default async function ParticipantConsentPage({
         ]}
       />
       <PageHeader
-        title={`${participant.code} • consent and credentials`}
+        title="Participant IVR consent and PIN management"
         subtitle="Separate participant login credentials from voluntary phone linkage and consent. Restrict access to authorised programme staff."
         actions={
           <LinkButton href={`/participants/${participant.code}`}>
@@ -39,6 +39,9 @@ export default async function ParticipantConsentPage({
           </LinkButton>
         }
       />
+      <p className="mb-4 text-lg font-semibold tracking-tight text-foreground">
+        {participant.code} • consent and credentials
+      </p>
 
       <Card className="mb-4 border-amber-soft bg-amber-soft/60 px-5 py-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-amber">

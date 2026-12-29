@@ -60,7 +60,7 @@ export function ParticipantsIndex() {
         {rows.length === 0 ? (
           <EmptyState title="No participant data received" description="No received household sessions in this period (—)." />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-w-full overflow-x-auto">
             <table className="w-full min-w-[980px]">
               <thead>
                 <tr className="table-head">

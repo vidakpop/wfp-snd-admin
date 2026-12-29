@@ -49,8 +49,8 @@ export default async function ModuleEditorPage({
       </nav>
 
       <PageHeader
-        title={moduleRecord.title}
-        subtitle={`${moduleRecord.id} · ${pathway?.name ?? ""} · ${pathway?.deliveryMode ?? ""} — ${moduleRecord.screens.length} screens · ${assets.length} assets · ${games.length} game${games.length === 1 ? "" : "s"}`}
+        title="Module editor and screen sequence"
+        subtitle="Build modules from reusable screen types, preserving facilitator workflow and content version."
         actions={
           <>
             <Link href="/content" className={linkButtonClass}>
@@ -65,6 +65,18 @@ export default async function ModuleEditorPage({
           </>
         }
       />
+
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
+        <p className="text-lg font-semibold tracking-tight text-foreground">
+          {moduleRecord.title}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {moduleRecord.id} · {pathway?.name ?? ""} ·{" "}
+          {pathway?.deliveryMode ?? ""} — {moduleRecord.screens.length} screens
+          · {assets.length} assets · {games.length} game
+          {games.length === 1 ? "" : "s"}
+        </p>
+      </div>
 
       {/* Module settings summary (§06 module configuration) */}
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">

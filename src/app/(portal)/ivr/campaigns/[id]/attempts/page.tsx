@@ -40,6 +40,13 @@ export default async function AttemptHistoryPage({
 
   return (
     <div className="space-y-4">
+      <h2 className="text-xl font-semibold tracking-tight text-foreground">
+        Campaign delivery and attempt history
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        Follow the lifecycle from eligible record to individual provider
+        attempt; preserve privacy and stop dispatch on withdrawal.
+      </p>
       <FreshnessNote asOf={fmtDateTime(DEMO_AS_OF)} />
       <Card>
         <CardHeader

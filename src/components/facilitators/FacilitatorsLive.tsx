@@ -238,7 +238,7 @@ function FacilitatorsLiveContent({
             {filtered.length} shown · {facilitators.length} on roster
           </span>
         </div>
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[980px] text-left">
             <caption className="sr-only">
               Facilitator roster from the live API — codes, assignments and

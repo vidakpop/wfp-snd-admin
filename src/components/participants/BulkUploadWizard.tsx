@@ -656,7 +656,7 @@ function ImportHistory({ history }: { history: ImportHistoryEntry[] }) {
           description="Completed a wizard run to see it recorded here with totals and rejection reasons."
         />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[960px]">
             <thead className="table-head">
               <tr>

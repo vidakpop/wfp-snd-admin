@@ -314,7 +314,7 @@ function AssignedGroups({ facilitator }: { facilitator: Facilitator }) {
           title="Assignment records"
           description="Facilitator ID mapped to authorised community/groups with valid dates."
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[900px] border-collapse text-left">
             <caption className="sr-only">
               Assigned cohorts with valid dates and state
@@ -410,7 +410,7 @@ function Sessions({ facilitator }: { facilitator: Facilitator }) {
           title="Session record"
           description="Register attendance, session completion checklist, content version and jingle play."
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[980px] border-collapse text-left">
             <caption className="sr-only">
               Facilitator sessions: attendance, game participation, checklist and status
@@ -564,7 +564,7 @@ function LoginHistory({ facilitator }: { facilitator: Facilitator }) {
         title="Login history"
         description="Distinct facilitator accounts only — never participant credentials. Failed attempts are diagnostic."
       />
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-left">
           <caption className="sr-only">Facilitator login events by device</caption>
           <thead className="table-head">
@@ -617,7 +617,7 @@ function Audit({ audit }: { audit: AuditEntry[] }) {
         title="Audit trail"
         description="Assignment, device and provisioning changes are audited; edits never rewrite historical ownership."
       />
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[860px] border-collapse text-left">
           <caption className="sr-only">Audit entries for this facilitator</caption>
           <thead className="table-head">

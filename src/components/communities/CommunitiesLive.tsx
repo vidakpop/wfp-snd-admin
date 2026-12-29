@@ -179,7 +179,7 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
       </FilterBar>
 
       <Card>
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[960px]">
             <caption className="sr-only">
               Community register from the live API. Search by community code

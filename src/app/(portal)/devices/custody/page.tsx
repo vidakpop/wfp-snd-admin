@@ -47,7 +47,7 @@ export default async function CustodyPage({
     <>
       <PageHeader
         title="Household tablet custody and rotation"
-        subtitle="Transfers, charging and return exceptions for shared PBW household tablets. Custody shown is last reported — no live location tracking."
+        subtitle="Track transfers, charging and return exceptions for shared PBW household tablets without implying live GPS tracking."
         actions={
           DEMO_MODE ? (
             <a
@@ -159,7 +159,7 @@ async function CustodyDemoBody({
           title="Current custody by tablet"
           description="Last reported custody per tablet — transfers recorded on the tablet or in the facilitator register sync later. Never a live location."
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[900px] text-left">
             <thead className="table-head">
               <tr>

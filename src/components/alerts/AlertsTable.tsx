@@ -161,7 +161,7 @@ export function AlertsTable({ alerts }: { alerts: Alert[] }) {
         </p>
       </FilterBar>
 
-      <Card>
+      <Card className="max-w-full overflow-hidden">
         <CardHeader
           title="Alert queue"
           description="Identical repeated alerts are grouped into one incident — earliest and latest occurrence shown with the raw event count."
@@ -219,8 +219,8 @@ export function AlertsTable({ alerts }: { alerts: Alert[] }) {
             }
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1180px] border-collapse text-left">
+          <div className="max-w-full overflow-x-auto">
+            <table className="w-full table-fixed border-collapse text-left">
               <caption className="sr-only">
                 Alerts and exceptions — grouped incidents with severity, type,
                 affected entity, occurrences, owner, status and recommended
@@ -243,34 +243,34 @@ export function AlertsTable({ alerts }: { alerts: Alert[] }) {
                       aria-label="Select all visible alerts"
                     />
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3">
+                  <th scope="col" className="px-4 py-3">
                     Severity
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3">
+                  <th scope="col" className="px-4 py-3">
                     Type
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3">
+                  <th scope="col" className="px-4 py-3">
                     Affected
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3">
+                  <th scope="col" className="px-4 py-3">
                     Earliest
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3">
+                  <th scope="col" className="px-4 py-3">
                     Latest
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3 text-right">
+                  <th scope="col" className="px-4 py-3 text-right">
                     Occurrences
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3">
+                  <th scope="col" className="px-4 py-3">
                     Owner
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3">
+                  <th scope="col" className="px-4 py-3">
                     Status
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3">
+                  <th scope="col" className="px-4 py-3">
                     Recommended action
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3">
+                  <th scope="col" className="px-4 py-3">
                     <span className="sr-only">Open alert</span>
                   </th>
                 </tr>

@@ -24,7 +24,7 @@ export default function NewCampaignPage() {
         </span>
       </nav>
       <PageHeader
-        title="New IVR campaign"
+        title="Configure an IVR campaign"
         subtitle="Select approved audio, trigger rule, language, schedule, retries and opt-out before any calls are dispatched. No dispatch without recorded consent."
       />
       <div className="mt-4">

@@ -39,7 +39,7 @@ export function EligibilityTable({
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[1080px] border-collapse">
         <thead className="table-head">
           <tr className="table-row">

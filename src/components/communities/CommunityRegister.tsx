@@ -201,7 +201,7 @@ export function CommunityRegister({
       ) : null}
 
       <Card>
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[1080px]">
             <caption className="sr-only">
               Community register. Search by community ID or name; filter by

@@ -67,7 +67,7 @@ function StatusCell({ module }: { module: Module }) {
 
 function ModuleTable({ modules }: { modules: Module[] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[52rem]">
         <thead>
           <tr className="table-head">

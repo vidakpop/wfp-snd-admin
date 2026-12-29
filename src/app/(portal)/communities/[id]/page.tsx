@@ -53,8 +53,8 @@ export default async function CommunityDetailPage({
         ]}
       />
       <PageHeader
-        title={community.display_name}
-        subtitle={`${community.community_id} · ${community.county} County · ${community.subcounty} · ${community.ward} ward · default language ${languageName(community.default_language)}`}
+        title="Community detail"
+        subtitle="View and manage groups within a selected community; open an assigned cohort to inspect users or devices."
         actions={
           <>
             <Link
@@ -73,6 +73,17 @@ export default async function CommunityDetailPage({
           </>
         }
       />
+
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
+        <p className="text-lg font-semibold tracking-tight text-foreground">
+          {community.display_name}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {community.community_id} · {community.county} County ·{" "}
+          {community.subcounty} · {community.ward} ward · default language{" "}
+          {languageName(community.default_language)}
+        </p>
+      </div>
 
       <div className="mb-3 flex justify-end">
         <DataSourceChip source="demo" />

@@ -49,7 +49,7 @@ const VIA_LABEL: Record<RotationRecord["recorded_via"], string> = {
  */
 export function RotationLogTable({ records }: { records: RotationRecord[] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[1080px] text-left">
         <thead className="table-head">
           <tr>

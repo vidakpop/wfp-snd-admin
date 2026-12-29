@@ -101,8 +101,8 @@ export default async function DeviceDetailPage({
       </nav>
 
       <PageHeader
-        title={`Device ${device.device_id}`}
-        subtitle={`${device.asset_tag} · ${device.type === "facilitator" ? "Facilitator tablet" : "Household rotation tablet"} · ${device.community}`}
+        title="Device detail and sync log"
+        subtitle="Separate confirmed server receipt from device-reported state; retry safely without duplicating learning events."
         actions={
           <>
             <Link
@@ -122,11 +122,22 @@ export default async function DeviceDetailPage({
         }
       />
 
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
+        <p className="text-lg font-semibold tracking-tight text-foreground">
+          Device {device.device_id}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {device.asset_tag} ·{" "}
+          {device.type === "facilitator"
+            ? "Facilitator tablet"
+            : "Household rotation tablet"}{" "}
+          · {device.community}
+        </p>
+      </div>
+
       <div className="mb-3 flex justify-end">
         <DataSourceChip source="demo" />
       </div>
-
-      {/* Status strip — walkthrough: "Device detail and sync log" */}
       <Card className="mb-6 px-5 py-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <SyncBandBadge band={band} />

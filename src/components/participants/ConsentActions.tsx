@@ -335,7 +335,7 @@ export function ConsentActions({
           title="Consent & credential audit"
           description="Consent changes must be auditable and reconciled with queued IVR attempts"
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[720px]">
             <thead className="table-head">
               <tr>

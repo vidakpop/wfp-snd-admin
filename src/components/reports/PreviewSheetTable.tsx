@@ -13,7 +13,7 @@ export function PreviewSheetTable({ sheet }: { sheet: PreviewSheet }) {
         title={sheet.name}
         description={`Selected columns — preview of ${sheet.rows.length} sample rows`}
       />
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[680px] border-collapse">
           <thead>
             <tr>

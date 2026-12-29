@@ -137,7 +137,7 @@ export function GroupSessionsScreen() {
             description="No planned or received group sessions match the active filters (—)."
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-w-full overflow-x-auto">
             <table className="w-full min-w-[1180px]">
               <thead>
                 <tr className="table-head">

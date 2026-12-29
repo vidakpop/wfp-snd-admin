@@ -174,7 +174,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
               title="Assignment history"
               description="Facilitator assignments per cohort with validity window — replacements and transfers are kept, never overwritten (admin brief §03)."
             />
-            <div className="overflow-x-auto">
+            <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[720px] text-left">
                 <caption className="sr-only">
                   Cohort assignments for {facilitator.facilitator_code} (live API)

@@ -20,7 +20,7 @@ const TYPE_LABEL: Record<Device["type"], string> = {
  */
 export function InventoryTable({ devices }: { devices: Device[] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[1180px] text-left">
         <thead className="table-head">
           <tr>

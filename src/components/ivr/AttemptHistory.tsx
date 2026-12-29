@@ -147,7 +147,7 @@ export function AttemptHistory({
           title="Provider attempts"
           description="Each provider attempt has a unique ID; callbacks are idempotent. Unknown is not failed."
         />
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[1180px] border-collapse">
             <thead className="table-head">
               <tr className="table-row">

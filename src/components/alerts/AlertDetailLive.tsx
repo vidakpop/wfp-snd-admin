@@ -135,7 +135,7 @@ function AlertDetailLiveContent({ alert }: { alert: AlertOut }) {
               title="Affected entity"
               description="Codes only — participants by code, phones masked; IVR consent tracked separately from registration."
             />
-            <div className="overflow-x-auto">
+            <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[540px] border-collapse text-left">
                 <caption className="sr-only">
                   Entity affected by {alert.alert_code}

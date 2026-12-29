@@ -96,7 +96,7 @@ export function AssetLibrary({
           description="Adjust the type or module filter, or upload a new asset below."
         />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[62rem]">
             <thead>
               <tr className="table-head">

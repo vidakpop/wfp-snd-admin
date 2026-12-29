@@ -105,7 +105,7 @@ export function AuditLogTable({
             description="Adjust the action or actor filters to see audit events."
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-w-full overflow-x-auto">
             <table className="w-full text-left">
               <caption className="sr-only">
                 Audit log: timestamp, actor, action type, target entity and

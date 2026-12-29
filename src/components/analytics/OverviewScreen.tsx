@@ -64,7 +64,7 @@ function CompletionTable({ mods }: { mods: ModuleCompletion[] }) {
     return <EmptyState title="No completion data in this scope" description="No assigned module-instances match the active filters (—)." />;
   }
   return (
-    <div className="overflow-x-auto">
+    <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[760px]">
         <thead>
           <tr className="table-head">
@@ -363,7 +363,7 @@ export function OverviewScreen() {
               />
             </div>
             <div className="border-t border-border/70">
-              <div className="overflow-x-auto">
+              <div className="max-w-full overflow-x-auto">
                 <table className="w-full min-w-[820px]">
                   <thead>
                     <tr className="table-head">
@@ -450,7 +450,7 @@ export function OverviewScreen() {
               />
             </div>
             <div className="border-t border-border/70">
-              <div className="overflow-x-auto">
+              <div className="max-w-full overflow-x-auto">
                 <table className="w-full min-w-[860px]">
                   <thead>
                     <tr className="table-head">

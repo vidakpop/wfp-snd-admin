@@ -48,7 +48,7 @@ function SessionTimeline({ session }: { session: ParticipantSession }) {
           </span>
         }
       />
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[720px]">
           <thead>
             <tr className="table-head">
