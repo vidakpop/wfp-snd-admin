@@ -350,7 +350,7 @@ export function CommunityForm({
               mono
               value={groupCode}
               onChange={(v) => setGroupCode(v.toUpperCase())}
-              placeholder="GRP-XXXX-..."
+              placeholder="GRP-XXXX-…"
               hint="Stable identifier — never changes on rename."
               error={errors.groupCode}
             />

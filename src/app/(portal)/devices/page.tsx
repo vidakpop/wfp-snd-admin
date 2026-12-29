@@ -154,7 +154,7 @@ async function DevicesDemoContent({
       <p className="mb-6 max-w-3xl text-xs text-muted">
         Last sync shown is the last successful sync; last attempt and reported
         diagnostics are on the device page. Offline queue counts, battery and
-        storage are the device&apos;s last reported values — never live. Status
+        storage are the device’s last reported values — never live. Status
         thresholds depend on approved community sync schedules.
       </p>
 

@@ -107,9 +107,9 @@ export function FacilitatorTable({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Facilitator ID, staff ref or name"
+            placeholder="Facilitator ID, staff ref or name…"
             aria-label="Search facilitator ID, staff reference or name"
-            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark placeholder:text-muted/70"
+            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
           />
         </label>
         <FilterSelect

@@ -461,7 +461,7 @@ export function ModuleEditor({
                                   ) : (
                                     <select
                                       aria-label={`${sl.label} — attach asset`}
-                                      className="rounded-lg border border-border bg-white px-2 py-1.5 text-xs text-teal-dark disabled:bg-offwhite"
+                                      className="rounded-lg border border-border bg-white px-2 py-1.5 text-xs text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary disabled:bg-offwhite"
                                       value={sl.assetId ?? ""}
                                       disabled={locked}
                                       onChange={(e) =>
@@ -567,7 +567,7 @@ export function ModuleEditor({
                     Language
                     <select
                       aria-label="Preview language"
-                      className="rounded-lg border border-border bg-white px-2 py-1.5 text-sm text-teal-dark"
+                      className="rounded-lg border border-border bg-white px-2 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
                       value={previewLang}
                       onChange={(e) => setPreviewLang(e.target.value as LanguageCode)}
                     >

@@ -31,7 +31,7 @@ export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
     <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[1240px] text-left">
         <caption className="sr-only">
-          Tablet fleet — queue, battery and storage are each tablet&apos;s
+          Tablet fleet — queue, battery and storage are each tablet’s
           last reported values.
         </caption>
         <thead className="table-head">

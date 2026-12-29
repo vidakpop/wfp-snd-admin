@@ -226,9 +226,9 @@ function ParticipantsLiveContent({
               setSearch(e.target.value);
               onPage(0);
             }}
-            placeholder="Participant code"
+            placeholder="Participant code…"
             aria-label="Search participant code within the current filter"
-            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark placeholder:text-muted/70"
+            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
           />
         </label>
         <FilterSelect
