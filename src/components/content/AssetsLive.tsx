@@ -773,9 +773,7 @@ function AssetRowActions({ asset }: { asset: AssetListItem }) {
               ? "Loading…"
               : previewUrl !== null
                 ? "Hide preview"
-                : asset.asset_type === "image"
-                  ? "View"
-                  : "Play"}
+                : "Preview"}
           </button>
         ) : null}
         <button
