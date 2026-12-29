@@ -7,6 +7,8 @@ import {
   PageHeader,
 } from "@/components/ui";
 import { GenerateReportPanel } from "@/components/reports/GenerateReportPanel";
+import { LiveExports } from "@/components/reports/LiveExports";
+import { DEMO_MODE } from "@/lib/api";
 import { ReportCard } from "@/components/reports/ReportCard";
 import { DownloadHistoryTable } from "@/components/reports/DownloadHistoryTable";
 import {
@@ -80,7 +82,9 @@ export default function ReportsPage() {
           title="Generate report"
           description="Filter by period, community, audience, module, language and version; preview before generating."
         />
-        <GenerateReportPanel
+        {!DEMO_MODE ? <LiveExports /> : null}
+
+      <GenerateReportPanel
           reports={REPORTS.map((r) => ({
             id: r.id,
             title: r.title,

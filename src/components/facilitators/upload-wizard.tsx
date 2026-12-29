@@ -13,6 +13,7 @@
  */
 import { useMemo, useState } from "react";
 import { Badge, Button, Card, CardHeader, EmptyState } from "@/components/ui";
+import { DEMO_MODE, bulkFacilitators, type BulkImportResult } from "@/lib/api";
 import {
   DEMO_UPLOAD_FILE,
   DEMO_UPLOAD_ROWS,
@@ -238,6 +239,10 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
   const [rows, setRows] = useState<RawStaffRow[] | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
   const [committed, setCommitted] = useState(false);
+  const [csvText, setCsvText] = useState<string | null>(null);
+  const [serverResult, setServerResult] = useState<BulkImportResult | null>(null);
+  const [commitBusy, setCommitBusy] = useState(false);
+  const [commitError, setCommitError] = useState<string | null>(null);
 
   const results = useMemo(
     () => (rows === null ? null : validateRows(rows, reference)),
@@ -247,6 +252,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
   const errorRows = results?.filter((r) => r.outcome === "error") ?? [];
 
   const loadCsvText = (text: string, label: string) => {
+    setCsvText(text);
     const table = parseCsv(text);
     if (table.length < 2) {
       setParseError("The file has no data rows under the header.");
@@ -288,6 +294,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
 
   const loadDemoFile = () => {
     setParseError(null);
+    setCsvText(DEMO_UPLOAD_ROWS ? null : null); // demo file has no raw text
     setRows(DEMO_UPLOAD_ROWS);
     setFileLabel(`${DEMO_UPLOAD_FILE.name} • ${DEMO_UPLOAD_FILE.rowCount} rows`);
   };
@@ -325,6 +332,9 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
     setRows(null);
     setParseError(null);
     setCommitted(false);
+    setServerResult(null);
+    setCsvText(null);
+    setCommitError(null);
   };
 
   return (
@@ -363,24 +373,50 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
           <div className="grid gap-4 px-5 py-4">
             <div className="flex flex-wrap items-center gap-3">
               <Badge tone="mint">
-                {validRows.length} facilitator{validRows.length === 1 ? "" : "s"} imported
+                {(serverResult?.created_count ?? validRows.length)} facilitator
+                {(serverResult?.created_count ?? validRows.length) === 1 ? "" : "s"} imported
               </Badge>
-              {errorRows.length > 0 ? (
-                <Badge tone="rose">{errorRows.length} row rejected — not imported</Badge>
+              {(serverResult?.error_count ?? errorRows.length) > 0 ? (
+                <Badge tone="rose">
+                  {serverResult?.error_count ?? errorRows.length} row
+                  {(serverResult?.error_count ?? errorRows.length) === 1 ? "" : "s"} rejected — not imported
+                </Badge>
               ) : null}
               <Badge tone="amber">Login provisioning: pending code issue</Badge>
             </div>
             <ul className="divide-y divide-border/70 rounded-lg border border-border/70">
-              {validRows.map((r) => (
-                <li key={r.row.row} className="flex flex-wrap justify-between gap-2 px-4 py-2.5 text-sm">
-                  <span className="font-medium text-teal">{r.row.facilitator_id}</span>
-                  <span className="text-xs text-muted">
-                    {r.row.group_id} · {r.row.languages.replace(/;/g, ", ")}
-                    {r.row.device_id !== "" ? ` · ${r.row.device_id}` : ""} · provisioning pending
-                  </span>
+              {(serverResult
+                ? serverResult.rows
+                    .filter((r) => r.status === "created")
+                    .map((r) => ({
+                      key: r.code ?? String(r.row),
+                      code: r.code ?? "—",
+                      sub: `row ${r.row} · provisioning pending`,
+                    }))
+                : validRows.map((r) => ({
+                    key: String(r.row.row),
+                    code: r.row.facilitator_id,
+                    sub: `${r.row.group_id} · ${r.row.languages.replace(/;/g, ", ")}${r.row.device_id !== "" ? ` · ${r.row.device_id}` : ""} · provisioning pending`,
+                  }))
+              ).map((item) => (
+                <li key={item.key} className="flex flex-wrap justify-between gap-2 px-4 py-2.5 text-sm">
+                  <span className="font-medium text-teal">{item.code}</span>
+                  <span className="text-xs text-muted">{item.sub}</span>
                 </li>
               ))}
             </ul>
+            {serverResult && serverResult.error_count > 0 ? (
+              <ul className="divide-y divide-border/70 rounded-lg border border-warning/50">
+                {serverResult.rows
+                  .filter((r) => r.status === "error")
+                  .map((r) => (
+                    <li key={`e-${r.row}`} className="flex flex-wrap justify-between gap-2 px-4 py-2.5 text-sm">
+                      <span className="font-medium text-warning">{r.code ?? `row ${r.row}`}</span>
+                      <span className="text-xs text-muted">{r.error}</span>
+                    </li>
+                  ))}
+              </ul>
+            ) : null}
             <p className="text-xs text-muted">
               Import is not an active login until authorised account/code provisioning
               succeeds. Roster and permissions must reach only assigned tablets on
@@ -608,12 +644,39 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
                   <Button variant="secondary" onClick={() => setStep(3)}>
                     Back
                   </Button>
+                  {commitError ? (
+                    <p role="alert" className="w-full basis-full text-xs font-medium text-warning">
+                      {commitError}
+                    </p>
+                  ) : null}
                   <Button
-                    onClick={() => {
-                      setCommitted(true);
+                    disabled={commitBusy}
+                    onClick={async () => {
+                      if (DEMO_MODE) {
+                        setCommitted(true);
+                        return;
+                      }
+                      if (!csvText) {
+                        setCommitError("The original CSV text is unavailable — re-upload the file.");
+                        return;
+                      }
+                      setCommitBusy(true);
+                      setCommitError(null);
+                      try {
+                        const result = await bulkFacilitators(csvText);
+                        setServerResult(result);
+                        setCommitted(true);
+                      } catch (cause) {
+                        setCommitError(
+                          (cause as { detail?: string | null }).detail
+                            ?? (cause instanceof Error ? cause.message : "The import failed."),
+                        );
+                      } finally {
+                        setCommitBusy(false);
+                      }
                     }}
                   >
-                    Confirm valid rows — create roster
+                    {commitBusy ? "Importing…" : "Confirm valid rows — create roster"}
                   </Button>
                 </div>
               </Card>
