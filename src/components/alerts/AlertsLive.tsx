@@ -287,7 +287,7 @@ function AlertsLiveContent({
         <Card>
           <CardHeader
             title="Alert queue"
-            description="Grouped incidents from the live monitoring API — click an alert code to open its record."
+            description="Grouped incidents — click an alert code to open its record."
             actions={
               <span className="text-xs text-muted">
                 {rows.length} shown · {alerts.length} incidents

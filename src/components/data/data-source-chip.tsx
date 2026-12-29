@@ -31,7 +31,7 @@ export function DataSourceChip({
   return (
     <span
       className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1 text-xs font-medium text-teal-dark"
-      title={note ?? (source === "live" ? "Rows come from the live FastAPI backend" : "Deterministic demo fixtures — not live programme data")}
+      title={note ?? (source === "live" ? "Rows come from the live server" : "Demo data — not live programme records")}
     >
       <span className={`h-2 w-2 rounded-full ${DOT_CLASS[source]}`} aria-hidden />
       {LABEL[source]}

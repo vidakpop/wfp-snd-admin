@@ -231,11 +231,9 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
             />
             <div className="space-y-3 px-5 py-4">
               <p className="text-xs leading-relaxed text-muted">
-                The admin API exposes only the coded roster facts shown here.
-                Phone numbers are stored as masked hashes, and surrogate
-                identifiers never leave the sync service — an admin viewing
-                this page cannot learn more than the delivery programme
-                needs.
+                Only the coded roster facts shown here are stored. Phone
+                numbers are kept as masked hashes and cannot be read from
+                this page.
               </p>
             </div>
           </Card>

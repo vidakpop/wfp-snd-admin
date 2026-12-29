@@ -590,7 +590,7 @@ function LoginHistory({ facilitator }: { facilitator: Facilitator }) {
                 <td className="table-cell text-xs text-muted">
                   {ev.result === "success"
                     ? "Device login on facilitator tablet"
-                    : `Unsuccessful attempt — ${ev.reason ?? "unknown reason"} (rate-limited, no credentials in event payload)`}
+                    : `Unsuccessful attempt — ${ev.reason ?? "unknown reason"} (rate-limited, no credentials recorded)`}
                 </td>
               </tr>
             ))}

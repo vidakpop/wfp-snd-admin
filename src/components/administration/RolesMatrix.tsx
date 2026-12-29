@@ -10,7 +10,7 @@ export function RolesMatrix() {
     <Card>
       <CardHeader
         title="Roles & permissions"
-        description="Role matrix per admin brief §14 — scopes are enforced server-side (FastAPI), never only hidden navigation."
+        description="Permissions are enforced on the server — hidden navigation is never the only barrier."
       />
       <div className="max-w-full overflow-x-auto">
         <table className="w-full text-left">

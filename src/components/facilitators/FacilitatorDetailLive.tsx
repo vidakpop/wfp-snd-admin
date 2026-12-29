@@ -228,7 +228,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
           <RequiresEndpointCard
             title="Session record"
             description="Attendance, session completion checklist, content version and jingle play per delivered session."
-            endpoint="the session analytics endpoints"
+            endpoint="the analytics release"
           />
         </div>
 
@@ -300,8 +300,8 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
             <Card>
               <CardHeader title="Facilitator tablet" description="No tablet is assigned to this facilitator." />
               <p className="px-5 py-4 text-sm text-muted">
-                Community and cohort delivery cannot be derived — the roster
-                API derives a facilitator&apos;s community from their tablet.
+                Community and cohort delivery follow the assigned
+                tablet, so neither can be shown without one.
               </p>
             </Card>
           )}
