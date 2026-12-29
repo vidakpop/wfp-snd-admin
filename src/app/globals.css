@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/*
+ * WFP SND Admin design tokens — mirrored from the tablet app brand system
+ * (teal #146d60, mint #e7f1ec, offWhite #f5f7f3, amber accents) and the
+ * Admin Portal UI/UX walkthrough. Single source of truth for every screen.
+ */
+@theme {
+  --color-teal: #146d60;
+  --color-teal-dark: #243b35;
+  --color-teal-deep: #0e4a40;
+  --color-mint: #e7f1ec;
+  --color-mint-soft: #eaf2ed;
+  --color-offwhite: #f5f7f3;
+  --color-amber: #b45309;
+  --color-amber-soft: #fcf1da;
+  --color-rose: #b3261e;
+  --color-rose-soft: #fbe9e7;
+  --color-sky: #1d4ed8;
+  --color-sky-soft: #e3ecfd;
+  --color-border: #d6e1da;
+  --color-muted: #5b6b62;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background: var(--color-offwhite);
+  color: var(--color-teal-dark);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Data tables: dense, scannable, admin-grade */
+.table-head {
+  @apply bg-mint text-teal-dark text-xs font-semibold uppercase tracking-wide;
+}
+.table-row {
+  @apply border-b border-border/70 hover:bg-mint-soft/60;
+}
+.table-cell {
+  @apply px-4 py-3 text-sm text-teal-dark;
+}
+
+/* Focus ring for keyboard users on every interactive element */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--color-mint);
+  color: var(--color-teal-dark);
+}

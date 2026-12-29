@@ -1,0 +1,27 @@
+# wfp-snd-admin
+
+Internal admin portal for the **WFP SND Samburu Offline Learning programme**
+(OneLensMedia OLRA engine). Web application for programme staff: communities,
+participants, facilitators, devices & sync, languages, course content, IVR
+tracking, learning analytics, reports and alerts.
+
+- **Stack:** Next.js (App Router, TypeScript, Tailwind CSS 4)
+- **Design:** `WFP_Samburu_Admin_Portal_UI_UX_Walkthrough.pdf` + developer brief
+- **Data:** FastAPI backend (`wfp-snd-backend`) when `NEXT_PUBLIC_API_BASE_URL`
+  is set; otherwise deterministic demo fixtures (badge: "Demo data")
+- **Access:** internal OLM/project staff only — WFP receives approved report
+  exports, never dashboard accounts
+
+## Development
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build (CI runs this)
+```
+
+## Docs
+
+- Admin brief: `../design/WFP_Samburu_Admin_Portal_Developer_Brief.pdf`
+- UI walkthrough: `../design/WFP_Samburu_Admin_Portal_UI_UX_Walkthrough.pdf`
+- Ticket board: Notion → WFP SND — Project Hub → Tickets
