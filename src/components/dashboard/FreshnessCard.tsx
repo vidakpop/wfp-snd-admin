@@ -9,11 +9,13 @@ import type { FreshnessSummary } from "./metrics";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div>
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">
+    <div className="min-w-0">
+      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
-      <p className="mt-1 text-sm font-semibold text-teal-dark">{children}</p>
+      <p className="mt-1 text-sm font-semibold tabular-nums text-foreground">
+        {children}
+      </p>
     </div>
   );
 }
@@ -31,7 +33,7 @@ export function FreshnessCard({
         title="Data freshness"
         description="The server reports only data actually received — never presumed live activity."
       />
-      <div className="flex flex-col gap-4 px-5 py-4">
+      <div className="flex flex-col gap-4 px-5 py-5">
         <FreshnessNote asOf={freshness.asOf} />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Fact label={`Devices received · ${windowLabel}`}>

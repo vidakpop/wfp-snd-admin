@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { PageHeader, StatCard } from "@/components/ui";
 import { CommunityRegister } from "@/components/communities/CommunityRegister";
+import { CommunitiesLive } from "@/components/communities/CommunitiesLive";
+import { DataSourceChip } from "@/components/data/data-source-chip";
+import { DEMO_MODE } from "@/lib/api";
 import {
   AS_OF,
   SUBCOUNTIES,
@@ -11,24 +14,38 @@ import {
 export const metadata = { title: "Communities & groups" };
 
 export default function CommunitiesPage() {
-  const rows = getRegisterRows();
-  const stats = getRegisterStats();
-
   return (
     <>
       <PageHeader
         title="Communities & groups"
         subtitle="Manage the geographic hierarchy, cohorts, assigned facilitators and linked devices. Stable IDs keep every user, device, session and report traceable to its cohort."
         actions={
-          <Link
-            href="/communities/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-deep"
-          >
-            Add community
-          </Link>
+          DEMO_MODE ? (
+            <Link
+              href="/communities/new"
+              className="inline-flex items-center gap-2 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-deep"
+            >
+              Add community
+            </Link>
+          ) : undefined
         }
       />
 
+      {DEMO_MODE ? <CommunitiesDemoContent /> : <CommunitiesLive />}
+    </>
+  );
+}
+
+/** Demo registry content — served when no API base is configured. */
+function CommunitiesDemoContent() {
+  const rows = getRegisterRows();
+  const stats = getRegisterStats();
+
+  return (
+    <>
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Communities"
@@ -53,7 +70,6 @@ export default function CommunitiesPage() {
           hint="Assigned devices received 21–28 Dec · pending is not zero"
         />
       </div>
-
       <CommunityRegister
         rows={rows}
         subcounties={[...SUBCOUNTIES]}

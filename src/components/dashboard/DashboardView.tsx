@@ -55,7 +55,7 @@ export function DashboardView({ data }: { data: DashboardDemoData }) {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-6">
       <FilterBar>
         <FilterSelect
           label="Date range"
@@ -123,7 +123,7 @@ export function DashboardView({ data }: { data: DashboardDemoData }) {
           <Link
             key={kpi.key}
             href={kpi.href}
-            className="block rounded-xl transition-transform hover:-translate-y-0.5"
+            className="block rounded-xl transition-transform duration-200 hover:-translate-y-0.5"
           >
             <StatCard
               label={kpi.label}

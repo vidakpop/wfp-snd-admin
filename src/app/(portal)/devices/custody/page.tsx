@@ -9,6 +9,9 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
+import { DataSourceChip } from "@/components/data/data-source-chip";
+import { CustodyLive } from "@/components/devices/CustodyLive";
 import { CustodyFilters } from "@/components/devices/CustodyFilters";
 import { DevicesTabs } from "@/components/devices/DevicesTabs";
 import { RotationLogTable } from "@/components/devices/RotationLogTable";
@@ -40,6 +43,41 @@ export default async function CustodyPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  return (
+    <>
+      <PageHeader
+        title="Household tablet custody and rotation"
+        subtitle="Transfers, charging and return exceptions for shared PBW household tablets. Custody shown is last reported — no live location tracking."
+        actions={
+          DEMO_MODE ? (
+            <a
+              href="#record-transfer"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-deep"
+            >
+              Record transfer
+            </a>
+          ) : undefined
+        }
+      />
+      <DevicesTabs active="custody" />
+
+      {DEMO_MODE ? (
+        <Suspense fallback={null}>
+          <CustodyDemoBody searchParams={searchParams} />
+        </Suspense>
+      ) : (
+        <CustodyLive />
+      )}
+    </>
+  );
+}
+
+/** Demo registry content — served when no API base is configured. */
+async function CustodyDemoBody({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   const sp = await searchParams;
   const deviceFilter = typeof sp.device === "string" ? sp.device : "";
   const statusFilter: RotationStatus | null =
@@ -59,19 +97,9 @@ export default async function CustodyPage({
 
   return (
     <>
-      <PageHeader
-        title="Household tablet custody and rotation"
-        subtitle="Transfers, charging and return exceptions for shared PBW household tablets. Custody shown is last reported — no live location tracking."
-        actions={
-          <a
-            href="#record-transfer"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-deep"
-          >
-            Record transfer
-          </a>
-        }
-      />
-      <DevicesTabs active="custody" />
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
 
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard

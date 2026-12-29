@@ -9,6 +9,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Card, CardHeader, FreshnessNote, PageHeader } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
+import { DataSourceChip } from "@/components/data/data-source-chip";
+import { AlertDetailLive } from "@/components/alerts/AlertDetailLive";
 import { AlertActions } from "@/components/alerts/AlertActions";
 import { AlertHistory } from "@/components/alerts/AlertHistory";
 import { SeverityBadge, StatusBadge } from "@/components/alerts/badges";
@@ -21,7 +24,9 @@ import {
   type Alert,
 } from "@/lib/demo/alerts";
 
+/** Demo codes are prerendered only in demo mode (live mode fetches by code). */
 export function generateStaticParams(): Array<{ id: string }> {
+  if (!DEMO_MODE) return [];
   return getAlerts().map((a) => ({ id: a.id }));
 }
 
@@ -31,6 +36,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  if (!DEMO_MODE) return { title: `${id} — Alerts · WFP SND` };
   const alert = getAlertById(id);
   return {
     title: alert ? `${alert.id} — Alerts · WFP SND` : "Alert not found · WFP SND",
@@ -92,6 +98,12 @@ export default async function AlertDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  // Live mode: fetch by the real alert code client-side (authed).
+  if (!DEMO_MODE) {
+    return <AlertDetailLive alertCode={id} />;
+  }
+
   const alert = getAlertById(id);
   if (!alert) notFound();
 
@@ -128,6 +140,9 @@ export default async function AlertDetailPage({
           </span>
         }
       />
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
       <div className="mb-6">
         <FreshnessNote asOf={ALERTS_AS_OF_LABEL} />
       </div>

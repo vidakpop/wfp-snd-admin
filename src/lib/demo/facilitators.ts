@@ -6,7 +6,6 @@
  * masked per programme policy (+254 7XX XXX XXX), and all identifiers are
  * programme codes. No real personal data, ever.
  */
-import { apiGet, DEMO_MODE } from "@/lib/api";
 import {
   COMMUNITIES as REGISTRY_COMMUNITIES,
   DEVICES as REGISTRY_DEVICES,
@@ -940,21 +939,19 @@ export function assignmentRange(validFrom: string, validTo: string | null): stri
 }
 
 /* -------------------------------------------------------------------------- */
-/* Data access (FastAPI when NEXT_PUBLIC_API_BASE_URL is set, demo otherwise)  */
+/* Data access — demo fixtures only.                                            */
+/*                                                                              */
+/* Live wiring lives in the client views (src/components/facilitators/           */
+/* *Live.tsx): it fetches /admin/facilitators with the authed apiGet (the       */
+/* old branch here called the unauthed, unprefixed path and miscast the         */
+/* FacilitatorListItem payload into this demo shape — removed rather than       */
+/* left as a build-time trap for live-mode prerenders).                          */
 /* -------------------------------------------------------------------------- */
 
 export async function fetchFacilitators(): Promise<Facilitator[]> {
-  if (!DEMO_MODE) return apiGet<Facilitator[]>("/facilitators");
   return FACILITATORS;
 }
 
 export async function fetchFacilitator(id: string): Promise<Facilitator | undefined> {
-  if (!DEMO_MODE) {
-    try {
-      return await apiGet<Facilitator>(`/facilitators/${id}`);
-    } catch {
-      return undefined;
-    }
-  }
   return FACILITATORS.find((f) => f.facilitator_id === id);
 }

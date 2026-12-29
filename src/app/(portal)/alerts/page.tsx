@@ -1,10 +1,12 @@
 /**
  * Alerts & exceptions (admin brief §13) — alert list.
- * Server component: stats and thresholds render on the server; filtering
- * and bulk owner/acknowledge/resolve actions run client-side over the
- * deterministic demo fixtures.
+ * Live queue (authed client fetch) when an API base is configured;
+ * deterministic demo fixtures otherwise — labelled by the data-source chip.
  */
 import { Card, CardHeader, FreshnessNote, PageHeader, StatCard } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
+import { DataSourceChip } from "@/components/data/data-source-chip";
+import { AlertsLive } from "@/components/alerts/AlertsLive";
 import { AlertsTable } from "@/components/alerts/AlertsTable";
 import {
   ALERTS_AS_OF_LABEL,
@@ -14,15 +16,27 @@ import {
 } from "@/lib/demo/alerts";
 
 export default function AlertsPage() {
-  const alerts = getAlerts();
-  const s = summarizeAlerts(alerts);
-
   return (
     <>
       <PageHeader
         title="Alerts & exceptions"
         subtitle="Prioritise device, sync, content, learning, IVR and data-quality issues. Assign owners and record resolution."
       />
+      {DEMO_MODE ? <AlertsDemoBody /> : <AlertsLive />}
+    </>
+  );
+}
+
+/** Demo registry content — served when no API base is configured. */
+function AlertsDemoBody() {
+  const alerts = getAlerts();
+  const s = summarizeAlerts(alerts);
+
+  return (
+    <>
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
       <div className="mb-4">
         <FreshnessNote asOf={ALERTS_AS_OF_LABEL} />
       </div>

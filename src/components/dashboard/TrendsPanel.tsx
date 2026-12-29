@@ -20,22 +20,22 @@ export function TrendsPanel({
         title="Learning trends by module"
         description="Completion, active learning time, replay/skip and first-attempt accuracy · compare audiences and languages only where comparable."
       />
-      <p className="px-5 pt-5 text-xs font-semibold uppercase tracking-wide text-muted">
+      <p className="px-5 pt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         Completions recorded per week
       </p>
       <div className="flex items-end gap-3 px-5 pt-2">
         {weekly.map((week) => (
           <div key={week.week} className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-teal-dark">
+            <p className="text-xs font-semibold tabular-nums text-foreground">
               {week.completed === null ? "—" : week.completed}
             </p>
-            <div className="mt-1 h-16 rounded-md bg-mint/60">
+            <div className="mt-1 h-16 rounded-md bg-secondary/60">
               {week.completed === null ? (
                 <div className="h-full w-full rounded-md border border-dashed border-border" />
               ) : (
                 <div className="flex h-full items-end">
                   <div
-                    className="w-full rounded-md bg-teal"
+                    className="w-full rounded-md bg-primary transition-[height]"
                     style={{
                       height: `${Math.max(Math.round((week.completed / max) * 100), 6)}%`,
                     }}
@@ -43,7 +43,7 @@ export function TrendsPanel({
                 </div>
               )}
             </div>
-            <p className="mt-1 text-[11px] text-muted">{week.label}</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">{week.label}</p>
           </div>
         ))}
       </div>
@@ -75,16 +75,16 @@ export function TrendsPanel({
                   </td>
                   <td className="table-cell">
                     <div className="flex items-center gap-2">
-                      <span className="w-16 shrink-0 font-medium">
+                      <span className="w-16 shrink-0 font-medium tabular-nums">
                         {trend.started === 0 ? "—" : `${trend.completed} / ${trend.started}`}
                       </span>
                       <div
-                        className="h-1.5 w-24 rounded-full bg-mint"
+                        className="h-1.5 w-24 rounded-full bg-secondary"
                         aria-hidden="true"
                       >
                         {trend.completionPct === null ? null : (
                           <div
-                            className="h-1.5 rounded-full bg-teal"
+                            className="h-1.5 rounded-full bg-primary"
                             style={{ width: `${trend.completionPct}%` }}
                           />
                         )}
@@ -96,16 +96,16 @@ export function TrendsPanel({
                   <td className="table-cell">{trend.skips}</td>
                   <td className="table-cell">
                     <div className="flex items-center gap-2">
-                      <span className="w-10 shrink-0 font-medium">
+                      <span className="w-10 shrink-0 font-medium tabular-nums">
                         {trend.accuracyPct === null ? "—" : `${trend.accuracyPct}%`}
                       </span>
                       <div
-                        className="h-1.5 w-20 rounded-full bg-mint"
+                        className="h-1.5 w-20 rounded-full bg-secondary"
                         aria-hidden="true"
                       >
                         {trend.accuracyPct === null ? null : (
                           <div
-                            className="h-1.5 rounded-full bg-teal"
+                            className="h-1.5 rounded-full bg-primary"
                             style={{ width: `${trend.accuracyPct}%` }}
                           />
                         )}

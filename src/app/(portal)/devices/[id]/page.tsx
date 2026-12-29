@@ -9,6 +9,9 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
+import { DataSourceChip } from "@/components/data/data-source-chip";
+import { DeviceDetailLive } from "@/components/devices/DeviceDetailLive";
 import { EventReceiptTable } from "@/components/devices/EventReceiptTable";
 import { SyncBandBadge } from "@/components/devices/SyncBandBadge";
 import { SyncHistoryTable } from "@/components/devices/SyncHistoryTable";
@@ -71,6 +74,12 @@ export default async function DeviceDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  // Live mode: fetch by the real tablet code client-side (authed session).
+  if (!DEMO_MODE) {
+    return <DeviceDetailLive deviceId={id} />;
+  }
+
   const device = getDevice(id);
   if (!device) notFound();
 
@@ -112,6 +121,10 @@ export default async function DeviceDetailPage({
           </>
         }
       />
+
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
 
       {/* Status strip — walkthrough: "Device detail and sync log" */}
       <Card className="mb-6 px-5 py-4">

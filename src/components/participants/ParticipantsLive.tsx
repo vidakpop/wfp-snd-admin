@@ -1,0 +1,388 @@
+"use client";
+
+/**
+ * Participant register — LIVE view.
+ *
+ * Data: GET /admin/participants?cohort_code=&active=&limit=&offset= paged
+ * at 50 rows per request (real server-side paging). The endpoint returns no
+ * total count, so the current filter's pages are fetched until a short
+ * page is seen (see getParticipantRegister) — giving exact counts and
+ * within-filter search without guessing. Cohort filter options come from
+ * GET /admin/cohorts; headline counts from GET /admin/overview.
+ *
+ * Field mapping demo ↔ live (demo Participant → ParticipantOut):
+ *   code             → participant_code
+ *   groupId          → cohort_code (cohort name/audience joined from /admin/cohorts)
+ *   audience         → cohort.audience (derived, not stored on the participant)
+ *   languageId       → preferred_language (raw language code)
+ *   status           → active (boolean)
+ *   ivrPhone/consent → ivr_opt_in + ivr_consent_at_utc
+ *   lastActivityDay  → NOT in the live API (§04 privacy: no per-participant
+ *                      activity exposure) — the "Last activity" column is
+ *                      omitted rather than fabricated.
+ */
+import Link from "next/link";
+import { useCallback, useMemo, useState } from "react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  EmptyState,
+  FilterBar,
+  FilterSelect,
+} from "@/components/ui";
+import { ParticipantRegisterTable } from "@/components/participants/ParticipantRegisterTable";
+import {
+  getParticipants,
+  getRegisterSummary,
+  MASKED_PHONE,
+} from "@/lib/demo/participants";
+import {
+  getCohorts,
+  getParticipantRegister,
+  getProgrammeOverview,
+  MAX_REGISTER_ROWS,
+  type CohortListItem,
+  type ParticipantOut,
+  type ProgrammeOverview,
+} from "@/lib/api";
+import { LiveSection } from "@/components/data/live-section";
+import { useLiveResource } from "@/components/data/use-live-resource";
+import { TableSkeleton } from "@/components/data/skeleton";
+import { formatUtcDateTime, titleCase } from "@/components/data/format";
+
+const PAGE_SIZE = 50;
+
+const ALL_COHORTS = "All cohorts";
+const ALL_STATUSES = "All statuses";
+
+interface ParticipantsLiveData {
+  register: { rows: ParticipantOut[]; complete: boolean };
+  cohorts: CohortListItem[];
+  overview: ProgrammeOverview;
+}
+
+export function ParticipantsLive() {
+  const [cohortFilter, setCohortFilter] = useState(ALL_COHORTS);
+  const [statusFilter, setStatusFilter] = useState(ALL_STATUSES);
+  const [page, setPage] = useState(0);
+
+  const fetcher = useCallback(
+    () =>
+      Promise.all([
+        getParticipantRegister({
+          cohortCode: cohortFilter === ALL_COHORTS ? undefined : cohortFilter,
+          active:
+            statusFilter === ALL_STATUSES
+              ? undefined
+              : statusFilter.toLowerCase() === "active",
+        }),
+        getCohorts(),
+        getProgrammeOverview(),
+      ]).then(([register, cohorts, overview]) => ({
+        register,
+        cohorts,
+        overview,
+      })),
+    [cohortFilter, statusFilter],
+  );
+
+  const resource = useLiveResource<ParticipantsLiveData>(fetcher);
+
+  // Filter changes re-run the server-side paging fetch (limit/offset) for
+  // the new scope; the page index resets to the first page.
+  const handleCohort = (value: string) => {
+    setCohortFilter(value);
+    setPage(0);
+    resource.reload();
+  };
+  const handleStatus = (value: string) => {
+    setStatusFilter(value);
+    setPage(0);
+    resource.reload();
+  };
+
+  return (
+    <LiveSection
+      resource={resource}
+      label="participant register"
+      listHref="/participants"
+      skeleton={
+        <>
+          <div className="mb-4 h-20 w-full animate-pulse rounded-xl bg-muted" aria-hidden />
+          <TableSkeleton rows={12} cols={6} />
+        </>
+      }
+      renderLive={(data) => (
+        <ParticipantsLiveContent
+          data={data}
+          cohortFilter={cohortFilter}
+          statusFilter={statusFilter}
+          page={page}
+          onPage={setPage}
+          onCohort={handleCohort}
+          onStatus={handleStatus}
+        />
+      )}
+      renderDemo={() => <ParticipantsDemoFallback />}
+    />
+  );
+}
+
+/**
+ * Fetch-failure fallback: the deterministic demo roster beneath the error
+ * panel — chip stays "Demo data"; live and demo rows never mix.
+ */
+function ParticipantsDemoFallback() {
+  const participants = getParticipants();
+  const summary = getRegisterSummary(participants);
+  return (
+    <>
+      <Card className="mb-4 px-5 py-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          Privacy &amp; access
+        </p>
+        <p className="mt-1.5 text-sm text-teal-dark">
+          Participants are identified by opaque codes only — no names are
+          stored. Phones are masked ({MASKED_PHONE}) and restricted to
+          authorised staff; unmasking is logged. {summary.total} coded
+          participants · {summary.active} active · {summary.consentGranted}{" "}
+          with recorded IVR consent · {summary.phonesLinked} with a linked
+          phone. Learning continues without a phone, and consent is never
+          assumed from registration or PIN provisioning.
+        </p>
+      </Card>
+
+      <ParticipantRegisterTable participants={participants} />
+    </>
+  );
+}
+
+function ParticipantsLiveContent({
+  data,
+  cohortFilter,
+  statusFilter,
+  page,
+  onPage,
+  onCohort,
+  onStatus,
+}: {
+  data: ParticipantsLiveData;
+  cohortFilter: string;
+  statusFilter: string;
+  page: number;
+  onPage: (page: number) => void;
+  onCohort: (value: string) => void;
+  onStatus: (value: string) => void;
+}) {
+  const [search, setSearch] = useState("");
+
+  const cohortByCode = useMemo(
+    () => new Map(data.cohorts.map((c) => [c.group_code, c])),
+    [data.cohorts],
+  );
+
+  const scoped = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (q === "") return data.register.rows;
+    return data.register.rows.filter((p) =>
+      p.participant_code.toLowerCase().includes(q),
+    );
+  }, [data.register.rows, search]);
+
+  const totalPages = Math.max(Math.ceil(scoped.length / PAGE_SIZE), 1);
+  const safePage = Math.min(page, totalPages - 1);
+  const pageRows = scoped.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
+  const firstRow = scoped.length === 0 ? 0 : safePage * PAGE_SIZE + 1;
+  const lastRow = safePage * PAGE_SIZE + pageRows.length;
+
+  const activeInScope = data.register.rows.filter((p) => p.active).length;
+  const optedInScope = data.register.rows.filter((p) => p.ivr_opt_in).length;
+
+  const scopeLabel =
+    cohortFilter === ALL_COHORTS
+      ? "all cohorts"
+      : `cohort ${cohortFilter}`;
+
+  return (
+    <>
+      <Card className="mb-4 px-5 py-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          Privacy &amp; access
+        </p>
+        <p className="mt-1.5 text-sm text-teal-dark">
+          Participants are identified by opaque codes only — no names are
+          stored. Consent is never assumed from registration or PIN
+          provisioning. Live register: {data.overview.participants.total}{" "}
+          coded participants · {data.overview.participants.active} active ·{" "}
+          {data.overview.participants.ivr_opted_in} with recorded IVR consent.
+          The API deliberately exposes no phone numbers or per-participant
+          activity.
+        </p>
+      </Card>
+
+      <FilterBar>
+        <label className="flex items-center gap-2 text-xs font-medium text-muted">
+          Search
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              onPage(0);
+            }}
+            placeholder="Participant code"
+            aria-label="Search participant code within the current filter"
+            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark placeholder:text-muted/70"
+          />
+        </label>
+        <FilterSelect
+          label="Cohort"
+          options={[ALL_COHORTS, ...data.cohorts.map((c) => c.group_code)]}
+          value={cohortFilter}
+          onChange={onCohort}
+        />
+        <FilterSelect
+          label="Status"
+          options={[ALL_STATUSES, "Active", "Inactive"]}
+          value={statusFilter}
+          onChange={onStatus}
+        />
+      </FilterBar>
+
+      <Card>
+        <CardHeader
+          title="Coded roster"
+          description={`Live roster for ${scopeLabel} — select a participant code to open the profile. Server-side paging at 50 rows per page.`}
+          actions={
+            <span className="text-xs text-muted">
+              {pageRows.length} shown ·{" "}
+              {data.register.complete
+                ? `${data.register.rows.length} in scope`
+                : `${data.register.rows.length}+ in scope (paging cap reached)`}
+            </span>
+          }
+        />
+        {pageRows.length === 0 ? (
+          <EmptyState
+            title="No participants match the current filters"
+            description={`Adjust the search or filters — the live register returned ${data.register.rows.length} rows for ${scopeLabel}.`}
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[820px]">
+              <caption className="sr-only">
+                Coded participant roster from the live API — 50 rows per page.
+              </caption>
+              <thead className="table-head">
+                <tr>
+                  <th scope="col" className="px-4 py-2.5 text-left">Code</th>
+                  <th scope="col" className="px-4 py-2.5 text-left">Cohort</th>
+                  <th scope="col" className="px-4 py-2.5 text-left">Audience</th>
+                  <th scope="col" className="px-4 py-2.5 text-left">Language</th>
+                  <th scope="col" className="px-4 py-2.5 text-left">Status</th>
+                  <th scope="col" className="px-4 py-2.5 text-left">IVR consent</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageRows.map((participant) => {
+                  const cohort = cohortByCode.get(participant.cohort_code);
+                  return (
+                    <tr key={participant.participant_code} className="table-row">
+                      <td className="table-cell whitespace-nowrap">
+                        <Link
+                          href={`/participants/${participant.participant_code}`}
+                          className="font-mono text-xs font-medium text-teal hover:underline"
+                        >
+                          {participant.participant_code}
+                        </Link>
+                      </td>
+                      <td className="table-cell whitespace-nowrap">
+                        <span className="font-mono text-xs text-muted">
+                          {participant.cohort_code}
+                        </span>
+                        {cohort ? (
+                          <span className="block text-xs text-muted">
+                            {cohort.cohort_name}
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="table-cell">
+                        {cohort ? (
+                          <Badge tone="mint">{cohort.audience}</Badge>
+                        ) : (
+                          <span className="text-muted">—</span>
+                        )}
+                      </td>
+                      <td className="table-cell">
+                        {titleCase(participant.preferred_language)}
+                      </td>
+                      <td className="table-cell">
+                        {participant.active ? (
+                          <Badge tone="mint">Active</Badge>
+                        ) : (
+                          <Badge tone="gray">Inactive</Badge>
+                        )}
+                      </td>
+                      <td className="table-cell">
+                        {participant.ivr_opt_in ? (
+                          <span className="inline-flex flex-col">
+                            <Badge tone="teal">Opted in</Badge>
+                            <span
+                              className="mt-1 text-xs text-muted"
+                              title="IVR consent recorded at (UTC)"
+                            >
+                              {formatUtcDateTime(participant.ivr_consent_at_utc)}
+                            </span>
+                          </span>
+                        ) : (
+                          <Badge tone="gray">Not opted in</Badge>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-5 py-3">
+          <p className="text-xs text-muted">
+            Showing {firstRow}–{lastRow} of{" "}
+            {data.register.complete
+              ? scoped.length
+              : `${scoped.length}+ (first ${MAX_REGISTER_ROWS})`}{" "}
+            · {activeInScope} active · {optedInScope} with IVR consent in scope
+            {search.trim() !== "" ? " · search applies within the current filter" : ""}
+          </p>
+          <p className="flex items-center gap-2 text-xs text-muted">
+            <Button
+              variant="secondary"
+              disabled={safePage === 0}
+              onClick={() => onPage(Math.max(safePage - 1, 0))}
+            >
+              ← Previous
+            </Button>
+            <span className="tabular-nums">
+              Page {safePage + 1} of {totalPages}
+            </span>
+            <Button
+              variant="secondary"
+              disabled={safePage >= totalPages - 1}
+              onClick={() => onPage(Math.min(safePage + 1, totalPages - 1))}
+            >
+              Next →
+            </Button>
+          </p>
+        </div>
+        <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
+          Codes only — names are never stored; registration and PIN credentials
+          are separate from IVR consent. Per-participant activity is not
+          exposed by the live API.
+        </p>
+      </Card>
+    </>
+  );
+}

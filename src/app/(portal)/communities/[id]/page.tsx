@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, StatCard } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
+import { DataSourceChip } from "@/components/data/data-source-chip";
 import { Breadcrumbs } from "@/components/communities/Breadcrumbs";
+import { CommunityDetailLive } from "@/components/communities/CommunityDetailLive";
 import { CommunityDetailTabs } from "@/components/communities/CommunityDetailTabs";
 import { ArchiveCommunityButton } from "@/components/communities/ArchiveCommunityButton";
 import {
@@ -24,6 +27,12 @@ export default async function CommunityDetailPage({
   params,
 }: CommunityDetailPageProps) {
   const { id } = await params;
+
+  // Live mode: fetch by the real community code client-side (authed).
+  if (!DEMO_MODE) {
+    return <CommunityDetailLive communityCode={id} />;
+  }
+
   const detail = getCommunityDetail(id);
   if (!detail) notFound();
 
@@ -64,6 +73,10 @@ export default async function CommunityDetailPage({
           </>
         }
       />
+
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
 
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

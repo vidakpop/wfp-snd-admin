@@ -10,8 +10,10 @@ import {
   StatCard,
 } from "@/components/ui";
 import { DEMO_MODE } from "@/lib/api";
+import { DataSourceChip } from "@/components/data/data-source-chip";
 import { DeviceFilters } from "@/components/devices/DeviceFilters";
 import { DevicesTabs } from "@/components/devices/DevicesTabs";
+import { DevicesLive } from "@/components/devices/DevicesLive";
 import { InventoryTable } from "@/components/devices/InventoryTable";
 import {
   DEMO_AS_OF,
@@ -34,6 +36,43 @@ const SEVERITY: Record<DeviceSyncBand, number> = {
 };
 
 export default async function DevicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const registerTitle =
+    DEMO_MODE
+      ? "Device registration writes to the device service — not available in demo mode"
+      : "Device registration writes to the device service — not yet wired in the portal";
+
+  return (
+    <>
+      <PageHeader
+        title="Devices and sync health"
+        subtitle="Identify tablets that have not connected, content versions that have not been installed, and batches needing intervention."
+        actions={
+          <span title={registerTitle}>
+            <Button variant="secondary" disabled>
+              Register device
+            </Button>
+          </span>
+        }
+      />
+      <DevicesTabs active="inventory" />
+
+      {DEMO_MODE ? (
+        <Suspense fallback={null}>
+          <DevicesDemoContent searchParams={searchParams} />
+        </Suspense>
+      ) : (
+        <DevicesLive />
+      )}
+    </>
+  );
+}
+
+/** Demo registry content — served when no API base is configured. */
+async function DevicesDemoContent({
   searchParams,
 }: {
   searchParams: Promise<SearchParams>;
@@ -79,19 +118,9 @@ export default async function DevicesPage({
 
   return (
     <>
-      <PageHeader
-        title="Devices and sync health"
-        subtitle="Identify tablets that have not connected, content versions that have not been installed, and batches needing intervention."
-        actions={
-          <span title="Device registration writes to the device service — not available in demo mode">
-            <Button variant="secondary" disabled={DEMO_MODE}>
-              Register device
-            </Button>
-          </span>
-        }
-      />
-      <DevicesTabs active="inventory" />
-
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Assigned tablets"

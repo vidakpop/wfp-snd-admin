@@ -3,11 +3,19 @@
  * NEXT_PUBLIC_API_BASE_URL is set; otherwise it serves the deterministic
  * demo fixtures so the UI is fully reviewable before the backend ships.
  * Feature pages must import typed data from here, never invent shapes.
+ *
+ * Live contract (READ-ONLY reference: wfp-snd-backend/app/schemas/
+ * admin_programme.py). Every admin endpoint lives under /api/v1 and
+ * requires `Authorization: Bearer <JWT>` (issued by POST /api/v1/auth/
+ * login). A 401 clears the stored token and redirects to /sign-in.
  */
+import { clearToken, getToken, hasApiBase } from "@/lib/auth/token";
+
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
-export const DEMO_MODE = process.env.NEXT_PUBLIC_API_BASE_URL === undefined;
+/** Demo registry is served only when no API base is configured. */
+export const DEMO_MODE = !hasApiBase();
 
 /** Common dimensions every synced record carries (admin brief §09). */
 export interface EventDimensions {
@@ -37,10 +45,467 @@ export type SyncBand = "active" | "expected" | "stale";
 export const syncBand = (lastSyncDaysAgo: number): SyncBand =>
   lastSyncDaysAgo <= 7 ? "active" : lastSyncDaysAgo <= 28 ? "expected" : "stale";
 
+/* ------------------------------------------------------------- errors ----- */
+
+/** Typed fetch failure — status 0 means the API was unreachable. */
+export class ApiError extends Error {
+  readonly status: number;
+  /** Server `detail` field when the response carried one (e.g. 404 body). */
+  readonly detail: string | null;
+
+  constructor(message: string, status: number, detail: string | null = null) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.detail = detail;
+  }
+
+  get isUnauthorized(): boolean {
+    return this.status === 401;
+  }
+
+  get isNotFound(): boolean {
+    return this.status === 404;
+  }
+
+  get isUnreachable(): boolean {
+    return this.status === 0;
+  }
+}
+
+/** Full-page redirect to the sign-in screen (browser only). */
+function redirectToSignIn(): void {
+  if (typeof window !== "undefined") {
+    // A hard navigation is deliberate here: an expired session must purge
+    // every client cache and render the sign-in screen from scratch. This
+    // module is a plain lib (no React event handler), so useRouter is not
+    // available — and a soft route change would keep stale authenticated
+    // UI in memory.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/sign-in");
+  }
+}
+
+/** Best-effort extraction of FastAPI's `{"detail": …}` error body. */
+async function readErrorDetail(res: Response): Promise<string | null> {
+  try {
+    const body: unknown = await res.json();
+    if (
+      typeof body === "object" &&
+      body !== null &&
+      "detail" in body &&
+      typeof (body as { detail: unknown }).detail === "string"
+    ) {
+      return (body as { detail: string }).detail;
+    }
+  } catch {
+    // non-JSON body — ignore
+  }
+  return null;
+}
+
+/* -------------------------------------------------------------- fetch ----- */
+
+/**
+ * Authed GET against the live API. Bearer token comes from getToken();
+ * a 401 clears the token and redirects to /sign-in. All other failures
+ * (unreachable host, 4xx/5xx) throw a typed ApiError for the caller's
+ * error/retry state — pages then fall back to the demo registry.
+ */
 export async function apiGet<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "X-Contract-Version": "1.0.0" },
-  });
-  if (!res.ok) throw new Error(`GET ${path} → ${res.status}`);
+  const token = getToken();
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-Contract-Version": "1.0.0",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/v1${path}`, {
+      headers,
+      cache: "no-store",
+    });
+  } catch (cause) {
+    throw new ApiError(
+      `Cannot reach the API at ${API_BASE} (${(cause as Error).message})`,
+      0,
+    );
+  }
+
+  if (res.status === 401) {
+    clearToken();
+    redirectToSignIn();
+    throw new ApiError("Session expired — redirecting to sign-in", 401);
+  }
+
+  if (!res.ok) {
+    const detail = await readErrorDetail(res);
+    throw new ApiError(`GET ${path} failed (${res.status})`, res.status, detail);
+  }
+
   return (await res.json()) as T;
+}
+
+/* --------------------------------------------------------------- auth ----- */
+
+export interface AdminLoginSuccess {
+  token: string;
+  email: string;
+  role: string;
+  mfa_enabled: boolean;
+}
+
+export interface AdminLoginMfaChallenge {
+  mfa_required: true;
+  challenge_token: string;
+}
+
+export type AdminLoginResult = AdminLoginSuccess | AdminLoginMfaChallenge;
+
+/** POST /auth/login — password login (MFA challenge returned when enabled). */
+export async function authLogin(
+  email: string,
+  password: string,
+): Promise<AdminLoginResult> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/v1/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+      cache: "no-store",
+    });
+  } catch (cause) {
+    throw new ApiError(
+      `Cannot reach the API at ${API_BASE} (${(cause as Error).message})`,
+      0,
+    );
+  }
+  if (!res.ok) {
+    const detail = await readErrorDetail(res);
+    throw new ApiError(`Login failed (${res.status})`, res.status, detail);
+  }
+  return (await res.json()) as AdminLoginResult;
+}
+
+/* ------------------------------------------- live payload types ---------- */
+/* Mirrors of app/schemas/admin_programme.py — the read API's response
+ * models. Field mapping demo ↔ live is documented at each live view. */
+
+export interface DeviceBands {
+  active: number;
+  expected: number;
+  stale: number;
+}
+
+export interface DevicesOverview {
+  total: number;
+  synced_30d: number;
+  by_band: DeviceBands;
+}
+
+export interface CommunitiesOverview {
+  total: number;
+  active: number;
+}
+
+export interface CohortsOverview {
+  total: number;
+  by_audience: Record<string, number>;
+}
+
+export interface ParticipantsOverview {
+  total: number;
+  active: number;
+  ivr_opted_in: number;
+}
+
+export interface AlertsOverview {
+  open: number;
+  acknowledged: number;
+  resolved: number;
+  critical_open: number;
+}
+
+export interface ProgrammeOverview {
+  devices: DevicesOverview;
+  communities: CommunitiesOverview;
+  cohorts: CohortsOverview;
+  participants: ParticipantsOverview;
+  alerts: AlertsOverview;
+}
+
+export interface CommunityOut {
+  community_code: string;
+  display_name: string;
+  county: string | null;
+  subcounty: string | null;
+  ward: string | null;
+  default_language: string;
+  active: boolean;
+  notes: string | null;
+  created_at_utc: string;
+}
+
+/** GET /admin/communities row = CommunityOut + per-community counts. */
+export interface CommunityListItem extends CommunityOut {
+  cohort_count: number;
+  device_count: number;
+}
+
+/** Facilitator-assignment history row (replacement/transfer kept, §03). */
+export interface AssignmentOut {
+  facilitator_code: string;
+  facilitator_name: string;
+  cohort_code: string;
+  valid_from: string;
+  valid_to: string | null;
+  is_current: boolean;
+  note: string | null;
+}
+
+export interface CohortOut {
+  group_code: string;
+  cohort_name: string;
+  audience: string;
+  roster_size: number;
+  active: boolean;
+  start_date: string | null;
+  target_module: string | null;
+  meeting_schedule: string | null;
+  assignments: AssignmentOut[];
+}
+
+export interface CommunityDetail {
+  community: CommunityOut;
+  cohorts: CohortOut[];
+  devices: DeviceOut[];
+}
+
+export interface CohortListItem {
+  group_code: string;
+  cohort_name: string;
+  audience: string;
+  community_code: string | null;
+  community_name: string | null;
+  roster_size: number;
+  active: boolean;
+  start_date: string | null;
+  target_module: string | null;
+  meeting_schedule: string | null;
+  facilitator_code: string | null;
+  facilitator_name: string | null;
+}
+
+export interface DeviceOut {
+  tablet_device_id: string;
+  device_profile: "FACILITATOR" | "HOUSEHOLD";
+  asset_tag: string | null;
+  community_code: string | null;
+  community_name: string | null;
+  custodian_code: string | null;
+  group_cohort_id: string | null;
+  apk_version: string | null;
+  active_package_version: string | null;
+  roster_version: string | null;
+  last_sync_at_utc: string | null;
+  last_seen_at_utc: string | null;
+  days_since_sync: number | null;
+  sync_band: SyncBand;
+  last_queue_rows: number | null;
+  battery_pct: number | null;
+  storage_free_gb: number | null;
+  provisioned_at_utc: string;
+  revoked: boolean;
+}
+
+/** Coded participant — deliberately minimal (§04 privacy). */
+export interface ParticipantOut {
+  participant_code: string;
+  cohort_code: string;
+  preferred_language: string;
+  active: boolean;
+  ivr_opt_in: boolean;
+  ivr_consent_at_utc: string | null;
+}
+
+export interface CohortRef {
+  group_code: string;
+  cohort_name: string;
+  audience: string;
+}
+
+export interface CommunityRef {
+  community_code: string;
+  display_name: string;
+}
+
+export interface ParticipantDetail {
+  participant: ParticipantOut;
+  cohort: CohortRef;
+  community: CommunityRef | null;
+}
+
+export interface FacilitatorListItem {
+  facilitator_code: string;
+  display_name: string;
+  status: string;
+  languages: string[];
+  device_id: string | null;
+  /** Derived from the facilitator's tablet (schema has no community column). */
+  community_code: string | null;
+  community_name: string | null;
+  cohort_codes: string[];
+}
+
+export interface FacilitatorDetail {
+  facilitator: FacilitatorListItem;
+  assignments: AssignmentOut[];
+  device: DeviceOut | null;
+}
+
+export interface AlertOut {
+  alert_code: string;
+  severity: "warning" | "critical";
+  alert_type: string;
+  title: string;
+  affected_kind: string;
+  affected_ref: string;
+  recommended_action: string | null;
+  status: "open" | "acknowledged" | "resolved";
+  owner: string | null;
+  occurrences: number;
+  first_occurred_at_utc: string;
+  latest_occurred_at_utc: string;
+  resolution_note: string | null;
+}
+
+/* --------------------------------------------------- endpoint helpers ----- */
+
+const withQuery = (path: string, params: Record<string, string>): string => {
+  const qs = new URLSearchParams(params).toString();
+  return qs ? `${path}?${qs}` : path;
+};
+
+export const getProgrammeOverview = (): Promise<ProgrammeOverview> =>
+  apiGet<ProgrammeOverview>("/admin/overview");
+
+export const getCommunities = (
+  active?: boolean,
+): Promise<CommunityListItem[]> =>
+  apiGet<CommunityListItem[]>(
+    withQuery("/admin/communities", active === undefined ? {} : { active: String(active) }),
+  );
+
+export const getCommunityDetail = (
+  communityCode: string,
+): Promise<CommunityDetail> =>
+  apiGet<CommunityDetail>(
+    `/admin/communities/${encodeURIComponent(communityCode)}`,
+  );
+
+export const getCohorts = (): Promise<CohortListItem[]> =>
+  apiGet<CohortListItem[]>("/admin/cohorts");
+
+/** GET /admin/devices ignores limit params — always returns the full fleet. */
+export const getDevices = (): Promise<DeviceOut[]> =>
+  apiGet<DeviceOut[]>("/admin/devices");
+
+export const getDevice = (tabletDeviceId: string): Promise<DeviceOut> =>
+  apiGet<DeviceOut>(`/admin/devices/${encodeURIComponent(tabletDeviceId)}`);
+
+export interface ParticipantQuery {
+  cohortCode?: string;
+  active?: boolean;
+  limit: number;
+  offset: number;
+}
+
+/** One limit/offset page of the coded roster (server-side paging). */
+export const getParticipantsPage = (
+  query: ParticipantQuery,
+): Promise<ParticipantOut[]> => {
+  const params: Record<string, string> = {
+    limit: String(query.limit),
+    offset: String(query.offset),
+  };
+  if (query.cohortCode !== undefined) params.cohort_code = query.cohortCode;
+  if (query.active !== undefined) params.active = String(query.active);
+  return apiGet<ParticipantOut[]>(withQuery("/admin/participants", params));
+};
+
+export const getParticipant = (
+  participantCode: string,
+): Promise<ParticipantDetail> =>
+  apiGet<ParticipantDetail>(
+    `/admin/participants/${encodeURIComponent(participantCode)}`,
+  );
+
+export const getFacilitators = (): Promise<FacilitatorListItem[]> =>
+  apiGet<FacilitatorListItem[]>("/admin/facilitators");
+
+export const getFacilitatorDetail = (
+  facilitatorCode: string,
+): Promise<FacilitatorDetail> =>
+  apiGet<FacilitatorDetail>(
+    `/admin/facilitators/${encodeURIComponent(facilitatorCode)}`,
+  );
+
+export const getAlerts = (
+  status?: "open" | "acknowledged" | "resolved",
+): Promise<AlertOut[]> =>
+  apiGet<AlertOut[]>(
+    withQuery("/admin/alerts", status === undefined ? {} : { status }),
+  );
+
+export const getAlert = (alertCode: string): Promise<AlertOut> =>
+  apiGet<AlertOut>(`/admin/alerts/${encodeURIComponent(alertCode)}`);
+
+/**
+ * The participants endpoint returns no total count, so the register pages
+ * the current filter with real limit/offset requests until a short page
+ * is seen, giving exact counts (and full-filter search) without guessing.
+ * Rows are fetched in parallel batches; `complete` is false only if the
+ * register exceeds MAX_REGISTER_ROWS, in which case the UI says so.
+ */
+export interface ParticipantRegisterResult {
+  rows: ParticipantOut[];
+  /** False when the cap was hit — the true total is at least rows.length. */
+  complete: boolean;
+}
+
+const PAGE_LIMIT = 50;
+const PARALLEL_PAGES = 8;
+export const MAX_REGISTER_ROWS = PAGE_LIMIT * PARALLEL_PAGES * 6; // 2,400
+
+export async function getParticipantRegister(
+  filter: { cohortCode?: string; active?: boolean } = {},
+): Promise<ParticipantRegisterResult> {
+  const rows: ParticipantOut[] = [];
+  for (
+    let batchStart = 0;
+    batchStart < MAX_REGISTER_ROWS;
+    batchStart += PAGE_LIMIT * PARALLEL_PAGES
+  ) {
+    const pages = await Promise.all(
+      Array.from({ length: PARALLEL_PAGES }, (_, i) =>
+        getParticipantsPage({
+          ...filter,
+          limit: PAGE_LIMIT,
+          offset: batchStart + i * PAGE_LIMIT,
+        }),
+      ),
+    );
+    let shortPage = false;
+    for (const page of pages) {
+      rows.push(...page);
+      if (page.length < PAGE_LIMIT) {
+        shortPage = true;
+        break;
+      }
+    }
+    if (shortPage) return { rows, complete: true };
+  }
+  return { rows, complete: false };
 }

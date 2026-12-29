@@ -5,6 +5,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, FreshnessNote, PageHeader } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
+import { DataSourceChip } from "@/components/data/data-source-chip";
+import { FacilitatorDetailLive } from "@/components/facilitators/FacilitatorDetailLive";
 import { ProfileTabs } from "@/components/facilitators/profile-tabs";
 import {
   AS_OF_LABEL,
@@ -18,6 +21,12 @@ export default async function FacilitatorProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  // Live mode: fetch by the real facilitator code client-side (authed).
+  if (!DEMO_MODE) {
+    return <FacilitatorDetailLive facilitatorCode={id} />;
+  }
+
   const facilitator = await fetchFacilitator(id);
   if (!facilitator) notFound();
 
@@ -60,6 +69,9 @@ export default async function FacilitatorProfilePage({
       />
 
       <p className="mb-3 text-sm text-muted">{context}</p>
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
       <div className="mb-6">
         <FreshnessNote asOf={AS_OF_LABEL} />
       </div>

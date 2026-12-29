@@ -8,7 +8,9 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/ui";
-import { syncBand } from "@/lib/api";
+import { DEMO_MODE, syncBand } from "@/lib/api";
+import { DataSourceChip } from "@/components/data/data-source-chip";
+import { ParticipantDetailLive } from "@/components/participants/ParticipantDetailLive";
 import { Breadcrumb } from "@/components/participants/Breadcrumb";
 import { LinkButton } from "@/components/participants/LinkButton";
 import { ProfileTabs, type ProfileTab } from "@/components/participants/ProfileTabs";
@@ -39,6 +41,12 @@ export default async function ParticipantProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  // Live mode: fetch by the real participant code client-side (authed).
+  if (!DEMO_MODE) {
+    return <ParticipantDetailLive participantCode={decodeURIComponent(id)} />;
+  }
+
   const profile = getParticipantProfile(decodeURIComponent(id));
   if (!profile) notFound();
 
@@ -81,6 +89,10 @@ export default async function ParticipantProfilePage({
           </>
         }
       />
+
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
 
       <div className="mb-4 grid gap-4 sm:grid-cols-3">
         <StatCard

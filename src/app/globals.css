@@ -1,9 +1,17 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 /*
- * WFP SND Admin design tokens — mirrored from the tablet app brand system
- * (teal #146d60, mint #e7f1ec, offWhite #f5f7f3, amber accents) and the
- * Admin Portal UI/UX walkthrough. Single source of truth for every screen.
+ * WFP SND Admin — legacy brand tokens, mirrored from the tablet app brand
+ * system (teal #146d60, mint #e7f1ec, offWhite #f5f7f3, amber accents).
+ * Kept verbatim so every existing screen keeps rendering through the
+ * shadcn migration; new components use the semantic tokens below instead.
+ *
+ * NOTE: --color-muted is the muted *text* colour. Do not re-map it to the
+ * shadcn `--muted` surface variable — 500+ `text-muted` usages depend on it.
  */
 @theme {
   --color-teal: #146d60;
@@ -24,12 +32,151 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-html,
-body {
-  background: var(--color-offwhite);
-  color: var(--color-teal-dark);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+/*
+ * shadcn semantic tokens (nova preset) mapped onto the WFP SND brand.
+ * Every new shadcn component draws from these; no raw hex in components.
+ * `--color-muted` is intentionally NOT re-mapped here (see note above).
+ */
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning: var(--warning);
+  --color-info-soft: var(--info-soft);
+  --color-info: var(--info);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Brand palette on the shadcn variable contract:
+ *   primary     teal #146d60    · background offwhite #f5f7f3
+ *   card        white           · accent/secondary mint #e7f1ec
+ *   destructive rose #b3261e    · warning amber #b45309 · info sky #1d4ed8
+ * Status surfaces use *-soft tints so chips stay quiet and scannable.
+ */
+:root {
+  --background: #f5f7f3;
+  --foreground: #243b35;
+  --card: #ffffff;
+  --card-foreground: #243b35;
+  --popover: #ffffff;
+  --popover-foreground: #243b35;
+  --primary: #146d60;
+  --primary-foreground: #ffffff;
+  --secondary: #e7f1ec;
+  --secondary-foreground: #0e4a40;
+  --muted: #eaf2ed;
+  --muted-foreground: #5b6b62;
+  --accent: #e7f1ec;
+  --accent-foreground: #0e4a40;
+  --destructive: #b3261e;
+  --destructive-soft: #fbe9e7;
+  --warning: #b45309;
+  --warning-soft: #fcf1da;
+  --info: #1d4ed8;
+  --info-soft: #e3ecfd;
+  --border: #d6e1da;
+  --input: #c9d7cd;
+  --ring: #146d60;
+  --chart-1: #146d60;
+  --chart-2: #b45309;
+  --chart-3: #1d4ed8;
+  --chart-4: #b3261e;
+  --chart-5: #5b6b62;
+  --radius: 0.625rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #243b35;
+  --sidebar-primary: #146d60;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e7f1ec;
+  --sidebar-accent-foreground: #0e4a40;
+  --sidebar-border: #d6e1da;
+  --sidebar-ring: #146d60;
+}
+
+/* Dark mode is not shipped with this portal; kept for future work. */
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+  }
 }
 
 /* Data tables: dense, scannable, admin-grade */
@@ -40,17 +187,21 @@ body {
   @apply border-b border-border/70 hover:bg-mint-soft/60;
 }
 .table-cell {
-  @apply px-4 py-3 text-sm text-teal-dark;
+  @apply px-4 py-3 text-sm text-teal-dark tabular-nums;
 }
 
-/* Focus ring for keyboard users on every interactive element */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[role="button"]:focus-visible {
-  outline: 2px solid var(--color-teal);
+/*
+ * Focus ring for keyboard users on every interactive element. shadcn
+ * components carry their own ring (data-slot), so they are excluded to
+ * avoid a doubled focus treatment.
+ */
+a:focus-visible:not([data-slot]),
+[role="button"]:focus-visible:not([data-slot]),
+button:focus-visible:not([data-slot]),
+input:focus-visible:not([data-slot]),
+select:focus-visible:not([data-slot]),
+textarea:focus-visible:not([data-slot]) {
+  outline: 2px solid var(--color-ring);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -58,4 +209,24 @@ textarea:focus-visible,
 ::selection {
   background: var(--color-mint);
   color: var(--color-teal-dark);
+}
+
+/* Browser surfaces: slim scrollbars tinted from the palette */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
 }

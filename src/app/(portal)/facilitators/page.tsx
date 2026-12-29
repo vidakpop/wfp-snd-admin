@@ -1,6 +1,7 @@
 /**
  * Facilitators — staff roster (walkthrough: "Facilitators" screen).
- * Server component: stats, freshness and the client filterable table.
+ * Live roster (authed client fetch) when an API base is configured;
+ * deterministic demo registry otherwise — labelled by the data-source chip.
  */
 import Link from "next/link";
 import {
@@ -10,7 +11,12 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
+import { DataSourceChip } from "@/components/data/data-source-chip";
 import { FacilitatorTable } from "@/components/facilitators/facilitator-table";
+import {
+  FacilitatorsLive,
+} from "@/components/facilitators/FacilitatorsLive";
 import {
   AS_OF_LABEL,
   FACILITATOR_TABLETS_STORED,
@@ -21,9 +27,6 @@ import {
 export const metadata = { title: "Facilitators — WFP SND admin" };
 
 export default async function FacilitatorsPage() {
-  const facilitators = await fetchFacilitators();
-  const summary = rosterSummary(facilitators);
-
   return (
     <>
       <PageHeader
@@ -31,20 +34,42 @@ export default async function FacilitatorsPage() {
         subtitle="Manage staff records, group assignments, device ownership and delivery history."
         actions={
           <>
-            <Link
-              href="/facilitators/upload"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
-            >
-              Upload facilitators
-            </Link>
+            {DEMO_MODE ? (
+              <Link
+                href="/facilitators/upload"
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
+              >
+                Upload facilitators
+              </Link>
+            ) : null}
             <span
-              title="Demo build — single-record creation ships with the roster service; use the bulk upload workflow."
+              title={
+                DEMO_MODE
+                  ? "Demo build — single-record creation ships with the roster service; use the bulk upload workflow."
+                  : "Single-record creation ships with the roster write service — not yet exposed by the live API."
+              }
             >
               <Button disabled>Add facilitator</Button>
             </span>
           </>
         }
       />
+
+      {DEMO_MODE ? <FacilitatorsDemoBody /> : <FacilitatorsLive />}
+    </>
+  );
+}
+
+/** Demo registry content — served when no API base is configured. */
+async function FacilitatorsDemoBody() {
+  const facilitators = await fetchFacilitators();
+  const summary = rosterSummary(facilitators);
+
+  return (
+    <>
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
 
       <div className="mb-4">
         <FreshnessNote asOf={AS_OF_LABEL} />

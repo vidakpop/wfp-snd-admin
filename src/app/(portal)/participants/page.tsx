@@ -1,6 +1,9 @@
 import { Card, FreshnessNote, PageHeader } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
+import { DataSourceChip } from "@/components/data/data-source-chip";
 import { LinkButton } from "@/components/participants/LinkButton";
 import { ParticipantRegisterTable } from "@/components/participants/ParticipantRegisterTable";
+import { ParticipantsLive } from "@/components/participants/ParticipantsLive";
 import {
   AS_OF,
   getParticipants,
@@ -10,24 +13,40 @@ import {
 
 /**
  * Participant register — coded roster across the three audiences with the
- * approved delivery pathways. Registration, PIN credentials and IVR consent
- * are deliberately separate concerns (admin brief §04).
+ * approved delivery pathways. Live API roster (authed client fetch, 50-row
+ * server-side paging) when an API base is configured; deterministic demo
+ * registry otherwise — always labelled by the data-source chip.
  */
 export default function ParticipantsPage() {
-  const participants = getParticipants();
-  const summary = getRegisterSummary(participants);
-
   return (
     <>
       <PageHeader
         title="Participant register"
         subtitle="Manage coded participant profiles across the three audience types and approved delivery pathways."
         actions={
-          <LinkButton href="/participants/upload" variant="primary">
-            Upload participants
-          </LinkButton>
+          DEMO_MODE ? (
+            <LinkButton href="/participants/upload" variant="primary">
+              Upload participants
+            </LinkButton>
+          ) : undefined
         }
       />
+
+      {DEMO_MODE ? <ParticipantsDemoBody /> : <ParticipantsLive />}
+    </>
+  );
+}
+
+/** Demo registry content — served when no API base is configured. */
+function ParticipantsDemoBody() {
+  const participants = getParticipants();
+  const summary = getRegisterSummary(participants);
+
+  return (
+    <>
+      <div className="mb-3 flex justify-end">
+        <DataSourceChip source="demo" />
+      </div>
 
       <Card className="mb-4 px-5 py-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted">
