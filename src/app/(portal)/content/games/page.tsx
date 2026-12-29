@@ -45,9 +45,9 @@ export default function GamesPage() {
         />
         <LivePending
           title="Game authoring"
-          service="Content package registry"
-          detail="Game decks are JSON documents inside signed content packages. The authoring endpoints ship with the content service."
-          ticket="WFP-46"
+          service="Content registry (game decks)"
+          detail="Modules and assets are now managed in the content registry; game decks ship inside its signed content packages. The authoring UI ships next."
+          ticket="WFP-EP-1"
         />
       </>
     );

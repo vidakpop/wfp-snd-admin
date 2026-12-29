@@ -4,6 +4,10 @@
  * sessions distinct from PBW household learning. Pathway tabs are URL-driven
  * (?pathway=) so the page stays a Server Component; module rows open the
  * screen sequence / asset editor.
+ *
+ * Live mode: the page is the same Server-Component gate, but the body is
+ * the registry course library (GET /admin/modules[?audience_track=]) —
+ * audience tabs URL-driven (?audience=) exactly like the demo tabs.
  */
 import Link from "next/link";
 import { Badge, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
@@ -17,7 +21,8 @@ import {
   moduleStatusMeta,
   modulesForPathway,
 } from "@/lib/demo/content";
-import { LivePending } from "@/components/shell/LivePending";
+import { CourseLibraryLive } from "@/components/content/CourseLibraryLive";
+import { parseAudienceTrack } from "@/components/content/module-meta";
 import { DEMO_MODE } from "@/lib/api";
 
 const TAB_BASE =
@@ -147,7 +152,7 @@ function ModuleTable({ modules }: { modules: Module[] }) {
 async function CourseLibraryPageDemo({
   searchParams,
 }: {
-  searchParams: Promise<{ pathway?: string }>;
+  searchParams: Promise<{ pathway?: string; audience?: string }>;
 }) {
   const sp = await searchParams;
   const pathway = getPathway(sp.pathway ?? "PW-MIL") ?? PATHWAYS[0];
@@ -269,20 +274,17 @@ async function CourseLibraryPageDemo({
   );
 }
 
-export default function CourseLibraryPage(props: Parameters<typeof CourseLibraryPageDemo>[0]) {
+export default async function CourseLibraryPage(props: Parameters<typeof CourseLibraryPageDemo>[0]) {
   if (!DEMO_MODE) {
+    const sp = await props.searchParams;
+    const audience = parseAudienceTrack(sp.audience);
     return (
       <>
         <PageHeader
           title="Course library"
           subtitle="Organise modules by audience and delivery mode, keeping facilitator sessions distinct from PBW household learning."
         />
-        <LivePending
-          title="Course library"
-          service="Content package registry"
-          detail="Modules, game decks and assets are managed as signed offline content packages. The registry endpoints ship with the content service; once live, this page lists modules from the programme database."
-          ticket="WFP-46"
-        />
+        <CourseLibraryLive audience={audience} />
       </>
     );
   }

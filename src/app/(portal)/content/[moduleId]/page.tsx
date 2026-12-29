@@ -2,11 +2,17 @@
  * Module editor route (WFP-43) — /content/[moduleId]. Server page resolving
  * the module from demo fixtures and rendering header, module settings and
  * the interactive editor (screen sequence, assets, release history).
+ *
+ * Live mode: the module detail body is the content registry's record for
+ * the module (GET /admin/modules/{code}) with the admin publishing
+ * controls — screen-sequence authoring against the registry ships with
+ * the authoring story, so the live page shows registry truth only.
  */
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { ModuleEditor } from "@/components/content/ModuleEditor";
+import { ModuleDetailLive } from "@/components/content/ModuleDetailLive";
 import {
   assetsForModule,
   gamesForModule,
@@ -15,7 +21,6 @@ import {
   moduleStatusMeta,
   releaseEventsForModule,
 } from "@/lib/demo/content";
-import { LivePending } from "@/components/shell/LivePending";
 import { DEMO_MODE } from "@/lib/api";
 
 const linkButtonClass =
@@ -180,22 +185,10 @@ async function ModuleEditorPageDemo({
   );
 }
 
-export default function ModuleEditorPage(props: Parameters<typeof ModuleEditorPageDemo>[0]) {
+export default async function ModuleEditorPage(props: Parameters<typeof ModuleEditorPageDemo>[0]) {
   if (!DEMO_MODE) {
-    return (
-      <>
-        <PageHeader
-          title="Module editor"
-          subtitle="Edit the module screen sequence, narration and assets."
-        />
-        <LivePending
-          title="Module editor"
-          service="Content package registry"
-          detail="Module authoring writes to the content registry, which ships with the content service. Until then this editor would show fixture data, which connected deployments never present as real."
-          ticket="WFP-46"
-        />
-      </>
-    );
+    const { moduleId } = await props.params;
+    return <ModuleDetailLive moduleCode={moduleId} />;
   }
   return ModuleEditorPageDemo(props);
 }

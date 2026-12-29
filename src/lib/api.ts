@@ -844,6 +844,129 @@ export const bulkFacilitators = (
 export const bulkParticipants = (csv: string): Promise<BulkImportResult> =>
   apiPost<BulkImportResult>("/admin/participants/bulk", { csv });
 
+/* ------------------------------------------------ content registry ------ */
+
+/*
+ * Content registry admin API (WFP-EP-1 story 5) — mirrors of
+ * wfp-snd-backend/app/schemas/admin_content.py. Reads (list/detail/
+ * languages) are open to both admin roles; every write (patch/publish)
+ * is ADMIN only and audited server-side (MODULE_UPDATED,
+ * MODULE_PUBLISHED). Governance is server-enforced and surfaces here
+ * only as typed errors: PATCHing MIL06 publishable=true and POSTing its
+ * publish both answer 422 "MIL06 stays locked until programme sign-off"
+ * — the portal shows that detail verbatim, it never re-implements the
+ * gate.
+ */
+
+/** Closed audience tracks (registry Literal; migration 0007 curriculum). */
+export type AudienceTrack = "MIL" | "HUSBAND" | "PBW";
+
+/** Closed module lifecycle (registry Literal). */
+export type ModuleStatus = "draft" | "review" | "published" | "retired";
+
+/** GET /admin/modules row — one registry module + its asset rollup. */
+export interface ModuleListItem {
+  module_code: string;
+  audience_track: AudienceTrack;
+  title: string;
+  module_order: number;
+  status: ModuleStatus;
+  publishable: boolean;
+  updated_at_utc: string;
+  asset_count: number;
+  languages: string[];
+}
+
+/** One registered module asset — an already-uploaded file pinned by sha256. */
+export interface ModuleAsset {
+  id: string;
+  module_code: string;
+  asset_key: string;
+  asset_type: "audio" | "video" | "image";
+  language: string;
+  file_uri: string;
+  sha256: string;
+  duration_sec: number | null;
+  size_bytes: number;
+  updated_at_utc: string;
+}
+
+/** GET /admin/modules/{code} — module fields plus its assets. */
+export interface ModuleDetail {
+  module_code: string;
+  audience_track: AudienceTrack;
+  title: string;
+  module_order: number;
+  status: ModuleStatus;
+  publishable: boolean;
+  created_at_utc: string;
+  updated_at_utc: string;
+  assets: ModuleAsset[];
+}
+
+/** PATCH /admin/modules/{code} body — ADMIN only, partial (422 on the
+ * MIL06 publishable gate and on per-audience module_order clashes). */
+export interface ModulePatchInput {
+  title?: string;
+  module_order?: number;
+  status?: ModuleStatus;
+  publishable?: boolean;
+}
+
+/** POST /admin/modules/{code}/publish response — the minted package row. */
+export interface PublishResult {
+  module_code: string;
+  audience_track: AudienceTrack;
+  package_version: string;
+  manifest_sha256: string;
+  approval_status: string;
+  asset_count: number;
+}
+
+/** GET /admin/languages row — languages with registered narration assets. */
+export interface LanguageAssetCount {
+  language: string;
+  asset_count: number;
+}
+
+/** GET /admin/modules — the registry list, optionally one audience track. */
+export const getModules = (
+  audience?: AudienceTrack,
+): Promise<ModuleListItem[]> =>
+  apiGet<ModuleListItem[]>(
+    withQuery(
+      "/admin/modules",
+      audience === undefined ? {} : { audience_track: audience },
+    ),
+  );
+
+/** GET /admin/modules/{code} — one module including its assets. */
+export const getModule = (moduleCode: string): Promise<ModuleDetail> =>
+  apiGet<ModuleDetail>(`/admin/modules/${encodeURIComponent(moduleCode)}`);
+
+/** PATCH /admin/modules/{code} — ADMIN only (422 carries the server's
+ * governance/validation detail verbatim, e.g. the MIL06 sign-off gate). */
+export const patchModule = (
+  moduleCode: string,
+  input: ModulePatchInput,
+): Promise<ModuleDetail> =>
+  apiPatch<ModuleDetail>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}`,
+    input,
+  );
+
+/** POST /admin/modules/{code}/publish — ADMIN only; preconditions
+ * (status "review" + publishable + ≥1 asset) enforced server-side with
+ * honest 422s; on success mints a published content package. */
+export const publishModule = (moduleCode: string): Promise<PublishResult> =>
+  apiPost<PublishResult>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/publish`,
+  );
+
+/** GET /admin/languages — languages used by registered assets + counts. */
+export const getLanguages = (): Promise<LanguageAssetCount[]> =>
+  apiGet<LanguageAssetCount[]>("/admin/languages");
+
 /* ------------------------------------------------------------- reports --- */
 
 /** Authed Excel export — fetches with Bearer and hands back a Blob. */

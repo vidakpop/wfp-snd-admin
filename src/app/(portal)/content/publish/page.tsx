@@ -2,11 +2,16 @@
  * Review & publish route (WFP-43) — /content/publish. Walkthrough screen
  * "Review, approve and publish": a content release is a verified offline
  * package with explicit audience, language and version.
+ *
+ * Live mode: the real publish board from the content registry — modules
+ * grouped by their pipeline stage (GET /admin/modules) with the per-
+ * module publish action (POST /admin/modules/{code}/publish) and the
+ * server's preconditions surfaced honestly.
  */
 import { PageHeader } from "@/components/ui";
 import { PublishWorkflow } from "@/components/content/PublishWorkflow";
+import { PublishBoardLive } from "@/components/content/PublishBoardLive";
 import { RELEASE_PACKAGES } from "@/lib/demo/content";
-import { LivePending } from "@/components/shell/LivePending";
 import { DEMO_MODE } from "@/lib/api";
 
 async function PublishPageDemo({
@@ -40,12 +45,7 @@ export default function PublishPage(props: Parameters<typeof PublishPageDemo>[0]
           title="Review, approve and publish"
           subtitle="A content release is a verified offline package with explicit audience, language and version. Only authorised publishers release content."
         />
-        <LivePending
-          title="Review, approve and publish"
-          service="Content package registry"
-          detail="Publishing signs and registers content package versions. The publish workflow ships with the content service; modules under review (including MIL06, publishable false) stay locked until programme sign-off."
-          ticket="WFP-46"
-        />
+        <PublishBoardLive />
       </>
     );
   }
