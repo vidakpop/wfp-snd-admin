@@ -211,7 +211,7 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
                       />
                       <span className="text-xs text-muted tabular-nums">
                         {device.last_sync_at_utc === null
-                          ? "never"
+                          ? "—"
                           : `${formatUtcDate(device.last_sync_at_utc)} · ${device.days_since_sync ?? "—"} d ago`}
                       </span>
                     </span>

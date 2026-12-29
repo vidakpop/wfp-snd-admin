@@ -153,10 +153,10 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
           )}
         </div>
         <p className="mt-2 max-w-3xl text-xs text-muted">
-          Current connection and queue size are unknown — the server cannot
-          see a disconnected tablet. Overdue is inferred from the agreed
-          cadence, not a live connectivity test; an offline device cannot be
-          remotely forced to sync.
+          Current connection and queue size are unknown — the server
+          cannot see a disconnected tablet. Overdue is inferred from the
+          community sync schedule, not a live connectivity test; an offline
+          tablet cannot be remotely forced to sync.
         </p>
       </Card>
 
@@ -302,7 +302,7 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
         <span className="font-medium text-foreground">
           {formatUtcDateTime(device.last_seen_at_utc)}
         </span>{" "}
-        (UTC) · recent activity may arrive late
+        · recent activity may arrive late
       </p>
     </>
   );
