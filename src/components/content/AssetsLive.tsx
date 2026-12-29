@@ -593,8 +593,8 @@ function AssetLibraryCard({
           title="No assets registered yet"
           description={
             isAdmin
-              ? "No assets registered yet — the first upload above populates the library."
-              : "No assets registered yet — assets appear here as administrators upload them."
+              ? "The first upload above populates the library."
+              : "Assets appear here as administrators upload them."
           }
         />
       ) : (
