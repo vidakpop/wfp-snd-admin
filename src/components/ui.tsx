@@ -316,6 +316,7 @@ export function ConfirmDialog({
   confirmLabel,
   tone = "primary",
   busy = false,
+  confirmDisabled = false,
   children,
   onConfirm,
   onCancel,
@@ -326,6 +327,10 @@ export function ConfirmDialog({
   confirmLabel: string;
   tone?: "primary" | "danger";
   busy?: boolean;
+  /** True when the embedded form is not submittable yet (e.g. a password
+   * still failing policy) — the confirm button disables honestly instead
+   * of silently doing nothing on click. */
+  confirmDisabled?: boolean;
   /** Optional extra content between description and buttons (e.g. a textarea). */
   children?: ReactNode;
   onConfirm: () => void;
@@ -340,7 +345,7 @@ export function ConfirmDialog({
       className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-4"
       onKeyDown={(e) => {
         if (e.key === "Escape") onCancel();
-        if (e.key === "Enter" && !busy) onConfirm();
+        if (e.key === "Enter" && !busy && !confirmDisabled) onConfirm();
       }}
     >
       <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-lg">
@@ -358,7 +363,7 @@ export function ConfirmDialog({
           <Button
             variant={tone === "danger" ? "danger" : "primary"}
             onClick={onConfirm}
-            disabled={busy}
+            disabled={busy || confirmDisabled}
           >
             {busy ? "Working…" : confirmLabel}
           </Button>

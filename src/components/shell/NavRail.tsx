@@ -28,6 +28,7 @@ import {
   Languages,
   LayoutDashboard,
   LifeBuoy,
+  KeyRound,
   LogOutIcon,
   MenuIcon,
   PanelLeftClose,
@@ -286,6 +287,12 @@ function StaffChip({ collapsed = false }: { collapsed?: boolean }) {
                 Set up multi-factor…
               </DropdownMenuItem>
             )}
+            <DropdownMenuItem
+              onSelect={() => router.push("/administration#settings")}
+            >
+              <KeyRound />
+              Change password…
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={handleSignOut}>
               <LogOutIcon />
               Sign out
