@@ -585,12 +585,20 @@ function AssetsCard({
     <Card>
       <CardHeader
         title="Registered assets"
-        description={`Files registered against ${moduleCode} in the content registry, integrity-pinned by SHA-256. The asset upload UI ships next — this table shows what the registry holds today.`}
+        description={`Files registered against ${moduleCode} in the content registry, integrity-pinned by SHA-256. Upload and replace assets in the media library.`}
+        actions={
+          <Link
+            href={`/content/assets?module=${moduleCode}`}
+            className={linkButtonClass}
+          >
+            Upload asset
+          </Link>
+        }
       />
       {assets.length === 0 ? (
         <EmptyState
           title="No assets registered yet"
-          description="Assets appear when the media library uploads begin — the module cannot be published until at least one asset is registered."
+          description="Upload the first asset in the media library — the module cannot be published until at least one asset is registered."
         />
       ) : (
         <div className="max-w-full overflow-x-auto">

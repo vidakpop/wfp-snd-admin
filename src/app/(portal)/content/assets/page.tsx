@@ -2,12 +2,18 @@
  * Media library route (WFP-43) — /content/assets. Walkthrough screen
  * "Media upload and asset library": versioned videos, read-aloud clips,
  * images, jingles, captions and game assets for offline packages.
+ *
+ * Live mode (WFP-EP-1 "Asset upload UI"): the body is the content
+ * registry's asset library — the ADMIN-only upload card (POST
+ * /admin/modules/{code}/assets/upload) and the registered-asset table
+ * (GET /admin/assets, both roles). ?module= deep-links from a module's
+ * detail page and prefills the upload's module select.
  */
 import { PageHeader } from "@/components/ui";
 import { AssetLibrary } from "@/components/content/AssetLibrary";
 import { AssetUploadForm } from "@/components/content/AssetUploadForm";
 import { CONTENT_AS_OF, CONTENT_ASSETS, getModule } from "@/lib/demo/content";
-import { LivePending } from "@/components/shell/LivePending";
+import { AssetsLive } from "@/components/content/AssetsLive";
 import { DEMO_MODE } from "@/lib/api";
 
 async function AssetsPageDemo({
@@ -70,20 +76,22 @@ async function AssetsPageDemo({
   );
 }
 
-export default function AssetsPage(props: Parameters<typeof AssetsPageDemo>[0]) {
+export default async function AssetsPage(
+  props: Parameters<typeof AssetsPageDemo>[0],
+) {
   if (!DEMO_MODE) {
+    const sp = await props.searchParams;
+    const initialModule =
+      typeof sp.module === "string" && sp.module.length > 0
+        ? sp.module
+        : null;
     return (
       <>
         <PageHeader
           title="Media library"
-          subtitle="Upload versioned videos, read-aloud clips, images, jingles, captions and game assets for offline packages."
+          subtitle="Upload audio, video and image assets against curriculum modules — Samburu and Swahili versions, integrity-pinned by SHA-256 in the content registry."
         />
-        <LivePending
-          title="Media library"
-          service="Content registry asset API"
-          detail="Modules and assets are now managed in the content registry — each module's page lists its registered assets. The asset upload UI ships next."
-          ticket="WFP-EP-1"
-        />
+        <AssetsLive initialModule={initialModule} />
       </>
     );
   }
