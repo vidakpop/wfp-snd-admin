@@ -171,11 +171,13 @@ function FacilitatorsLiveContent({
       .filter((code): code is string => code !== null),
   ).size;
 
+  const unassigned = facilitators.filter((f) => f.cohort_codes.length === 0).length;
+
   return (
     <>
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="On roster"
+          label="Facilitators"
           value={String(facilitators.length)}
           hint={`${activeCount} active · ${onLeaveCount} on approved leave`}
         />
@@ -184,7 +186,7 @@ function FacilitatorsLiveContent({
           value={String(
             facilitators.reduce((sum, f) => sum + f.cohort_codes.length, 0),
           )}
-          hint={`${facilitators.filter((f) => f.cohort_codes.length === 0).length} facilitators without a current cohort`}
+          hint={`${unassigned} ${unassigned === 1 ? "facilitator" : "facilitators"} without a current cohort`}
         />
         <StatCard
           label="Facilitator tablets assigned"
