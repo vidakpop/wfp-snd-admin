@@ -49,7 +49,7 @@ export default async function DevicesPage({
     <>
       <PageHeader
         title="Devices and sync health"
-        subtitle="Identify tablets that have not connected, content versions that have not been installed, and batches needing intervention."
+        subtitle="Fleet inventory, sync status and installed content versions."
         actions={
           <span title={registerTitle}>
             <Button variant="secondary" disabled>

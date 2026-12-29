@@ -162,7 +162,7 @@ export function IncidentQueue({
         Status flow: open → acknowledged → resolved · a resolution note is
         required to close a ticket · assign an incident owner and restrict
         sensitive information — operational detail only, no personal
-        narratives (admin brief §05).
+        narratives.
       </p>
       <div className="px-5 pt-4">
         <FilterBar>

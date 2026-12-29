@@ -114,8 +114,7 @@ function AlertDetailLiveContent({ alert }: { alert: AlertOut }) {
       />
 
       <p className="mb-6 text-xs text-muted-foreground">
-        Live API · all timestamps UTC · the alert API is read-only in this
-        portal build
+        Timestamps shown in UTC
       </p>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -176,19 +175,12 @@ function AlertDetailLiveContent({ alert }: { alert: AlertOut }) {
             />
             <div className="px-5 py-4">
               <p className="text-sm text-muted">
-                <Badge tone="gray">Not yet in the live API</Badge>{" "}
-                Incident history requires the alert lifecycle endpoints.
-                Current server-recorded state: status{" "}
+                <Badge tone="gray">Read-only</Badge>{" "}
+                Acknowledging, resolving and incident history arrive with
+                alert management. Current state: status{" "}
                 <span className="font-medium">{alert.status}</span>
                 {alert.owner ? `, owner ${alert.owner}` : ", no owner assigned"}
                 {alert.resolution_note ? `, resolution note “${alert.resolution_note}”` : ""}.
-              </p>
-            </div>
-            <div className="border-t border-border/70 px-5 py-4">
-              <p className="text-sm text-muted">
-                <Badge tone="gray">Read-only</Badge> Acknowledge and resolve
-                actions require the alert write endpoints — deliberately not
-                wired in the portal yet.
               </p>
             </div>
           </Card>
@@ -215,8 +207,8 @@ function AlertDetailLiveContent({ alert }: { alert: AlertOut }) {
             />
             <div className="space-y-3 px-5 py-4">
               <p className="text-sm text-muted">
-                No support-ticket linkage exists in the live API yet — tickets
-                are tracked by the support service.
+                Support tickets are tracked in the support desk,
+                separate from alerts.
               </p>
               <p>
                 <Link

@@ -31,7 +31,7 @@ export function FreshnessCard({
     <Card>
       <CardHeader
         title="Data freshness"
-        description="The server reports only data actually received — never presumed live activity."
+        description="Data reflects what tablets have actually synced — nothing is estimated."
       />
       <div className="flex flex-col gap-4 px-5 py-5">
         <FreshnessNote asOf={freshness.asOf} />

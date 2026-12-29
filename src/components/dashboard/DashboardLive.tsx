@@ -98,10 +98,10 @@ function DashboardLiveContent({ data }: { data: DashboardLiveData }) {
   const kpis = [
     {
       key: "devices",
-      label: "Devices synced · 30 d",
+      label: "Devices synced",
       value: String(overview.devices.synced_30d),
       denominator: String(overview.devices.total),
-      hint: `${overview.devices.by_band.active} active ≤ 7 d · ${overview.devices.by_band.expected} expected · ${overview.devices.by_band.stale} stale`,
+      hint: `${overview.devices.by_band.active} sync weekly · ${overview.devices.by_band.expected} due · ${overview.devices.by_band.stale} stale`,
       tone: "teal" as const,
       href: "/devices",
     },
@@ -110,7 +110,7 @@ function DashboardLiveContent({ data }: { data: DashboardLiveData }) {
       label: "Communities",
       value: String(overview.communities.active),
       denominator: String(overview.communities.total),
-      hint: "Active communities in the approved hierarchy",
+      hint: "Active communities",
       tone: "teal" as const,
       href: "/communities",
     },
@@ -141,7 +141,7 @@ function DashboardLiveContent({ data }: { data: DashboardLiveData }) {
     },
     {
       key: "facilitators",
-      label: "Facilitators on roster",
+      label: "Facilitators",
       value: String(facilitators.length),
       hint: `${activeFacilitators} active · covering ${communitiesCovered} communities`,
       tone: "teal" as const,
@@ -223,37 +223,29 @@ function LiveFreshnessCard({
     <Card>
       <CardHeader
         title="Data freshness"
-        description="The live API reports only data actually received — never presumed live activity. All timestamps are UTC."
+        description="Tablets sync when they reach network coverage, so recent activity may arrive late."
       />
       <div className="flex flex-col gap-4 px-5 py-5">
         <p className="text-xs text-muted-foreground">
-          Latest device check-in{" "}
+          Last device check-in{" "}
           <span className="font-medium text-foreground">
             {formatUtcDateTime(latestSeen)}
-          </span>{" "}
-          · offline tablets may hold unsynced records
+          </span>
         </p>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <FreshnessFact label="Devices received · last 30 d">
+          <FreshnessFact label="Synced in the last 30 days">
             {overview.devices.synced_30d} / {overview.devices.total}
           </FreshnessFact>
           <FreshnessFact label="Stale devices">
-            {staleDevices.length === 0 ? (
-              "None"
-            ) : (
-              <span className="flex items-center gap-2">
-                {staleDevices.length}
-                <Badge tone="rose">Data incomplete</Badge>
-              </span>
-            )}
+            {staleDevices.length === 0 ? "None" : staleDevices.length}
           </FreshnessFact>
-          <FreshnessFact label="Last successful sync (fleet)">
+          <FreshnessFact label="Fleet's last successful sync">
             {formatUtcDateTime(lastSync)}
           </FreshnessFact>
-          <FreshnessFact label="Late-arrival status">
+          <FreshnessFact label="Communities awaiting sync">
             {staleCommunities.length === 0
-              ? "None — coverage complete for the window"
-              : `Possible from ${staleCommunities.join(", ")} — rerun reports when late events arrive`}
+              ? "None — all reporting on time"
+              : staleCommunities.join(", ")}
           </FreshnessFact>
         </div>
       </div>
@@ -300,16 +292,16 @@ function RosterCoveragePanel({
   const pct = (n: number) =>
     rosterDenominator === 0 ? 0 : Math.round((n / rosterDenominator) * 100);
   const steps = [
-    { label: "Registered on roster", value: participants.total },
+    { label: "Registered", value: participants.total },
     { label: "Active", value: participants.active },
-    { label: "IVR opted-in (consented)", value: participants.ivr_opted_in },
+    { label: "IVR opted in", value: participants.ivr_opted_in },
   ];
 
   return (
     <Card className="lg:col-span-2">
       <CardHeader
         title="Roster coverage"
-        description="Real counts from the live API. Session reach and module completion would require analytics endpoints — they are deliberately not estimated here."
+        description="Registered participants, active learners and IVR consent across the programme roster."
       />
       <div className="flex h-3 overflow-hidden rounded-full bg-secondary/60 mx-5">
         {steps.map((step, i) => {
@@ -340,9 +332,8 @@ function RosterCoveragePanel({
         ))}
       </dl>
       <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
-        {cohorts.length} cohorts carry rosters in {overview.communities.active}{" "}
-        active communities · learning engagement series require analytics
-        endpoints and are not shown as numbers.
+        {cohorts.length} cohorts across {overview.communities.active} active
+        communities.
       </p>
     </Card>
   );
@@ -406,7 +397,7 @@ function LiveOperationalList({
     <Card>
       <CardHeader
         title="Priority follow-up"
-        description="Open alerts, stale devices and unassigned active cohorts from the live API — click a row to open its record."
+        description="Open alerts and stale devices that need attention. Select a row to open its record."
         actions={<Badge tone="rose">{items.length} open</Badge>}
       />
       {items.length === 0 ? (
@@ -496,8 +487,8 @@ function FleetAndCohortsPanel({
   return (
     <Card>
       <CardHeader
-        title="Fleet sync bands & cohort rosters"
-        description="Computed live from /admin/overview, /admin/cohorts and /admin/devices — UTC, as received."
+        title="Fleet sync status"
+        description="How recently each tablet last synced, and cohort rosters by audience."
       />
       <div className="grid gap-8 px-5 py-5 lg:grid-cols-2">
         <div>
@@ -550,9 +541,8 @@ function FleetAndCohortsPanel({
             </table>
           </div>
           <p className="mt-3 text-xs text-muted">
-            Per-module completion, accuracy and weekly trends require
-            analytics endpoints — not yet exposed by the live API, so no
-            numbers are shown for them.
+            Module-level learning analytics arrive with the analytics
+            release.
           </p>
         </div>
       </div>

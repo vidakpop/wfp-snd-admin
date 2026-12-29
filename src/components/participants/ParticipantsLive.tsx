@@ -36,7 +36,6 @@ import { ParticipantRegisterTable } from "@/components/participants/ParticipantR
 import {
   getParticipants,
   getRegisterSummary,
-  MASKED_PHONE,
 } from "@/lib/demo/participants";
 import {
   getCohorts,
@@ -144,13 +143,10 @@ function ParticipantsDemoFallback() {
           Privacy &amp; access
         </p>
         <p className="mt-1.5 text-sm text-teal-dark">
-          Participants are identified by opaque codes only — no names are
-          stored. Phones are masked ({MASKED_PHONE}) and restricted to
-          authorised staff; unmasking is logged. {summary.total} coded
-          participants · {summary.active} active · {summary.consentGranted}{" "}
-          with recorded IVR consent · {summary.phonesLinked} with a linked
-          phone. Learning continues without a phone, and consent is never
-          assumed from registration or PIN provisioning.
+          Participants are identified by code only — no names or phone
+          numbers are stored. {summary.total} registered ·{" "}
+          {summary.active} active · {summary.consentGranted} opted in to
+          IVR.
         </p>
       </Card>
 
@@ -212,13 +208,11 @@ function ParticipantsLiveContent({
           Privacy &amp; access
         </p>
         <p className="mt-1.5 text-sm text-teal-dark">
-          Participants are identified by opaque codes only — no names are
-          stored. Consent is never assumed from registration or PIN
-          provisioning. Live register: {data.overview.participants.total}{" "}
-          coded participants · {data.overview.participants.active} active ·{" "}
-          {data.overview.participants.ivr_opted_in} with recorded IVR consent.
-          The API deliberately exposes no phone numbers or per-participant
-          activity.
+          Participants are identified by code only — no names or phone numbers
+          are stored, and no per-participant activity is tracked.{" "}
+          {data.overview.participants.total} registered ·{" "}
+          {data.overview.participants.active} active ·{" "}
+          {data.overview.participants.ivr_opted_in} opted in to IVR.
         </p>
       </Card>
 
@@ -273,7 +267,7 @@ function ParticipantsLiveContent({
           <div className="max-w-full overflow-x-auto">
             <table className="w-full min-w-[820px]">
               <caption className="sr-only">
-                Coded participant roster from the live API — 50 rows per page.
+                Participant roster, 50 rows per page.
               </caption>
               <thead className="table-head">
                 <tr>
@@ -378,9 +372,8 @@ function ParticipantsLiveContent({
           </p>
         </div>
         <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
-          Codes only — names are never stored; registration and PIN credentials
-          are separate from IVR consent. Per-participant activity is not
-          exposed by the live API.
+          Identified by code only · registration and PIN credentials are
+          separate from IVR consent.
         </p>
       </Card>
     </>

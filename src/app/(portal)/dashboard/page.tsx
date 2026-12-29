@@ -19,7 +19,7 @@ export default function DashboardPage() {
     <>
       <PageHeader
         title="Dashboard overview"
-        subtitle="Monitor delivery, learning and synchronisation at a glance. Every metric has data coverage and a defined denominator."
+        subtitle="Delivery, learning and sync at a glance."
         actions={
           /* Styled to match the shared secondary Button (ui.tsx), rendered
            * asChild so the whole action is one link. */

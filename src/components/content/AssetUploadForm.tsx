@@ -228,7 +228,7 @@ export function AssetUploadForm({ initialModule }: { initialModule: string | nul
               <p className="mt-1 text-xs text-muted">
                 Demo — the file would now be checksummed (SHA-256), transcoded for
                 on-device playback and queued for review. Asset status must be
-                approved before module publish (§07).
+                approved before module publish.
               </p>
             </div>
           ) : (
