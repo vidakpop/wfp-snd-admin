@@ -286,7 +286,7 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
               Lost or stolen device
             </h2>
             <p className="mt-1 max-w-2xl text-xs text-muted">
-              Revoking locks the app at the tablet&apos;s next server
+              Revoking locks the app at the tablet’s next server
               contact (401_REVOKED). Revoking from the portal arrives with
               device management.
             </p>

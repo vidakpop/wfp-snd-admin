@@ -28,7 +28,7 @@ export function PageHeader({
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+        <h1 className="text-pretty text-2xl font-semibold tracking-tight text-foreground">
           {title}
         </h1>
         {subtitle ? (
@@ -117,7 +117,7 @@ export function StatCard({
     sky: "text-info",
   };
   return (
-    <Card className="rounded-lg px-4 py-4">
+    <Card className="px-4 py-4">
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </p>

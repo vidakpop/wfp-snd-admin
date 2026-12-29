@@ -192,7 +192,7 @@ export function SupportDirectory({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Role or scope…"
-                className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark"
+                className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
               />
             </label>
           </FilterBar>

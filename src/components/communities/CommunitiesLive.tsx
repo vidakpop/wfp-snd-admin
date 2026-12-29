@@ -159,9 +159,9 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Community code or name"
+            placeholder="Community code or name…"
             aria-label="Search by community code or name"
-            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark placeholder:text-muted"
+            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
           />
         </label>
         <FilterSelect

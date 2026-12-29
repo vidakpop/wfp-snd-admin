@@ -613,7 +613,7 @@ function ConfirmStep({
         <p className="text-xs text-muted">
           Roster version queued — assigned devices receive the affected cohort
           records at next sync. PIN credentials were not touched: provisioning
-          and resets happen separately on each participant&apos;s consent &
+          and resets happen separately on each participant’s consent &
           credentials page.
         </p>
         <p className="rounded-lg bg-mint px-3 py-2 text-xs text-teal">
