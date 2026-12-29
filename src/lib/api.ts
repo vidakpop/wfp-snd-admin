@@ -147,6 +147,49 @@ export async function apiGet<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+/**
+ * Authed POST against the live API — the write twin of apiGet: same
+ * token header, same 401 handling (clear + redirect), same typed
+ * ApiError surface for the caller's inline feedback.
+ */
+export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+    "X-Contract-Version": "1.0.0",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/v1${path}`, {
+      method: "POST",
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: "no-store",
+    });
+  } catch (cause) {
+    throw new ApiError(
+      `Cannot reach the API at ${API_BASE} (${(cause as Error).message})`,
+      0,
+    );
+  }
+
+  if (res.status === 401) {
+    clearToken();
+    redirectToSignIn();
+    throw new ApiError("Session expired — redirecting to sign-in", 401);
+  }
+
+  if (!res.ok) {
+    const detail = await readErrorDetail(res);
+    throw new ApiError(`POST ${path} failed (${res.status})`, res.status, detail);
+  }
+
+  return (await res.json()) as T;
+}
+
 /* --------------------------------------------------------------- auth ----- */
 
 export interface AdminLoginSuccess {
@@ -461,6 +504,48 @@ export const getAlerts = (
 
 export const getAlert = (alertCode: string): Promise<AlertOut> =>
   apiGet<AlertOut>(`/admin/alerts/${encodeURIComponent(alertCode)}`);
+
+export interface AlertEventOut {
+  id: string;
+  action: "acknowledged" | "resolved";
+  actor_email: string;
+  note: string | null;
+  created_at_utc: string;
+}
+
+/** Incident history — who acted on this alert, when, with what note. */
+export const getAlertEvents = (alertCode: string): Promise<AlertEventOut[]> =>
+  apiGet<AlertEventOut[]>(
+    `/admin/alerts/${encodeURIComponent(alertCode)}/events`,
+  );
+
+/** Mark an open alert as acknowledged (idempotent; optional owner label). */
+export const acknowledgeAlert = (
+  alertCode: string,
+  owner?: string,
+): Promise<AlertOut> =>
+  apiPost<AlertOut>(
+    `/admin/alerts/${encodeURIComponent(alertCode)}/acknowledge`,
+    owner ? { owner } : {},
+  );
+
+/** Resolve an alert (from open or acknowledged; optional closing note). */
+export const resolveAlert = (
+  alertCode: string,
+  resolutionNote?: string,
+): Promise<AlertOut> =>
+  apiPost<AlertOut>(
+    `/admin/alerts/${encodeURIComponent(alertCode)}/resolve`,
+    resolutionNote ? { resolution_note: resolutionNote } : {},
+  );
+
+/** Revoke a lost/stolen tablet — locks the app at its next server contact. */
+export const revokeDevice = (deviceId: string): Promise<DeviceOut> =>
+  apiPost<DeviceOut>(`/admin/devices/${encodeURIComponent(deviceId)}/revoke`);
+
+/** Undo a mistaken revocation before the tablet's next server contact. */
+export const restoreDevice = (deviceId: string): Promise<DeviceOut> =>
+  apiPost<DeviceOut>(`/admin/devices/${encodeURIComponent(deviceId)}/restore`);
 
 /**
  * The participants endpoint returns no total count, so the register pages

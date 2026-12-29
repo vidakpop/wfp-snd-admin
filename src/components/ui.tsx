@@ -306,3 +306,64 @@ export function FreshnessNote({ asOf }: { asOf: string }) {
     </p>
   );
 }
+
+/* ---------- Confirm dialog (destructive / irreversible actions) ---------- */
+
+export function ConfirmDialog({
+  open,
+  title,
+  description,
+  confirmLabel,
+  tone = "primary",
+  busy = false,
+  children,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  description?: string;
+  confirmLabel: string;
+  tone?: "primary" | "danger";
+  busy?: boolean;
+  /** Optional extra content between description and buttons (e.g. a textarea). */
+  children?: ReactNode;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  if (!open) return null;
+  return (
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-4"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onCancel();
+        if (e.key === "Enter" && !busy) onConfirm();
+      }}
+    >
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-lg">
+        <h2 className="text-base font-semibold text-foreground">{title}</h2>
+        {description ? (
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {description}
+          </p>
+        ) : null}
+        {children}
+        <div className="mt-6 flex justify-end gap-3">
+          <Button variant="secondary" onClick={onCancel} disabled={busy}>
+            Cancel
+          </Button>
+          <Button
+            variant={tone === "danger" ? "danger" : "primary"}
+            onClick={onConfirm}
+            disabled={busy}
+          >
+            {busy ? "Working…" : confirmLabel}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

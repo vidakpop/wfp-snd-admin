@@ -30,6 +30,7 @@ import {
   FilterBar,
   FilterSelect,
   StatCard,
+  ConfirmDialog,
 } from "@/components/ui";
 import { StatusBadge } from "@/components/alerts/badges";
 import { AlertsTable } from "@/components/alerts/AlertsTable";
@@ -38,7 +39,13 @@ import {
   getAlerts,
   summarizeAlerts,
 } from "@/lib/demo/alerts";
-import { getAlerts as getLiveAlerts, type AlertOut } from "@/lib/api";
+import {
+  acknowledgeAlert,
+  getAlerts as getLiveAlerts,
+  resolveAlert,
+  type AlertOut,
+} from "@/lib/api";
+import { useAdminMutation } from "@/components/data/use-admin-mutation";
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { formatUtcDateTime, orDash } from "@/components/data/format";
@@ -104,6 +111,7 @@ export function AlertsLive() {
           alerts={alerts}
           statusLabel={statusLabel}
           onStatus={handleStatus}
+          onRefresh={resource.reload}
         />
       )}
       renderDemo={() => <AlertsDemoFallback />}
@@ -191,11 +199,34 @@ function AlertsLiveContent({
   alerts,
   statusLabel,
   onStatus,
+  onRefresh,
 }: {
   alerts: AlertOut[];
   statusLabel: string;
   onStatus: (value: string) => void;
+  onRefresh: () => void;
 }) {
+  const [pending, setPending] = useState<AlertOut | null>(null);
+  const [pendingAction, setPendingAction] = useState<"acknowledge" | "resolve">(
+    "acknowledge",
+  );
+
+  const act = useAdminMutation(
+    () =>
+      pendingAction === "acknowledge"
+        ? acknowledgeAlert(pending?.alert_code ?? "")
+        : resolveAlert(pending?.alert_code ?? ""),
+    {
+      successMessage:
+        pendingAction === "acknowledge"
+          ? `${pending?.alert_code} acknowledged.`
+          : `${pending?.alert_code} resolved.`,
+      onDone: () => {
+        setPending(null);
+        onRefresh();
+      },
+    },
+  );
   const [severity, setSeverity] = useState(ALL_SEVERITIES);
   const [type, setType] = useState(ALL_TYPES);
 
@@ -365,12 +396,40 @@ function AlertsLiveContent({
                         {formatUtcDateTime(alert.latest_occurred_at_utc)}
                       </td>
                       <td className="table-cell text-right">
-                        <Link
-                          href={`/alerts/${alert.alert_code}`}
-                          className="text-sm font-medium text-teal hover:underline"
-                        >
-                          View
-                        </Link>
+                        <span className="inline-flex items-center justify-end gap-3">
+                          {alert.status === "open" ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                act.clear();
+                                setPending(alert);
+                                setPendingAction("acknowledge");
+                              }}
+                              className="text-sm font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                            >
+                              Acknowledge
+                            </button>
+                          ) : null}
+                          {alert.status !== "resolved" ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                act.clear();
+                                setPending(alert);
+                                setPendingAction("resolve");
+                              }}
+                              className="text-sm font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                            >
+                              Resolve
+                            </button>
+                          ) : null}
+                          <Link
+                            href={`/alerts/${alert.alert_code}`}
+                            className="text-sm font-medium text-teal hover:underline"
+                          >
+                            View
+                          </Link>
+                        </span>
                       </td>
                     </tr>
                   ))}
@@ -378,12 +437,44 @@ function AlertsLiveContent({
               </table>
             </div>
           )}
-          <p className="border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
-            Acknowledging and resolving alerts arrives with alert
-            management · timestamps shown in UTC.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-5 py-3">
+            <p className="text-xs text-muted-foreground">
+              Timestamps shown in UTC
+            </p>
+            {act.message || act.error ? (
+              <p
+                role="status"
+                aria-live="polite"
+                className={
+                  act.error
+                    ? "text-xs font-medium text-warning"
+                    : "text-xs font-medium text-teal"
+                }
+              >
+                {act.error ?? act.message}
+              </p>
+            ) : null}
+          </div>
         </Card>
       </div>
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={
+          pendingAction === "acknowledge"
+            ? `Acknowledge ${pending?.alert_code}?`
+            : `Resolve ${pending?.alert_code}?`
+        }
+        description={
+          pendingAction === "acknowledge"
+            ? "Acknowledging marks the incident as seen and owned. It stays in the queue until resolved."
+            : "Resolving closes the incident. Open the record to add a closing note."
+        }
+        confirmLabel={pendingAction === "acknowledge" ? "Acknowledge" : "Resolve"}
+        busy={act.busy}
+        onConfirm={act.run}
+        onCancel={() => setPending(null)}
+      />
     </>
   );
 }

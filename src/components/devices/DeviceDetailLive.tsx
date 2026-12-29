@@ -11,18 +11,26 @@
  * endpoint (POST /admin/devices/{id}/revoke) but is deliberately not
  * wired: it is destructive and belongs to the device service workflow.
  */
+import { useState } from "react";
 import Link from "next/link";
 import {
   Badge,
   Button,
   Card,
   CardHeader,
+  ConfirmDialog,
   PageHeader,
   StatCard,
 } from "@/components/ui";
 import { RequiresEndpointCard } from "@/components/devices/LiveDevicesTable";
 import { SyncBandBadge } from "@/components/devices/SyncBandBadge";
-import { getDevice, type DeviceOut } from "@/lib/api";
+import {
+  getDevice,
+  restoreDevice,
+  revokeDevice,
+  type DeviceOut,
+} from "@/lib/api";
+import { useAdminMutation } from "@/components/data/use-admin-mutation";
 import { deviceBand, getDevice as getDemoDevice } from "@/lib/demo/devices";
 import { DemoRecordFallback } from "@/components/data/demo-fallback";
 import { LiveSection } from "@/components/data/live-section";
@@ -40,7 +48,9 @@ export function DeviceDetailLive({ deviceId }: { deviceId: string }) {
       listHref="/devices"
       notFoundCode={deviceId}
       skeleton={<DetailSkeleton />}
-      renderLive={(device) => <DeviceDetailLiveContent device={device} />}
+      renderLive={(device) => (
+        <DeviceDetailLiveContent device={device} onRefresh={resource.reload} />
+      )}
       renderDemo={() => <DeviceDemoRecord code={deviceId} />}
     />
   );
@@ -81,7 +91,34 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
+function DeviceDetailLiveContent({
+  device,
+  onRefresh,
+}: {
+  device: DeviceOut;
+  onRefresh: () => void;
+}) {
+  const [confirmRevoke, setConfirmRevoke] = useState(false);
+  const [confirmRestore, setConfirmRestore] = useState(false);
+
+  const revoke = useAdminMutation(() => revokeDevice(device.tablet_device_id), {
+    successMessage: `${device.tablet_device_id} revoked — the app locks at its next server contact.`,
+    onDone: () => {
+      setConfirmRevoke(false);
+      onRefresh();
+    },
+  });
+  const restore = useAdminMutation(
+    () => restoreDevice(device.tablet_device_id),
+    {
+      successMessage: `${device.tablet_device_id} restored.`,
+      onDone: () => {
+        setConfirmRestore(false);
+        onRefresh();
+      },
+    },
+  );
+
   const band = device.last_sync_at_utc === null ? "never" : device.sync_band;
 
   return (
@@ -275,27 +312,77 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
         </div>
       </div>
 
-      {/* Admin brief §14 security: lost/stolen device revocation takes
-          effect at the next server contact (401_REVOKED locks the app).
-          The backend exposes POST /admin/devices/{id}/revoke — a
-          destructive action deliberately not triggered from the portal. */}
+      {/* Admin brief §14 security: revocation takes effect at the next
+          server contact (401_REVOKED locks the app) and is reversible
+          until then. */}
       <Card className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-teal-dark">
-              Lost or stolen device
+              {device.revoked ? "Revoked device" : "Lost or stolen device"}
             </h2>
             <p className="mt-1 max-w-2xl text-xs text-muted">
-              Revoking locks the app at the tablet’s next server
-              contact (401_REVOKED). Revoking from the portal arrives with
-              device management.
+              {device.revoked
+                ? "This tablet is revoked — the app is locked out at its next server contact. Restore only if the tablet is recovered and the revocation was a mistake."
+                : "Revoking locks the app at the tablet’s next server contact (401_REVOKED). It can be restored until the tablet actually connects."}
             </p>
+            {revoke.message || revoke.error || restore.message || restore.error ? (
+              <p
+                role="status"
+                aria-live="polite"
+                className={
+                  revoke.error || restore.error
+                    ? "mt-2 text-xs font-medium text-warning"
+                    : "mt-2 text-xs font-medium text-teal"
+                }
+              >
+                {revoke.error ?? restore.error ?? revoke.message ?? restore.message}
+              </p>
+            ) : null}
           </div>
-          <Button variant="danger" className="cursor-not-allowed opacity-60" disabled>
-            Revoke device
-          </Button>
+          {device.revoked ? (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                restore.clear();
+                setConfirmRestore(true);
+              }}
+            >
+              Restore device
+            </Button>
+          ) : (
+            <Button
+              variant="danger"
+              onClick={() => {
+                revoke.clear();
+                setConfirmRevoke(true);
+              }}
+            >
+              Revoke device
+            </Button>
+          )}
         </div>
       </Card>
+
+      <ConfirmDialog
+        open={confirmRevoke}
+        title={`Revoke ${device.tablet_device_id}?`}
+        description="The app locks at this tablet’s next server contact. It stays recoverable until that contact happens — restore is one click away until then."
+        confirmLabel="Revoke device"
+        tone="danger"
+        busy={revoke.busy}
+        onConfirm={revoke.run}
+        onCancel={() => setConfirmRevoke(false)}
+      />
+      <ConfirmDialog
+        open={confirmRestore}
+        title={`Restore ${device.tablet_device_id}?`}
+        description="The tablet returns to normal operation at its next server contact. Only restore if the device is back in trusted hands."
+        confirmLabel="Restore device"
+        busy={restore.busy}
+        onConfirm={restore.run}
+        onCancel={() => setConfirmRestore(false)}
+      />
 
       <p className="mt-4 text-xs text-muted-foreground">
         Latest device check-in{" "}

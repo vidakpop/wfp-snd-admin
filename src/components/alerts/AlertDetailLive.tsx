@@ -4,16 +4,31 @@
  * Alert detail — LIVE view (GET /admin/alerts/{alert_code}).
  *
  * Field mapping demo ↔ live (demo Alert → AlertOut): see AlertsLive.
- * Resolution history, the support-ticket block and the acknowledge/resolve
- * actions have no live endpoints yet — honest placeholders replace the
- * demo panels instead of fabricating rows.
+ * Acknowledge/resolve actions and the incident-history feed come from the
+ * admin write API (POST /admin/alerts/{code}/acknowledge | /resolve,
+ * GET /admin/alerts/{code}/events).
  */
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
+import { useState, type ReactNode } from "react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  ConfirmDialog,
+  PageHeader,
+} from "@/components/ui";
+import { useAdminMutation } from "@/components/data/use-admin-mutation";
 import { StatusBadge } from "@/components/alerts/badges";
 import { LiveSeverityBadge } from "@/components/alerts/AlertsLive";
-import { getAlert, type AlertOut } from "@/lib/api";
+import {
+  acknowledgeAlert,
+  getAlert,
+  getAlertEvents,
+  resolveAlert,
+  type AlertEventOut,
+  type AlertOut,
+} from "@/lib/api";
 import { getAlertById } from "@/lib/demo/alerts";
 import { DemoRecordFallback } from "@/components/data/demo-fallback";
 import { LiveSection } from "@/components/data/live-section";
@@ -23,6 +38,14 @@ import { formatUtcDateTime, orDash } from "@/components/data/format";
 
 export function AlertDetailLive({ alertCode }: { alertCode: string }) {
   const resource = useLiveResource<AlertOut>(() => getAlert(alertCode));
+  const events = useLiveResource<AlertEventOut[]>(() =>
+    getAlertEvents(alertCode),
+  );
+
+  const refresh = () => {
+    resource.reload();
+    events.reload();
+  };
 
   return (
     <LiveSection
@@ -31,7 +54,13 @@ export function AlertDetailLive({ alertCode }: { alertCode: string }) {
       listHref="/alerts"
       notFoundCode={alertCode}
       skeleton={<DetailSkeleton />}
-      renderLive={(alert) => <AlertDetailLiveContent alert={alert} />}
+      renderLive={(alert) => (
+        <AlertDetailLiveContent
+          alert={alert}
+          events={events.data ?? []}
+          onRefresh={refresh}
+        />
+      )}
       renderDemo={() => <AlertDemoRecord code={alertCode} />}
     />
   );
@@ -68,7 +97,38 @@ function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-function AlertDetailLiveContent({ alert }: { alert: AlertOut }) {
+function AlertDetailLiveContent({
+  alert,
+  events,
+  onRefresh,
+}: {
+  alert: AlertOut;
+  events: AlertEventOut[];
+  onRefresh: () => void;
+}) {
+  const [ackOpen, setAckOpen] = useState(false);
+  const [resolveOpen, setResolveOpen] = useState(false);
+  const [note, setNote] = useState("");
+
+  const ack = useAdminMutation(() => acknowledgeAlert(alert.alert_code), {
+    successMessage: `${alert.alert_code} acknowledged.`,
+    onDone: () => {
+      setAckOpen(false);
+      onRefresh();
+    },
+  });
+  const resolve = useAdminMutation(
+    () => resolveAlert(alert.alert_code, note.trim() || undefined),
+    {
+      successMessage: `${alert.alert_code} resolved.`,
+      onDone: () => {
+        setResolveOpen(false);
+        setNote("");
+        onRefresh();
+      },
+    },
+  );
+
   const detailRows: { label: string; value: ReactNode }[] = [
     { label: "Alert code", value: <span className="font-mono text-xs">{alert.alert_code}</span> },
     { label: "Type", value: alert.alert_type },
@@ -113,9 +173,65 @@ function AlertDetailLiveContent({ alert }: { alert: AlertOut }) {
         }
       />
 
-      <p className="mb-6 text-xs text-muted-foreground">
-        Timestamps shown in UTC
-      </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">Timestamps shown in UTC</p>
+        <div className="flex items-center gap-2">
+          {alert.status === "open" ? (
+            <Button variant="secondary" onClick={() => { ack.clear(); setAckOpen(true); }}>
+              Acknowledge
+            </Button>
+          ) : null}
+          {alert.status !== "resolved" ? (
+            <Button variant="primary" onClick={() => { resolve.clear(); setResolveOpen(true); }}>
+              Resolve
+            </Button>
+          ) : null}
+        </div>
+      </div>
+      {ack.message || ack.error || resolve.message || resolve.error ? (
+        <p
+          role="status"
+          aria-live="polite"
+          className={
+            ack.error || resolve.error
+              ? "mb-6 rounded-lg border border-warning/50 bg-secondary/70 px-4 py-2.5 text-sm text-teal-dark"
+              : "mb-6 rounded-lg border border-border bg-mint-soft px-4 py-2.5 text-sm text-teal-dark"
+          }
+        >
+          {ack.error ?? resolve.error ?? ack.message ?? resolve.message}
+        </p>
+      ) : null}
+
+      <ConfirmDialog
+        open={ackOpen}
+        title={`Acknowledge ${alert.alert_code}?`}
+        description="Acknowledging marks the incident as seen and owned. It stays in the queue until resolved."
+        confirmLabel="Acknowledge"
+        busy={ack.busy}
+        onConfirm={ack.run}
+        onCancel={() => setAckOpen(false)}
+      />
+      <ConfirmDialog
+        open={resolveOpen}
+        title={`Resolve ${alert.alert_code}?`}
+        description="Resolving closes the incident. You can add a closing note for the record."
+        confirmLabel="Resolve alert"
+        busy={resolve.busy}
+        onConfirm={resolve.run}
+        onCancel={() => setResolveOpen(false)}
+      >
+        <label className="mt-4 block text-xs font-medium text-muted-foreground">
+          Resolution note (optional)
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+            maxLength={2000}
+            placeholder="What fixed the incident…"
+            className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+          />
+        </label>
+      </ConfirmDialog>
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main column */}
@@ -171,17 +287,37 @@ function AlertDetailLiveContent({ alert }: { alert: AlertOut }) {
           <Card>
             <CardHeader
               title="Resolution history"
-              description="Ownership, acknowledgement and resolution audit trail."
+              description="Who acted on this incident, and when."
             />
             <div className="px-5 py-4">
-              <p className="text-sm text-muted">
-                <Badge tone="gray">Read-only</Badge>{" "}
-                Acknowledging, resolving and incident history arrive with
-                alert management. Current state: status{" "}
-                <span className="font-medium">{alert.status}</span>
-                {alert.owner ? `, owner ${alert.owner}` : ", no owner assigned"}
-                {alert.resolution_note ? `, resolution note “${alert.resolution_note}”` : ""}.
-              </p>
+              {events.length === 0 ? (
+                <p className="text-sm text-muted">
+                  No actions recorded yet — this incident has not been
+                  acknowledged or resolved.
+                </p>
+              ) : (
+                <ol className="space-y-3">
+                  {events.map((e) => (
+                    <li
+                      key={e.id}
+                      className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-l-2 border-teal/40 pl-3"
+                    >
+                      <Badge tone={e.action === "resolved" ? "teal" : "sky"}>
+                        {e.action === "resolved" ? "Resolved" : "Acknowledged"}
+                      </Badge>
+                      <span className="text-sm text-teal-dark">{e.actor_email}</span>
+                      <span className="text-xs text-muted">
+                        {formatUtcDateTime(e.created_at_utc)}
+                      </span>
+                      {e.note ? (
+                        <p className="w-full text-sm leading-relaxed text-muted">
+                          “{e.note}”
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              )}
             </div>
           </Card>
         </div>
