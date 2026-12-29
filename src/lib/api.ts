@@ -547,6 +547,107 @@ export const revokeDevice = (deviceId: string): Promise<DeviceOut> =>
 export const restoreDevice = (deviceId: string): Promise<DeviceOut> =>
   apiPost<DeviceOut>(`/admin/devices/${encodeURIComponent(deviceId)}/restore`);
 
+/* ------------------------------------------------ roster write helpers --- */
+
+export interface FacilitatorListItem {
+  facilitator_code: string;
+  display_name: string;
+  status: string;
+  languages: string[];
+  device_id: string | null;
+  community_code: string | null;
+  community_name: string | null;
+  cohort_codes: string[];
+}
+
+export interface CreateFacilitatorRequest {
+  facilitator_code: string;
+  display_name: string;
+  email?: string | null;
+  languages?: string;
+  status?: "active" | "on_leave";
+  device_id?: string | null;
+}
+
+export const createFacilitator = (
+  body: CreateFacilitatorRequest,
+): Promise<FacilitatorListItem> =>
+  apiPost<FacilitatorListItem>("/admin/facilitators", body);
+
+export interface CommunityOut {
+  community_code: string;
+  display_name: string;
+  county: string | null;
+  subcounty: string | null;
+  ward: string | null;
+  default_language: string;
+  active: boolean;
+  notes: string | null;
+  created_at_utc: string;
+}
+
+export const createCommunity = (
+  body: Partial<CommunityOut> & Pick<CommunityOut, "community_code" | "display_name">,
+): Promise<CommunityOut> => apiPost<CommunityOut>("/admin/communities", body);
+
+export interface AssignmentOut {
+  facilitator_code: string;
+  facilitator_name: string;
+  cohort_code: string;
+  valid_from: string;
+  valid_to: string | null;
+  is_current: boolean;
+  note: string | null;
+}
+
+export interface CohortOut {
+  group_code: string;
+  cohort_name: string;
+  audience: string;
+  roster_size: number;
+  active: boolean;
+  start_date: string | null;
+  target_module: string | null;
+  meeting_schedule: string | null;
+  assignments: AssignmentOut[];
+}
+
+export interface CreateCohortRequest {
+  group_code: string;
+  audience: "MIL" | "HUSBAND" | "PBW";
+  cohort_name: string;
+  start_date?: string | null;
+  target_module?: string | null;
+  meeting_schedule?: string | null;
+  roster_size?: number;
+  active?: boolean;
+  facilitator_code?: string | null;
+  valid_from?: string | null;
+}
+
+export const createCohort = (
+  communityCode: string,
+  body: CreateCohortRequest,
+): Promise<CohortOut> =>
+  apiPost<CohortOut>(
+    `/admin/communities/${encodeURIComponent(communityCode)}/cohorts`,
+    body,
+  );
+
+export const assignFacilitator = (
+  groupCode: string,
+  body: {
+    facilitator_code: string;
+    valid_from: string;
+    valid_to?: string | null;
+    note?: string | null;
+  },
+): Promise<AssignmentOut> =>
+  apiPost<AssignmentOut>(
+    `/admin/cohorts/${encodeURIComponent(groupCode)}/facilitators`,
+    body,
+  );
+
 /**
  * The participants endpoint returns no total count, so the register pages
  * the current filter with real limit/offset requests until a short page

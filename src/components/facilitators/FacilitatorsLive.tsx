@@ -17,7 +17,7 @@
  *                      stats cards use only live-computable facts.
  */
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Badge,
   Card,
@@ -54,6 +54,15 @@ export function FacilitatorsLive() {
   const resource = useLiveResource<FacilitatorListItem[]>(() =>
     getFacilitators(),
   );
+
+  // Reload when a facilitator is created elsewhere on the page
+  // (AddFacilitatorButton broadcasts this event after a 201).
+  const { reload: reloadRoster } = resource;
+  useEffect(() => {
+    const handler = () => reloadRoster();
+    window.addEventListener("wfp:roster-changed", handler);
+    return () => window.removeEventListener("wfp:roster-changed", handler);
+  }, [reloadRoster]);
 
   return (
     <LiveSection
