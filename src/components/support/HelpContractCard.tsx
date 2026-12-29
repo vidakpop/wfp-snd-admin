@@ -26,7 +26,7 @@ export function HelpContractCard() {
     <Card>
       <CardHeader
         title="Tablet help button contract"
-        description="Published contacts reach tablets with the next approved roster/config sync — never live."
+        description="Published contacts reach tablets with the next roster sync."
       />
       <div className="grid gap-4 px-5 py-4 sm:grid-cols-3">
         {NOTES.map((note) => (

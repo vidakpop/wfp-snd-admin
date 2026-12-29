@@ -200,10 +200,9 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
       </div>
 
       <p className="mb-6 max-w-3xl text-xs text-muted">
-        Last sync is the last successful sync reported to the live API; last
-        seen, offline queue counts, battery and storage are the device&apos;s
-        last reported values — never live. Status thresholds follow the
-        approved community sync schedules.
+        Last sync is the tablet&apos;s last successful sync; last seen,
+        offline queue counts, battery and storage are its most recent
+        reports. Status thresholds follow the community sync schedules.
       </p>
 
       <FilterBar>
@@ -264,8 +263,7 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
           />
         )}
         <p className="border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
-          Live API · all timestamps UTC · offline tablets may hold unsynced
-          records
+          Timestamps shown in UTC · recent activity may arrive late
         </p>
       </Card>
     </>

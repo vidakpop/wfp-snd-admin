@@ -164,7 +164,7 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
         <StatCard
           label="Installed release"
           value={orDash(device.active_package_version)}
-          hint="Content package active on the device — the live API has no assigned-release field"
+          hint="Content package active on the tablet"
         />
         <StatCard
           label="APK version"
@@ -174,7 +174,7 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
         <StatCard
           label="Last queue"
           value={device.last_queue_rows === null ? "—" : String(device.last_queue_rows)}
-          hint="Last reported by the device — never live"
+          hint="Last reported by the tablet"
         />
         <StatCard
           label="Roster"
@@ -187,7 +187,7 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
         <RequiresEndpointCard
           title="Sync history"
           description="Confirmed server receipt per batch. Accepted + duplicates + quarantined = events received; resends are deduplicated by event_id and never double-counted."
-          endpoint="the batch-level sync-log endpoints"
+          endpoint="the sync history release"
         />
       </div>
 
@@ -195,7 +195,7 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
         <RequiresEndpointCard
           title="Recent events — device clock vs server receipt"
           description="Client timestamps come from the device clock (drift and out-of-order arrival are expected); received_at is the server's confirmed commit time."
-          endpoint="the event-query endpoints"
+          endpoint="the event history release"
         />
       </div>
 
@@ -242,8 +242,8 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
             <Field label="Roster version">{orDash(device.roster_version)}</Field>
             <Field label="APK version">{orDash(device.apk_version)}</Field>
             <Field label="Checksum">
-              <span title="The live API does not expose per-device checksum state yet">
-                <Badge tone="gray">Not reported by the live API</Badge>
+              <span title="Checksum reporting arrives with the next device build">
+                <Badge tone="gray">Not reported</Badge>
               </span>
             </Field>
           </dl>
@@ -286,13 +286,9 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
               Lost or stolen device
             </h2>
             <p className="mt-1 max-w-2xl text-xs text-muted">
-              Revocation locks the app at the next server contact
-              (401_REVOKED). The backend exposes{" "}
-              <span className="font-mono">
-                POST /admin/devices/{device.tablet_device_id}/revoke
-              </span>{" "}
-              — a destructive action that is deliberately not triggered from
-              the portal yet.
+              Revoking locks the app at the tablet&apos;s next server
+              contact (401_REVOKED). Revoking from the portal arrives with
+              device management.
             </p>
           </div>
           <Button variant="danger" className="cursor-not-allowed opacity-60" disabled>
@@ -302,11 +298,11 @@ function DeviceDetailLiveContent({ device }: { device: DeviceOut }) {
       </Card>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Live API · latest device check-in{" "}
+        Latest device check-in{" "}
         <span className="font-medium text-foreground">
           {formatUtcDateTime(device.last_seen_at_utc)}
         </span>{" "}
-        (UTC) · offline tablets may hold unsynced records
+        (UTC) · recent activity may arrive late
       </p>
     </>
   );

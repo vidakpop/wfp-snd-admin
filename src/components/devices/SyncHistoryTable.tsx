@@ -31,7 +31,7 @@ export function SyncHistoryTable({ batches }: { batches: SyncBatch[] }) {
     return (
       <EmptyState
         title="No batches received"
-        description="This device has never connected — no server-side sync history exists yet."
+        description="This tablet has never connected — there is no sync history yet."
       />
     );
   }

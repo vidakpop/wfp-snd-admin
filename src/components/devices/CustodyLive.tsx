@@ -158,8 +158,8 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
       </div>
 
       <p className="mb-6 text-xs text-muted-foreground">
-        Live API · custody is the last reported custodian code — no live
-        location tracking, and transfers sync only when the tablet connects.
+        Custody shows the last reported custodian code. Tablets are never
+        location-tracked, and transfers sync only when the tablet connects.
       </p>
 
       <Card className="mb-6">
@@ -170,7 +170,7 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[820px] text-left">
             <caption className="sr-only">
-              Household tablets and their last reported custodian (live API)
+              Household tablets and their last reported custodian
             </caption>
             <thead className="table-head">
               <tr>
@@ -223,7 +223,7 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
         </div>
         {household.length === 0 ? (
           <p className="px-5 py-4 text-sm text-muted">
-            No household-profile tablets are provisioned in the live API.
+            No household-profile tablets are provisioned.
           </p>
         ) : null}
       </Card>
@@ -232,14 +232,14 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
         <RequiresEndpointCard
           title="Rotation log"
           description="Outgoing and incoming custodian codes, returned condition, charging confirmation and exception status."
-          endpoint="the custody/rotation-history endpoints"
+          endpoint="the custody history release"
         />
       </div>
 
       <RequiresEndpointCard
         title="Record transfer"
         description="Audited transfer workflow with condition, charging confirmation and exception handling."
-        endpoint="the custody write endpoints"
+        endpoint="custody management"
       />
     </>
   );

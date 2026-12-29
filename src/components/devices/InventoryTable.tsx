@@ -115,7 +115,7 @@ export function InventoryTable({ devices }: { devices: Device[] }) {
                 </td>
                 <td
                   className="table-cell tabular-nums"
-                  title="Queue size is last reported by the device — never live"
+                  title="Queue size as last reported by the tablet"
                 >
                   {device.last_reported_queue ?? "—"}
                 </td>

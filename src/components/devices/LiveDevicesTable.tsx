@@ -31,8 +31,8 @@ export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
     <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[1240px] text-left">
         <caption className="sr-only">
-          Tablet fleet from the live API — queue, battery and storage are the
-          device&apos;s last reported values.
+          Tablet fleet — queue, battery and storage are each tablet&apos;s
+          last reported values.
         </caption>
         <thead className="table-head">
           <tr>
@@ -189,12 +189,12 @@ export function RequiresEndpointCard({
       <CardHeader title={title} description={description} />
       <div className="px-5 py-4">
         <p className="flex items-center gap-2 text-sm text-muted">
-          <Badge tone="gray">Not yet in the live API</Badge>
-          Requires {endpoint}.
+          <Badge tone="gray">Coming soon</Badge>
+          Arrives with {endpoint}.
         </p>
         <p className="mt-2 text-xs text-muted">
-          No rows are shown rather than demo or fabricated values — this
-          panel appears with real data when the endpoint ships.
+          Shown empty for now — it fills in automatically once the data is
+          available.
         </p>
       </div>
     </Card>
