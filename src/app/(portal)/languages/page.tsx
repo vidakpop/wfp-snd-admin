@@ -14,8 +14,10 @@ import {
   getLanguageAssetBreakdown,
   getLanguageSummaries,
 } from "@/lib/demo/languages";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
-export default function LanguagesPage() {
+function LanguagesPageDemo() {
   const summaries = getLanguageSummaries();
   const focusBreakdown = getLanguageAssetBreakdown("samburu");
 
@@ -48,4 +50,24 @@ export default function LanguagesPage() {
       </div>
     </>
   );
+}
+
+export default function LanguagesPage() {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="Language catalogue"
+          subtitle="Enable approved language options and maintain local text, narration and cultural review for each pathway."
+        />
+        <LivePending
+          title="Language catalogue"
+          service="Language registry"
+          detail="Approved languages and per-module narration coverage are served by the content service registry once it ships. Samburu and Swahili content is locked to OLM-approved recordings."
+          ticket="WFP-46"
+        />
+      </>
+    );
+  }
+  return LanguagesPageDemo();
 }

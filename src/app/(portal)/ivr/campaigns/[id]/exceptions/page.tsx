@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Card, CardHeader, FreshnessNote } from "@/components/ui";
+import {PageHeader,  Card, CardHeader, FreshnessNote } from "@/components/ui";
 import { ExceptionsTable } from "@/components/ivr/ExceptionsTable";
 import {
   campaignExceptions,
@@ -7,13 +7,15 @@ import {
   fmtDateTime,
   getCampaign,
 } from "@/lib/demo/ivr";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
 /**
  * Exceptions (brief §13 IVR exceptions): missing consent or audio, invalid
  * phone, provider failure, excessive retries, callback delay, duplicate
  * candidates and opt-out conflicts — hold dispatch and reconcile.
  */
-export default async function ExceptionsPage({
+async function ExceptionsPageDemo({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -62,4 +64,24 @@ export default async function ExceptionsPage({
       </Card>
     </div>
   );
+}
+
+export default function ExceptionsPage(props: Parameters<typeof ExceptionsPageDemo>[0]) {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="IVR exceptions"
+          subtitle="Delivery exceptions and retries."
+        />
+        <LivePending
+          title="IVR exceptions"
+          service="IVR reconciliation service"
+          detail="Exception tracking ships with the IVR reconciliation epic."
+          ticket="WFP-48"
+        />
+      </>
+    );
+  }
+  return ExceptionsPageDemo(props);
 }

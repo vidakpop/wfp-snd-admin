@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Card, CardHeader, FreshnessNote } from "@/components/ui";
+import {PageHeader,  Card, CardHeader, FreshnessNote } from "@/components/ui";
 import { AttemptHistory } from "@/components/ivr/AttemptHistory";
 import type { ConsentView } from "@/components/ivr/AttemptHistory";
 import {
@@ -9,6 +9,8 @@ import {
   fmtDateTime,
   getCampaign,
 } from "@/lib/demo/ivr";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
 /**
  * Attempt history (design p27, brief §11 delivery records): unique attempt
@@ -17,7 +19,7 @@ import {
  * listened, keypress outcome, failure reason — with a consent-state column
  * showing withdraw effects.
  */
-export default async function AttemptHistoryPage({
+async function AttemptHistoryPageDemo({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -79,4 +81,24 @@ export default async function AttemptHistoryPage({
       />
     </div>
   );
+}
+
+export default function AttemptHistoryPage(props: Parameters<typeof AttemptHistoryPageDemo>[0]) {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="IVR attempts"
+          subtitle="Per-call attempt history."
+        />
+        <LivePending
+          title="IVR attempts"
+          service="IVR reconciliation service"
+          detail="Attempt history ships with the IVR reconciliation epic."
+          ticket="WFP-48"
+        />
+      </>
+    );
+  }
+  return AttemptHistoryPageDemo(props);
 }

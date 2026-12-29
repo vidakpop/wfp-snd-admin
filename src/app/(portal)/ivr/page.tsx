@@ -13,13 +13,15 @@ import {
   type KpiAttempt,
   type KpiRecord,
 } from "@/lib/demo/ivr";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
 /**
  * IVR tracking dashboard (design p25, brief §11): consented follow-up calls,
  * reach and delivery exceptions — after tablet activity has successfully
  * synced. Draft campaigns show "—" (no eligibility evaluation), never zero.
  */
-export default function IvrPage() {
+function IvrPageDemo() {
   const campaigns = CAMPAIGNS.map((c) => ({
     id: c.id,
     name: c.name,
@@ -75,4 +77,24 @@ export default function IvrPage() {
       />
     </>
   );
+}
+
+export default function IvrPage() {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="IVR tracking dashboard"
+          subtitle="Track consented follow-up calls, reach and delivery exceptions, after tablet activity has successfully synced."
+        />
+        <LivePending
+          title="IVR tracking dashboard"
+          service="IVR reconciliation service"
+          detail="Call tracking reconciles Safaricom usage exports against consented participants through the IVR ingestion endpoints. The campaigns dashboard ships with the IVR reconciliation epic."
+          ticket="WFP-48"
+        />
+      </>
+    );
+  }
+  return IvrPageDemo();
 }
