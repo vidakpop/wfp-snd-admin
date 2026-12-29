@@ -967,6 +967,124 @@ export const publishModule = (moduleCode: string): Promise<PublishResult> =>
 export const getLanguages = (): Promise<LanguageAssetCount[]> =>
   apiGet<LanguageAssetCount[]>("/admin/languages");
 
+/* --------------------------------------- asset upload + media library --- */
+
+/*
+ * Asset upload + library API (WFP-EP-1 "Asset upload UI") — mirrors of
+ * wfp-snd-backend app/schemas/admin_content.py and its streamed upload
+ * endpoint. The library read (GET /admin/assets) is open to both admin
+ * roles; the upload (POST /admin/modules/{code}/assets/upload, ADMIN
+ * only — the server answers 403 for ME_READONLY, surfaced verbatim)
+ * streams the file to VPS disk and registers the row, computing sha256
+ * and size on the fly. Upsert key is (module_code, asset_key,
+ * language): 201 registers a new asset, 200 replaces it in place.
+ */
+
+/** Closed asset kinds (registry Literal). The upload derives the kind
+ * from the file's content-type when asset_type is omitted — anything it
+ * cannot derive is an honest 422. */
+export type AssetType = "audio" | "video" | "image";
+
+/** Closed narration languages (registry Literal). */
+export type AssetLanguage = "samburu" | "sw";
+
+/** GET /admin/assets row — the stored asset (AssetOut, mirrored above as
+ * ModuleAsset) joined to its module, so the library renders the module
+ * title/audience without a second round-trip. Newest first, limit 200. */
+export interface AssetListItem extends ModuleAsset {
+  module_title: string;
+  audience_track: AudienceTrack;
+}
+
+/** POST /admin/modules/{code}/assets/upload body — the file plus the
+ * upsert key. The server re-validates every field (422 with its own
+ * detail) and caps the stream at ASSET_UPLOAD_MAX_BYTES (413). */
+export interface AssetUploadInput {
+  moduleCode: string;
+  file: File;
+  assetKey: string;
+  language: AssetLanguage;
+  /** Omitted → derived server-side from the file's content-type. */
+  assetType?: AssetType;
+}
+
+/** The server's upload cap (asset_upload_max_bytes) — the form refuses
+ * larger files client-side with the same words the 413 detail carries. */
+export const ASSET_UPLOAD_MAX_BYTES = 200 * 1024 * 1024;
+
+/** The server's asset_key grammar (admin_content.py _ASSET_KEY_RE). */
+export const ASSET_KEY_PATTERN = /^[a-z0-9_]{1,64}$/;
+
+/**
+ * Authed multipart POST — the upload twin of apiPost: same token header
+ * and 401 handling, but the body is FormData so the browser sets the
+ * multipart boundary and the file streams. 201 (registered) and 200
+ * (replaced) both return the stored asset — the backend's AssetOut
+ * shape, mirrored as ModuleAsset.
+ */
+export async function uploadAsset(
+  input: AssetUploadInput,
+): Promise<ModuleAsset> {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-Contract-Version": "1.0.0",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const body = new FormData();
+  body.append("file", input.file);
+  body.append("asset_key", input.assetKey);
+  body.append("language", input.language);
+  if (input.assetType !== undefined) body.append("asset_type", input.assetType);
+
+  const path = `/admin/modules/${encodeURIComponent(input.moduleCode)}/assets/upload`;
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/v1${path}`, {
+      method: "POST",
+      headers,
+      body,
+      cache: "no-store",
+    });
+  } catch (cause) {
+    throw new ApiError(
+      `Cannot reach the API at ${API_BASE} (${(cause as Error).message})`,
+      0,
+    );
+  }
+
+  if (res.status === 401) {
+    clearToken();
+    redirectToSignIn();
+    throw new ApiError("Session expired — redirecting to sign-in", 401);
+  }
+
+  if (!res.ok) {
+    const detail = await readErrorDetail(res);
+    throw new ApiError(`POST ${path} failed (${res.status})`, res.status, detail);
+  }
+
+  return (await res.json()) as ModuleAsset;
+}
+
+/** GET /admin/assets — every registered asset across modules (both
+ * admin roles; newest first, limit 200). */
+export const getAssets = (): Promise<AssetListItem[]> =>
+  apiGet<AssetListItem[]>("/admin/assets");
+
+/** GET /admin/assets/{id}/file path, relative to /api/v1 — the authed
+ * fetch layer adds the base URL and Bearer header. A raw <img src> or
+ * <audio src> cannot carry the Authorization header, so previews and
+ * downloads fetch through getAssetFileBlob instead. */
+export const assetFileUrl = (assetId: string): string =>
+  `/admin/assets/${encodeURIComponent(assetId)}/file`;
+
+/** GET /admin/assets/{id}/file — the stored bytes as a Blob (both admin
+ * roles); callers mint an object URL for inline previews and downloads. */
+export const getAssetFileBlob = (assetId: string): Promise<Blob> =>
+  fetchExportBlob(assetFileUrl(assetId));
+
 /* ------------------------------------------------------------- reports --- */
 
 /** Authed Excel export — fetches with Bearer and hands back a Blob. */
