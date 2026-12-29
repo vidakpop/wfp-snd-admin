@@ -5,13 +5,13 @@
  */
 import Link from "next/link";
 import {
-  Button,
   Card,
   FreshnessNote,
   PageHeader,
   StatCard,
 } from "@/components/ui";
 import { DEMO_MODE } from "@/lib/api";
+import { AddFacilitatorButton } from "@/components/facilitators/AddFacilitatorButton";
 import { DataSourceChip } from "@/components/data/data-source-chip";
 import { FacilitatorTable } from "@/components/facilitators/facilitator-table";
 import {
@@ -42,15 +42,7 @@ export default async function FacilitatorsPage() {
                 Upload facilitators
               </Link>
             ) : null}
-            <span
-              title={
-                DEMO_MODE
-                  ? "Demo build — single-record creation ships with the roster service; use the bulk upload workflow."
-                  : "Single-record creation ships with the roster write service — not yet exposed by the live API."
-              }
-            >
-              <Button disabled>Add facilitator</Button>
-            </span>
+            {!DEMO_MODE ? <AddFacilitatorButton /> : null}
           </>
         }
       />

@@ -1,3 +1,5 @@
+import { DEMO_MODE } from "@/lib/api";
+import { NewCommunityLive } from "@/components/communities/NewCommunityLive";
 import { PageHeader } from "@/components/ui";
 import { Breadcrumbs } from "@/components/communities/Breadcrumbs";
 import { CommunityForm } from "@/components/communities/CommunityForm";
@@ -25,15 +27,19 @@ export default function NewCommunityPage() {
         title="New community & cohort"
         subtitle="Use structured forms rather than free-text mapping. IDs remain stable even when names or assignments change; communities are archived, never deleted."
       />
-      <CommunityForm
-        mode="create"
-        existingCommunityIds={COMMUNITIES.map((c) => c.community_id)}
-        existingGroupIds={COHORTS.map((c) => c.group_id)}
-        languages={[...LANGUAGES]}
-        subcounties={[...SUBCOUNTIES]}
-        supportContacts={[...SUPPORT_CONTACTS]}
-        facilitators={[...FACILITATORS]}
-      />
+      {DEMO_MODE ? (
+        <CommunityForm
+          mode="create"
+          existingCommunityIds={COMMUNITIES.map((c) => c.community_id)}
+          existingGroupIds={COHORTS.map((c) => c.group_id)}
+          languages={[...LANGUAGES]}
+          subcounties={[...SUBCOUNTIES]}
+          supportContacts={[...SUPPORT_CONTACTS]}
+          facilitators={[...FACILITATORS]}
+        />
+      ) : (
+        <NewCommunityLive />
+      )}
     </>
   );
 }
