@@ -20,7 +20,7 @@ export default function AlertsPage() {
     <>
       <PageHeader
         title="Alerts & exceptions"
-        subtitle="Prioritise device, sync, content, learning, IVR and data-quality issues. Assign owners and record resolution."
+        subtitle="Issues that need attention, with owners and resolution history."
         actions={
           <span
             title="Severity and staleness thresholds — configurable once the alert-settings endpoints ship"

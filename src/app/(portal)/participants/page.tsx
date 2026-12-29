@@ -22,7 +22,7 @@ export default function ParticipantsPage() {
     <>
       <PageHeader
         title="Participant register"
-        subtitle="Manage coded participant profiles across the three audience types and approved delivery pathways."
+        subtitle="The participant roster across all cohorts and audiences."
         actions={
           DEMO_MODE ? (
             <LinkButton href="/participants/upload" variant="primary">

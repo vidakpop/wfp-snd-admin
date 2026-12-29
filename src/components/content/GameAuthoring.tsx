@@ -134,7 +134,7 @@ export function GameAuthoring({
             Repeatable pass-and-play attempts are saved independently. The only
             activity-completion control is facilitator “Participation complete”.
             Do not count reveals as correct responses or infer which individual
-            played without explicit identification (admin brief §06).
+            played without explicit identification.
           </p>
         </Card>
       </div>

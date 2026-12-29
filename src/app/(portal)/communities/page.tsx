@@ -18,7 +18,7 @@ export default function CommunitiesPage() {
     <>
       <PageHeader
         title="Communities & groups"
-        subtitle="Manage the geographic hierarchy, cohorts, assigned facilitators and linked devices. Stable IDs keep every user, device, session and report traceable to its cohort."
+        subtitle="Communities, cohorts, assigned facilitators and their devices."
         actions={
           DEMO_MODE ? (
             <Link

@@ -108,7 +108,7 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
 
       <PageHeader
         title={`Participant ${participant.participant_code}`}
-        subtitle="Coded profile — registration, PIN credentials and IVR consent are deliberately separate concerns (admin brief §04)."
+        subtitle="Profile, credentials and IVR consent."
         actions={
           participant.active ? (
             <Badge tone="mint">Active</Badge>
@@ -124,8 +124,8 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
       </p>
 
       <p className="mb-6 text-xs text-muted-foreground">
-        Live API · the participant API exposes only code, cohort, language,
-        active state and IVR consent — never surrogate ids or phone hashes.
+        Identified by code only. This profile shows the roster facts on
+        record — no names, phone numbers or learning activity are stored.
       </p>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -200,7 +200,7 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
           <RequiresEndpointCard
             title="Learning history"
             description="Session attendance, module completion, quiz and game participation for this participant."
-            endpoint="the analytics endpoints — per-participant learning data is deliberately not exposed by the roster API"
+            endpoint="the learning analytics release"
           />
         </div>
 
@@ -219,8 +219,7 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
               </p>
               <p className="text-xs text-muted">
                 Consent can be withdrawn at any time and is never assumed from
-                registration or PIN provisioning. The consent audit trail is
-                maintained by the IVR service — not exposed by this API yet.
+                registration.
               </p>
             </div>
           </Card>
@@ -228,7 +227,7 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
           <Card>
             <CardHeader
               title="Data minimisation"
-              description="Why this profile is deliberately sparse."
+              description="What this profile stores — and what it never stores."
             />
             <div className="space-y-3 px-5 py-4">
               <p className="text-xs leading-relaxed text-muted">

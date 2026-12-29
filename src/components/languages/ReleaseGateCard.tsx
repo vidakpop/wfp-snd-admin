@@ -35,7 +35,7 @@ export function ReleaseGateCard({ summary }: { summary: LanguageCoverageSummary 
     <Card className={tone === "rose" ? "border-rose/40" : undefined}>
       <CardHeader
         title={`Release gate — ${language.nameEnglish}`}
-        description="Publish is blocked while approved coverage is missing (admin brief §05)."
+        description="Publish is blocked while approved coverage is missing."
         actions={<ReleaseBadge summary={summary} />}
       />
       <div className="space-y-3 px-5 py-4">

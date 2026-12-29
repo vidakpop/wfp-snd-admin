@@ -646,7 +646,7 @@ export function OverviewScreen() {
         </NoteCard>
         <NoteCard label="Group distinction">
           Group attendance, session completion and game turns are not individual quiz scores. No individual
-          accuracy is attributed in group data (admin brief §10).
+          accuracy is attributed in group data.
         </NoteCard>
         <NoteCard label="Received data only">
           Metrics report received data, not real-time activity. {SYNC_COVERAGE_NOTE}

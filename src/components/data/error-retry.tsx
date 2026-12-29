@@ -31,20 +31,20 @@ export function ErrorPanel({
     >
       <div className="max-w-3xl">
         <p className="text-sm font-semibold text-teal-dark">
-          Live {label} unavailable — showing demo data below
+          {label} could not be loaded — showing demo data below
         </p>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           {error.isUnreachable
-            ? `Could not reach the API — ${error.message}.`
-            : `The live API request failed — ${error.message}${
+            ? `Could not reach the server — ${error.message}.`
+            : `The request failed — ${error.message}${
                 error.detail ? `: ${error.detail}` : ""
               }.`}{" "}
-          Nothing below is live programme data; retry restores the live view
-          when the API responds.
+          Everything below is demo data, not live programme records. Retry
+          reloads the page once the server responds.
         </p>
       </div>
       <Button variant="secondary" onClick={onRetry}>
-        Retry live fetch
+        Retry
       </Button>
     </div>
   );
@@ -63,12 +63,11 @@ export function NotFoundPanel({
   return (
     <div className="rounded-xl border border-border bg-white px-6 py-10 text-center">
       <p className="text-sm font-semibold text-teal-dark">
-        No {label} matches {code} in the live API
+        No {label} matches {code}
       </p>
       <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted">
-        The backend returned 404 for this code. It may be mistyped, or the
-        record was never provisioned. Demo fixtures are not shown for
-        unknown live codes.
+        This code does not match any record. It may be mistyped, or
+        the record was never created.
       </p>
       <p className="mt-4">
         <Link

@@ -16,7 +16,7 @@ export function ReleasePolicyCard() {
     <Card>
       <CardHeader
         title="Release policy"
-        description="Language package gates (admin brief §05)."
+        description="Language package release gates."
       />
       <ul className="space-y-2.5 px-5 py-4">
         {RULES.map((rule) => (

@@ -95,7 +95,7 @@ function DevicesDemoFallback() {
           value={String(stats.active)}
           denominator={String(stats.total)}
           tone="teal"
-          hint="Last successful sync within the approved cadence"
+          hint="Synced within the last 7 days"
         />
         <StatCard
           label="Expected 8–28 d"
@@ -181,7 +181,7 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
           value={String(bands.active)}
           denominator={String(devices.length)}
           tone="teal"
-          hint="Last successful sync within the approved cadence"
+          hint="Synced within the last 7 days"
         />
         <StatCard
           label="Expected 8–28 d"

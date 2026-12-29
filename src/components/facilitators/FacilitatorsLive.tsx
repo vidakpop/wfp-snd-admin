@@ -241,8 +241,7 @@ function FacilitatorsLiveContent({
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[980px] text-left">
             <caption className="sr-only">
-              Facilitator roster from the live API — codes, assignments and
-              tablets.
+              Facilitator roster — codes, assignments and tablets.
             </caption>
             <thead className="table-head">
               <tr>
@@ -326,8 +325,8 @@ function FacilitatorsLiveContent({
           />
         ) : null}
         <p className="border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
-          Live API · staff names shown as provisioned · provisioning state and
-          session history are not exposed by the roster API yet
+          Names as provisioned · session history arrives with the analytics
+          release
         </p>
       </Card>
     </>

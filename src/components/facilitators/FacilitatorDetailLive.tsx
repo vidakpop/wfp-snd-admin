@@ -129,8 +129,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
       <p className="mb-3 text-sm text-muted">{context}</p>
 
       <p className="mb-6 text-xs text-muted-foreground">
-        Live API · all timestamps UTC · profile editing requires the roster
-        write endpoints (not yet exposed)
+        Profile editing arrives with roster management.
       </p>
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -172,12 +171,12 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
           <Card>
             <CardHeader
               title="Assignment history"
-              description="Facilitator assignments per cohort with validity window — replacements and transfers are kept, never overwritten (admin brief §03)."
+              description="Facilitator assignments per cohort with validity window — replacements and transfers are kept, never overwritten."
             />
             <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[720px] text-left">
                 <caption className="sr-only">
-                  Cohort assignments for {facilitator.facilitator_code} (live API)
+                  Cohort assignments for {facilitator.facilitator_code}
                 </caption>
                 <thead className="table-head">
                   <tr>

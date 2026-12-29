@@ -127,7 +127,7 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
         <StatCard
           label="Communities"
           value={String(communities.length)}
-          hint={`${activeCommunities} active · live register`}
+          hint={`${activeCommunities} active`}
         />
         <StatCard
           label="Cohorts"
@@ -182,8 +182,8 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[960px]">
             <caption className="sr-only">
-              Community register from the live API. Search by community code
-              or name; filter by status and subcounty.
+              Communities, searchable by code or name, filterable by
+              status and subcounty.
             </caption>
             <thead className="table-head">
               <tr>
@@ -259,18 +259,15 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
         {filtered.length === 0 ? (
           <EmptyState
             title="No communities match the current filters"
-            description="Adjust the search term, status or subcounty filter. The register always shows the full live list by default."
+            description="Adjust the search term, status or subcounty filter — the list shows every community by default."
           />
         ) : null}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-5 py-3">
           <p className="text-xs text-muted">
-            Showing {filtered.length} of {communities.length} communities ·
-            live register — per-community sync coverage and support contacts
-            are not exposed by the API yet
+            Showing {filtered.length} of {communities.length} communities
           </p>
           <p className="text-xs text-muted-foreground">
-            Live API · all timestamps UTC · offline tablets may hold unsynced
-            records
+            Timestamps shown in UTC · recent activity may arrive late
           </p>
         </div>
       </Card>

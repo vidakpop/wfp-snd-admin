@@ -133,14 +133,14 @@ function AlertsDemoFallback() {
           value={String(s.amber)}
           denominator={String(s.total)}
           tone="amber"
-          hint="Cadence + grace breached; review flagged"
+          hint="Sync overdue — flagged for review"
         />
         <StatCard
           label="Open"
           value={String(s.open)}
           denominator={String(s.total)}
           tone="sky"
-          hint={`${s.openOccurrences} raw occurrences grouped into ${s.open} incidents`}
+          hint={`${s.openOccurrences} events grouped into ${s.open} incidents`}
         />
         <StatCard
           label="Acknowledged"
@@ -237,14 +237,14 @@ function AlertsLiveContent({
           value={String(warning)}
           denominator={String(alerts.length)}
           tone="amber"
-          hint="Cadence + grace breached; review flagged"
+          hint="Sync overdue — flagged for review"
         />
         <StatCard
           label="Open"
           value={String(open)}
           denominator={String(alerts.length)}
           tone="sky"
-          hint={`${alerts.filter((a) => a.status === "open").reduce((sum, a) => sum + a.occurrences, 0)} raw occurrences grouped into incidents`}
+          hint={`${alerts.filter((a) => a.status === "open").reduce((sum, a) => sum + a.occurrences, 0)} events grouped into incidents`}
         />
         <StatCard
           label="Acknowledged"
@@ -303,8 +303,7 @@ function AlertsLiveContent({
             <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[1080px] text-left">
                 <caption className="sr-only">
-                  Alert queue from the live API — status filter runs
-                  server-side via ?status=.
+                  Alert queue — filter by status.
                 </caption>
                 <thead className="table-head">
                   <tr>
@@ -380,9 +379,8 @@ function AlertsLiveContent({
             </div>
           )}
           <p className="border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
-            Live API · all timestamps UTC · acknowledging and resolving
-            require the alert write endpoints (not yet exposed) — the queue
-            is read-only.
+            Acknowledging and resolving alerts arrives with alert
+            management · timestamps shown in UTC.
           </p>
         </Card>
       </div>

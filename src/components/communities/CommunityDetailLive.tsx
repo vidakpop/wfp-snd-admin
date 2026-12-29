@@ -100,10 +100,8 @@ function CommunityDetailLiveContent({ detail }: { detail: CommunityDetail }) {
         title="Community detail"
         subtitle="View and manage groups within a selected community; open an assigned cohort to inspect users or devices."
         actions={
-          <span
-            title="Editing and archiving require the community write endpoints — not yet exposed by the live API"
-          >
-            <Badge tone="gray">Read-only in the live portal</Badge>
+          <span title="Community editing arrives with community management.">
+            <Badge tone="gray">Read-only</Badge>
           </span>
         }
       />
@@ -152,7 +150,7 @@ function CommunityDetailLiveContent({ detail }: { detail: CommunityDetail }) {
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[1080px] text-left">
             <caption className="sr-only">
-              Cohorts of {community.display_name} from the live API
+              Cohorts of {community.display_name}
             </caption>
             <thead className="table-head">
               <tr>
@@ -251,9 +249,9 @@ function CommunityDetailLiveContent({ detail }: { detail: CommunityDetail }) {
       ) : null}
 
       <p className="text-xs text-muted-foreground">
-        Live API · registered {formatUtcDate(community.created_at_utc)} ·
-        all timestamps UTC · cohort creation and device assignment require
-        write endpoints not yet exposed by the live API.
+        Registered {formatUtcDate(community.created_at_utc)} ·
+        timestamps shown in UTC · cohort creation and device assignment
+        arrive with community management.
       </p>
     </>
   );

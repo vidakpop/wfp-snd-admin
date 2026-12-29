@@ -121,7 +121,7 @@ export function GroupSessionsScreen() {
             label="Individual accuracy"
             value="Not attributed"
             tone="rose"
-            lines={["Group outcomes do not equal individual learning achievement (§10)"]}
+            lines={["Group outcomes do not equal individual learning achievement"]}
           />
         </div>
       </Card>

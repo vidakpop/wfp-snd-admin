@@ -51,7 +51,7 @@ export function CreateModuleButton() {
                   Create module
                 </h2>
                 <p className="mt-0.5 text-xs text-muted">
-                  Content templates, not an unrestricted page builder (admin brief §06).
+                  Content templates, not an unrestricted page builder.
                 </p>
               </div>
               <Button variant="ghost" onClick={() => setOpen(false)}>
@@ -146,7 +146,7 @@ export function CreateModuleButton() {
 
                 <p className="rounded-lg bg-sky-soft px-3 py-2 text-xs text-sky">
                   Read-aloud audio is mandatory for every screen text element; missing
-                  approved text or audio blocks the language package (admin brief §05).
+                  approved text or audio blocks the language package.
                 </p>
 
                 <div className="flex items-center justify-end gap-2 pt-1">

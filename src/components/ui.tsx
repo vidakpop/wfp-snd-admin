@@ -302,7 +302,7 @@ export function FreshnessNote({ asOf }: { asOf: string }) {
     <p className="text-xs text-muted-foreground">
       Data received through{" "}
       <span className="font-medium text-foreground">{asOf}</span> (EAT) ·
-      offline tablets may hold unsynced records
+      recent activity may arrive late
     </p>
   );
 }
