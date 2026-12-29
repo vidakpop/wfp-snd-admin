@@ -20,7 +20,7 @@
  * load error with Retry, never fixture modules.
  */
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button, Card, CardHeader, EmptyState } from "@/components/ui";
 import { DataSourceChip } from "@/components/data/data-source-chip";
 import { LoadErrorBanner } from "@/components/administration/LoadErrorBanner";
@@ -89,16 +89,19 @@ function PublishBoardContent({
   isAdmin: boolean;
   onRefresh: () => void;
 }) {
-  // The pending publish (one mutation, staff-card pattern) — its 422s
-  // surface verbatim, and the governance note stays once the server has
-  // said it (e.g. MIL06 → "MIL06 stays locked until programme sign-off").
-  const [pending, setPending] = useState<ModuleListItem | null>(null);
+  // The module whose publish is in flight — a ref, not state: the click
+  // handler sets it and runs the mutation in the same tick, so the
+  // action must read it synchronously (React state would still be null
+  // in that render's closure). The 422s surface verbatim, and the
+  // governance note stays once the server has said it (e.g. MIL06 →
+  // "MIL06 stays locked until programme sign-off").
+  const pendingRef = useRef<ModuleListItem | null>(null);
   const [gateDetail, setGateDetail] = useState<string | null>(null);
   const [lastPublish, setLastPublish] = useState<PublishResult | null>(null);
 
   const publishAct = useAdminMutation(
     async () => {
-      const code = pending?.module_code;
+      const code = pendingRef.current?.module_code;
       if (!code) return;
       try {
         setLastPublish(null);
@@ -114,7 +117,7 @@ function PublishBoardContent({
     {
       successMessage: "Content package published.",
       onDone: () => {
-        setPending(null);
+        pendingRef.current = null;
         onRefresh();
       },
     },
@@ -130,7 +133,7 @@ function PublishBoardContent({
 
   const onPublish = (module: ModuleListItem) => {
     publishAct.clear();
-    setPending(module);
+    pendingRef.current = module;
     void publishAct.run();
   };
 
