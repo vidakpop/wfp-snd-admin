@@ -9,7 +9,8 @@
  * re-importing the same file creates zero duplicates.
  */
 import Link from "next/link";
-import { useMemo, useState, type ChangeEvent } from "react";
+import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
+import { DEMO_MODE, bulkParticipants, type BulkImportResult } from "@/lib/api";
 import { Badge, Button, Card, CardHeader, EmptyState } from "@/components/ui";
 import { LinkButton } from "@/components/participants/LinkButton";
 import { downloadText } from "@/components/participants/download";
@@ -30,6 +31,19 @@ import {
 } from "@/lib/demo/participants";
 
 const STEPS = ["Template download", "Upload CSV / XLSX", "Validate", "Confirm"] as const;
+
+/** Live-mode hint under the confirm button. */
+function csvTextNote(fileName: string): ReactNode {
+  if (fileName.toLowerCase().endsWith(".xlsx")) {
+    return (
+      <p className="max-w-md text-right text-xs text-muted">
+        XLSX contents are not parsed client-side — save the workbook as CSV
+        and re-upload for a live import.
+      </p>
+    );
+  }
+  return null;
+}
 
 interface RosterSummary {
   validCount: number;
@@ -77,6 +91,10 @@ export function BulkUploadWizard({
   const [parseNote, setParseNote] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
   const [committed, setCommitted] = useState(false);
+  const [csvText, setCsvText] = useState<string | null>(null);
+  const [serverResult, setServerResult] = useState<BulkImportResult | null>(null);
+  const [commitBusy, setCommitBusy] = useState(false);
+  const [commitError, setCommitError] = useState<string | null>(null);
   const [history, setHistory] = useState<ImportHistoryEntry[]>(initialHistory);
   const [registeredCodes, setRegisteredCodes] = useState<ReadonlySet<string>>(
     () => new Set(participants.map((p) => p.code)),
@@ -102,6 +120,7 @@ export function BulkUploadWizard({
   const handleFile = async (file: File) => {
     if (file.name.toLowerCase().endsWith(".csv")) {
       const text = await file.text();
+      setCsvText(text);
       const parsed = parseRosterCsv(text);
       if (parsed.length === 0) {
         setParseNote(
@@ -112,6 +131,7 @@ export function BulkUploadWizard({
       loadRoster(parsed, file.name, false, null);
       return;
     }
+    setCsvText(null);
     loadRoster(
       [...DEMO_ROSTER_ROWS],
       file.name,
@@ -126,11 +146,37 @@ export function BulkUploadWizard({
     e.target.value = "";
   };
 
-  const useDemoRoster = () =>
+  const useDemoRoster = () => {
+    setCsvText(null);
     loadRoster([...DEMO_ROSTER_ROWS], DEMO_ROSTER_FILE, true, null);
+  };
 
-  const commit = () => {
+  const commit = async () => {
     if (!validations) return;
+    if (!DEMO_MODE && csvText !== null) {
+      setCommitBusy(true);
+      setCommitError(null);
+      try {
+        const result = await bulkParticipants(csvText);
+        setServerResult(result);
+        setCommitted(true);
+        setStep(4);
+      } catch (cause) {
+        setCommitError(
+          (cause as { detail?: string | null }).detail
+            ?? (cause instanceof Error ? cause.message : "The import failed."),
+        );
+      } finally {
+        setCommitBusy(false);
+      }
+      return;
+    }
+    if (!DEMO_MODE && csvText === null) {
+      setCommitError(
+        "The original CSV text is unavailable — re-upload the CSV file. XLSX files: save as CSV first.",
+      );
+      return;
+    }
     const result = applyImport(validations, registeredCodes);
     setOutcome(result);
     setRegisteredCodes(
@@ -190,6 +236,9 @@ export function BulkUploadWizard({
       ) : null}
       {step === 4 && validations && summary ? (
         <ConfirmStep
+          serverResult={serverResult}
+          commitBusy={commitBusy}
+          commitError={commitError}
           summary={summary}
           validations={validations}
           fileName={fileName ?? "roster.csv"}
@@ -496,6 +545,9 @@ function ValidateStep({
 /* ------------------------------------------------------------------ */
 
 function ConfirmStep({
+  serverResult,
+  commitBusy,
+  commitError,
   summary,
   validations,
   fileName,
@@ -510,13 +562,16 @@ function ConfirmStep({
   fileName: string;
   committed: boolean;
   outcome: ImportOutcome | null;
+  serverResult: BulkImportResult | null;
+  commitBusy: boolean;
+  commitError: string | null;
   onCommit: () => void;
   onRevalidate: () => void;
   onRestart: () => void;
 }) {
   const rejected = validations.filter((v) => v.result === "error");
 
-  if (!committed || !outcome) {
+  if (!committed || (!outcome && !serverResult)) {
     return (
       <Card>
         <CardHeader
@@ -568,11 +623,21 @@ function ConfirmStep({
           <p className="self-center text-xs text-muted">
             No records written before confirmation.
           </p>
-          <Button variant="primary" onClick={onCommit}>
-            {summary.errorCount > 0
-              ? `Confirm import — valid rows only (${summary.validCount})`
-              : `Confirm import (${summary.validCount} rows)`}
+          <span className="flex flex-col items-end gap-2">
+          {commitError ? (
+            <p role="alert" className="max-w-md text-right text-xs font-medium text-warning">
+              {commitError}
+            </p>
+          ) : null}
+          {!DEMO_MODE && csvTextNote(fileName)}
+          <Button variant="primary" onClick={() => void onCommit()} disabled={commitBusy}>
+            {commitBusy
+              ? "Importing…"
+              : summary.errorCount > 0
+                ? `Confirm import — valid rows only (${summary.validCount})`
+                : `Confirm import (${summary.validCount} rows)`}
           </Button>
+          </span>
         </div>
       </Card>
     );
@@ -582,21 +647,56 @@ function ConfirmStep({
     <Card>
       <CardHeader
         title="Import committed"
-        description={`${outcome.importId} · ${outcome.committedAt} (EAT)`}
+        description={
+          serverResult
+            ? `${serverResult.created_count} row${serverResult.created_count === 1 ? "" : "s"} written · ${serverResult.error_count} rejected`
+            : `${outcome?.importId} · ${outcome?.committedAt} (EAT)`
+        }
         actions={<Badge tone="mint">Committed</Badge>}
       />
       <div className="space-y-4 px-5 py-4">
         <p className="text-sm text-teal-dark">
-          <span className="font-semibold">{outcome.committed} records</span>{" "}
-          written in one transaction · {outcome.newCount} new ·{" "}
-          {outcome.updateCount} updated · {outcome.rejected.length} rejected ·{" "}
-          <span className="font-semibold">0 duplicates created</span>
-          {outcome.flaggedCount > 0
-            ? ` · ${outcome.flaggedCount} flagged shared phone carried through`
-            : ""}
-          .
+          {serverResult ? (
+            <>
+              <span className="font-semibold">
+                {serverResult.created_count} row
+                {serverResult.created_count === 1 ? "" : "s"}
+              </span>{" "}
+              written · {serverResult.error_count} rejected ·{" "}
+              <span className="font-semibold">0 duplicates created</span>.
+            </>
+          ) : (
+            <>
+              <span className="font-semibold">{outcome?.committed} records</span>{" "}
+              written in one transaction · {outcome?.newCount} new ·{" "}
+              {outcome?.updateCount} updated · {outcome?.rejected.length} rejected ·{" "}
+              <span className="font-semibold">0 duplicates created</span>
+              {outcome?.flaggedCount ?? 0 > 0
+                ? ` · ${outcome?.flaggedCount} flagged shared phone carried through`
+                : ""}
+              .
+            </>
+          )}
         </p>
-        {outcome.rejected.length > 0 ? (
+        {serverResult ? (
+          serverResult.error_count > 0 ? (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Rejection reasons
+              </p>
+              <ul className="mt-1.5 space-y-1 text-sm">
+                {serverResult.rows
+                  .filter((r) => r.status === "error")
+                  .map((r) => (
+                    <li key={`reason-${r.row}`} className="text-teal-dark">
+                      Row {r.row} ({r.code ?? "—"}) —{" "}
+                      <span className="text-rose">{r.error}</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ) : null
+        ) : outcome && outcome.rejected.length > 0 ? (
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Rejection reasons

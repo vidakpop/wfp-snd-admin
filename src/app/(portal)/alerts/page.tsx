@@ -21,14 +21,6 @@ export default function AlertsPage() {
       <PageHeader
         title="Alerts & exceptions"
         subtitle="Issues that need attention, with owners and resolution history."
-        actions={
-          <span
-            title="Severity and staleness thresholds — configurable once the alert-settings endpoints ship"
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
-          >
-            Alert settings
-          </span>
-        }
       />
       {DEMO_MODE ? <AlertsDemoBody /> : <AlertsLive />}
     </>

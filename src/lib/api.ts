@@ -190,6 +190,48 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return (await res.json()) as T;
 }
 
+/**
+ * Authed PATCH against the live API — partial edits. Same contract as
+ * apiGet/apiPost (token, 401 handling, typed ApiError).
+ */
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+    "X-Contract-Version": "1.0.0",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/v1${path}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+  } catch (cause) {
+    throw new ApiError(
+      `Cannot reach the API at ${API_BASE} (${(cause as Error).message})`,
+      0,
+    );
+  }
+
+  if (res.status === 401) {
+    clearToken();
+    redirectToSignIn();
+    throw new ApiError("Session expired — redirecting to sign-in", 401);
+  }
+
+  if (!res.ok) {
+    const detail = await readErrorDetail(res);
+    throw new ApiError(`PATCH ${path} failed (${res.status})`, res.status, detail);
+  }
+
+  return (await res.json()) as T;
+}
+
 /* --------------------------------------------------------------- auth ----- */
 
 export interface AdminLoginSuccess {
@@ -647,6 +689,95 @@ export const assignFacilitator = (
     `/admin/cohorts/${encodeURIComponent(groupCode)}/facilitators`,
     body,
   );
+
+/* ------------------------------------------- community edits + assignment -- */
+
+export type CommunityPatch = Partial<{
+  display_name: string;
+  county: string | null;
+  subcounty: string | null;
+  ward: string | null;
+  default_language: string;
+  notes: string | null;
+  active: boolean;
+}>;
+
+export const patchCommunity = (
+  communityCode: string,
+  body: CommunityPatch,
+): Promise<CommunityOut> =>
+  apiPatch<CommunityOut>(
+    `/admin/communities/${encodeURIComponent(communityCode)}`,
+    body,
+  );
+
+export const assignDevice = (
+  deviceId: string,
+  body: { community_code: string; group_code?: string | null },
+): Promise<DeviceOut> =>
+  apiPost<DeviceOut>(
+    `/admin/devices/${encodeURIComponent(deviceId)}/assignment`,
+    body,
+  );
+
+/* -------------------------------------------------------- bulk imports --- */
+
+export interface BulkRowResult {
+  row: number;
+  status: "created" | "error";
+  code: string | null;
+  error: string | null;
+}
+
+export interface BulkImportResult {
+  created_count: number;
+  error_count: number;
+  rows: BulkRowResult[];
+}
+
+export const bulkFacilitators = (
+  csv: string,
+): Promise<BulkImportResult> =>
+  apiPost<BulkImportResult>("/admin/facilitators/bulk", { csv });
+
+export const bulkParticipants = (csv: string): Promise<BulkImportResult> =>
+  apiPost<BulkImportResult>("/admin/participants/bulk", { csv });
+
+/* ------------------------------------------------------------- reports --- */
+
+/** Authed Excel export — fetches with Bearer and hands back a Blob. */
+async function fetchExportBlob(path: string): Promise<Blob> {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    "X-Contract-Version": "1.0.0",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/v1${path}`, { headers, cache: "no-store" });
+  } catch (cause) {
+    throw new ApiError(
+      `Cannot reach the API at ${API_BASE} (${(cause as Error).message})`,
+      0,
+    );
+  }
+  if (res.status === 401) {
+    clearToken();
+    redirectToSignIn();
+    throw new ApiError("Session expired — redirecting to sign-in", 401);
+  }
+  if (!res.ok) {
+    const detail = await readErrorDetail(res);
+    throw new ApiError(`GET ${path} failed (${res.status})`, res.status, detail);
+  }
+  return res.blob();
+}
+
+export const downloadWfpSimplifiedWorkbook = (): Promise<Blob> =>
+  fetchExportBlob("/reports/wfp-simplified.xlsx");
+
+export const downloadMeComprehensiveWorkbook = (): Promise<Blob> =>
+  fetchExportBlob("/reports/me-comprehensive.xlsx");
 
 /**
  * The participants endpoint returns no total count, so the register pages

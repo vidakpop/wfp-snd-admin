@@ -13,10 +13,12 @@
  *   receivedInPeriod       → computed: devices with days_since_sync ≤ 30
  *                            (days_since_sync null = never synced)
  *   support contact        → NOT in the live API — omitted
- *   cohort/device write actions → honest note (no write endpoints yet)
+ *   cohort/device write actions → CommunityActions (edit, archive,
+ *                            add cohort, assign device) — live writes
  */
 import Link from "next/link";
 import { Badge, Card, CardHeader, PageHeader, StatCard } from "@/components/ui";
+import { CommunityActions } from "@/components/communities/CommunityActions";
 import { Breadcrumbs } from "@/components/communities/Breadcrumbs";
 import {
   LiveDevicesTable,
@@ -46,7 +48,9 @@ export function CommunityDetailLive({
       listHref="/communities"
       notFoundCode={communityCode}
       skeleton={<DetailSkeleton />}
-      renderLive={(detail) => <CommunityDetailLiveContent detail={detail} />}
+      renderLive={(detail) => (
+        <CommunityDetailLiveContent detail={detail} onRefresh={resource.reload} />
+      )}
       renderDemo={() => <CommunityDemoRecord code={communityCode} />}
     />
   );
@@ -73,7 +77,13 @@ function CommunityDemoRecord({ code }: { code: string }) {
   );
 }
 
-function CommunityDetailLiveContent({ detail }: { detail: CommunityDetail }) {
+function CommunityDetailLiveContent({
+  detail,
+  onRefresh,
+}: {
+  detail: CommunityDetail;
+  onRefresh: () => void;
+}) {
   const { community, cohorts, devices } = detail;
 
   const activeCohorts = cohorts.filter((c) => c.active).length;
@@ -100,9 +110,11 @@ function CommunityDetailLiveContent({ detail }: { detail: CommunityDetail }) {
         title="Community detail"
         subtitle="View and manage groups within a selected community; open an assigned cohort to inspect users or devices."
         actions={
-          <span title="Community editing arrives with community management.">
-            <Badge tone="gray">Read-only</Badge>
-          </span>
+          <CommunityActions
+            communityCode={detail.community.community_code}
+            active={detail.community.active}
+            onRefresh={onRefresh}
+          />
         }
       />
 
@@ -250,8 +262,8 @@ function CommunityDetailLiveContent({ detail }: { detail: CommunityDetail }) {
 
       <p className="text-xs text-muted-foreground">
         Registered {formatUtcDate(community.created_at_utc)} ·
-        timestamps shown in UTC · cohort creation and device assignment
-        arrive with community management.
+        timestamps shown in UTC · codes are permanent; records are
+        archived, never deleted.
       </p>
     </>
   );
