@@ -216,31 +216,25 @@ export default function SignInPage() {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-background px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <span className="grid size-11 place-items-center rounded-xl bg-primary text-base font-bold tracking-tight text-primary-foreground">
-            WS
-          </span>
-          <div className="leading-tight">
-            <p className="text-lg font-semibold tracking-tight text-foreground">
-              WFP SND
-            </p>
-            <p className="text-xs text-muted-foreground">
+    <main className="flex min-h-dvh flex-col bg-background">
+      <SignInTopBar demo={false} />
+      <div className="grid flex-1 place-items-center px-4 py-10">
+        <div className="w-full max-w-sm">
+          <Card className="p-8">
+            <LogoStrip />
+            <h1 className="mt-6 text-center text-xl font-semibold tracking-tight text-foreground">
               Internal administration
+            </h1>
+            <p className="mt-1 text-center text-sm text-muted-foreground">
+              Developed in partnership with MSC &amp; OLM
             </p>
-          </div>
-        </div>
-        <Card className="p-8">
-          {step === "credentials" ? (
+            {step === "credentials" ? (
             <div
               key="credentials"
               className="animate-in fade-in slide-in-from-bottom-1 duration-200"
             >
-              <h1 className="text-xl font-semibold tracking-tight text-foreground">
-                Secure admin sign-in
-              </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              <h2 className="sr-only">Secure admin sign-in</h2>
+              <p className="mt-5 text-center text-sm leading-relaxed text-muted-foreground">
                 Only authorised project staff may enter the administration
                 portal. WFP receives reviewed exports, not accounts.
               </p>
@@ -355,9 +349,9 @@ export default function SignInPage() {
               key="mfa-code"
               className="animate-in fade-in slide-in-from-bottom-1 duration-200"
             >
-              <h1 className="text-xl font-semibold tracking-tight text-foreground">
+              <h2 className="mt-5 text-xl font-semibold tracking-tight text-foreground">
                 Two-factor verification
-              </h1>
+              </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 Enter the current 6-digit code from your authenticator app for{" "}
                 <span className="font-medium text-foreground">
@@ -424,6 +418,7 @@ export default function SignInPage() {
             staff receive approved exports, not portal accounts
           </p>
         </Card>
+          </div>
       </div>
     </main>
   );
@@ -485,52 +480,106 @@ function UnreachablePanel({ onRetry }: { onRetry: () => void }) {
 function DemoEntry() {
   const router = useRouter();
   return (
-    <main className="grid min-h-dvh place-items-center bg-background px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <span className="grid size-11 place-items-center rounded-xl bg-primary text-base font-bold tracking-tight text-primary-foreground">
-            WS
-          </span>
-          <div className="leading-tight">
-            <p className="text-lg font-semibold tracking-tight text-foreground">
-              WFP SND
-            </p>
-            <p className="text-xs text-muted-foreground">
+    <main className="flex min-h-dvh flex-col bg-background">
+      <SignInTopBar demo />
+      <div className="grid flex-1 place-items-center px-4 py-10">
+        <div className="w-full max-w-sm">
+          <Card className="p-8">
+            <LogoStrip />
+            <h1 className="mt-6 text-center text-xl font-semibold tracking-tight text-foreground">
               Internal administration
+            </h1>
+            <p className="mt-1 text-center text-sm text-muted-foreground">
+              Developed in partnership with MSC &amp; OLM
             </p>
-          </div>
-        </div>
-        <Card className="p-8">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            Secure admin sign-in
-          </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-            Only authorised project staff may enter the administration
-            portal. WFP receives reviewed exports, not accounts.
-          </p>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            This deployment is not connected to the live API — sign-in is
-            disabled and the portal runs on deterministic demo fixtures.
-          </p>
-          <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-warning/25 bg-warning-soft px-3 py-3">
-            <Lock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-            <div className="text-xs leading-relaxed">
-              <p className="font-semibold text-warning">Demo data only</p>
-              <p className="mt-0.5 text-muted-foreground">
-                Every page is labelled “Demo data”. Live sign-in and real
-                programme data require the backend (configures
-                NEXT_PUBLIC_API_BASE_URL).
-              </p>
+            <p className="mt-5 text-center text-sm leading-relaxed text-muted-foreground">
+              Only authorised project staff may enter the administration
+              portal. WFP receives reviewed exports, not accounts.
+            </p>
+            <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-warning/25 bg-warning-soft px-3 py-3">
+              <Lock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+              <div className="text-xs leading-relaxed">
+                <p className="font-semibold text-warning">Demo data only</p>
+                <p className="mt-0.5 text-muted-foreground">
+                  This deployment is not connected to the live API — sign-in is
+                  disabled and every page is labelled “Demo data”. Live
+                  sign-in and real programme data require the backend
+                  (configures NEXT_PUBLIC_API_BASE_URL).
+                </p>
+              </div>
             </div>
-          </div>
-          <Button
-            onClick={() => router.replace("/dashboard")}
-            className="mt-6 w-full"
-          >
-            Enter the demo portal
-          </Button>
-        </Card>
+            <Button
+              onClick={() => router.replace("/dashboard")}
+              className="mt-6 w-full"
+            >
+              Enter the demo portal
+            </Button>
+            <p className="mt-3 text-center text-[11px] text-muted-foreground">
+              Require MFA on first sign-in
+            </p>
+          </Card>
+        </div>
       </div>
     </main>
+  );
+}
+
+/** Walkthrough sign-in chrome (p02): brand top-left, identity/date top-right. */
+function SignInTopBar({ demo }: { demo: boolean }) {
+  return (
+    <div className="flex items-start justify-between px-6 py-5">
+      <div className="leading-tight">
+        <p className="text-lg font-semibold tracking-tight text-foreground">
+          WFP SND
+        </p>
+        <p className="text-xs text-muted-foreground">Internal administration</p>
+      </div>
+      <div className="text-right leading-tight">
+        {demo ? (
+          <p className="text-sm font-semibold text-warning">
+            Project admin • Demo data
+          </p>
+        ) : (
+          <p className="text-sm font-semibold text-foreground">
+            Project admin
+          </p>
+        )}
+        <p className="mt-0.5 text-xs text-muted-foreground">{topBarDate()}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Date line for the sign-in top bar: the demo as-of in demo deployments,
+ * the real EAT clock otherwise. */
+function topBarDate(): string {
+  if (!hasApiBase()) return "28 Dec 2026 | EAT";
+  return (
+    new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Africa/Nairobi",
+    }).format(new Date()) + " | EAT"
+  );
+}
+
+/** WFP + SND lockup strip — walkthrough sign-in card (p02). */
+function LogoStrip() {
+  return (
+    <div className="flex items-center justify-center gap-8" aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
+      <img
+        src="/brand/wfp-logo.png"
+        alt=""
+        className="h-16 w-auto object-contain"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
+      <img
+        src="/brand/snd-logo.png"
+        alt=""
+        className="h-14 w-auto object-contain"
+      />
+    </div>
   );
 }
