@@ -1,4 +1,6 @@
 import { FreshnessNote, PageHeader, StatCard } from "@/components/ui";
+import { DEMO_MODE } from "@/lib/api";
+import { AdministrationLive } from "@/components/administration/AdministrationLive";
 import { AuditLogTable } from "@/components/administration/AuditLogTable";
 import { RolesMatrix } from "@/components/administration/RolesMatrix";
 import { SecurityPosture } from "@/components/administration/SecurityPosture";
@@ -12,7 +14,25 @@ import {
   STAFF_ACCOUNTS,
 } from "@/lib/demo/administration";
 
-/** In-page section anchors (walkthrough sub-navigation). */
+/**
+ * Administration, roles and audit log (admin brief §14). Live wiring
+ * (staff roster, audit trail, account security) when an API base is
+ * configured; the deterministic demo fixtures otherwise — exactly the
+ * alerts-page gating, so the walkthrough stays reviewable.
+ */
+export default function AdministrationPage() {
+  return (
+    <>
+      <PageHeader
+        title="Administration, roles and audit log"
+        subtitle="Protect participant data and control uploads, publishing, reports, consent and device provisioning."
+      />
+      {DEMO_MODE ? <AdministrationDemoBody /> : <AdministrationLive />}
+    </>
+  );
+}
+
+/** In-page section anchors (walkthrough sub-navigation) — demo body. */
 const SECTIONS = [
   { href: "#posture", label: "Security posture" },
   { href: "#roles", label: "Roles & permissions" },
@@ -21,7 +41,8 @@ const SECTIONS = [
   { href: "#settings", label: "Settings" },
 ];
 
-export default function AdministrationPage() {
+/** Demo registry content — served when no API base is configured. */
+function AdministrationDemoBody() {
   const totalAccounts = STAFF_ACCOUNTS.length;
   const activeAccounts = STAFF_ACCOUNTS.filter(
     (account) => account.status === "Active",
@@ -33,11 +54,6 @@ export default function AdministrationPage() {
 
   return (
     <>
-      <PageHeader
-        title="Administration, roles and audit log"
-        subtitle="Protect participant data and control uploads, publishing, reports, consent and device provisioning."
-      />
-
       <nav
         aria-label="Administration sections"
         className="mb-6 flex flex-wrap gap-2"
