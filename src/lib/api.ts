@@ -589,6 +589,107 @@ export const revokeDevice = (deviceId: string): Promise<DeviceOut> =>
 export const restoreDevice = (deviceId: string): Promise<DeviceOut> =>
   apiPost<DeviceOut>(`/admin/devices/${encodeURIComponent(deviceId)}/restore`);
 
+/* ------------------------------------ staff accounts, audit, password ---- */
+
+/**
+ * One staff account — GET /admin/staff row and POST /admin/staff response
+ * (StaffOut). Password material is never part of this shape: creation
+ * takes an initial password the server hashes immediately, and no
+ * endpoint ever echoes one back.
+ */
+export interface StaffAccount {
+  id: string;
+  email: string;
+  role: "ADMIN" | "ME_READONLY";
+  status: "active" | "suspended";
+  mfa_enabled: boolean;
+  created_at_utc: string;
+}
+
+/** POST /admin/staff body — ADMIN only (other roles get 403). */
+export interface StaffCreateInput {
+  email: string;
+  role: "ADMIN" | "ME_READONLY";
+  /** Must satisfy passwordMeetsPolicy — the server re-validates (422). */
+  initial_password: string;
+}
+
+/** PATCH /admin/staff/{id} body — partial; self-edits are refused (422). */
+export interface StaffPatchInput {
+  role?: "ADMIN" | "ME_READONLY";
+  /** false suspends the account (login refused); true reactivates it. */
+  is_active?: boolean;
+}
+
+/** One audit trail row — GET /admin/audit (newest first; both admin roles). */
+export interface AuditEntry {
+  id: string;
+  occurred_at_utc: string;
+  actor_email: string;
+  actor_role: string;
+  /** Stable action code (LOGIN_SUCCESS, STAFF_CREATED, …). */
+  action: string;
+  target: string | null;
+  detail: Record<string, unknown> | null;
+}
+
+/** GET /admin/staff — the staff roster (ADMIN role only; 403 otherwise). */
+export const getStaff = (): Promise<StaffAccount[]> =>
+  apiGet<StaffAccount[]>("/admin/staff");
+
+/** POST /admin/staff — create a staff account (201; 409 duplicate email). */
+export const createStaff = (input: StaffCreateInput): Promise<StaffAccount> =>
+  apiPost<StaffAccount>("/admin/staff", input);
+
+/** PATCH /admin/staff/{id} — change a role and/or suspend/reactivate. */
+export const patchStaff = (
+  id: string,
+  input: StaffPatchInput,
+): Promise<StaffAccount> =>
+  apiPatch<StaffAccount>(`/admin/staff/${encodeURIComponent(id)}`, input);
+
+/** GET /admin/audit — one page of the append-only trail, newest first. */
+export const getAuditLog = (
+  limit = 50,
+  offset = 0,
+): Promise<AuditEntry[]> =>
+  apiGet<AuditEntry[]>(
+    withQuery("/admin/audit", {
+      limit: String(limit),
+      offset: String(offset),
+    }),
+  );
+
+/** POST /auth/me/password — the caller's own password (any admin role). */
+export interface PasswordChangeResult {
+  status: string;
+}
+
+/** Change the signed-in account's password (400 wrong current, 422 policy). */
+export const changePassword = (
+  currentPassword: string,
+  newPassword: string,
+): Promise<PasswordChangeResult> =>
+  apiPost<PasswordChangeResult>("/auth/me/password", {
+    current_password: currentPassword,
+    new_password: newPassword,
+  });
+
+/**
+ * Backend password policy (password_policy_error): at least 10 characters
+ * with one uppercase letter, one lowercase letter and one digit — shared
+ * by the self-service change and the staff-create initial password. The
+ * forms use this for their live checklist; the server still enforces it.
+ */
+export function passwordMeetsPolicy(password: string): boolean {
+  return (
+    password.length >= 10 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    /[0-9]/.test(password)
+  );
+}
+
 /* ------------------------------------------------ roster write helpers --- */
 
 export interface FacilitatorListItem {

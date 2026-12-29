@@ -44,6 +44,23 @@ export function formatUtcDateTime(iso: string | null): string {
   return parts.time ? `${date}, ${parts.time} UTC` : date;
 }
 
+/**
+ * "2026-12-27T05:42:00Z" → "27 Dec 2026, 08:42 EAT" — East Africa Time,
+ * the project's operating zone (administration page: audit timestamps and
+ * activity stamps are shown as the staff on the ground read them). EAT is
+ * a fixed UTC+3 offset with no daylight saving, so the conversion is pure
+ * date arithmetic — deterministic across server and client, no locale.
+ */
+export function formatEatDateTime(iso: string | null): string {
+  if (!iso) return "—";
+  const utc = new Date(iso);
+  if (Number.isNaN(utc.getTime())) return iso;
+  const eat = new Date(utc.getTime() + 3 * 60 * 60 * 1000);
+  const hh = String(eat.getUTCHours()).padStart(2, "0");
+  const mm = String(eat.getUTCMinutes()).padStart(2, "0");
+  return `${eat.getUTCDate()} ${MONTHS[eat.getUTCMonth()]} ${eat.getUTCFullYear()}, ${hh}:${mm} EAT`;
+}
+
 /** "on_leave" → "On leave"; single words capitalised. */
 export function titleCase(value: string): string {
   return value
