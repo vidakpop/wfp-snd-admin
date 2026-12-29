@@ -13,6 +13,24 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  /* Baseline hardening for every response. CSP is deliberately limited to
+   * frame-ancestors (Next.js inline hydration payloads would require nonce
+   * plumbing to go stricter — revisit with a nonce strategy, never ship
+   * 'unsafe-*' placeholders that pretend to be protection). */
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
