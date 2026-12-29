@@ -80,9 +80,9 @@ export default function AssetsPage(props: Parameters<typeof AssetsPageDemo>[0]) 
         />
         <LivePending
           title="Media library"
-          service="Asset registry"
-          detail="Assets are registered with SHA-256 checksums as part of signed content packages. The asset registry ships with the content service."
-          ticket="WFP-46"
+          service="Content registry asset API"
+          detail="Modules and assets are now managed in the content registry — each module's page lists its registered assets. The asset upload UI ships next."
+          ticket="WFP-EP-1"
         />
       </>
     );
