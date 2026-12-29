@@ -152,7 +152,6 @@ export function AccountSecurityCard({
               }}
               placeholder="••••••••••"
               autoComplete="current-password"
-              aria-invalid={formError !== null}
               className={inputCls}
             />
           </label>

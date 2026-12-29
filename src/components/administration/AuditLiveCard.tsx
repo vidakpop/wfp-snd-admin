@@ -142,8 +142,16 @@ export function AuditLiveCard() {
         </div>
       ) : rows === null || rows.length === 0 ? (
         <EmptyState
-          title="No activity recorded yet"
-          description="Sign-ins, password changes, staff changes and exports appear here as they happen."
+          title={
+            offset === 0
+              ? "No activity recorded yet"
+              : "No events on this page"
+          }
+          description={
+            offset === 0
+              ? "Sign-ins, password changes, staff changes and exports appear here as they happen."
+              : "The trail ends before this page — step back to newer events."
+          }
         />
       ) : (
         <div className="max-w-full overflow-x-auto">

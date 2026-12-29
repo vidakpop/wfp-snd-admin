@@ -284,7 +284,11 @@ export function AdministrationLive() {
         <AuditLiveCard />
         {latestEntry ? (
           <div className="mt-3">
-            <FreshnessNote asOf={formatEatDateTime(latestEntry.occurred_at_utc)} />
+            {/* FreshnessNote appends its own "(EAT)" zone label, so the
+             * stamp itself carries date + time only. */}
+            <FreshnessNote
+              asOf={formatEatDateTime(latestEntry.occurred_at_utc).replace(/ EAT$/, "")}
+            />
           </div>
         ) : null}
       </section>
