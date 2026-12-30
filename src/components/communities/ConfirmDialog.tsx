@@ -1,9 +1,12 @@
 "use client";
 
 /**
- * Confirmation dialog for archive actions. Archive — never delete — is the
- * portal's only end-of-life action for entities with reporting history
- * (admin brief §03), so the copy always states what is preserved.
+ * Confirmation dialog for destructive/irreversible actions, with the
+ * focus management the portal promises: the confirm button takes focus
+ * on open, Tab is trapped between the two actions, Escape cancels, and
+ * a backdrop mousedown cancels. Server guard errors (e.g. the 422
+ * interlink detail naming what still references the row) render inside
+ * `body` verbatim — callers pass a wrap-friendly alert node.
  */
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
@@ -16,6 +19,7 @@ export function ConfirmDialog({
   title,
   body,
   confirmLabel,
+  busy = false,
   onConfirm,
   onCancel,
 }: {
@@ -23,6 +27,9 @@ export function ConfirmDialog({
   title: string;
   body: ReactNode;
   confirmLabel: string;
+  /** True while the confirmed action is in flight — both buttons
+   * disable so a double-click can never fire the action twice. */
+  busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -62,11 +69,11 @@ export function ConfirmDialog({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-teal-dark/40 p-4"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onCancel();
+        if (e.target === e.currentTarget && !busy) onCancel();
       }}
     >
       <div
-        role="dialog"
+        role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         className="w-full max-w-md rounded-xl border border-border bg-white p-6 shadow-lg"
@@ -83,6 +90,7 @@ export function ConfirmDialog({
             ref={cancelRef}
             type="button"
             onClick={onCancel}
+            disabled={busy}
             className={`${buttonBase} border border-border bg-white text-teal hover:border-teal hover:bg-mint-soft`}
           >
             Cancel
@@ -91,9 +99,10 @@ export function ConfirmDialog({
             ref={confirmRef}
             type="button"
             onClick={onConfirm}
+            disabled={busy}
             className={`${buttonBase} bg-rose text-white hover:brightness-90`}
           >
-            {confirmLabel}
+            {busy ? "Working…" : confirmLabel}
           </button>
         </div>
       </div>
