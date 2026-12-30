@@ -320,7 +320,7 @@ function CohortDialog({
     <ConfirmDialog
       open={open}
       title={`Add cohort to ${communityCode}`}
-      description="A stable group code — archived, never deleted. Facilitator assignment can follow from the cohort record."
+      description="A stable group code — permanent once created. Facilitator assignment can follow from the cohort record."
       confirmLabel="Create cohort"
       busy={busy}
       onConfirm={() => void submit()}

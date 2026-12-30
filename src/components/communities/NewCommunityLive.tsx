@@ -175,7 +175,7 @@ export function NewCommunityLive() {
       <Card>
         <CardHeader
           title="Community"
-          description="Stable community code — archived, never deleted."
+          description="Stable community code — permanent once created; removal is guarded and audited."
         />
         <div className="grid gap-4 px-5 py-5 md:grid-cols-2">
           <label className="block text-xs font-medium text-muted-foreground">

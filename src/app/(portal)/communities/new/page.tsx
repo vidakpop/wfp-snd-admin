@@ -25,7 +25,7 @@ export default function NewCommunityPage() {
       />
       <PageHeader
         title="New community & cohort"
-        subtitle="Use structured forms rather than free-text mapping. IDs remain stable even when names or assignments change; communities are archived, never deleted."
+        subtitle="Codes are stable and permanent — deletion is guarded and audited, and a community with cohorts or participants cannot be removed until they are."
       />
       {DEMO_MODE ? (
         <CommunityForm
