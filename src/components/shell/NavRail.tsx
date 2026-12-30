@@ -203,7 +203,8 @@ function BrandBlock({
       aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
       aria-pressed={collapsed}
       className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-lg text-mint/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+        "grid size-8 shrink-0 place-items-center rounded-lg border border-white/15 bg-white/10 text-mint/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+        collapsed && "mt-2.5",
       )}
     >
       {collapsed ? (
@@ -216,14 +217,14 @@ function BrandBlock({
 
   if (collapsed) {
     return (
-      <div className="flex shrink-0 flex-col items-center border-b border-white/10 px-2 pb-3 pt-4">
+      <div className="flex shrink-0 flex-col items-center border-b border-white/10 px-2 pb-3.5 pt-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/wfp-white.png"
           alt="World Food Programme"
-          className="h-9 w-auto"
+          className="h-10 w-auto"
         />
-        <div className="mt-2">{toggle}</div>
+        {toggle}
       </div>
     );
   }
@@ -379,7 +380,7 @@ function RailContent({
         onToggleCollapsed={onToggleCollapsed}
       />
       <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Main">
-        <div className="flex flex-col gap-5">
+        <div className={cn("flex flex-col", collapsed ? "gap-4" : "gap-5")}>
           {NAV.map((group) => (
             <div key={group.group} className="flex flex-col">
               {!collapsed && (

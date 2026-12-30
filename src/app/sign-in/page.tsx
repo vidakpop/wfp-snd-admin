@@ -235,8 +235,7 @@ export default function SignInPage() {
             >
               <h2 className="sr-only">Secure admin sign-in</h2>
               <p className="mt-5 text-center text-sm leading-relaxed text-muted-foreground">
-                Only authorised project staff may enter the administration
-                portal. WFP receives reviewed exports, not accounts.
+                Sign in with your project account.
               </p>
 
               {unreachable ? <UnreachablePanel onRetry={retryAfterUnreachable} /> : null}
@@ -340,9 +339,6 @@ export default function SignInPage() {
                   )}
                 </Button>
               </form>
-              <p className="mt-3 text-center text-[11px] text-muted-foreground">
-                Require MFA on first sign-in
-              </p>
             </div>
           ) : (
             <div
@@ -414,8 +410,8 @@ export default function SignInPage() {
             </div>
           )}
           <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Accounts with multi-factor enabled verify a code at sign-in · WFP
-            staff receive approved exports, not portal accounts
+            Multi-factor authentication is optional — enable it from your
+            account menu after sign-in.
           </p>
         </Card>
           </div>
@@ -459,12 +455,12 @@ function UnreachablePanel({ onRetry }: { onRetry: () => void }) {
         <WifiOff className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
         <div className="text-xs leading-relaxed">
           <p className="font-semibold text-destructive">
-            Can’t reach the WFP SND server
+            Can’t reach the sign-in service
           </p>
           <p className="mt-0.5 text-muted-foreground">
             No response from{" "}
             <span className="font-medium text-foreground">{apiOrigin()}</span>.
-            Check that the backend is running, then retry.
+            Retry, or contact programme support if it keeps happening.
           </p>
         </div>
       </div>
@@ -493,8 +489,7 @@ function DemoEntry() {
               Developed in partnership with MSC &amp; OLM
             </p>
             <p className="mt-5 text-center text-sm leading-relaxed text-muted-foreground">
-              Only authorised project staff may enter the administration
-              portal. WFP receives reviewed exports, not accounts.
+              Sign in with your project account.
             </p>
             <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-warning/25 bg-warning-soft px-3 py-3">
               <Lock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
@@ -503,8 +498,8 @@ function DemoEntry() {
                 <p className="mt-0.5 text-muted-foreground">
                   This deployment is not connected to the live API — sign-in is
                   disabled and every page is labelled “Demo data”. Live
-                  sign-in and real programme data require the backend
-                  (configures NEXT_PUBLIC_API_BASE_URL).
+                  sign-in and real programme data require a configured
+                  backend (NEXT_PUBLIC_API_BASE_URL).
                 </p>
               </div>
             </div>
@@ -514,9 +509,6 @@ function DemoEntry() {
             >
               Enter the demo portal
             </Button>
-            <p className="mt-3 text-center text-[11px] text-muted-foreground">
-              Require MFA on first sign-in
-            </p>
           </Card>
         </div>
       </div>
@@ -536,15 +528,9 @@ function SignInTopBar({ demo }: { demo: boolean }) {
       </div>
       <div className="text-right leading-tight">
         {demo ? (
-          <p className="text-sm font-semibold text-warning">
-            Project admin • Demo data
-          </p>
-        ) : (
-          <p className="text-sm font-semibold text-foreground">
-            Project admin
-          </p>
-        )}
-        <p className="mt-0.5 text-xs text-muted-foreground">{topBarDate()}</p>
+          <p className="text-sm font-semibold text-warning">Demo data</p>
+        ) : null}
+        <p className="text-xs text-muted-foreground">{topBarDate()}</p>
       </div>
     </div>
   );
@@ -553,14 +539,14 @@ function SignInTopBar({ demo }: { demo: boolean }) {
 /** Date line for the sign-in top bar: the demo as-of in demo deployments,
  * the real EAT clock otherwise. */
 function topBarDate(): string {
-  if (!hasApiBase()) return "28 Dec 2026 | EAT";
+  if (!hasApiBase()) return "28 Dec 2026 · EAT";
   return (
     new Intl.DateTimeFormat("en-GB", {
       day: "numeric",
       month: "short",
       year: "numeric",
       timeZone: "Africa/Nairobi",
-    }).format(new Date()) + " | EAT"
+    }).format(new Date()) + " · EAT"
   );
 }
 
