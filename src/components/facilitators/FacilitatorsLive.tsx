@@ -34,6 +34,11 @@ import {
   type FacilitatorListItem,
 } from "@/lib/api";
 import { RowActionsMenu } from "@/components/data/row-actions-menu";
+import {
+  SortableTh,
+  compareCells,
+  type SortState,
+} from "@/components/data/sortable-th";
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { titleCase } from "@/components/data/format";
@@ -172,6 +177,29 @@ function FacilitatorsLiveContent({
     });
   }, [facilitators, query, status, community, language]);
 
+  /** Column sort — client-side over the filtered rows. */
+  const [sort, setSort] = useState<SortState>(null);
+  const sorted = useMemo(() => {
+    if (!sort) return filtered;
+    const accessors: Record<
+      string,
+      (f: (typeof filtered)[number]) => string | number | null
+    > = {
+      name: (f) => f.display_name,
+      status: (f) => STATUS_LABEL[f.status] ?? f.status,
+      languages: (f) => f.languages.join(", "),
+      community: (f) => f.community_name ?? "",
+      device: (f) => f.device_id ?? "",
+      cohorts: (f) => f.cohort_codes.length,
+    };
+    const get = accessors[sort.key];
+    if (!get) return filtered;
+    return [...filtered].sort((a, b) => {
+      const cmp = compareCells(get(a), get(b));
+      return sort.dir === "asc" ? cmp : -cmp;
+    });
+  }, [filtered, sort]);
+
   const activeCount = facilitators.filter(
     (f) => f.status.toLowerCase() === "active",
   ).length;
@@ -261,17 +289,17 @@ function FacilitatorsLiveContent({
             </caption>
             <thead className="table-head">
               <tr>
-                <th scope="col" className="px-4 py-3">Facilitator</th>
-                <th scope="col" className="px-4 py-3">Status</th>
-                <th scope="col" className="px-4 py-3">Languages</th>
-                <th scope="col" className="px-4 py-3">Community</th>
-                <th scope="col" className="px-4 py-3">Tablet</th>
-                <th scope="col" className="px-4 py-3">Current cohorts</th>
+                <SortableTh label="Facilitator" sortKey="name" sort={sort} onSort={setSort} />
+                <SortableTh label="Status" sortKey="status" sort={sort} onSort={setSort} />
+                <SortableTh label="Languages" sortKey="languages" sort={sort} onSort={setSort} />
+                <SortableTh label="Community" sortKey="community" sort={sort} onSort={setSort} />
+                <SortableTh label="Tablet" sortKey="device" sort={sort} onSort={setSort} />
+                <SortableTh label="Current cohorts" sortKey="cohorts" sort={sort} onSort={setSort} />
                 <th scope="col" className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((facilitator) => (
+              {sorted.map((facilitator) => (
                 <tr key={facilitator.facilitator_code} className="table-row">
                   <td className="table-cell">
                     <Link
