@@ -285,7 +285,9 @@ function AssetUploadCard({
       next.file = oversizeMessage(file.size);
     }
     if (!selectedModule) next.moduleCode = "Select the module.";
-    if (!ASSET_KEY_PATTERN.test(assetKey)) {
+    // selectedKey, not the typed-only state: a deep-linked canonical key
+    // passes validation the moment it lands (validate what submits).
+    if (!ASSET_KEY_PATTERN.test(selectedKey)) {
       next.assetKey =
         "asset_key must be 1-64 characters of lowercase letters, digits or underscores";
     }
