@@ -428,7 +428,7 @@ function SessionScreensCard({
                     <span className="text-sm font-medium text-teal-dark">
                       {block.label_en}
                     </span>
-                    <span className="font-mono text-xs text-muted">
+                    <span className="whitespace-nowrap font-mono text-xs text-muted">
                       {block.block_id}
                     </span>
                   </div>
@@ -528,7 +528,7 @@ function SlotRow({
         </span>
         {slot.required ? <Badge tone="amber">Required</Badge> : null}
         {slot.expected_key !== null ? (
-          <span className="font-mono text-xs text-muted">
+          <span className="whitespace-nowrap font-mono text-xs text-muted">
             {slot.expected_key}
           </span>
         ) : null}
