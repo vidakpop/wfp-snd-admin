@@ -1129,7 +1129,7 @@ export interface ModuleAsset {
   id: string;
   module_code: string;
   asset_key: string;
-  asset_type: "audio" | "video" | "image";
+  asset_type: "audio" | "video" | "image" | "document";
   language: string;
   file_uri: string;
   sha256: string;
@@ -1150,6 +1150,55 @@ export interface ModuleDetail {
   updated_at_utc: string;
   assets: ModuleAsset[];
 }
+
+/* --------------------------------------------------------- screen map --- */
+
+/** One language's live upload filling a slot (GET
+ * /admin/modules/{code}/screens). Computed by the server on every read
+ * against module_assets — coverage is never stored, so it can never go
+ * stale. */
+export interface SlotCoverage {
+  language: string;
+  asset_key: string;
+  file_uri: string;
+  updated_at_utc: string;
+}
+
+/** One slot a screen block consumes, in authoring order. Media slots
+ * (audio/video) carry their LMS-style attachments as ordered children —
+ * a transcript (and for video, WebVTT captions) bound to that exact
+ * media file, never free-floating. game_ref slots have expected_key
+ * null: they are filled by deck authoring, not uploads. */
+export interface ScreenSlot {
+  field: string;
+  order: number;
+  type: "audio" | "video" | "image" | "document" | "game_ref";
+  required: boolean;
+  label: string;
+  expected_key: string | null;
+  coverage: SlotCoverage[];
+  children: ScreenSlot[];
+}
+
+/** One block of the module's session flow, in delivery order. */
+export interface ModuleScreenBlock {
+  block_id: string;
+  block_order: number;
+  block_type: string;
+  label_en: string;
+  slots: ScreenSlot[];
+}
+
+/** GET /admin/modules/{code}/screens — the module's session-flow blocks
+ * in order, each slot with live per-language upload coverage (both admin
+ * roles). The canonical asset_key for a slot is its expected_key — an
+ * upload with that key fills that slot. */
+export const getModuleScreens = (
+  moduleCode: string,
+): Promise<ModuleScreenBlock[]> =>
+  apiGet<ModuleScreenBlock[]>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/screens`,
+  );
 
 /** PATCH /admin/modules/{code} body — ADMIN only, partial (422 on the
  * MIL06 publishable gate and on per-audience module_order clashes). */
@@ -1432,8 +1481,9 @@ export const deleteSupportContact = (contactId: string): Promise<DeleteResult> =
 
 /** Closed asset kinds (registry Literal). The upload derives the kind
  * from the file's content-type when asset_type is omitted — anything it
- * cannot derive is an honest 422. */
-export type AssetType = "audio" | "video" | "image";
+ * cannot derive is an honest 422 (documents always pass asset_type
+ * explicitly: a PDF's content-type is not a derive-able prefix). */
+export type AssetType = "audio" | "video" | "image" | "document";
 
 /** Closed narration languages (registry Literal). */
 export type AssetLanguage = "samburu" | "sw";

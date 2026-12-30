@@ -5,7 +5,8 @@
  * Two sections, each with its own honest state:
  *
  *   - the upload card (ADMIN only — ME_READONLY gets a plain note, never
- *     hidden buttons): file picker (audio/video/image), module select
+ *     hidden buttons): file picker (audio/video/image/document),
+ *     module select
  *     from GET /admin/modules grouped by audience, asset_key validated
  *     against the server's own grammar, Samburu|Swahili language and an
  *     optional asset-type override. Submit streams the file through
@@ -95,9 +96,16 @@ const TYPE_TONE: Record<AssetListItem["asset_type"], BadgeTone> = {
   audio: "sky",
   video: "gray",
   image: "mint",
+  document: "amber",
 };
 
-export function AssetsLive({ initialModule }: { initialModule: string | null }) {
+export function AssetsLive({
+  initialModule,
+  initialKey,
+}: {
+  initialModule: string | null;
+  initialKey: string | null;
+}) {
   const { user } = useSession();
   const isAdmin = user.role === "ADMIN";
   // The library is the page's primary resource; a mutation refresh keeps
@@ -117,6 +125,7 @@ export function AssetsLive({ initialModule }: { initialModule: string | null }) 
       {isAdmin ? (
         <AssetUploadCard
           initialModule={initialModule}
+          initialKey={initialKey}
           onUploaded={resource.reload}
         />
       ) : (
@@ -168,9 +177,11 @@ function UploadsAdminOnlyCard() {
  */
 function AssetUploadCard({
   initialModule,
+  initialKey,
   onUploaded,
 }: {
   initialModule: string | null;
+  initialKey: string | null;
   onUploaded: () => void;
 }) {
   const modulesResource = useLiveResource(() => getModules());
@@ -182,6 +193,7 @@ function AssetUploadCard({
   const [moduleCode, setModuleCode] = useState("");
   const [moduleTouched, setModuleTouched] = useState(false);
   const [assetKey, setAssetKey] = useState("");
+  const [keyTouched, setKeyTouched] = useState(false);
   const [language, setLanguage] = useState<"" | AssetLanguage>("");
   const [assetTypeOverride, setAssetTypeOverride] = useState<"" | AssetType>(
     "",
@@ -202,6 +214,15 @@ function AssetUploadCard({
       : null;
   const selectedModule = moduleCode || prefillModule || "";
 
+  // ?key= prefill — the canonical slot key deep-linked from a module's
+  // session screen. Shown only while untouched and grammar-valid; the
+  // user's own typing always wins.
+  const prefillKey =
+    !keyTouched && initialKey !== null && ASSET_KEY_PATTERN.test(initialKey)
+      ? initialKey
+      : null;
+  const selectedKey = assetKey || prefillKey || "";
+
   const uploadAct = useAdminMutation(
     async () => {
       // validate() ran before run(); the guards only satisfy TS.
@@ -209,7 +230,7 @@ function AssetUploadCard({
       const asset = await uploadAsset({
         moduleCode: selectedModule,
         file,
-        assetKey,
+        assetKey: selectedKey,
         language,
         assetType: assetTypeOverride === "" ? undefined : assetTypeOverride,
       });
@@ -229,6 +250,15 @@ function AssetUploadCard({
 
   const selectFile = (selected: File | null) => {
     setFile(selected);
+    // A transcript/captions file cannot be derived server-side — select
+    // document for it unless the user has already chosen a type.
+    if (
+      selected !== null &&
+      assetTypeOverride === "" &&
+      /\.(pdf|vtt|txt)$/i.test(selected.name)
+    ) {
+      setAssetTypeOverride("document");
+    }
     const message =
       selected === null
         ? null
@@ -248,7 +278,7 @@ function AssetUploadCard({
 
   const validate = (next: Record<string, string>) => {
     if (file === null) {
-      next.file = "Select an audio, video or image file to upload.";
+      next.file = "Select an audio, video, image or document file to upload.";
     } else if (file.size === 0) {
       next.file = "The selected file is empty — the registry refuses it.";
     } else if (file.size > ASSET_UPLOAD_MAX_BYTES) {
@@ -332,14 +362,15 @@ function AssetUploadCard({
               Choose a file or drop it here
             </span>
             <span className="text-xs text-muted">
-              Audio, video or image · up to 200 MiB · larger files are
-              refused before the upload starts
+              Audio, video, image or document (PDF · WebVTT · text) · up
+              to 200 MiB · larger files are refused before the upload
+              starts
             </span>
             <input
               id="asset-file"
               key={fileInputKey}
               type="file"
-              accept="audio/*,video/*,image/*"
+              accept="audio/*,video/*,image/*,.pdf,.vtt,.txt"
               className="sr-only"
               disabled={busy}
               onChange={(e) => {
@@ -418,12 +449,13 @@ function AssetUploadCard({
               id="asset-key"
               type="text"
               className={inputCls}
-              value={assetKey}
+              value={selectedKey}
               placeholder="welcome_audio"
               disabled={busy}
               aria-invalid={fieldErrors.assetKey ? true : undefined}
               onChange={(e) => {
                 setAssetKey(e.target.value);
+                setKeyTouched(true);
                 clearFieldError("assetKey");
               }}
             />
@@ -480,9 +512,12 @@ function AssetUploadCard({
               <option value="audio">Audio</option>
               <option value="video">Video</option>
               <option value="image">Image</option>
+              <option value="document">Document — transcript · WebVTT</option>
             </select>
             <p className="mt-1 text-[11px] text-muted">
-              Left derived, the server reads the content type (422 on unknowns).
+              Left derived, the server reads the content type (422 on
+              unknowns). Documents — transcripts and captions — are always
+              sent as their type: a PDF content type cannot be derived.
             </p>
           </div>
         </div>

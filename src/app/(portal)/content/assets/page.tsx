@@ -19,7 +19,7 @@ import { DEMO_MODE } from "@/lib/api";
 async function AssetsPageDemo({
   searchParams,
 }: {
-  searchParams: Promise<{ module?: string }>;
+  searchParams: Promise<{ module?: string; key?: string }>;
 }) {
   const sp = await searchParams;
   const initialModule = sp.module && getModule(sp.module) ? sp.module : null;
@@ -85,13 +85,17 @@ export default async function AssetsPage(
       typeof sp.module === "string" && sp.module.length > 0
         ? sp.module
         : null;
+    // Canonical slot key deep-linked from a module's session screen —
+    // the upload form prefills it (grammar-checked client-side too).
+    const initialKey =
+      typeof sp.key === "string" && sp.key.length > 0 ? sp.key : null;
     return (
       <>
         <PageHeader
           title="Media library"
-          subtitle="Upload audio, video and image assets against curriculum modules — Samburu and Swahili versions, integrity-pinned by SHA-256 in the content registry."
+          subtitle="Upload audio, video, image and document assets against curriculum modules — Samburu and Swahili versions, integrity-pinned by SHA-256 in the content registry."
         />
-        <AssetsLive initialModule={initialModule} />
+        <AssetsLive initialModule={initialModule} initialKey={initialKey} />
       </>
     );
   }
