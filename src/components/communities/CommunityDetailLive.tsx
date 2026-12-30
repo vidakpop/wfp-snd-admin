@@ -113,8 +113,7 @@ function CommunityDetailLiveContent({
         subtitle="View and manage groups within a selected community; open an assigned cohort to inspect users or devices."
         actions={
           <CommunityActions
-            communityCode={detail.community.community_code}
-            active={detail.community.active}
+            community={detail.community}
             onRefresh={onRefresh}
           />
         }
