@@ -369,6 +369,7 @@ function DeviceDetailLiveContent({
         title={`Revoke ${device.tablet_device_id}?`}
         description="The app locks at this tablet’s next server contact. It stays recoverable until that contact happens — restore is one click away until then."
         confirmLabel="Revoke device"
+        focusCancel
         tone="danger"
         busy={revoke.busy}
         onConfirm={revoke.run}

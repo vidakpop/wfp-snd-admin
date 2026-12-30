@@ -95,6 +95,7 @@ export function RowActionsMenu({
           </div>
         }
         confirmLabel={`Delete ${code}`}
+        focusCancel
         busy={deletion.busy}
         onConfirm={() => void deletion.run()}
         onCancel={() => {

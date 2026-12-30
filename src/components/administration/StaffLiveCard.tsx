@@ -293,6 +293,7 @@ export function StaffLiveCard({
         title={`Suspend ${pending?.account.email ?? ""}?`}
         description="A suspended account is refused at sign-in. Already-issued tokens stay valid until their normal expiry — suspend is reversible with Reactivate."
         confirmLabel="Suspend account"
+        focusCancel
         tone="danger"
         busy={act.busy}
         onConfirm={act.run}

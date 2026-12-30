@@ -59,6 +59,7 @@ export function ArchiveCommunityButton({
           </>
         }
         confirmLabel="Archive community"
+        focusCancel
         onConfirm={() => {
           setArchived(true);
           setOpen(false);
