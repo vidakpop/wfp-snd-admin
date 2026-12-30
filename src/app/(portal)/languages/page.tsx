@@ -3,9 +3,9 @@
  * approved language options with coverage, approval status and per-group
  * preference. Server-rendered from the typed demo fixtures.
  *
- * Live mode: the catalogue is the content registry's answer — the
- * languages that actually carry registered narration assets with their
- * counts (GET /admin/languages), honestly empty until uploads begin.
+ * Live mode: the governed catalogue (GET /admin/languages) — the
+ * approved languages with live per-language asset coverage, plus
+ * ADMIN-only add/edit/retire/delete on this page.
  */
 import { FreshnessNote, PageHeader } from "@/components/ui";
 import { AssetCoverageCard } from "@/components/languages/AssetCoverageCard";

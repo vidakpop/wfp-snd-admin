@@ -1159,10 +1159,28 @@ export interface PublishResult {
   asset_count: number;
 }
 
-/** GET /admin/languages row — languages with registered narration assets. */
+/** GET /admin/languages row — the governed catalogue with live coverage.
+ * label/status/notes/updated_at_utc are catalogue fields; asset_count is
+ * the real number of registered narration assets in that language. */
 export interface LanguageAssetCount {
   language: string;
   asset_count: number;
+  label: string;
+  status: "active" | "retired" | string;
+  notes: string;
+  updated_at_utc: string | null;
+}
+
+export interface LanguageAddInput {
+  code: string;
+  label: string;
+  notes?: string;
+}
+
+export interface LanguagePatchInput {
+  label?: string;
+  status?: "active" | "retired";
+  notes?: string;
 }
 
 /** GET /admin/modules — the registry list, optionally one audience track. */
@@ -1279,9 +1297,25 @@ export const deleteModuleGame = (
     `/admin/modules/${encodeURIComponent(moduleCode)}/games/${encodeURIComponent(gameId)}`,
   );
 
-/** GET /admin/languages — languages used by registered assets + counts. */
+/** GET /admin/languages — the governed catalogue + per-language asset counts. */
 export const getLanguages = (): Promise<LanguageAssetCount[]> =>
   apiGet<LanguageAssetCount[]>("/admin/languages");
+
+/** POST /admin/languages — ADMIN only; 409 when the code already exists. */
+export const addLanguage = (input: LanguageAddInput): Promise<LanguageAssetCount> =>
+  apiPost<LanguageAssetCount>("/admin/languages", input);
+
+/** PATCH /admin/languages/{code} — ADMIN only. */
+export const patchLanguage = (
+  code: string,
+  input: LanguagePatchInput,
+): Promise<LanguageAssetCount> =>
+  apiPatch<LanguageAssetCount>(`/admin/languages/${encodeURIComponent(code)}`, input);
+
+/** DELETE /admin/languages/{code} — ADMIN only; 422 names the blocker
+ * when registered assets still reference the language. */
+export const deleteLanguage = (code: string): Promise<DeleteResult> =>
+  apiDelete<DeleteResult>(`/admin/languages/${encodeURIComponent(code)}`);
 
 /* --------------------------------------- asset upload + media library --- */
 
