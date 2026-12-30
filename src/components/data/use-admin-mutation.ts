@@ -3,13 +3,15 @@
 /**
  * Mutation hook for admin write actions — the write twin of
  * useLiveResource: one busy flag, one aria-live status line
- * (success or the server's own detail on failure), and a refresh
- * callback so pages reload their resource after a change lands.
+ * (success or the server's own detail on failure), a toast
+ * notification for the same outcome, and a refresh callback so
+ * pages reload their resource after a change lands.
  *
  * 401 is handled inside apiPost (token cleared, /sign-in redirect) —
  * the hook only renders the typed error for everything else.
  */
 import { useCallback, useState } from "react";
+import { toast } from "sonner";
 import { ApiError } from "@/lib/api";
 
 export interface AdminMutation {
@@ -37,14 +39,21 @@ export function useAdminMutation(
     try {
       await action();
       setMessage(options.successMessage);
+      toast.success(options.successMessage);
       options.onDone?.();
     } catch (cause) {
       if (cause instanceof ApiError && cause.isUnauthorized) return;
-      setError(
+      const failure =
         cause instanceof ApiError
           ? cause.detail ?? cause.message
-          : "The request failed.",
-      );
+          : "The request failed.";
+      setError(failure);
+      // Guard rejections (422 interlink) are long — the toast carries the
+      // full server detail so the admin sees exactly what blocks the write.
+      toast.error("The change was not saved", {
+        description: failure,
+        duration: 8000,
+      });
     } finally {
       setBusy(false);
     }
@@ -58,3 +67,4 @@ export function useAdminMutation(
 
   return { busy, message, error, run, clear };
 }
+
