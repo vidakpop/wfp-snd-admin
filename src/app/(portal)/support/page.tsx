@@ -8,6 +8,7 @@ import {
   SUPPORT_INCIDENTS,
 } from "@/lib/demo/support";
 import { LivePending } from "@/components/shell/LivePending";
+import { SupportContactsLive } from "@/components/support/SupportContactsLive";
 import { DEMO_MODE } from "@/lib/api";
 
 /**
@@ -41,12 +42,7 @@ export default function SupportPage() {
           title="Support contacts and escalation"
           subtitle="Maintain the offline help directory for community-specific and programme-wide support, and triage the admin support queue."
         />
-        <LivePending
-          title="Support contacts"
-          service="Support directory service"
-          detail="Support contacts are maintained by SND programme staff through the support directory service. The bundled directory entries are walkthrough fixtures and are not shown in connected deployments."
-          ticket="WFP-49"
-        />
+        <SupportContactsLive />
       </>
     );
   }

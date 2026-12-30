@@ -1317,6 +1317,95 @@ export const patchLanguage = (
 export const deleteLanguage = (code: string): Promise<DeleteResult> =>
   apiDelete<DeleteResult>(`/admin/languages/${encodeURIComponent(code)}`);
 
+/* --------------------------------------------- support contacts -------- */
+
+/*
+ * Offline help directory (backend admin_support.py): the official
+ * service numbers the tablet surfaces for help and referrals. Phone is
+ * stored in full — institutional contacts, not participant PII.
+ */
+export interface SupportContactOut {
+  contact_id: string;
+  role: string;
+  scope_type: "global" | "community";
+  community_code: string | null;
+  phone: string;
+  escalation_phone: string | null;
+  languages: string[];
+  operating_hours: string;
+  active_from: string | null;
+  active_to: string | null;
+  display_priority: number;
+  status: "active" | "inactive";
+  updated_at_utc: string;
+}
+
+export interface SupportContactAddInput {
+  contact_id: string;
+  role: string;
+  scope_type: "global" | "community";
+  community_code?: string | null;
+  phone: string;
+  escalation_phone?: string | null;
+  languages?: string[];
+  operating_hours?: string;
+  active_from?: string | null;
+  active_to?: string | null;
+  display_priority?: number;
+}
+
+export interface SupportContactPatchInput {
+  role?: string;
+  phone?: string;
+  escalation_phone?: string | null;
+  languages?: string[];
+  operating_hours?: string;
+  active_from?: string | null;
+  active_to?: string | null;
+  display_priority?: number;
+  status?: "active" | "inactive";
+}
+
+/** GET /admin/support-contacts — the help directory, display order. */
+export const getSupportContacts = (
+  scope?: "global" | "community",
+  community?: string,
+): Promise<SupportContactOut[]> =>
+  apiGet<SupportContactOut[]>(
+    withQuery(
+      "/admin/support-contacts",
+      scope === undefined && community === undefined
+        ? {}
+        : {
+            ...(scope === undefined ? {} : { scope }),
+            ...(community === undefined ? {} : { community }),
+          },
+    ),
+  );
+
+/** POST /admin/support-contacts — ADMIN only; 409 on duplicate id,
+ * 422 naming the unknown community. */
+export const addSupportContact = (
+  input: SupportContactAddInput,
+): Promise<SupportContactOut> =>
+  apiPost<SupportContactOut>("/admin/support-contacts", input);
+
+/** PATCH /admin/support-contacts/{id} — ADMIN only; scope fixed at create. */
+export const patchSupportContact = (
+  contactId: string,
+  input: SupportContactPatchInput,
+): Promise<SupportContactOut> =>
+  apiPatch<SupportContactOut>(
+    `/admin/support-contacts/${encodeURIComponent(contactId)}`,
+    input,
+  );
+
+/** DELETE /admin/support-contacts/{id} — ADMIN only. */
+export const deleteSupportContact = (contactId: string): Promise<DeleteResult> =>
+  apiDelete<DeleteResult>(
+    `/admin/support-contacts/${encodeURIComponent(contactId)}`,
+  );
+
 /* --------------------------------------- asset upload + media library --- */
 
 /*
