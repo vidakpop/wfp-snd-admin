@@ -22,7 +22,11 @@
  * request are discarded via the cancellation flag.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, DEMO_MODE } from "@/lib/api";
+import {
+  ApiError,
+  DEMO_MODE,
+  subscribeApiRevalidation,
+} from "@/lib/api";
 
 export type ResourcePhase = "demo" | "loading" | "live" | "error";
 
@@ -94,6 +98,29 @@ export function useLiveResource<T>(
     setPhase("loading");
     setRequestId((n) => n + 1);
   }, []);
+
+  // Cache pokes (background revalidation, post-mutation invalidation):
+  // re-read without a skeleton flash — fresh entries resolve from
+  // memory, cleared ones go to the network. A failed re-read keeps the
+  // last good render; apiGet's 401 handling owns the redirect case.
+  const sync = useCallback(() => {
+    if (DEMO_MODE) return;
+    fetcherRef
+      .current()
+      .then((result) => {
+        setData(result);
+        setError(null);
+        setPhase("live");
+      })
+      .catch(() => {
+        /* keep the last good render */
+      });
+  }, []);
+
+  useEffect(() => {
+    if (DEMO_MODE) return;
+    return subscribeApiRevalidation(sync);
+  }, [sync]);
 
   return { phase, data, error, retry: reload, reload };
 }

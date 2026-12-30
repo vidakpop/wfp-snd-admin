@@ -104,6 +104,45 @@ async function readErrorDetail(res: Response): Promise<string | null> {
   return null;
 }
 
+/* -------------------------------------------------------------- cache ----- */
+
+/**
+ * Stale-while-revalidate cache for live GETs (navigation speed work).
+ * Browser-only: entries are keyed by the full request path (query string
+ * included, so per-filter fetches never share a key) and live in this
+ * tab. A GET within TTL resolves from memory — instant repeat
+ * navigation; a stale entry paints immediately while a background
+ * request refreshes it and pokes subscribers via
+ * subscribeApiRevalidation(). Every successful mutation clears the
+ * whole cache (admin writes are low-frequency — correctness first),
+ * and mutations notify so mounted hooks re-read without a skeleton.
+ */
+const GET_TTL_MS = 15_000;
+const responseCache = new Map<string, { data: unknown; at: number }>();
+const inflightGets = new Map<string, Promise<unknown>>();
+
+type RevalidationListener = () => void;
+const revalidationListeners = new Set<RevalidationListener>();
+
+/** Subscribe to cache refreshes — useLiveResource re-reads on poke. */
+export function subscribeApiRevalidation(
+  listener: RevalidationListener,
+): () => void {
+  revalidationListeners.add(listener);
+  return () => {
+    revalidationListeners.delete(listener);
+  };
+}
+
+/** Drop every cached GET — called after each successful mutation. */
+export function invalidateApiCache(): void {
+  responseCache.clear();
+}
+
+function pokeRevalidation(): void {
+  for (const listener of revalidationListeners) listener();
+}
+
 /* -------------------------------------------------------------- fetch ----- */
 
 /**
@@ -111,8 +150,53 @@ async function readErrorDetail(res: Response): Promise<string | null> {
  * a 401 clears the token and redirects to /sign-in. All other failures
  * (unreachable host, 4xx/5xx) throw a typed ApiError for the caller's
  * error/retry state — pages then fall back to the demo registry.
+ *
+ * Reads go through the stale-while-revalidate cache above: fresh
+ * entries resolve from memory, stale entries paint immediately and
+ * refresh in the background, and concurrent GETs for the same path
+ * share one request. Errors are never cached.
  */
-export async function apiGet<T>(path: string): Promise<T> {
+export function apiGet<T>(path: string): Promise<T> {
+  if (typeof window !== "undefined") {
+    const cached = responseCache.get(path);
+    if (cached) {
+      if (Date.now() - cached.at < GET_TTL_MS) {
+        return Promise.resolve(cached.data as T);
+      }
+      // Stale: paint the cached value now, refresh behind the scenes.
+      void liveGet<T>(path)
+        .then(pokeRevalidation)
+        .catch(() => {
+          /* background refresh failed — keep the last good render */
+        });
+      return Promise.resolve(cached.data as T);
+    }
+  }
+  return liveGet<T>(path);
+}
+
+/** Shared network GET with in-flight dedup; caches successes only. */
+function liveGet<T>(path: string): Promise<T> {
+  if (typeof window !== "undefined") {
+    const inflight = inflightGets.get(path);
+    if (inflight) return inflight as Promise<T>;
+  }
+  const request = networkGet<T>(path)
+    .then((data) => {
+      if (typeof window !== "undefined") {
+        responseCache.set(path, { data, at: Date.now() });
+      }
+      return data;
+    })
+    .finally(() => {
+      if (typeof window !== "undefined") inflightGets.delete(path);
+    });
+  if (typeof window !== "undefined") inflightGets.set(path, request);
+  return request;
+}
+
+/** The raw authed fetch — token header, 401 handling, typed errors. */
+async function networkGet<T>(path: string): Promise<T> {
   const token = getToken();
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -187,7 +271,12 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
     throw new ApiError(`POST ${path} failed (${res.status})`, res.status, detail);
   }
 
-  return (await res.json()) as T;
+  const data = (await res.json()) as T;
+  // A successful write changes what every cached GET would return: drop
+  // the cache and let mounted hooks re-read (no skeleton flash).
+  invalidateApiCache();
+  pokeRevalidation();
+  return data;
 }
 
 /**
@@ -229,7 +318,10 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
     throw new ApiError(`PATCH ${path} failed (${res.status})`, res.status, detail);
   }
 
-  return (await res.json()) as T;
+  const data = (await res.json()) as T;
+  invalidateApiCache();
+  pokeRevalidation();
+  return data;
 }
 
 /* --------------------------------------------------------------- auth ----- */
