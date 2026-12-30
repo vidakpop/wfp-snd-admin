@@ -31,23 +31,28 @@ import {
   ConfirmDialog,
   EmptyState,
   PageHeader,
+  type BadgeTone,
 } from "@/components/ui";
 import { DataSourceChip } from "@/components/data/data-source-chip";
-import { DetailSkeleton } from "@/components/data/skeleton";
+import { DetailSkeleton, TableSkeleton } from "@/components/data/skeleton";
 import { LoadErrorBanner } from "@/components/administration/LoadErrorBanner";
 import { NotFoundPanel } from "@/components/data/error-retry";
 import { useAdminMutation } from "@/components/data/use-admin-mutation";
 import { useLiveResource } from "@/components/data/use-live-resource";
-import { formatEatDateTime } from "@/components/data/format";
+import { formatEatDateTime, titleCase } from "@/components/data/format";
 import {
   ApiError,
   getModule,
+  getModuleScreens,
   patchModule,
   publishModule,
+  type AssetLanguage,
   type ModuleAsset,
   type ModuleDetail,
   type ModuleStatus,
+  type ModuleScreenBlock,
   type PublishResult,
+  type ScreenSlot,
 } from "@/lib/api";
 import { useSession } from "@/lib/auth/session";
 import {
@@ -172,9 +177,8 @@ function ModuleDetailView({
       </div>
 
       <p className="mb-6 max-w-3xl text-xs text-muted">
-        Registry view of one curriculum module. Screen-sequence editing and
-        game authoring are not part of the registry API yet — this page
-        shows the module&apos;s registry state and its publishing controls.
+        Registry view of one curriculum module — its session flow with live
+        slot coverage, its registered assets, and its publishing controls.
       </p>
 
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -256,6 +260,10 @@ function ModuleDetailView({
         )}
       </div>
 
+      <SessionScreensCard
+        moduleCode={module.module_code}
+        isAdmin={isAdmin}
+      />
       <AssetsCard assets={module.assets} moduleCode={module.module_code} />
       <ModuleGamesCard moduleCode={module.module_code} />
     </>
@@ -338,6 +346,225 @@ function ModuleGamesCard({ moduleCode }: { moduleCode: string }) {
 }
 
 /** One definition-list row — label left, value right. */
+/* ----------------------------------------------------- session screens --- */
+
+/** Slot kinds → badge tones (calm hues: kinds are facts, not statuses). */
+const SLOT_TYPE_TONE: Record<ScreenSlot["type"], BadgeTone> = {
+  audio: "sky",
+  video: "gray",
+  image: "mint",
+  document: "amber",
+  game_ref: "teal",
+};
+
+/** Slot kinds → short labels. */
+const SLOT_TYPE_LABEL: Record<ScreenSlot["type"], string> = {
+  audio: "Audio",
+  video: "Video",
+  image: "Image",
+  document: "Document",
+  game_ref: "Game deck",
+};
+
+/** The governed narration languages. Coverage chips render both so a
+ * missing language version is visible — not only the uploaded ones. */
+const GOVERNED_LANGUAGES: readonly AssetLanguage[] = ["samburu", "sw"];
+
+/** The module's session flow — the one-to-one answer to "which screen
+ * does this asset belong to?": every delivery block in order, and under
+ * each media slot the canonical asset_key that maps an upload to that
+ * exact screen, with live per-language coverage and LMS-style attachments
+ * (transcript, WebVTT captions) as children. game_ref slots point at
+ * deck authoring, not uploads. Coverage is computed by the server on
+ * every read — it can never go stale. */
+function SessionScreensCard({
+  moduleCode,
+  isAdmin,
+}: {
+  moduleCode: string;
+  isAdmin: boolean;
+}) {
+  const resource = useLiveResource(() => getModuleScreens(moduleCode));
+
+  return (
+    <Card className="mt-6">
+      <CardHeader
+        title="Session screens"
+        description="The delivery order — each screen's asset slots, the canonical key that maps an upload to that screen, and live language coverage."
+      />
+      <div className="px-5 pb-2">
+        {resource.phase === "loading" ? (
+          <div className="py-4">
+            <TableSkeleton rows={4} cols={4} filterBar={false} />
+          </div>
+        ) : resource.phase === "error" && resource.error !== null ? (
+          <div className="py-4">
+            <LoadErrorBanner
+              label="The session screens"
+              error={resource.error}
+              onRetry={resource.retry}
+            />
+          </div>
+        ) : resource.data !== null ? (
+          resource.data.length === 0 ? (
+            <EmptyState
+              title="No session blocks registered"
+              description="This module has no delivery blocks in the registry yet — the session flow is seeded from the curriculum manifest."
+            />
+          ) : (
+            <ol className="space-y-3 py-4">
+              {resource.data.map((block: ModuleScreenBlock) => (
+                <li
+                  key={block.block_id}
+                  className="rounded-xl border border-border bg-offwhite px-4 py-3"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal text-xs font-semibold tabular-nums text-white">
+                      {block.block_order}
+                    </span>
+                    <Badge tone="gray">
+                      {titleCase(block.block_type.replace(/_/g, " "))}
+                    </Badge>
+                    <span className="text-sm font-medium text-teal-dark">
+                      {block.label_en}
+                    </span>
+                    <span className="font-mono text-xs text-muted">
+                      {block.block_id}
+                    </span>
+                  </div>
+                  {block.slots.length === 0 ? (
+                    <p className="mt-2 ms-9 text-xs text-muted">
+                      Facilitation only — this block consumes no media
+                      assets.
+                    </p>
+                  ) : (
+                    <div className="mt-3 space-y-2">
+                      {block.slots.map((slot) => (
+                        <SlotRow
+                          key={slot.field}
+                          slot={slot}
+                          moduleCode={moduleCode}
+                          isAdmin={isAdmin}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )
+        ) : null}
+      </div>
+    </Card>
+  );
+}
+
+/** Live per-language chips for one slot. game_ref slots never take
+ * uploads — their note says so instead of faking an empty state. */
+function CoverageChips({ slot }: { slot: ScreenSlot }) {
+  if (slot.type === "game_ref") {
+    return (
+      <span className="text-xs text-muted">
+        Filled by deck authoring — not an upload slot.
+      </span>
+    );
+  }
+  const extra = slot.coverage.filter(
+    (c) => !GOVERNED_LANGUAGES.includes(c.language as AssetLanguage),
+  );
+  return (
+    <>
+      {GOVERNED_LANGUAGES.map((lang) => {
+        const hit = slot.coverage.find((c) => c.language === lang);
+        return hit !== undefined ? (
+          <Badge key={lang} tone="mint">
+            {languageLabel(lang)} ✓
+          </Badge>
+        ) : (
+          <span
+            key={lang}
+            className={`rounded-md border border-dashed px-2 py-0.5 text-xs ${
+              slot.required ? "border-amber/70 text-amber" : "border-border text-muted"
+            }`}
+          >
+            {languageLabel(lang)} — missing
+          </span>
+        );
+      })}
+      {extra.map((c) => (
+        <Badge key={c.language} tone="mint">
+          {languageLabel(c.language)} ✓
+        </Badge>
+      ))}
+    </>
+  );
+}
+
+/** One slot row — the canonical key in mono, live coverage chips and, for
+ * admins, the deep link that opens the upload form with module and key
+ * prefilled. Children render indented under their media file. */
+function SlotRow({
+  slot,
+  moduleCode,
+  isAdmin,
+}: {
+  slot: ScreenSlot;
+  moduleCode: string;
+  isAdmin: boolean;
+}) {
+  const uploadHref =
+    slot.expected_key !== null
+      ? `/content/assets?module=${encodeURIComponent(moduleCode)}&key=${encodeURIComponent(slot.expected_key)}`
+      : null;
+
+  return (
+    <div className="rounded-lg border border-border bg-white px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone={SLOT_TYPE_TONE[slot.type]}>
+          {SLOT_TYPE_LABEL[slot.type]}
+        </Badge>
+        <span className="text-sm font-medium text-teal-dark">
+          {slot.label}
+        </span>
+        {slot.required ? <Badge tone="amber">Required</Badge> : null}
+        {slot.expected_key !== null ? (
+          <span className="font-mono text-xs text-muted">
+            {slot.expected_key}
+          </span>
+        ) : null}
+        <span className="ms-auto flex flex-wrap items-center gap-2">
+          <CoverageChips slot={slot} />
+          {isAdmin && uploadHref !== null ? (
+            <Link href={uploadHref} className="text-xs font-medium text-teal hover:underline">
+              Upload →
+            </Link>
+          ) : null}
+          {slot.type === "game_ref" ? (
+            <Link
+              href="/content/games"
+              className="text-xs font-medium text-teal hover:underline"
+            >
+              Author deck →
+            </Link>
+          ) : null}
+        </span>
+      </div>
+      {slot.children.length > 0 ? (
+        <div className="mt-2 ms-1 space-y-2 border-s border-border ps-3">
+          {slot.children.map((child) => (
+            <SlotRow
+              key={child.field}
+              slot={child}
+              moduleCode={moduleCode}
+              isAdmin={isAdmin}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-3">
