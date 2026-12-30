@@ -836,17 +836,6 @@ export function passwordMeetsPolicy(password: string): boolean {
 
 /* ------------------------------------------------ roster write helpers --- */
 
-export interface FacilitatorListItem {
-  facilitator_code: string;
-  display_name: string;
-  status: string;
-  languages: string[];
-  device_id: string | null;
-  community_code: string | null;
-  community_name: string | null;
-  cohort_codes: string[];
-}
-
 export interface CreateFacilitatorRequest {
   facilitator_code: string;
   display_name: string;
@@ -1030,6 +1019,28 @@ export const deleteFacilitator = (
 ): Promise<DeleteResult> =>
   apiDelete<DeleteResult>(
     `/admin/facilitators/${encodeURIComponent(facilitatorCode)}`,
+  );
+
+/** Facilitator metadata edit — only non-key, non-linked fields (the
+ * server rejects an empty patch with 422 "No editable fields supplied";
+ * facilitator_code and the device link never move here). */
+export type FacilitatorPatch = Partial<{
+  display_name: string;
+  email: string;
+  languages: string;
+  status: "active" | "on_leave";
+  staff_reference: string;
+}>;
+
+/** PATCH /admin/facilitators/{facilitator_code} — partial metadata edit;
+ * answers the roster item (FacilitatorListItem shape). */
+export const patchFacilitator = (
+  facilitatorCode: string,
+  body: FacilitatorPatch,
+): Promise<FacilitatorListItem> =>
+  apiPatch<FacilitatorListItem>(
+    `/admin/facilitators/${encodeURIComponent(facilitatorCode)}`,
+    body,
   );
 
 /** DELETE /admin/participants/{participant_code} — no other table
