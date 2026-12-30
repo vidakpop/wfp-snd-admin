@@ -7,7 +7,7 @@
 import { PageHeader } from "@/components/ui";
 import { GameAuthoring } from "@/components/content/GameAuthoring";
 import { GAME_ACTIVITIES, getModule, moduleContextLabel } from "@/lib/demo/content";
-import { LivePending } from "@/components/shell/LivePending";
+import { GamesLive } from "@/components/content/GamesLive";
 import { DEMO_MODE } from "@/lib/api";
 
 function GamesPageDemo() {
@@ -41,14 +41,9 @@ export default function GamesPage() {
       <>
         <PageHeader
           title="Game authoring"
-          subtitle="Configure picture cards, spoken questions, reveal content and scoring without forcing one response per session."
+          subtitle="Map the five reusable game templates to each module and author their decks — cards reference the module's uploaded assets per language."
         />
-        <LivePending
-          title="Game authoring"
-          service="Content registry (game decks)"
-          detail="Modules and assets are now managed in the content registry; game decks ship inside its signed content packages. The authoring UI ships next."
-          ticket="WFP-EP-1"
-        />
+        <GamesLive />
       </>
     );
   }

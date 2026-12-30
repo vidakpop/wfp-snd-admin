@@ -1199,6 +1199,86 @@ export const publishModule = (moduleCode: string): Promise<PublishResult> =>
     `/admin/modules/${encodeURIComponent(moduleCode)}/publish`,
   );
 
+/* ---------------------------------------------------- module game decks ---- */
+
+/** One card in a game deck (all five templates share this shape). */
+export interface DeckCard {
+  key: string;
+  label?: string | null;
+  image_asset_key?: string | null;
+  audio_asset_key?: string | null;
+  category?: string | null;
+  note?: string | null;
+}
+
+/** Deck manifest: spoken instruction + classification buckets + cards. */
+export interface GameDeck {
+  instruction_audio_asset_key?: string | null;
+  categories: string[];
+  cards: DeckCard[];
+}
+
+/** GET /admin/modules/{code}/games row — one mapped game activity. */
+export interface ModuleGameOut {
+  id: string;
+  module_code: string;
+  game_code: "G01" | "G02" | "G03" | "G04" | "G05";
+  game_label: string;
+  deck: GameDeck;
+  order_in_module: number;
+  active: boolean;
+  updated_at_utc: string;
+}
+
+export const GAME_CODES = ["G01", "G02", "G03", "G04", "G05"] as const;
+export type GameCode = (typeof GAME_CODES)[number];
+
+export const GAME_LABELS: Record<GameCode, string> = {
+  G01: "Flip & Discover",
+  G02: "What Happens Next?",
+  G03: "Food Classification / Healthy Plate",
+  G04: "Who Can Help?",
+  G05: "Family Promise",
+};
+
+/** GET /admin/modules/{code}/games — the module's mapped games, ordered. */
+export const getModuleGames = (moduleCode: string): Promise<ModuleGameOut[]> =>
+  apiGet<ModuleGameOut[]>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/games`,
+  );
+
+/** POST /admin/modules/{code}/games — ADMIN only; 409 when the template
+ * is already mapped (the server names the clash). */
+export const addModuleGame = (
+  moduleCode: string,
+  input: { game_code: GameCode; deck: GameDeck; order_in_module: number; active: boolean },
+): Promise<ModuleGameOut> =>
+  apiPost<ModuleGameOut>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/games`,
+    input,
+  );
+
+/** PATCH /admin/modules/{code}/games/{game_id} — ADMIN only. */
+export const patchModuleGame = (
+  moduleCode: string,
+  gameId: string,
+  input: Partial<{ deck: GameDeck; order_in_module: number; active: boolean }>,
+): Promise<ModuleGameOut> =>
+  apiPatch<ModuleGameOut>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/games/${encodeURIComponent(gameId)}`,
+    input,
+  );
+
+/** DELETE /admin/modules/{code}/games/{game_id} — ADMIN only; unmaps the
+ * game (assets stay in the registry). */
+export const deleteModuleGame = (
+  moduleCode: string,
+  gameId: string,
+): Promise<DeleteResult> =>
+  apiDelete<DeleteResult>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/games/${encodeURIComponent(gameId)}`,
+  );
+
 /** GET /admin/languages — languages used by registered assets + counts. */
 export const getLanguages = (): Promise<LanguageAssetCount[]> =>
   apiGet<LanguageAssetCount[]>("/admin/languages");
