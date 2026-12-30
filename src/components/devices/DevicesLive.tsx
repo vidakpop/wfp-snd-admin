@@ -30,7 +30,6 @@ import { deviceBand, fleetStats, listDevices } from "@/lib/demo/devices";
 import { getDevices, type DeviceOut } from "@/lib/api";
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
-import { ExportButton } from "@/components/data/export-button";
 
 const TYPE_OPTIONS = ["All device types", "Facilitator", "Household"] as const;
 const TYPE_VALUE: Record<string, "FACILITATOR" | "HOUSEHOLD" | ""> = {
@@ -235,11 +234,6 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
             Clear filters
           </Button>
         )}
-        <ExportButton
-          entity="devices"
-          label="Export xlsx"
-          fallbackName="devices-export.xlsx"
-        />
       </FilterBar>
 
       <Card>

@@ -376,52 +376,6 @@ export async function apiDelete<T>(path: string): Promise<T> {
   return data;
 }
 
-/**
- * Authed file download (XLSX/CSV exports). Same contract as the JSON
- * verbs — token header, 401 handling, typed ApiError — but returns the
- * response body as a Blob plus the server-suggested filename from
- * Content-Disposition (falls back to a sensible local name).
- */
-export async function apiDownload(
-  path: string,
-  fallbackName: string,
-): Promise<{ blob: Blob; filename: string }> {
-  const token = getToken();
-  const headers: Record<string, string> = {
-    Accept: "application/octet-stream",
-    "X-Contract-Version": "1.0.0",
-  };
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  let res: Response;
-  try {
-    res = await fetch(`${API_BASE}/api/v1${path}`, { headers, cache: "no-store" });
-  } catch (cause) {
-    throw new ApiError(
-      `Cannot reach the API at ${API_BASE} (${(cause as Error).message})`,
-      0,
-    );
-  }
-
-  if (res.status === 401) {
-    clearToken();
-    redirectToSignIn();
-    throw new ApiError("Session expired — redirecting to sign-in", 401);
-  }
-
-  if (!res.ok) {
-    const detail = await readErrorDetail(res);
-    throw new ApiError(`GET ${path} failed (${res.status})`, res.status, detail);
-  }
-
-  const disposition = res.headers.get("Content-Disposition") ?? "";
-  const match = /filename="?([^";]+)"?/.exec(disposition);
-  return {
-    blob: await res.blob(),
-    filename: match?.[1] ?? fallbackName,
-  };
-}
-
 /* --------------------------------------------------------------- auth ----- */
 
 export interface AdminLoginSuccess {
