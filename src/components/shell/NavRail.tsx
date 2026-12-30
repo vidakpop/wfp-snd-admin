@@ -124,7 +124,7 @@ function subscribeRail(callback: () => void) {
 /** Collapsed preference — persisted to localStorage and observed via
  * useSyncExternalStore, but only applied at the lg+ breakpoint so the
  * mobile sheet always renders the full rail. */
-function useCollapsed(): [boolean, (next: boolean) => void] {
+export function useRailCollapsed(): [boolean, (next: boolean) => void] {
   const collapsed = useSyncExternalStore(
     subscribeRail,
     () => window.localStorage.getItem(COLLAPSE_KEY) === "1",
@@ -185,60 +185,30 @@ function RailFooterDate() {
 
 /** Brand block — the official WFP + SND lockup (the design's brand strip)
  * in the white reversed variant directly on the deep-green rail: no white
- * plate strip, the logos ARE the header. The collapse control sits at the
- * TOP of the rail beside the lockup — the industry-standard placement
- * (sidebar toggles live at the top edge, not the footer). Collapsed mode
- * keeps the white WFP emblem with the expand control beneath it. */
-function BrandBlock({
-  collapsed = false,
-  onToggleCollapsed,
-}: {
-  collapsed?: boolean;
-  onToggleCollapsed?: (next: boolean) => void;
-}) {
-  const toggle = onToggleCollapsed ? (
-    <button
-      type="button"
-      onClick={() => onToggleCollapsed(!collapsed)}
-      aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
-      aria-pressed={collapsed}
-      className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-lg border border-white/15 bg-white/10 text-mint/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
-        collapsed && "mt-2.5",
-      )}
-    >
-      {collapsed ? (
-        <PanelLeftOpen className="size-4" />
-      ) : (
-        <PanelLeftClose className="size-4" />
-      )}
-    </button>
-  ) : null;
-
+ * plate strip, the logos ARE the header. The collapse control lives in the
+ * content column's top bar (RailToggleButton) — the rail itself stays pure
+ * brand + nav in both states, like the sidebar of every major application. */
+function BrandBlock({ collapsed = false }: { collapsed?: boolean }) {
   if (collapsed) {
     return (
-      <div className="flex shrink-0 flex-col items-center border-b border-white/10 px-2 pb-3.5 pt-4">
+      <div className="flex shrink-0 items-center justify-center border-b border-white/10 px-2 pb-3.5 pt-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/wfp-white.png"
           alt="World Food Programme"
           className="h-10 w-auto"
         />
-        {toggle}
       </div>
     );
   }
   return (
     <div className="shrink-0 px-5 pt-4">
-      <div className="flex items-start justify-between gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/brand/lockup-dark.png"
-          alt="World Food Programme and Strategies for Northern Development"
-          className="w-full max-w-[13rem] pb-1"
-        />
-        {toggle}
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/lockup-dark.png"
+        alt="World Food Programme and Strategies for Northern Development"
+        className="w-full max-w-[13rem] pb-1"
+      />
       <div className="mt-1.5 flex justify-end">
         <DataModeBadge dark />
       </div>
@@ -359,12 +329,10 @@ function useLiveOpenAlerts(): number | undefined {
 function RailContent({
   badges,
   collapsed = false,
-  onToggleCollapsed,
   onNavigate,
 }: {
   badges: Record<string, number>;
   collapsed?: boolean;
-  onToggleCollapsed?: (next: boolean) => void;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
@@ -375,10 +343,7 @@ function RailContent({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <BrandBlock
-        collapsed={collapsed}
-        onToggleCollapsed={onToggleCollapsed}
-      />
+      <BrandBlock collapsed={collapsed} />
       <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Main">
         <div className={cn("flex flex-col", collapsed ? "gap-4" : "gap-5")}>
           {NAV.map((group) => (
@@ -453,7 +418,7 @@ function RailContent({
 /** Desktop rail — sticky, full viewport height, pathname-aware; collapses
  * to a 72px icon rail when the persisted (lg-gated) preference is on. */
 export function NavRail({ badges }: { badges: Record<string, number> }) {
-  const [collapsed, toggleCollapsed] = useCollapsed();
+  const [collapsed] = useRailCollapsed();
   return (
     <aside
       className={cn(
@@ -461,12 +426,35 @@ export function NavRail({ badges }: { badges: Record<string, number> }) {
         collapsed ? "w-[4.5rem]" : "w-64",
       )}
     >
-      <RailContent
-        badges={badges}
-        collapsed={collapsed}
-        onToggleCollapsed={toggleCollapsed}
-      />
+      <RailContent badges={badges} collapsed={collapsed} />
     </aside>
+  );
+}
+
+/** The sidebar's collapse/expand control. It lives in the content column's
+ * slim top bar (RailToggleButton mounted by AppShell) — the industry
+ * placement — so its position never moves whether the rail is expanded
+ * or collapsed, and the rail itself carries no controls. Ghost styling
+ * matches the content area's chrome; the preference stays localStorage-
+ * persisted and lg-gated (mobile always gets the Sheet, never a collapsed
+ * rail). */
+export function RailToggleButton() {
+  const [collapsed, toggleCollapsed] = useRailCollapsed();
+  return (
+    <button
+      type="button"
+      onClick={() => toggleCollapsed(!collapsed)}
+      aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+      aria-pressed={collapsed}
+      title={collapsed ? "Expand navigation" : "Collapse navigation"}
+      className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-secondary/70 hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      {collapsed ? (
+        <PanelLeftOpen className="size-4" />
+      ) : (
+        <PanelLeftClose className="size-4" />
+      )}
+    </button>
   );
 }
 
