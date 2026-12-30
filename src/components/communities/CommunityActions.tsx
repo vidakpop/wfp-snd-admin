@@ -35,6 +35,10 @@ export function CommunityActions({
   const [deviceOpen, setDeviceOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Write surfaces are hidden for read-only roles — the backend would
+   * refuse the action anyway. */
+  const canWrite = useCanWrite();
+  if (!canWrite) return null;
 
   const fail = (cause: unknown, what: string): void => {
     const message =
@@ -421,3 +425,4 @@ function DeviceDialog({
     </ConfirmDialog>
   );
 }
+import { useCanWrite } from "@/lib/auth/session";

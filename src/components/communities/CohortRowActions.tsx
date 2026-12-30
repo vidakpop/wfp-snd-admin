@@ -51,6 +51,10 @@ export function CohortRowActions({
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  /** Write surfaces are hidden for read-only roles — the backend would
+   * refuse the action anyway. */
+  const canWrite = useCanWrite();
+  if (!canWrite) return null;
 
   return (
     <>
@@ -305,3 +309,4 @@ function CohortDeleteDialog({
     />
   );
 }
+import { useCanWrite } from "@/lib/auth/session";

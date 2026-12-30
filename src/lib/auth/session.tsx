@@ -48,6 +48,17 @@ export function useSession(): Session {
   return session;
 }
 
+/** Per-action write gating. The backend is the enforcement boundary (a
+ * read-only token gets 403 on every write); the portal hides the write
+ * surfaces it would refuse, so an M&E reviewer never sees a delete button
+ * that can only fail. Demo deployments stay fully reviewable. */
+export function useCanWrite(): boolean {
+  const session = useContext(SessionContext);
+  if (!session) return false;
+  if (!isLiveSession()) return true;
+  return session.user.role === "ADMIN";
+}
+
 /** Sign out: drop the JWT FIRST (the UI must never keep working on a
  * discarded session), then a best-effort server logout that never blocks
  * the redirect. */

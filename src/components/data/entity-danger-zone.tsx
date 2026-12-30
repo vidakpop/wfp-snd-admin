@@ -33,6 +33,9 @@ export function EntityDangerZone({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  /** Write surfaces are hidden for read-only roles — the backend would
+   * refuse the action anyway. */
+  const canWrite = useCanWrite();
   const deletion = useAdminMutation(action, {
     successMessage: `${entityLabel} ${code} deleted.`,
     onDone: () => {
@@ -40,6 +43,9 @@ export function EntityDangerZone({
       router.push(listHref);
     },
   });
+
+  /** After every hook, per the rules of hooks. */
+  if (!canWrite) return null;
 
   return (
     <>
@@ -99,3 +105,4 @@ export function EntityDangerZone({
     </>
   );
 }
+import { useCanWrite } from "@/lib/auth/session";

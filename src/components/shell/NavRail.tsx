@@ -185,29 +185,59 @@ function RailFooterDate() {
 
 /** Brand block — the official WFP + SND lockup (the design's brand strip)
  * in the white reversed variant directly on the deep-green rail: no white
- * plate strip, the logos ARE the header. Collapsed mode keeps just the
- * white WFP emblem centered. */
-function BrandBlock({ collapsed = false }: { collapsed?: boolean }) {
+ * plate strip, the logos ARE the header. The collapse control sits at the
+ * TOP of the rail beside the lockup — the industry-standard placement
+ * (sidebar toggles live at the top edge, not the footer). Collapsed mode
+ * keeps the white WFP emblem with the expand control beneath it. */
+function BrandBlock({
+  collapsed = false,
+  onToggleCollapsed,
+}: {
+  collapsed?: boolean;
+  onToggleCollapsed?: (next: boolean) => void;
+}) {
+  const toggle = onToggleCollapsed ? (
+    <button
+      type="button"
+      onClick={() => onToggleCollapsed(!collapsed)}
+      aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+      aria-pressed={collapsed}
+      className={cn(
+        "grid size-8 shrink-0 place-items-center rounded-lg text-mint/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+      )}
+    >
+      {collapsed ? (
+        <PanelLeftOpen className="size-4" />
+      ) : (
+        <PanelLeftClose className="size-4" />
+      )}
+    </button>
+  ) : null;
+
   if (collapsed) {
     return (
-      <div className="flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2">
+      <div className="flex shrink-0 flex-col items-center border-b border-white/10 px-2 pb-3 pt-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/wfp-white.png"
           alt="World Food Programme"
           className="h-9 w-auto"
         />
+        <div className="mt-2">{toggle}</div>
       </div>
     );
   }
   return (
-    <div className="shrink-0 px-5 pt-5">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/brand/lockup-dark.png"
-        alt="World Food Programme and Strategies for Northern Development"
-        className="w-full max-w-[13rem] pb-1"
-      />
+    <div className="shrink-0 px-5 pt-4">
+      <div className="flex items-start justify-between gap-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/lockup-dark.png"
+          alt="World Food Programme and Strategies for Northern Development"
+          className="w-full max-w-[13rem] pb-1"
+        />
+        {toggle}
+      </div>
       <div className="mt-1.5 flex justify-end">
         <DataModeBadge dark />
       </div>
@@ -344,7 +374,10 @@ function RailContent({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <BrandBlock collapsed={collapsed} />
+      <BrandBlock
+        collapsed={collapsed}
+        onToggleCollapsed={onToggleCollapsed}
+      />
       <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Main">
         <div className="flex flex-col gap-5">
           {NAV.map((group) => (
@@ -399,31 +432,16 @@ function RailContent({
         </div>
       </nav>
       <div className="shrink-0 border-t border-white/10 p-3">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          {!collapsed && <RailFooterDate />}
-          {onToggleCollapsed ? (
-            <button
-              type="button"
-              onClick={() => onToggleCollapsed(!collapsed)}
-              aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
-              aria-pressed={collapsed}
-              className={cn(
-                "grid size-8 place-items-center rounded-lg text-mint/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
-                collapsed && "mx-auto",
-              )}
-            >
-              {collapsed ? (
-                <PanelLeftOpen className="size-4" />
-              ) : (
-                <PanelLeftClose className="size-4" />
-              )}
-            </button>
-          ) : null}
-        </div>
         {!collapsed && (
-          <p className="px-2 pb-1.5 text-[11px] text-mint/75">
-            Internal staff only
-          </p>
+          <div className="mb-1 flex items-center justify-between gap-2 px-2">
+            <RailFooterDate />
+            <span
+              className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium tabular-nums text-mint/85"
+              title="Deployed build version"
+            >
+              v{process.env.NEXT_PUBLIC_APP_VERSION ?? "0"}
+            </span>
+          </div>
         )}
         <StaffChip collapsed={collapsed} />
       </div>

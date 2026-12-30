@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
+import pkg from "./package.json" with { type: "json" };
 
 const nextConfig: NextConfig = {
+  /* Deployed-build marker (rail footer) — inlined from package.json so the
+   * version shown in the portal is always the version being served. */
+  env: {
+    NEXT_PUBLIC_APP_VERSION: pkg.version,
+  },
   /* Cache Components disabled: the portal is an authenticated, data-driven
    * internal tool rendered per-request (params/searchParams + per-user API
    * data). Classic SSR semantics keep every route simple and predictable. */

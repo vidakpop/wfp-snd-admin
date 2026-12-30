@@ -37,6 +37,7 @@ import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { DetailSkeleton } from "@/components/data/skeleton";
 import { formatUtcDate, formatUtcDateTime, orDash } from "@/components/data/format";
+import { useCanWrite } from "@/lib/auth/session";
 
 export function DeviceDetailLive({ deviceId }: { deviceId: string }) {
   const resource = useLiveResource<DeviceOut>(() => getDevice(deviceId));
@@ -100,6 +101,9 @@ function DeviceDetailLiveContent({
 }) {
   const [confirmRevoke, setConfirmRevoke] = useState(false);
   const [confirmRestore, setConfirmRestore] = useState(false);
+  /** Revocation is a write — hidden for read-only roles (the backend
+   * would 403 anyway); the status card itself stays informative. */
+  const canWrite = useCanWrite();
 
   const revoke = useAdminMutation(() => revokeDevice(device.tablet_device_id), {
     successMessage: `${device.tablet_device_id} revoked — the app locks at its next server contact.`,
@@ -340,27 +344,29 @@ function DeviceDetailLiveContent({
               </p>
             ) : null}
           </div>
-          {device.revoked ? (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                restore.clear();
-                setConfirmRestore(true);
-              }}
-            >
-              Restore device
-            </Button>
-          ) : (
-            <Button
-              variant="danger"
-              onClick={() => {
-                revoke.clear();
-                setConfirmRevoke(true);
-              }}
-            >
-              Revoke device
-            </Button>
-          )}
+          {canWrite ? (
+            device.revoked ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  restore.clear();
+                  setConfirmRestore(true);
+                }}
+              >
+                Restore device
+              </Button>
+            ) : (
+              <Button
+                variant="danger"
+                onClick={() => {
+                  revoke.clear();
+                  setConfirmRevoke(true);
+                }}
+              >
+                Revoke device
+              </Button>
+            )
+          ) : null}
         </div>
       </Card>
 

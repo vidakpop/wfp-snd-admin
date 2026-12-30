@@ -42,7 +42,11 @@ export default function ReportsPage() {
     <>
       <PageHeader
         title="Reports and exports"
-        subtitle="Produce WFP-facing summaries and restricted internal extracts with filters, cut-off and data dictionary."
+        subtitle={
+          DEMO_MODE
+            ? "Produce WFP-facing summaries and restricted internal extracts with filters, cut-off and data dictionary."
+            : "Download the approved workbooks generated live from the programme database."
+        }
         actions={
           DEMO_MODE ? (
             <Link
