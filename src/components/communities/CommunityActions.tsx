@@ -106,6 +106,7 @@ export function CommunityActions({
         title={`Archive ${community.community_code}?`}
         description="Archived communities keep every record and stay readable, but are excluded from active delivery views. Restore is one click."
         confirmLabel="Archive community"
+        focusCancel
         busy={busy}
         onConfirm={async () => {
           setBusy(true);

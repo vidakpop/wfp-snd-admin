@@ -547,6 +547,7 @@ function ModuleAdminControls({
         title={`Retire ${moduleCode}?`}
         description="Retiring removes the module from the active programme. Tablets that already hold its package keep it until their next sync."
         confirmLabel="Retire module"
+        focusCancel
         tone="danger"
         busy={statusAct.busy}
         onConfirm={statusAct.run}

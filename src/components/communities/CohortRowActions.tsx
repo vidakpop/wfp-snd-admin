@@ -272,6 +272,7 @@ function CohortDeleteDialog({
         </div>
       }
       confirmLabel={`Delete ${cohort.group_code}`}
+      focusCancel
       busy={deletion.busy}
       onConfirm={() => void deletion.run()}
       onCancel={() => {

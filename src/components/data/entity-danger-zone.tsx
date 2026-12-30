@@ -88,6 +88,7 @@ export function EntityDangerZone({
           </div>
         }
         confirmLabel={`Delete ${code}`}
+        focusCancel
         busy={deletion.busy}
         onConfirm={() => void deletion.run()}
         onCancel={() => {

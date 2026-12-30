@@ -20,6 +20,7 @@ export function ConfirmDialog({
   body,
   confirmLabel,
   busy = false,
+  focusCancel = false,
   onConfirm,
   onCancel,
 }: {
@@ -30,6 +31,10 @@ export function ConfirmDialog({
   /** True while the confirmed action is in flight — both buttons
    * disable so a double-click can never fire the action twice. */
   busy?: boolean;
+  /** Destructive confirms focus CANCEL on open (a stray Enter must never
+   * fire the destructive action); forms keep the confirm focus so Enter
+   * submits. */
+  focusCancel?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -38,7 +43,7 @@ export function ConfirmDialog({
 
   useEffect(() => {
     if (!open) return;
-    confirmRef.current?.focus();
+    (focusCancel ? cancelRef.current : confirmRef.current)?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -61,7 +66,7 @@ export function ConfirmDialog({
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
-  }, [open, onCancel]);
+  }, [open, onCancel, focusCancel]);
 
   if (!open) return null;
 
