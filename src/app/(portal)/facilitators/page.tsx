@@ -35,14 +35,12 @@ export default async function FacilitatorsPage() {
         subtitle="Manage staff records, group assignments, device ownership and delivery history."
         actions={
           <>
-            {DEMO_MODE ? (
-              <Link
-                href="/facilitators/upload"
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
-              >
-                Upload facilitators
-              </Link>
-            ) : null}
+            <Link
+              href="/facilitators/upload"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
+            >
+              Upload facilitators
+            </Link>
             {!DEMO_MODE ? (
               <>
                 <AddFacilitatorButton />

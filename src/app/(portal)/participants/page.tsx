@@ -33,6 +33,9 @@ export default function ParticipantsPage() {
           ) : (
             <>
               <AddParticipantButton />
+              <LinkButton href="/participants/upload" variant="secondary">
+                Upload participants
+              </LinkButton>
               <ExportXlsxButton
                 entity="participants"
                 fileName="participants-export.xlsx"
