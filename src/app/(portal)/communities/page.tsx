@@ -31,8 +31,14 @@ export default function CommunitiesPage() {
           ) : (
             <>
               <Link
-                href="/communities/upload"
+                href="/communities/new"
                 className="inline-flex items-center gap-2 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-deep"
+              >
+                Add community
+              </Link>
+              <Link
+                href="/communities/upload"
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
               >
                 Import communities
               </Link>
