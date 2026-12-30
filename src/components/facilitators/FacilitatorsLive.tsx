@@ -34,7 +34,6 @@ import {
   type FacilitatorListItem,
 } from "@/lib/api";
 import { RowActionsMenu } from "@/components/data/row-actions-menu";
-import { ExportButton } from "@/components/data/export-button";
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { titleCase } from "@/components/data/format";
@@ -245,11 +244,6 @@ function FacilitatorsLiveContent({
           options={[ALL_LANGUAGES, ...languages]}
           value={language}
           onChange={setLanguage}
-        />
-        <ExportButton
-          entity="facilitators"
-          label="Export xlsx"
-          fallbackName="facilitators-export.xlsx"
         />
       </FilterBar>
 

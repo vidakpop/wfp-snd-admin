@@ -36,7 +36,6 @@ import {
 } from "@/lib/demo/communities";
 import { CommunityRegister } from "@/components/communities/CommunityRegister";
 import { RowActionsMenu } from "@/components/data/row-actions-menu";
-import { ExportButton } from "@/components/data/export-button";
 import {
   deleteCommunity,
   getCommunities,
@@ -178,11 +177,6 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
           options={[ALL_SUBCOUNTIES, ...subcounties]}
           value={subcountyFilter}
           onChange={setSubcountyFilter}
-        />
-        <ExportButton
-          entity="communities"
-          label="Export xlsx"
-          fallbackName="communities-export.xlsx"
         />
       </FilterBar>
 
