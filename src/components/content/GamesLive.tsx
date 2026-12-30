@@ -411,6 +411,16 @@ function GameDeckCard({
           </label>
         </div>
 
+        {deck.cards.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-border bg-offwhite px-4 py-5 text-center">
+            <p className="text-sm font-medium text-teal-dark">No cards yet</p>
+            <p className="mt-1 text-xs text-muted">
+              {canWrite
+                ? "Add the first card — key, label and the assets it shows and speaks."
+                : "An admin authors the cards — key, label and the assets each shows and speaks."}
+            </p>
+          </div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left">
             <caption className="sr-only">
@@ -504,9 +514,10 @@ function GameDeckCard({
             </tbody>
           </table>
         </div>
+        )}
         {canWrite ? (
           <Button variant="secondary" onClick={() => edit((d) => d.cards.push(newCard(d.cards.length + 1)))}>
-            Add card
+            {deck.cards.length === 0 ? "Add the first card" : "Add card"}
           </Button>
         ) : null}
       </div>
