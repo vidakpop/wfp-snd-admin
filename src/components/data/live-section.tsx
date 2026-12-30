@@ -41,6 +41,20 @@ export function LiveSection<T>({
   renderDemo: () => ReactNode | null;
 }) {
   if (resource.phase === "loading") {
+    // A re-fetch with the previous data still in hand keeps the page
+    // mounted (stale-while-revalidate): the toolbar never flashes away
+    // mid-filter, and the connecting chip tells the truth. Only a true
+    // first load (no data yet) shows the skeleton.
+    if (resource.data !== null) {
+      return (
+        <>
+          <div className="mb-3 flex justify-end">
+            <DataSourceChip source="connecting" />
+          </div>
+          {renderLive(resource.data)}
+        </>
+      );
+    }
     return (
       <>
         <div className="mb-3 flex justify-end">

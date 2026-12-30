@@ -22,7 +22,8 @@
  *                      omitted rather than fabricated.
  */
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Badge,
   Button,
@@ -65,9 +66,33 @@ interface ParticipantsLiveData {
 }
 
 export function ParticipantsLive() {
-  const [cohortFilter, setCohortFilter] = useState(ALL_COHORTS);
-  const [statusFilter, setStatusFilter] = useState(ALL_STATUSES);
-  const [page, setPage] = useState(0);
+  // The URL is the shareable face of the filter (bookmarks, refresh,
+  // pasted links); React state stays the single owner the fetcher
+  // closes over, so a navigation transition can never race a fetch.
+  // Mount seeds state from the URL; afterwards the URL is a one-way
+  // projection of state (router.replace — filter changes are view
+  // state, not history steps, so Back leaves the register cleanly).
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const [cohortFilter, setCohortFilter] = useState(
+    () => new URLSearchParams(window.location.search).get("cohort") ?? ALL_COHORTS,
+  );
+  const [statusFilter, setStatusFilter] = useState(
+    () => new URLSearchParams(window.location.search).get("status") ?? ALL_STATUSES,
+  );
+  const [page, setPage] = useState(() =>
+    Math.max(
+      Number.parseInt(
+        new URLSearchParams(window.location.search).get("page") ?? "1",
+        10,
+      ) || 1,
+      1,
+    ) - 1,
+  );
+  const [search, setSearch] = useState(
+    () => new URLSearchParams(window.location.search).get("q") ?? "",
+  );
 
   const fetcher = useCallback(
     () =>
@@ -90,6 +115,21 @@ export function ParticipantsLive() {
   );
 
   const resource = useLiveResource<ParticipantsLiveData>(fetcher);
+
+  // Mirror the current filter into the URL (replace, never push — the
+  // filter is a view state, not a history step; defaults are omitted so
+  // the clean register stays a clean URL).
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (cohortFilter !== ALL_COHORTS) params.set("cohort", cohortFilter);
+    if (statusFilter !== ALL_STATUSES) params.set("status", statusFilter);
+    if (page > 0) params.set("page", String(page + 1));
+    if (search.trim() !== "") params.set("q", search.trim());
+    const qs = params.toString();
+    router.replace(qs === "" ? pathname : `${pathname}?${qs}`, {
+      scroll: false,
+    });
+  }, [cohortFilter, statusFilter, page, search, pathname, router]);
 
   // Filter changes re-run the server-side paging fetch (limit/offset) for
   // the new scope; the page index resets to the first page.
@@ -118,10 +158,13 @@ export function ParticipantsLive() {
       renderLive={(data) => (
         <ParticipantsLiveContent
           data={data}
+          busy={resource.phase === "loading"}
           cohortFilter={cohortFilter}
           statusFilter={statusFilter}
           page={page}
+          search={search}
           onPage={setPage}
+          onSearch={setSearch}
           onCohort={handleCohort}
           onStatus={handleStatus}
         />
@@ -159,23 +202,28 @@ function ParticipantsDemoFallback() {
 
 function ParticipantsLiveContent({
   data,
+  busy = false,
   cohortFilter,
   statusFilter,
   page,
+  search,
   onPage,
+  onSearch,
   onCohort,
   onStatus,
 }: {
   data: ParticipantsLiveData;
+  /** Re-fetch in flight with the previous scope's rows still shown. */
+  busy?: boolean;
   cohortFilter: string;
   statusFilter: string;
   page: number;
+  search: string;
   onPage: (page: number) => void;
+  onSearch: (search: string) => void;
   onCohort: (value: string) => void;
   onStatus: (value: string) => void;
 }) {
-  const [search, setSearch] = useState("");
-
   const cohortByCode = useMemo(
     () => new Map(data.cohorts.map((c) => [c.group_code, c])),
     [data.cohorts],
@@ -225,7 +273,7 @@ function ParticipantsLiveContent({
             type="search"
             value={search}
             onChange={(e) => {
-              setSearch(e.target.value);
+              onSearch(e.target.value);
               onPage(0);
             }}
             placeholder="Participant code…"
@@ -247,12 +295,20 @@ function ParticipantsLiveContent({
         />
       </FilterBar>
 
-      <Card>
+      <Card
+        className={
+          busy
+            ? "opacity-60 transition-opacity"
+            : "transition-opacity"
+        }
+        aria-busy={busy}
+      >
         <CardHeader
           title="Coded roster"
           description={`Live roster for ${scopeLabel} — select a participant code to open the profile. Server-side paging at 50 rows per page.`}
           actions={
             <span className="text-xs text-muted">
+              {busy ? "Refreshing the scope… · " : ""}
               {pageRows.length} shown ·{" "}
               {data.register.complete
                 ? `${data.register.rows.length} in scope`
