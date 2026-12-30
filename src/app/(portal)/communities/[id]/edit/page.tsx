@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PageHeader } from "@/components/ui";
 import { Breadcrumbs } from "@/components/communities/Breadcrumbs";
 import { CommunityForm } from "@/components/communities/CommunityForm";
+import { DEMO_MODE } from "@/lib/api";
 import { ArchiveCommunityButton } from "@/components/communities/ArchiveCommunityButton";
 import {
   COHORTS,
@@ -24,6 +25,10 @@ export async function generateMetadata({ params }: EditCommunityPageProps) {
 
 export default async function EditCommunityPage({ params }: EditCommunityPageProps) {
   const { id } = await params;
+  // Live mode: editing lives on the community detail page (CommunityActions
+  // -> PATCH /admin/communities), not on this demo walkthrough form. One
+  // editing surface, real data only.
+  if (!DEMO_MODE) redirect(`/communities/${id}`);
   const detail = getCommunityDetail(id);
   if (!detail) notFound();
 
