@@ -2,15 +2,21 @@
 
 /**
  * Live Excel exports — the real backend workbooks
- * (GET /reports/wfp-simplified.xlsx, /reports/me-comprehensive.xlsx).
- * Fetched with the admin token and saved as a browser download.
+ * (GET /reports/wfp-simplified.xlsx, /reports/me-comprehensive.xlsx,
+ * plus the cohort roster sheet from /admin/cohorts/export.xlsx — the
+ * one roster register without its own list page). Fetched with the
+ * admin token and saved as a browser download; outcomes announce
+ * through the toast channel like every other mutation surface.
  */
 import { useState } from "react";
-import { Badge, Button, Card, CardHeader } from "@/components/ui";
+import { toast } from "sonner";
+import { Badge, Card, CardHeader } from "@/components/ui";
+import { ExportXlsxButton } from "@/components/data/export-xlsx-button";
 import {
   downloadMeComprehensiveWorkbook,
   downloadWfpSimplifiedWorkbook,
 } from "@/lib/api";
+import { Button } from "@/components/ui";
 
 function saveWorkbook(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -23,8 +29,6 @@ function saveWorkbook(blob: Blob, name: string) {
 
 export function LiveExports() {
   const [busy, setBusy] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const run = async (
     key: string,
@@ -32,17 +36,20 @@ export function LiveExports() {
     fileName: string,
   ) => {
     setBusy(key);
-    setError(null);
-    setDone(null);
     try {
       const blob = await fetcher();
       saveWorkbook(blob, fileName);
-      setDone(`${fileName} downloaded.`);
+      toast.success(`${fileName} downloaded`, {
+        description: "The export is recorded in the audit log.",
+      });
     } catch (cause) {
-      setError(
+      const detail =
         (cause as { detail?: string | null }).detail
-          ?? (cause instanceof Error ? cause.message : "The download failed."),
-      );
+        ?? (cause instanceof Error ? cause.message : "The download failed.");
+      toast.error("The export was not downloaded", {
+        description: detail,
+        duration: 8000,
+      });
     } finally {
       setBusy(null);
     }
@@ -52,7 +59,7 @@ export function LiveExports() {
     <Card>
       <CardHeader
         title="Live exports"
-        description="Generated from the live database at the moment of download — WFP receives reviewed aggregates only."
+        description="Generated from the live database at the moment of download — WFP receives reviewed aggregates only. Roster sheets for communities, participants, facilitators and devices download from their registers."
         actions={<Badge tone="mint">Live data</Badge>}
       />
       <div className="flex flex-wrap items-center gap-3 px-5 py-4">
@@ -82,16 +89,11 @@ export function LiveExports() {
         >
           {busy === "me" ? "Generating…" : "Full M&E workbook"}
         </Button>
-        {done ? (
-          <p role="status" aria-live="polite" className="text-xs font-medium text-teal">
-            {done}
-          </p>
-        ) : null}
-        {error ? (
-          <p role="alert" className="text-xs font-medium text-warning">
-            {error}
-          </p>
-        ) : null}
+        <ExportXlsxButton
+          entity="cohorts"
+          fileName="cohorts-export.xlsx"
+          label="Cohort roster"
+        />
       </div>
     </Card>
   );
