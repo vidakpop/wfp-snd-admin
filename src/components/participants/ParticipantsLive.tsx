@@ -37,7 +37,9 @@ import {
   getParticipants,
   getRegisterSummary,
 } from "@/lib/demo/participants";
+import { RowActionsMenu } from "@/components/data/row-actions-menu";
 import {
+  deleteParticipant,
   getCohorts,
   getParticipantRegister,
   getProgrammeOverview,
@@ -277,6 +279,7 @@ function ParticipantsLiveContent({
                   <th scope="col" className="px-4 py-2.5 text-left">Language</th>
                   <th scope="col" className="px-4 py-2.5 text-left">Status</th>
                   <th scope="col" className="px-4 py-2.5 text-left">IVR consent</th>
+                  <th scope="col" className="px-4 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -333,6 +336,17 @@ function ParticipantsLiveContent({
                         ) : (
                           <Badge tone="gray">Not opted in</Badge>
                         )}
+                      </td>
+                      <td className="table-cell text-right">
+                        <RowActionsMenu
+                          entityLabel="Participant"
+                          code={participant.participant_code}
+                          viewHref={`/participants/${participant.participant_code}`}
+                          consequence={`This permanently removes the coded record ${participant.participant_code} from the roster. Previously synced session events keep their recorded codes.`}
+                          action={() =>
+                            deleteParticipant(participant.participant_code)
+                          }
+                        />
                       </td>
                     </tr>
                   );

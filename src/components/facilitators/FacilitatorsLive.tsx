@@ -28,7 +28,12 @@ import {
 } from "@/components/ui";
 import { FacilitatorTable } from "@/components/facilitators/facilitator-table";
 import { FACILITATORS, rosterSummary } from "@/lib/demo/facilitators";
-import { getFacilitators, type FacilitatorListItem } from "@/lib/api";
+import {
+  deleteFacilitator,
+  getFacilitators,
+  type FacilitatorListItem,
+} from "@/lib/api";
+import { RowActionsMenu } from "@/components/data/row-actions-menu";
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { titleCase } from "@/components/data/format";
@@ -317,12 +322,13 @@ function FacilitatorsLiveContent({
                       : "—"}
                   </td>
                   <td className="table-cell text-right">
-                    <Link
-                      href={`/facilitators/${facilitator.facilitator_code}`}
-                      className="text-sm font-medium text-teal hover:underline"
-                    >
-                      View
-                    </Link>
+                    <RowActionsMenu
+                      entityLabel="Facilitator"
+                      code={facilitator.facilitator_code}
+                      viewHref={`/facilitators/${facilitator.facilitator_code}`}
+                      consequence={`This permanently removes ${facilitator.display_name} (${facilitator.facilitator_code}) from the roster. Any cohort assignment — current or historical — will block the delete with its codes.`}
+                      action={() => deleteFacilitator(facilitator.facilitator_code)}
+                    />
                   </td>
                 </tr>
               ))}
