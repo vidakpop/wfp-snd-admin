@@ -37,6 +37,11 @@ import {
 import { CommunityRegister } from "@/components/communities/CommunityRegister";
 import { RowActionsMenu } from "@/components/data/row-actions-menu";
 import {
+  SortableTh,
+  compareCells,
+  type SortState,
+} from "@/components/data/sortable-th";
+import {
   deleteCommunity,
   getCommunities,
   getCohorts,
@@ -118,6 +123,29 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
     });
   }, [communities, query, statusFilter, subcountyFilter]);
 
+  /** Column sort — client-side over the filtered rows. */
+  const [sort, setSort] = useState<SortState>(null);
+  const sorted = useMemo(() => {
+    if (!sort) return filtered;
+    const accessors: Record<
+      string,
+      (c: (typeof filtered)[number]) => string | number | null
+    > = {
+      name: (c) => c.display_name,
+      location: (c) => c.subcounty ?? c.ward ?? "",
+      cohorts: (c) => c.cohort_count,
+      devices: (c) => c.device_count,
+      language: (c) => c.default_language,
+      status: (c) => (c.active ? "Active" : "Archived"),
+    };
+    const get = accessors[sort.key];
+    if (!get) return filtered;
+    return [...filtered].sort((a, b) => {
+      const cmp = compareCells(get(a), get(b));
+      return sort.dir === "asc" ? cmp : -cmp;
+    });
+  }, [filtered, sort]);
+
   const activeCommunities = communities.filter((c) => c.active).length;
   const cohortTotal = communities.reduce((sum, c) => sum + c.cohort_count, 0);
   const allocatedDevices = communities.reduce((sum, c) => sum + c.device_count, 0);
@@ -189,18 +217,18 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
             </caption>
             <thead className="table-head">
               <tr>
-                <th scope="col" className="px-4 py-3 text-left">Community</th>
-                <th scope="col" className="px-4 py-3 text-left">Location</th>
-                <th scope="col" className="px-4 py-3 text-left">Cohorts</th>
-                <th scope="col" className="px-4 py-3 text-left">Devices</th>
-                <th scope="col" className="px-4 py-3 text-left">Language</th>
-                <th scope="col" className="px-4 py-3 text-left">Status</th>
+                <SortableTh label="Community" sortKey="name" sort={sort} onSort={setSort} />
+                <SortableTh label="Location" sortKey="location" sort={sort} onSort={setSort} />
+                <SortableTh label="Cohorts" sortKey="cohorts" sort={sort} onSort={setSort} />
+                <SortableTh label="Devices" sortKey="devices" sort={sort} onSort={setSort} />
+                <SortableTh label="Language" sortKey="language" sort={sort} onSort={setSort} />
+                <SortableTh label="Status" sortKey="status" sort={sort} onSort={setSort} />
                 <th scope="col" className="px-4 py-3 text-left">Notes</th>
                 <th scope="col" className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((community) => (
+              {sorted.map((community) => (
                 <tr key={community.community_code} className="table-row">
                   <td className="table-cell">
                     <Link

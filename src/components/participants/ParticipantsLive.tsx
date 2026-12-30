@@ -40,6 +40,11 @@ import {
 } from "@/lib/demo/participants";
 import { RowActionsMenu } from "@/components/data/row-actions-menu";
 import {
+  SortableTh,
+  compareCells,
+  type SortState,
+} from "@/components/data/sortable-th";
+import {
   deleteParticipant,
   getCohorts,
   getParticipantRegister,
@@ -237,9 +242,33 @@ function ParticipantsLiveContent({
     );
   }, [data.register.rows, search]);
 
-  const totalPages = Math.max(Math.ceil(scoped.length / PAGE_SIZE), 1);
+  /** Column sort — client-side over the search-scoped rows, applied
+   * before the 50-row page slice. */
+  const [sort, setSort] = useState<SortState>(null);
+  const sorted = useMemo(() => {
+    if (!sort) return scoped;
+    const accessors: Record<
+      string,
+      (p: (typeof scoped)[number]) => string | number | null
+    > = {
+      code: (p) => p.participant_code,
+      cohort: (p) => p.cohort_code,
+      audience: (p) => cohortByCode.get(p.cohort_code)?.audience ?? "",
+      language: (p) => p.preferred_language,
+      status: (p) => (p.active ? "Active" : "Inactive"),
+      consent: (p) => (p.ivr_opt_in ? "Opted in" : "Not opted in"),
+    };
+    const get = accessors[sort.key];
+    if (!get) return scoped;
+    return [...scoped].sort((a, b) => {
+      const cmp = compareCells(get(a), get(b));
+      return sort.dir === "asc" ? cmp : -cmp;
+    });
+  }, [scoped, sort, cohortByCode]);
+
+  const totalPages = Math.max(Math.ceil(sorted.length / PAGE_SIZE), 1);
   const safePage = Math.min(page, totalPages - 1);
-  const pageRows = scoped.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
+  const pageRows = sorted.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
   const firstRow = scoped.length === 0 ? 0 : safePage * PAGE_SIZE + 1;
   const lastRow = safePage * PAGE_SIZE + pageRows.length;
 
@@ -329,12 +358,12 @@ function ParticipantsLiveContent({
               </caption>
               <thead className="table-head">
                 <tr>
-                  <th scope="col" className="px-4 py-2.5 text-left">Code</th>
-                  <th scope="col" className="px-4 py-2.5 text-left">Cohort</th>
-                  <th scope="col" className="px-4 py-2.5 text-left">Audience</th>
-                  <th scope="col" className="px-4 py-2.5 text-left">Language</th>
-                  <th scope="col" className="px-4 py-2.5 text-left">Status</th>
-                  <th scope="col" className="px-4 py-2.5 text-left">IVR consent</th>
+                  <SortableTh label="Code" sortKey="code" sort={sort} onSort={setSort} className="py-2.5" />
+                  <SortableTh label="Cohort" sortKey="cohort" sort={sort} onSort={setSort} className="py-2.5" />
+                  <SortableTh label="Audience" sortKey="audience" sort={sort} onSort={setSort} className="py-2.5" />
+                  <SortableTh label="Language" sortKey="language" sort={sort} onSort={setSort} className="py-2.5" />
+                  <SortableTh label="Status" sortKey="status" sort={sort} onSort={setSort} className="py-2.5" />
+                  <SortableTh label="IVR consent" sortKey="consent" sort={sort} onSort={setSort} className="py-2.5" />
                   <th scope="col" className="px-4 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
