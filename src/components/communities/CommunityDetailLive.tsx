@@ -19,12 +19,14 @@
 import Link from "next/link";
 import { Badge, Card, CardHeader, PageHeader, StatCard } from "@/components/ui";
 import { CommunityActions } from "@/components/communities/CommunityActions";
+import { CohortRowActions } from "@/components/communities/CohortRowActions";
+import { EntityDangerZone } from "@/components/data/entity-danger-zone";
 import { Breadcrumbs } from "@/components/communities/Breadcrumbs";
 import {
   LiveDevicesTable,
   sortDevicesBySeverity,
 } from "@/components/devices/LiveDevicesTable";
-import { getCommunityDetail, type CommunityDetail } from "@/lib/api";
+import { deleteCommunity, getCommunityDetail, type CommunityDetail } from "@/lib/api";
 import { getCommunityDetail as getDemoCommunityDetail, languageName } from "@/lib/demo/communities";
 import { DemoRecordFallback } from "@/components/data/demo-fallback";
 import { LiveSection } from "@/components/data/live-section";
@@ -174,6 +176,7 @@ function CommunityDetailLiveContent({
                 <th scope="col" className="px-4 py-3">Meeting schedule</th>
                 <th scope="col" className="px-4 py-3">Facilitator</th>
                 <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -224,6 +227,9 @@ function CommunityDetailLiveContent({
                         <Badge tone="gray">Archived</Badge>
                       )}
                     </td>
+                    <td className="table-cell">
+                      <CohortRowActions cohort={cohort} onRefresh={onRefresh} />
+                    </td>
                   </tr>
                 );
               })}
@@ -260,10 +266,18 @@ function CommunityDetailLiveContent({
         </Card>
       ) : null}
 
+      <EntityDangerZone
+        entityLabel="Community"
+        code={community.community_code}
+        consequence={`This permanently removes ${community.display_name} (${community.community_code}) from the register. Cohorts or tablet devices still referencing it will block the delete with their codes — nothing is cascaded.`}
+        action={() => deleteCommunity(community.community_code)}
+        listHref="/communities"
+      />
+
       <p className="text-xs text-muted-foreground">
         Registered {formatUtcDate(community.created_at_utc)} ·
-        timestamps shown in UTC · codes are permanent; records are
-        archived, never deleted.
+        timestamps shown in UTC · codes are permanent; archiving keeps
+        history, guarded deletes are audited and never cascade.
       </p>
     </>
   );

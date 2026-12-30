@@ -324,6 +324,58 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
   return data;
 }
 
+/**
+ * Authed DELETE against the live API — the guarded-delete twin of
+ * apiPost: same token header, same 401 handling (clear + redirect),
+ * same typed ApiError surface. A 422 carries the server's interlink
+ * guard detail verbatim (entity + counts + blocker codes — nothing
+ * cascades), which callers surface to the admin instead of guessing.
+ */
+export async function apiDelete<T>(path: string): Promise<T> {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-Contract-Version": "1.0.0",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/v1${path}`, {
+      method: "DELETE",
+      headers,
+      cache: "no-store",
+    });
+  } catch (cause) {
+    throw new ApiError(
+      `Cannot reach the API at ${API_BASE} (${(cause as Error).message})`,
+      0,
+    );
+  }
+
+  if (res.status === 401) {
+    clearToken();
+    redirectToSignIn();
+    throw new ApiError("Session expired — redirecting to sign-in", 401);
+  }
+
+  if (!res.ok) {
+    const detail = await readErrorDetail(res);
+    throw new ApiError(
+      `DELETE ${path} failed (${res.status})`,
+      res.status,
+      detail,
+    );
+  }
+
+  const data = (await res.json()) as T;
+  // A successful delete changes what every cached GET would return:
+  // drop the cache and let mounted hooks re-read (no skeleton flash).
+  invalidateApiCache();
+  pokeRevalidation();
+  return data;
+}
+
 /* --------------------------------------------------------------- auth ----- */
 
 export interface AdminLoginSuccess {
@@ -883,6 +935,22 @@ export const assignFacilitator = (
     body,
   );
 
+export interface CreateParticipantRequest {
+  /** Opaque stable code — 3–48 chars, uppercase letters/digits/hyphens. */
+  participant_code: string;
+  /** Existing cohort (group_code) — it fixes the audience (§04). */
+  group_code: string;
+  preferred_language?: "samburu" | "sw";
+  status?: "active" | "inactive";
+}
+
+/** POST /admin/participants — create one coded participant (201; the
+ * cohort determines the audience, consent is recorded separately). */
+export const createParticipant = (
+  body: CreateParticipantRequest,
+): Promise<ParticipantOut> =>
+  apiPost<ParticipantOut>("/admin/participants", body);
+
 /* ------------------------------------------- community edits + assignment -- */
 
 export type CommunityPatch = Partial<{
@@ -913,6 +981,66 @@ export const assignDevice = (
     body,
   );
 
+/** Cohort metadata edit — only non-key, non-linked fields (the server
+ * rejects an empty patch with 422 "No editable fields supplied"). */
+export type CohortPatch = Partial<{
+  cohort_name: string;
+  start_date: string | null;
+  target_module: string | null;
+  meeting_schedule: string | null;
+  roster_size: number;
+  active: boolean;
+}>;
+
+/** PATCH /admin/cohorts/{group_code} — partial cohort metadata edit;
+ * group_code/audience/community are fixed and never move here. */
+export const patchCohort = (
+  groupCode: string,
+  body: CohortPatch,
+): Promise<CohortOut> =>
+  apiPatch<CohortOut>(`/admin/cohorts/${encodeURIComponent(groupCode)}`, body);
+
+/* ------------------------------------------------------ guarded deletes --- */
+
+/** Confirmation for a guarded hard delete (the audit row is the ledger). */
+export interface DeleteResult {
+  entity: string;
+  code: string;
+  deleted: boolean;
+}
+
+/** DELETE /admin/communities/{community_code} — 422 names the blocking
+ * cohorts and assigned tablet devices verbatim; nothing cascades. */
+export const deleteCommunity = (
+  communityCode: string,
+): Promise<DeleteResult> =>
+  apiDelete<DeleteResult>(
+    `/admin/communities/${encodeURIComponent(communityCode)}`,
+  );
+
+/** DELETE /admin/cohorts/{group_code} — 422 while participants,
+ * facilitator assignments or tablets still reference the cohort. */
+export const deleteCohort = (groupCode: string): Promise<DeleteResult> =>
+  apiDelete<DeleteResult>(`/admin/cohorts/${encodeURIComponent(groupCode)}`);
+
+/** DELETE /admin/facilitators/{facilitator_code} — 422 while any
+ * assignment row (current or historical) references the facilitator. */
+export const deleteFacilitator = (
+  facilitatorCode: string,
+): Promise<DeleteResult> =>
+  apiDelete<DeleteResult>(
+    `/admin/facilitators/${encodeURIComponent(facilitatorCode)}`,
+  );
+
+/** DELETE /admin/participants/{participant_code} — no other table
+ * references a participant, so this removes exactly that roster row. */
+export const deleteParticipant = (
+  participantCode: string,
+): Promise<DeleteResult> =>
+  apiDelete<DeleteResult>(
+    `/admin/participants/${encodeURIComponent(participantCode)}`,
+  );
+
 /* -------------------------------------------------------- bulk imports --- */
 
 export interface BulkRowResult {
@@ -935,6 +1063,11 @@ export const bulkFacilitators = (
 
 export const bulkParticipants = (csv: string): Promise<BulkImportResult> =>
   apiPost<BulkImportResult>("/admin/participants/bulk", { csv });
+
+/** POST /admin/communities/bulk — create-only community CSV import
+ * (per-row results; an existing code is a row error, never an overwrite). */
+export const bulkCommunities = (csv: string): Promise<BulkImportResult> =>
+  apiPost<BulkImportResult>("/admin/communities/bulk", { csv });
 
 /* ------------------------------------------------ content registry ------ */
 
@@ -1212,6 +1345,24 @@ export const downloadWfpSimplifiedWorkbook = (): Promise<Blob> =>
 
 export const downloadMeComprehensiveWorkbook = (): Promise<Blob> =>
   fetchExportBlob("/reports/me-comprehensive.xlsx");
+
+/* ----------------------------------------------- roster entity exports --- */
+
+/**
+ * Roster exports — one-sheet workbooks per entity (both admin roles may
+ * download). Participants are codes only: names, phone numbers and
+ * msisdn_hash never leave the database in any export (§04/KDPA).
+ */
+export type RosterExportEntity =
+  | "communities"
+  | "participants"
+  | "facilitators"
+  | "cohorts"
+  | "devices";
+
+export const downloadRosterExport = (
+  entity: RosterExportEntity,
+): Promise<Blob> => fetchExportBlob(`/admin/${entity}/export.xlsx`);
 
 /**
  * The participants endpoint returns no total count, so the register pages

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui";
 import { DEMO_MODE } from "@/lib/api";
 import { AddFacilitatorButton } from "@/components/facilitators/AddFacilitatorButton";
+import { ExportXlsxButton } from "@/components/data/export-xlsx-button";
 import { DataSourceChip } from "@/components/data/data-source-chip";
 import { FacilitatorTable } from "@/components/facilitators/facilitator-table";
 import {
@@ -42,7 +43,15 @@ export default async function FacilitatorsPage() {
                 Upload facilitators
               </Link>
             ) : null}
-            {!DEMO_MODE ? <AddFacilitatorButton /> : null}
+            {!DEMO_MODE ? (
+              <>
+                <AddFacilitatorButton />
+                <ExportXlsxButton
+                  entity="facilitators"
+                  fileName="facilitators-export.xlsx"
+                />
+              </>
+            ) : null}
           </>
         }
       />

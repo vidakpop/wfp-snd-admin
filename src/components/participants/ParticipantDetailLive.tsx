@@ -18,7 +18,12 @@
 import Link from "next/link";
 import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
 import { RequiresEndpointCard } from "@/components/devices/LiveDevicesTable";
-import { getParticipant, type ParticipantDetail } from "@/lib/api";
+import { EntityDangerZone } from "@/components/data/entity-danger-zone";
+import {
+  deleteParticipant,
+  getParticipant,
+  type ParticipantDetail,
+} from "@/lib/api";
 import { getParticipantProfile, languageLabel } from "@/lib/demo/participants";
 import { DemoRecordFallback } from "@/components/data/demo-fallback";
 import { LiveSection } from "@/components/data/live-section";
@@ -239,6 +244,14 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
           </Card>
         </div>
       </div>
+
+      <EntityDangerZone
+        entityLabel="Participant"
+        code={participant.participant_code}
+        consequence={`This permanently removes the coded roster row ${participant.participant_code} (${cohort.group_code}). No other table references a participant, so this removes exactly that row — the audit log keeps the code.`}
+        action={() => deleteParticipant(participant.participant_code)}
+        listHref="/participants"
+      />
     </>
   );
 }

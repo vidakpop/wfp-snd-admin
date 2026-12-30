@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageHeader, StatCard } from "@/components/ui";
 import { CommunityRegister } from "@/components/communities/CommunityRegister";
 import { CommunitiesLive } from "@/components/communities/CommunitiesLive";
+import { ExportXlsxButton } from "@/components/data/export-xlsx-button";
 import { DataSourceChip } from "@/components/data/data-source-chip";
 import { DEMO_MODE } from "@/lib/api";
 import {
@@ -27,7 +28,25 @@ export default function CommunitiesPage() {
             >
               Add community
             </Link>
-          ) : undefined
+          ) : (
+            <>
+              <Link
+                href="/communities/upload"
+                className="inline-flex items-center gap-2 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-deep"
+              >
+                Import communities
+              </Link>
+              <ExportXlsxButton
+                entity="communities"
+                fileName="communities-export.xlsx"
+              />
+              <ExportXlsxButton
+                entity="cohorts"
+                fileName="cohorts-export.xlsx"
+                label="Export cohorts .xlsx"
+              />
+            </>
+          )
         }
       />
 

@@ -2,6 +2,8 @@ import { Card, FreshnessNote, PageHeader } from "@/components/ui";
 import { DEMO_MODE } from "@/lib/api";
 import { DataSourceChip } from "@/components/data/data-source-chip";
 import { LinkButton } from "@/components/participants/LinkButton";
+import { AddParticipantButton } from "@/components/participants/AddParticipantButton";
+import { ExportXlsxButton } from "@/components/data/export-xlsx-button";
 import { ParticipantRegisterTable } from "@/components/participants/ParticipantRegisterTable";
 import { ParticipantsLive } from "@/components/participants/ParticipantsLive";
 import {
@@ -28,7 +30,15 @@ export default function ParticipantsPage() {
             <LinkButton href="/participants/upload" variant="primary">
               Upload participants
             </LinkButton>
-          ) : undefined
+          ) : (
+            <>
+              <AddParticipantButton />
+              <ExportXlsxButton
+                entity="participants"
+                fileName="participants-export.xlsx"
+              />
+            </>
+          )
         }
       />
 

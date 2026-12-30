@@ -19,7 +19,9 @@ import Link from "next/link";
 import { Badge, Card, CardHeader, PageHeader, StatCard } from "@/components/ui";
 import { RequiresEndpointCard } from "@/components/devices/LiveDevicesTable";
 import { SyncBandBadge } from "@/components/devices/SyncBandBadge";
+import { EntityDangerZone } from "@/components/data/entity-danger-zone";
 import {
+  deleteFacilitator,
   getFacilitatorDetail,
   type FacilitatorDetail,
 } from "@/lib/api";
@@ -307,6 +309,14 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
           )}
         </div>
       </div>
+
+      <EntityDangerZone
+        entityLabel="Facilitator"
+        code={facilitator.facilitator_code}
+        consequence={`This permanently removes ${facilitator.display_name} (${facilitator.facilitator_code}) from the staff roster. Any assignment record — current or historical — will block the delete and list the cohort codes; the preserved replacement and transfer history (§03) is never destroyed.`}
+        action={() => deleteFacilitator(facilitator.facilitator_code)}
+        listHref="/facilitators"
+      />
     </>
   );
 }
