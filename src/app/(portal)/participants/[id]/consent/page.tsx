@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { DEMO_MODE } from "@/lib/api";
+import { ConsentLive } from "@/components/participants/ConsentLive";
 import { Card, FreshnessNote, PageHeader } from "@/components/ui";
 import { Breadcrumb } from "@/components/participants/Breadcrumb";
 import { LinkButton } from "@/components/participants/LinkButton";
@@ -16,7 +18,36 @@ export default async function ParticipantConsentPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const profile = getParticipantProfile(decodeURIComponent(id));
+  const code = decodeURIComponent(id);
+  // Live mode: the REAL participant's consent record with the audited
+  // record/withdraw endpoint - never the demo walkthrough's fabricated
+  // state. Phone/PIN management stays out until its backend service
+  // exists (never fabricated).
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <Breadcrumb
+          items={[
+            { label: "Participants", href: "/participants" },
+            { label: code, href: `/participants/${code}` },
+            { label: "Consent" },
+          ]}
+        />
+        <PageHeader
+          title="Participant IVR consent"
+          subtitle="Voluntary consent recorded separately from registration — every change is audited with the acting staff account."
+          actions={
+            <LinkButton href={`/participants/${code}`}>Back to profile</LinkButton>
+          }
+        />
+        <p className="mb-4 text-lg font-semibold tracking-tight text-foreground">
+          {code} • consent
+        </p>
+        <ConsentLive participantCode={code} />
+      </>
+    );
+  }
+  const profile = getParticipantProfile(code);
   if (!profile) notFound();
 
   const { participant, audit } = profile;

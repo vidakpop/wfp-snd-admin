@@ -664,6 +664,17 @@ export const getParticipantsPage = (
   return apiGet<ParticipantOut[]>(withQuery("/admin/participants", params));
 };
 
+/** PATCH /admin/participants/{code}/ivr-consent — ADMIN only, audited.
+ * Recording stamps ivr_consent_at_utc; withdrawing clears it. */
+export const patchParticipantIvrConsent = (
+  participantCode: string,
+  input: { ivr_opt_in: boolean; consent_note?: string },
+): Promise<ParticipantOut> =>
+  apiPatch<ParticipantOut>(
+    `/admin/participants/${encodeURIComponent(participantCode)}/ivr-consent`,
+    input,
+  );
+
 export const getParticipant = (
   participantCode: string,
 ): Promise<ParticipantDetail> =>
