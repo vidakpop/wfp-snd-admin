@@ -145,14 +145,31 @@ function useCollapsed(): [boolean, (next: boolean) => void] {
 /** Live/Demo indicator: live = a configured API base AND a stored JWT.
  * Everything else renders the deterministic demo fixtures. Wording follows
  * the walkthrough rail: "Project admin • Demo data". */
-function DataModeBadge() {
-  return isLiveSession() ? (
-    <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">
-      <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-      Live
-    </span>
-  ) : (
-    <span className="ms-auto shrink-0 rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-medium text-warning">
+/** dark=true renders the variant for the dark rail/sheet; the mobile top
+ * bar keeps the light variant. */
+function DataModeBadge({ dark = false }: { dark?: boolean }) {
+  if (isLiveSession()) {
+    return (
+      <span
+        className={cn(
+          "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium",
+          dark
+            ? "bg-white/10 text-mint"
+            : "bg-secondary text-secondary-foreground",
+        )}
+      >
+        <span aria-hidden className="size-1.5 rounded-full bg-mint" />
+        Live
+      </span>
+    );
+  }
+  return (
+    <span
+      className={cn(
+        "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium",
+        dark ? "bg-amber-400/15 text-amber-300" : "bg-warning-soft text-warning",
+      )}
+    >
       Demo
     </span>
   );
@@ -162,7 +179,7 @@ function DataModeBadge() {
 function RailFooterDate() {
   if (!isLiveSession()) {
     return (
-      <p className="px-2 pb-1.5 text-[11px] text-muted-foreground">
+      <p className="px-2 pb-1.5 text-[11px] text-mint/50">
         {DEMO_DATE}
       </p>
     );
@@ -174,7 +191,7 @@ function RailFooterDate() {
     timeZone: "Africa/Nairobi",
   }).format(new Date());
   return (
-    <p className="px-2 pb-1.5 text-[11px] text-muted-foreground">
+    <p className="px-2 pb-1.5 text-[11px] text-mint/50">
       {today} · EAT
     </p>
   );
@@ -186,36 +203,38 @@ function RailFooterDate() {
 function BrandBlock({ collapsed = false }: { collapsed?: boolean }) {
   if (collapsed) {
     return (
-      <div className="flex h-16 shrink-0 items-center justify-center border-b border-border px-2">
+      <div className="flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/brand/wfp-logo.png"
+          src="/brand/wfp-white.png"
           alt="World Food Programme"
-          className="h-8 w-auto"
+          className="h-9 w-auto"
         />
       </div>
     );
   }
   return (
-    <div className="flex h-16 shrink-0 flex-col justify-center border-b border-border px-4">
-      <div className="flex items-center gap-2.5">
+    <div className="shrink-0 px-3 pt-3">
+      {/* Logo plate: the WFP emblem is brand-locked to light surfaces, so
+       * the lockups sit on a white plate inside the dark rail — the plate
+       * is the brand strip, no caption text. */}
+      <div className="flex items-center justify-center rounded-xl bg-white px-3 py-2.5 shadow-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/wfp-logo.png"
           alt="World Food Programme"
-          className="h-8 w-auto"
+          className="h-10 w-auto"
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/snd-logo.png"
           alt="Strategies for Northern Development"
-          className="h-[22px] w-auto"
+          className="ml-3 h-7 w-auto"
         />
-        <DataModeBadge />
       </div>
-      <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-        Samburu SBCC programme · Internal administration
-      </p>
+      <div className="mt-2 flex justify-end">
+        <DataModeBadge dark />
+      </div>
     </div>
   );
 }
@@ -239,7 +258,7 @@ function StaffChip({ collapsed = false }: { collapsed?: boolean }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           className={cn(
-            "flex items-center gap-2.5 rounded-lg p-2 text-left transition-colors outline-none hover:bg-secondary/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-secondary/60",
+            "flex items-center gap-2.5 rounded-lg p-2 text-left transition-colors outline-none hover:bg-white/10 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-white/10",
             collapsed ? "w-full justify-center" : "w-full",
           )}
           title={collapsed ? `${user.email} · ${role}` : undefined}
@@ -253,18 +272,18 @@ function StaffChip({ collapsed = false }: { collapsed?: boolean }) {
           {!collapsed && (
             <span className="min-w-0 flex-1 leading-tight">
               <span
-                className="block truncate text-sm font-medium text-foreground"
+                className="block truncate text-sm font-medium text-white"
                 title={user.email}
               >
                 {user.email}
               </span>
-              <span className="block text-[11px] text-muted-foreground">
+              <span className="block text-[11px] text-mint/60">
                 {role}
               </span>
             </span>
           )}
           {!collapsed && (
-            <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform" />
+            <ChevronDownIcon className="size-4 shrink-0 text-mint/60 transition-transform" />
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" side="top">
@@ -355,7 +374,7 @@ function RailContent({
           {NAV.map((group) => (
             <div key={group.group} className="flex flex-col">
               {!collapsed && (
-                <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-wider text-mint/55">
                   {group.group}
                 </p>
               )}
@@ -376,8 +395,8 @@ function RailContent({
                             ? "relative justify-center px-0"
                             : "gap-2.5 px-3",
                           active
-                            ? "bg-secondary font-medium text-secondary-foreground shadow-[inset_2px_0_0_0_var(--color-primary)]"
-                            : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                            ? "bg-white/10 font-medium text-white shadow-[inset_2px_0_0_0_#e7f1ec]"
+                            : "text-mint/75 hover:bg-white/10 hover:text-white",
                         )}
                       >
                         <item.icon className="size-4 shrink-0" />
@@ -403,7 +422,7 @@ function RailContent({
           ))}
         </div>
       </nav>
-      <div className="shrink-0 border-t border-border p-3">
+      <div className="shrink-0 border-t border-white/10 p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
           {!collapsed && <RailFooterDate />}
           {onToggleCollapsed ? (
@@ -413,7 +432,7 @@ function RailContent({
               aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
               aria-pressed={collapsed}
               className={cn(
-                "grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+                "grid size-8 place-items-center rounded-lg text-mint/60 transition-colors hover:bg-white/10 hover:text-white focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                 collapsed && "mx-auto",
               )}
             >
@@ -426,7 +445,7 @@ function RailContent({
           ) : null}
         </div>
         {!collapsed && (
-          <p className="px-2 pb-1.5 text-[11px] text-muted-foreground">
+          <p className="px-2 pb-1.5 text-[11px] text-mint/50">
             Internal staff only
           </p>
         )}
@@ -443,7 +462,7 @@ export function NavRail({ badges }: { badges: Record<string, number> }) {
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 lg:flex",
+        "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-white/10 bg-teal-deep transition-[width] duration-200 lg:flex",
         collapsed ? "w-[4.5rem]" : "w-64",
       )}
     >
@@ -475,7 +494,7 @@ export function MobileNav({ badges }: { badges: Record<string, number> }) {
         <SheetContent
           side="left"
           showCloseButton={false}
-          className="gap-0 data-[side=left]:w-72 data-[side=left]:sm:max-w-none"
+          className="gap-0 border-white/10 bg-teal-deep data-[side=left]:w-72 data-[side=left]:sm:max-w-none"
         >
           <SheetTitle className="sr-only">Site navigation</SheetTitle>
           <SheetDescription className="sr-only">
@@ -504,14 +523,14 @@ export function MobileNav({ badges }: { badges: Record<string, number> }) {
 /** Static skeleton shown while the client rail streams in. */
 export function NavRailFallback() {
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-card lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-white/10 bg-teal-deep lg:flex">
       <BrandBlock />
       <div className="flex min-h-0 flex-1 flex-col gap-6 px-3 py-4" aria-hidden>
         {[0, 1, 2, 3].map((group) => (
           <div key={group} className="flex flex-col gap-1">
-            <Skeleton className="mx-3 h-3 w-24 bg-accent" />
+            <Skeleton className="mx-3 h-3 w-24 bg-white/15" />
             {[0, 1, 2].map((item) => (
-              <Skeleton key={item} className="h-9 w-full bg-accent/60" />
+              <Skeleton key={item} className="h-9 w-full bg-white/10" />
             ))}
           </div>
         ))}
