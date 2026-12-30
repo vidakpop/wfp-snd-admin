@@ -16,6 +16,10 @@ import {
 const CODE_PATTERN = /^[A-Z0-9-]{3,32}$/;
 
 export function AddFacilitatorButton() {
+  /** Write surfaces are hidden for read-only roles — the backend would
+   * refuse the action anyway. */
+  const canWrite = useCanWrite();
+
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
@@ -35,6 +39,9 @@ export function AddFacilitatorButton() {
       .then((rows) => setDevices(rows.filter((d) => !d.revoked)))
       .catch(() => setDevices([]));
   }, [open, devices.length]);
+
+  /** After every hook, per the rules of hooks. */
+  if (!canWrite) return null;
 
   const reset = () => {
     setCode("");
@@ -177,3 +184,4 @@ export function AddFacilitatorButton() {
     </>
   );
 }
+import { useCanWrite } from "@/lib/auth/session";

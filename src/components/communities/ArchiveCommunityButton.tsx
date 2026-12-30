@@ -23,6 +23,10 @@ export function ArchiveCommunityButton({
 }) {
   const [open, setOpen] = useState(false);
   const [archived, setArchived] = useState(false);
+  /** Write surfaces are hidden for read-only roles — the backend would
+   * refuse the action anyway. The archived status chip stays visible to
+   * everyone; only the Archive action is gated. */
+  const canWrite = useCanWrite();
 
   if (status === "archived" || archived) {
     return (
@@ -31,6 +35,8 @@ export function ArchiveCommunityButton({
       </span>
     );
   }
+
+  if (!canWrite) return null;
 
   return (
     <>
@@ -69,3 +75,4 @@ export function ArchiveCommunityButton({
     </>
   );
 }
+import { useCanWrite } from "@/lib/auth/session";

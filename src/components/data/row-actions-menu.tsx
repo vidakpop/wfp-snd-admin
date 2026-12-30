@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { DeleteResult } from "@/lib/api";
+import { useCanWrite } from "@/lib/auth/session";
 
 export function RowActionsMenu({
   entityLabel,
@@ -39,6 +40,9 @@ export function RowActionsMenu({
   action: () => Promise<DeleteResult>;
 }) {
   const [open, setOpen] = useState(false);
+  /** Read-only roles keep "View details" but never see a Delete that the
+   * backend would refuse. */
+  const canWrite = useCanWrite();
   const deletion = useAdminMutation(action, {
     successMessage: `${entityLabel} ${code} deleted.`,
     onDone: () => setOpen(false),
@@ -60,17 +64,21 @@ export function RowActionsMenu({
               View details
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onSelect={() => {
-              deletion.clear();
-              setOpen(true);
-            }}
-            className="flex items-center gap-2 text-rose focus:text-rose"
-          >
-            <Trash2 className="size-4" />
-            Delete…
-          </DropdownMenuItem>
+          {canWrite ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => {
+                  deletion.clear();
+                  setOpen(true);
+                }}
+                className="flex items-center gap-2 text-rose focus:text-rose"
+              >
+                <Trash2 className="size-4" />
+                Delete…
+              </DropdownMenuItem>
+            </>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
 

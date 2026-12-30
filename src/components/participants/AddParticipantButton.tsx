@@ -24,6 +24,10 @@ const inputCls =
   "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 export function AddParticipantButton() {
+  /** Write surfaces are hidden for read-only roles — the backend would
+   * refuse the action anyway. */
+  const canWrite = useCanWrite();
+
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [groupCode, setGroupCode] = useState("");
@@ -41,6 +45,10 @@ export function AddParticipantButton() {
       .then((rows) => setCohorts(rows.filter((c) => c.active)))
       .catch(() => setCohorts([]));
   }, [open, cohorts.length]);
+
+  /** Write surfaces are hidden for read-only roles — the backend would
+   * refuse the action anyway. (After every hook, per the rules of hooks.) */
+  if (!canWrite) return null;
 
   const reset = () => {
     setCode("");
@@ -178,3 +186,4 @@ export function AddParticipantButton() {
     </>
   );
 }
+import { useCanWrite } from "@/lib/auth/session";
