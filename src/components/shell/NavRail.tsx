@@ -142,26 +142,12 @@ function useCollapsed(): [boolean, (next: boolean) => void] {
   return [collapsed && desktop, toggle];
 }
 
-/** Live/Demo indicator: live = a configured API base AND a stored JWT.
- * Everything else renders the deterministic demo fixtures. Wording follows
- * the walkthrough rail: "Project admin • Demo data". */
-/** dark=true renders the variant for the dark rail/sheet; the mobile top
- * bar keeps the light variant. */
+/** Live/Demo indicator. A live production session is the normal state —
+ * it says nothing (no badge in the chrome). Only the demo build keeps
+ * its honest amber marker so fixtures are never mistaken for records. */
 function DataModeBadge({ dark = false }: { dark?: boolean }) {
   if (isLiveSession()) {
-    return (
-      <span
-        className={cn(
-          "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium",
-          dark
-            ? "bg-white/10 text-mint"
-            : "bg-secondary text-secondary-foreground",
-        )}
-      >
-        <span aria-hidden className="size-1.5 rounded-full bg-mint" />
-        Live
-      </span>
-    );
+    return null;
   }
   return (
     <span
@@ -179,7 +165,7 @@ function DataModeBadge({ dark = false }: { dark?: boolean }) {
 function RailFooterDate() {
   if (!isLiveSession()) {
     return (
-      <p className="px-2 pb-1.5 text-[11px] text-mint/50">
+      <p className="px-2 pb-1.5 text-[11px] text-mint/75">
         {DEMO_DATE}
       </p>
     );
@@ -191,15 +177,16 @@ function RailFooterDate() {
     timeZone: "Africa/Nairobi",
   }).format(new Date());
   return (
-    <p className="px-2 pb-1.5 text-[11px] text-mint/50">
+    <p className="px-2 pb-1.5 text-[11px] text-mint/75">
       {today} · EAT
     </p>
   );
 }
 
-/** Brand block — the official WFP + SND lockups side by side (the design's
- * brand strip), with the internal-administration caption. Collapsed mode
- * keeps just the WFP emblem centered. */
+/** Brand block — the official WFP + SND lockup (the design's brand strip)
+ * in the white reversed variant directly on the deep-green rail: no white
+ * plate strip, the logos ARE the header. Collapsed mode keeps just the
+ * white WFP emblem centered. */
 function BrandBlock({ collapsed = false }: { collapsed?: boolean }) {
   if (collapsed) {
     return (
@@ -214,25 +201,14 @@ function BrandBlock({ collapsed = false }: { collapsed?: boolean }) {
     );
   }
   return (
-    <div className="shrink-0 px-3 pt-3">
-      {/* Logo plate: the WFP emblem is brand-locked to light surfaces, so
-       * the lockups sit on a white plate inside the dark rail — the plate
-       * is the brand strip, no caption text. */}
-      <div className="flex items-center justify-center rounded-xl bg-white px-3 py-2.5 shadow-sm">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/brand/wfp-logo.png"
-          alt="World Food Programme"
-          className="h-10 w-auto"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/brand/snd-logo.png"
-          alt="Strategies for Northern Development"
-          className="ml-3 h-7 w-auto"
-        />
-      </div>
-      <div className="mt-2 flex justify-end">
+    <div className="shrink-0 px-5 pt-5">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/lockup-dark.png"
+        alt="World Food Programme and Strategies for Northern Development"
+        className="w-full max-w-[13rem] pb-1"
+      />
+      <div className="mt-1.5 flex justify-end">
         <DataModeBadge dark />
       </div>
     </div>
@@ -277,13 +253,13 @@ function StaffChip({ collapsed = false }: { collapsed?: boolean }) {
               >
                 {user.email}
               </span>
-              <span className="block text-[11px] text-mint/60">
+              <span className="block text-[11px] text-mint/80">
                 {role}
               </span>
             </span>
           )}
           {!collapsed && (
-            <ChevronDownIcon className="size-4 shrink-0 text-mint/60 transition-transform" />
+            <ChevronDownIcon className="size-4 shrink-0 text-mint/80 transition-transform" />
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" side="top">
@@ -374,7 +350,7 @@ function RailContent({
           {NAV.map((group) => (
             <div key={group.group} className="flex flex-col">
               {!collapsed && (
-                <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-wider text-mint/55">
+                <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-mint/80">
                   {group.group}
                 </p>
               )}
@@ -395,8 +371,8 @@ function RailContent({
                             ? "relative justify-center px-0"
                             : "gap-2.5 px-3",
                           active
-                            ? "bg-white/10 font-medium text-white shadow-[inset_2px_0_0_0_#e7f1ec]"
-                            : "text-mint/75 hover:bg-white/10 hover:text-white",
+                            ? "bg-white/15 font-medium text-white shadow-[inset_2px_0_0_0_#e7f1ec]"
+                            : "text-mint hover:bg-white/10 hover:text-white",
                         )}
                       >
                         <item.icon className="size-4 shrink-0" />
@@ -432,7 +408,7 @@ function RailContent({
               aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
               aria-pressed={collapsed}
               className={cn(
-                "grid size-8 place-items-center rounded-lg text-mint/60 transition-colors hover:bg-white/10 hover:text-white focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+                "grid size-8 place-items-center rounded-lg text-mint/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                 collapsed && "mx-auto",
               )}
             >
@@ -445,7 +421,7 @@ function RailContent({
           ) : null}
         </div>
         {!collapsed && (
-          <p className="px-2 pb-1.5 text-[11px] text-mint/50">
+          <p className="px-2 pb-1.5 text-[11px] text-mint/75">
             Internal staff only
           </p>
         )}

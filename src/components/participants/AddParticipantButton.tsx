@@ -10,6 +10,7 @@
  * register reloads its live resource without a full page reload.
  */
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Button, ConfirmDialog } from "@/components/ui";
 import {
   createParticipant,
@@ -70,6 +71,7 @@ export function AddParticipantButton() {
         status,
       });
       window.dispatchEvent(new Event("wfp:roster-changed"));
+      toast.success(`Participant ${code} added to cohort ${groupCode}.`);
       setDone(`Participant ${code} added to cohort ${groupCode}.`);
       setOpen(false);
       reset();
@@ -79,6 +81,10 @@ export function AddParticipantButton() {
           ? (cause as { detail?: string | null }).detail ?? cause.message
           : "The request failed.";
       setError(message);
+      toast.error("The participant was not created", {
+        description: message,
+        duration: 8000,
+      });
     } finally {
       setBusy(false);
     }

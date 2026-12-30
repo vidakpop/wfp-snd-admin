@@ -1,9 +1,9 @@
 /**
- * Data-source chip — the honest label every wired page must carry.
- * "Live data" (teal) when rows come from the FastAPI backend; "Demo data"
- * when the page serves the demo registry (no API base configured, or a
- * live fetch failed). Hook-free on purpose: server demo pages render it
- * statically, client live sections render it from resource state.
+ * Data-source chip — the honest label for the demo and degraded states.
+ * A live production fetch is the normal state and says nothing: no chip
+ * in the production chrome. "Demo data" (amber) renders when the page
+ * serves the demo registry (no API base configured), and the connecting
+ * state renders while the first live fetch is in flight.
  */
 
 export type DataSource = "live" | "demo" | "connecting";
@@ -28,6 +28,10 @@ export function DataSourceChip({
   /** Extra honesty for the degraded case, e.g. "live fetch failed — showing demo fixtures". */
   note?: string | null;
 }) {
+  if (source === "live" && !note) {
+    // Production chrome carries no mode announcement.
+    return null;
+  }
   return (
     <span
       className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1 text-xs font-medium text-teal-dark"

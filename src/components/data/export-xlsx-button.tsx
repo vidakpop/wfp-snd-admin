@@ -8,6 +8,7 @@
  * show the server's own detail.
  */
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui";
 import {
   downloadRosterExport,
@@ -42,11 +43,17 @@ export function ExportXlsxButton({
       link.click();
       URL.revokeObjectURL(url);
       setDone(`${fileName} downloaded.`);
+      toast.success(`${fileName} downloaded.`);
     } catch (cause) {
       setError(
         (cause as { detail?: string | null }).detail
           ?? (cause instanceof Error ? cause.message : "The download failed."),
       );
+      toast.error("The export did not download", {
+        description:
+          (cause as { detail?: string | null }).detail
+          ?? (cause instanceof Error ? cause.message : "The download failed."),
+      });
     } finally {
       setBusy(false);
     }

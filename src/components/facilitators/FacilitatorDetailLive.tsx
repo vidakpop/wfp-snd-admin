@@ -20,6 +20,7 @@ import { Badge, Card, CardHeader, PageHeader, StatCard } from "@/components/ui";
 import { RequiresEndpointCard } from "@/components/devices/LiveDevicesTable";
 import { SyncBandBadge } from "@/components/devices/SyncBandBadge";
 import { EntityDangerZone } from "@/components/data/entity-danger-zone";
+import { FacilitatorEditButton } from "@/components/facilitators/FacilitatorEditButton";
 import {
   deleteFacilitator,
   getFacilitatorDetail,
@@ -122,9 +123,12 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
         title={facilitator.display_name}
         subtitle={`${facilitator.facilitator_code} · staff record, cohort assignments and device ownership — codes and roles only.`}
         actions={
-          <Badge tone={STATUS_TONE[facilitator.status] ?? "gray"}>
-            {STATUS_LABEL[facilitator.status] ?? titleCase(facilitator.status)}
-          </Badge>
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge tone={STATUS_TONE[facilitator.status] ?? "gray"}>
+              {STATUS_LABEL[facilitator.status] ?? titleCase(facilitator.status)}
+            </Badge>
+            <FacilitatorEditButton facilitator={facilitator} />
+          </span>
         }
       />
 

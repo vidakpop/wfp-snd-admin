@@ -35,7 +35,9 @@ import {
   getRegisterStats,
 } from "@/lib/demo/communities";
 import { CommunityRegister } from "@/components/communities/CommunityRegister";
+import { RowActionsMenu } from "@/components/data/row-actions-menu";
 import {
+  deleteCommunity,
   getCommunities,
   getCohorts,
   getProgrammeOverview,
@@ -244,12 +246,13 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
                     </p>
                   </td>
                   <td className="table-cell text-right">
-                    <Link
-                      href={`/communities/${community.community_code}`}
-                      className="text-sm font-medium text-teal hover:underline"
-                    >
-                      View
-                    </Link>
+                    <RowActionsMenu
+                      entityLabel="Community"
+                      code={community.community_code}
+                      viewHref={`/communities/${community.community_code}`}
+                      consequence={`This permanently removes ${community.display_name} (${community.community_code}) from the register. Cohorts or tablet devices still referencing it will block the delete with their codes — nothing is cascaded.`}
+                      action={() => deleteCommunity(community.community_code)}
+                    />
                   </td>
                 </tr>
               ))}

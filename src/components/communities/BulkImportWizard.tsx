@@ -16,6 +16,7 @@
  * browser.
  */
 import Link from "next/link";
+import { toast } from "sonner";
 import { useState, type ChangeEvent } from "react";
 import {
   Badge,
@@ -170,11 +171,26 @@ export function BulkImportWizard() {
       const result = await bulkCommunities(csvText);
       setServerResult(result);
       window.dispatchEvent(new Event("wfp:roster-changed"));
+      const created = result.rows.filter((r) => r.status === "created").length;
+      const failed = result.rows.length - created;
+      if (failed === 0) {
+        toast.success(`Imported ${created} community${created === 1 ? "" : "ies"}.`);
+      } else {
+        toast.warning(`Imported ${created}, ${failed} not imported`, {
+          description: "The result card lists each row with the server's own reason.",
+        });
+      }
     } catch (cause) {
       setCommitError(
         (cause as { detail?: string | null }).detail
           ?? (cause instanceof Error ? cause.message : "The import failed."),
       );
+      toast.error("The import did not complete", {
+        description:
+          (cause as { detail?: string | null }).detail
+          ?? (cause instanceof Error ? cause.message : "The import failed."),
+        duration: 8000,
+      });
     } finally {
       setCommitBusy(false);
     }

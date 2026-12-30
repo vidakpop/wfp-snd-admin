@@ -3,15 +3,19 @@
 /**
  * Community record actions — edit, archive/restore, add cohort,
  * assign device. Live forms against the deployed write API.
- * On success, `onRefresh` reloads the community resource.
+ * On success, `onRefresh` reloads the community resource and every
+ * action announces itself through a toast (the inline status line
+ * stays for the aria-live record).
  */
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Button, ConfirmDialog } from "@/components/ui";
 import {
   assignDevice,
   createCohort,
   getDevices,
   patchCommunity,
+  type CommunityOut,
   type DeviceOut,
 } from "@/lib/api";
 
@@ -19,12 +23,10 @@ const inputCls =
   "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 export function CommunityActions({
-  communityCode,
-  active,
+  community,
   onRefresh,
 }: {
-  communityCode: string;
-  active: boolean;
+  community: CommunityOut;
   onRefresh: () => void;
 }) {
   const [editOpen, setEditOpen] = useState(false);
@@ -34,13 +36,21 @@ export function CommunityActions({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const fail = (cause: unknown, what: string): void => {
+    const message =
+      (cause as { detail?: string | null }).detail
+      ?? (cause instanceof Error ? cause.message : "The request failed.");
+    setError(message);
+    toast.error(what, { description: message, duration: 8000 });
+  };
+
   return (
     <>
       <span className="flex flex-wrap items-center gap-2">
         <Button variant="secondary" onClick={() => { setError(null); setEditOpen(true); }}>
           Edit
         </Button>
-        {active ? (
+        {community.active ? (
           <Button variant="secondary" onClick={() => { setError(null); setArchiveOpen(true); }}>
             Archive
           </Button>
@@ -52,10 +62,11 @@ export function CommunityActions({
               setBusy(true);
               setError(null);
               try {
-                await patchCommunity(communityCode, { active: true });
+                await patchCommunity(community.community_code, { active: true });
+                toast.success(`Community ${community.community_code} restored.`);
                 onRefresh();
               } catch (cause) {
-                setError((cause as { detail?: string | null }).detail ?? "The request failed.");
+                fail(cause, "The community was not restored");
               } finally {
                 setBusy(false);
               }
@@ -84,7 +95,7 @@ export function CommunityActions({
 
       <EditDialog
         open={editOpen}
-        communityCode={communityCode}
+        community={community}
         onClose={() => setEditOpen(false)}
         onSaved={() => { setEditOpen(false); onRefresh(); }}
         onError={setError}
@@ -92,7 +103,7 @@ export function CommunityActions({
 
       <ConfirmDialog
         open={archiveOpen}
-        title={`Archive ${communityCode}?`}
+        title={`Archive ${community.community_code}?`}
         description="Archived communities keep every record and stay readable, but are excluded from active delivery views. Restore is one click."
         confirmLabel="Archive community"
         busy={busy}
@@ -100,11 +111,12 @@ export function CommunityActions({
           setBusy(true);
           setError(null);
           try {
-            await patchCommunity(communityCode, { active: false });
+            await patchCommunity(community.community_code, { active: false });
             setArchiveOpen(false);
+            toast.success(`Community ${community.community_code} archived.`);
             onRefresh();
           } catch (cause) {
-            setError((cause as { detail?: string | null }).detail ?? "The request failed.");
+            fail(cause, "The community was not archived");
           } finally {
             setBusy(false);
           }
@@ -114,7 +126,7 @@ export function CommunityActions({
 
       <CohortDialog
         open={cohortOpen}
-        communityCode={communityCode}
+        communityCode={community.community_code}
         onClose={() => setCohortOpen(false)}
         onSaved={() => { setCohortOpen(false); onRefresh(); }}
         onError={setError}
@@ -122,7 +134,7 @@ export function CommunityActions({
 
       <DeviceDialog
         open={deviceOpen}
-        communityCode={communityCode}
+        communityCode={community.community_code}
         onClose={() => setDeviceOpen(false)}
         onSaved={() => { setDeviceOpen(false); onRefresh(); }}
         onError={setError}
@@ -133,50 +145,114 @@ export function CommunityActions({
 
 function EditDialog({
   open,
-  communityCode,
+  community,
   onClose,
   onSaved,
   onError,
 }: {
   open: boolean;
-  communityCode: string;
+  community: CommunityOut;
   onClose: () => void;
   onSaved: () => void;
   onError: (e: string | null) => void;
 }) {
-  const [ward, setWard] = useState("");
-  const [notes, setNotes] = useState("");
+  const [displayName, setDisplayName] = useState(community.display_name);
+  const [county, setCounty] = useState(community.county ?? "");
+  const [subcounty, setSubcounty] = useState(community.subcounty ?? "");
+  const [ward, setWard] = useState(community.ward ?? "");
+  const [defaultLanguage, setDefaultLanguage] = useState(
+    community.default_language,
+  );
+  const [notes, setNotes] = useState(community.notes ?? "");
   const [busy, setBusy] = useState(false);
-  // Ward and notes are the commonly corrected fields; codes and the
-  // hierarchy are stable — full editing arrives with roster management.
+
+  // Only send what actually changed; an unchanged field is not supplied
+  // (the server treats null as "not supplied", so nothing is ever erased
+  // by leaving a field empty).
+  const submit = async () => {
+    const body: Parameters<typeof patchCommunity>[1] = {};
+    if (displayName.trim() !== community.display_name) {
+      body.display_name = displayName.trim();
+    }
+    if (county.trim() !== (community.county ?? "")) {
+      body.county = county.trim() || null;
+    }
+    if (subcounty.trim() !== (community.subcounty ?? "")) {
+      body.subcounty = subcounty.trim() || null;
+    }
+    if (ward.trim() !== (community.ward ?? "")) {
+      body.ward = ward.trim() || null;
+    }
+    if (defaultLanguage !== community.default_language) {
+      body.default_language = defaultLanguage;
+    }
+    if (notes.trim() !== (community.notes ?? "")) {
+      body.notes = notes.trim() || null;
+    }
+    if (Object.keys(body).length === 0) {
+      onSaved();
+      return;
+    }
+    setBusy(true);
+    onError(null);
+    try {
+      await patchCommunity(community.community_code, body);
+      toast.success(`Community ${community.community_code} updated.`);
+      onSaved();
+    } catch (cause) {
+      const message =
+        (cause as { detail?: string | null }).detail
+        ?? (cause instanceof Error ? cause.message : "The request failed.");
+      onError(message);
+      toast.error("The community was not updated", {
+        description: message,
+        duration: 8000,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <ConfirmDialog
       open={open}
-      title={`Edit ${communityCode}`}
-      description="Update the ward or delivery notes. Codes and the subcounty hierarchy stay stable."
+      title={`Edit ${community.display_name}`}
+      description="The community code is fixed — cohorts, participants and tablets reference it. Leave a field as-is to keep its current value."
       confirmLabel="Save changes"
       busy={busy}
-      onConfirm={async () => {
-        setBusy(true);
-        onError(null);
-        try {
-          await patchCommunity(communityCode, {
-            ward: ward.trim() || null,
-            notes: notes.trim() || null,
-          });
-          onSaved();
-        } catch (cause) {
-          onError((cause as { detail?: string | null }).detail ?? "The request failed.");
-        } finally {
-          setBusy(false);
-        }
-      }}
+      confirmDisabled={!displayName.trim()}
+      onConfirm={() => void submit()}
       onCancel={onClose}
     >
       <div className="mt-4 space-y-3">
         <label className="block text-xs font-medium text-muted-foreground">
-          Ward
-          <input value={ward} onChange={(e) => setWard(e.target.value)} placeholder="Ward" className={inputCls} />
+          Display name
+          <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} className={inputCls} />
+        </label>
+        <div className="grid grid-cols-3 gap-3">
+          <label className="block text-xs font-medium text-muted-foreground">
+            County
+            <input value={county} onChange={(e) => setCounty(e.target.value)} className={inputCls} />
+          </label>
+          <label className="block text-xs font-medium text-muted-foreground">
+            Sub-county
+            <input value={subcounty} onChange={(e) => setSubcounty(e.target.value)} className={inputCls} />
+          </label>
+          <label className="block text-xs font-medium text-muted-foreground">
+            Ward
+            <input value={ward} onChange={(e) => setWard(e.target.value)} className={inputCls} />
+          </label>
+        </div>
+        <label className="block text-xs font-medium text-muted-foreground">
+          Default language
+          <select
+            value={defaultLanguage}
+            onChange={(e) => setDefaultLanguage(e.target.value)}
+            className={inputCls}
+          >
+            <option value="samburu">Samburu</option>
+            <option value="sw">Swahili</option>
+          </select>
         </label>
         <label className="block text-xs font-medium text-muted-foreground">
           Notes
@@ -218,10 +294,18 @@ function CohortDialog({
         roster_size: Number.parseInt(roster, 10) || 0,
         active: true,
       });
+      toast.success(`Cohort ${groupCode} created in ${communityCode}.`);
       setGroupCode(""); setAudience(""); setName(""); setRoster("");
       onSaved();
     } catch (cause) {
-      onError((cause as { detail?: string | null }).detail ?? "The request failed.");
+      const message =
+        (cause as { detail?: string | null }).detail
+        ?? (cause instanceof Error ? cause.message : "The request failed.");
+      onError(message);
+      toast.error("The cohort was not created", {
+        description: message,
+        duration: 8000,
+      });
     } finally {
       setBusy(false);
     }
@@ -234,7 +318,7 @@ function CohortDialog({
       description="A stable group code — archived, never deleted. Facilitator assignment can follow from the cohort record."
       confirmLabel="Create cohort"
       busy={busy}
-      onConfirm={submit}
+      onConfirm={() => void submit()}
       onCancel={onClose}
     >
       <div className="mt-4 space-y-3">
@@ -294,10 +378,18 @@ function DeviceDialog({
     onError(null);
     try {
       await assignDevice(deviceId, { community_code: communityCode });
+      toast.success(`Tablet ${deviceId} assigned to ${communityCode}.`);
       setDeviceId("");
       onSaved();
     } catch (cause) {
-      onError((cause as { detail?: string | null }).detail ?? "The request failed.");
+      const message =
+        (cause as { detail?: string | null }).detail
+        ?? (cause instanceof Error ? cause.message : "The request failed.");
+      onError(message);
+      toast.error("The tablet was not assigned", {
+        description: message,
+        duration: 8000,
+      });
     } finally {
       setBusy(false);
     }
@@ -310,7 +402,7 @@ function DeviceDialog({
       description="The tablet takes the community assignment immediately; cohort-level assignment follows from the cohort record."
       confirmLabel="Assign tablet"
       busy={busy}
-      onConfirm={submit}
+      onConfirm={() => void submit()}
       onCancel={onClose}
     >
       <label className="mt-4 block text-xs font-medium text-muted-foreground">
