@@ -38,6 +38,7 @@ import {
   getRegisterSummary,
 } from "@/lib/demo/participants";
 import { RowActionsMenu } from "@/components/data/row-actions-menu";
+import { ExportButton } from "@/components/data/export-button";
 import {
   deleteParticipant,
   getCohorts,
@@ -244,6 +245,11 @@ function ParticipantsLiveContent({
           options={[ALL_STATUSES, "Active", "Inactive"]}
           value={statusFilter}
           onChange={onStatus}
+        />
+        <ExportButton
+          entity="participants"
+          label="Export xlsx"
+          fallbackName="participants-export.xlsx"
         />
       </FilterBar>
 
