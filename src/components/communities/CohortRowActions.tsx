@@ -10,6 +10,7 @@
  * cascades.
  */
 import { useState } from "react";
+import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/communities/ConfirmDialog";
 import { useAdminMutation } from "@/components/data/use-admin-mutation";
 import {
@@ -24,6 +25,21 @@ const inputCls =
 
 const editButtonCls =
   "inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft";
+
+/** Human labels for the toast's changed-field list. */
+const FIELD_LABEL: Record<string, string> = {
+  cohort_name: "Name",
+  start_date: "Start date",
+  target_module: "Target module",
+  meeting_schedule: "Meeting schedule",
+  roster_size: "Roster size",
+  active: "Status",
+};
+
+const changedList = (patch: CohortPatch): string =>
+  Object.keys(patch)
+    .map((k) => FIELD_LABEL[k] ?? k)
+    .join(", ");
 
 export function CohortRowActions({
   cohort,
@@ -131,6 +147,9 @@ function CohortMetadataDialog({
     setError(null);
     try {
       await patchCohort(cohort.group_code, patch);
+      toast.success(`Cohort ${cohort.group_code} updated.`, {
+        description: `${changedList(patch)} changed.`,
+      });
       onSaved();
     } catch (cause) {
       const message =
@@ -138,6 +157,10 @@ function CohortMetadataDialog({
           ? (cause as { detail?: string | null }).detail ?? cause.message
           : "The request failed.";
       setError(message);
+      toast.error(`Cohort ${cohort.group_code} was not updated`, {
+        description: message,
+        duration: 8000,
+      });
     } finally {
       setBusy(false);
     }
