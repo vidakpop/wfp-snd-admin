@@ -22,7 +22,7 @@
  * programme sign-off"). No module code is special-cased here.
  */
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Badge,
   Button,
@@ -60,6 +60,7 @@ import {
   publishBlockers,
   shortSha,
 } from "@/components/content/module-meta";
+import { getModuleGames, type ModuleGameOut } from "@/lib/api";
 
 const linkButtonClass =
   "inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft";
@@ -256,7 +257,83 @@ function ModuleDetailView({
       </div>
 
       <AssetsCard assets={module.assets} moduleCode={module.module_code} />
+      <ModuleGamesCard moduleCode={module.module_code} />
     </>
+  );
+}
+
+/** The module's mapped game templates — the one-to-one session-flow link,
+ * surfaced read-only from the module record. Authoring lives on
+ * /content/games (one editing surface, no duplication). */
+function ModuleGamesCard({ moduleCode }: { moduleCode: string }) {
+  const [games, setGames] = useState<ModuleGameOut[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getModuleGames(moduleCode)
+      .then((rows) => {
+        if (!cancelled) setGames(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setGames([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [moduleCode]);
+
+  return (
+    <Card className="mt-6">
+      <CardHeader
+        title="Mapped games"
+        description="The reusable game templates in this module's session flow. Decks are authored on the game authoring page."
+        actions={
+          <Link
+            href={`/content/games?module=${moduleCode}`}
+            className="text-sm font-medium text-teal hover:underline"
+          >
+            Author decks →
+          </Link>
+        }
+      />
+      {games === null ? (
+        <p className="px-5 py-4 text-sm text-muted">Loading…</p>
+      ) : games.length === 0 ? (
+        <p className="px-5 py-4 text-sm text-muted">
+          No game templates mapped to this module yet.
+        </p>
+      ) : (
+        <table className="w-full text-left">
+          <caption className="sr-only">
+            Game templates mapped to {moduleCode}
+          </caption>
+          <thead className="table-head">
+            <tr>
+              <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Template</th>
+              <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Order</th>
+              <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Cards</th>
+              <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {games.map((g) => (
+              <tr key={g.id} className="table-row">
+                <td className="px-5 py-2.5 text-sm text-teal-dark">
+                  {g.game_code} · {g.game_label}
+                </td>
+                <td className="px-5 py-2.5 text-sm tabular-nums text-muted">{g.order_in_module}</td>
+                <td className="px-5 py-2.5 text-sm tabular-nums text-muted">{g.deck.cards.length}</td>
+                <td className="px-5 py-2.5 text-sm">
+                  <Badge tone={g.active ? "mint" : "gray"}>
+                    {g.active ? "Active" : "Paused"}
+                  </Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Card>
   );
 }
 
