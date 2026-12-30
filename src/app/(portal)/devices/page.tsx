@@ -10,6 +10,7 @@ import {
   StatCard,
 } from "@/components/ui";
 import { DEMO_MODE } from "@/lib/api";
+import { ExportXlsxButton } from "@/components/data/export-xlsx-button";
 import { DataSourceChip } from "@/components/data/data-source-chip";
 import { DeviceFilters } from "@/components/devices/DeviceFilters";
 import { DevicesTabs } from "@/components/devices/DevicesTabs";
@@ -51,11 +52,19 @@ export default async function DevicesPage({
         title="Devices and sync health"
         subtitle="Fleet inventory, sync status and installed content versions."
         actions={
-          <span title={registerTitle}>
-            <Button variant="secondary" disabled>
-              Register device
-            </Button>
-          </span>
+          <>
+            <span title={registerTitle}>
+              <Button variant="secondary" disabled>
+                Register device
+              </Button>
+            </span>
+            {!DEMO_MODE ? (
+              <ExportXlsxButton
+                entity="devices"
+                fileName="devices-export.xlsx"
+              />
+            ) : null}
+          </>
         }
       />
       <DevicesTabs active="inventory" />
