@@ -29,7 +29,7 @@ function LanguagesPageDemo() {
     <>
       <PageHeader
         title="Language catalogue"
-        subtitle="Enable approved language options and maintain local text, narration and cultural review for each pathway."
+        subtitle="The approved narration languages, with live asset coverage from the registry."
         actions={
           <HintedButton
             variant="primary"
@@ -62,7 +62,7 @@ export default function LanguagesPage() {
       <>
         <PageHeader
           title="Language catalogue"
-          subtitle="Enable approved language options and maintain local text, narration and cultural review for each pathway."
+          subtitle="The approved narration languages, with live asset coverage from the registry."
         />
         <LanguageSectionTabs active="catalogue" />
         <LanguagesLive />
