@@ -10,8 +10,10 @@ import { Button, ConfirmDialog } from "@/components/ui";
 import {
   createFacilitator,
   getDevices,
+  getFacilitators,
   type DeviceOut,
 } from "@/lib/api";
+import { suggestFacilitatorCode } from "@/lib/codegen";
 
 const CODE_PATTERN = /^[A-Z0-9-]{3,32}$/;
 
@@ -22,6 +24,7 @@ export function AddFacilitatorButton() {
 
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
+  const [codeTouched, setCodeTouched] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [languages, setLanguages] = useState("samburu");
@@ -41,11 +44,23 @@ export function AddFacilitatorButton() {
       .catch(() => setDevices([]));
   }, [open, devices.length]);
 
+  // FAC-NNN — the next number in the global sequence, suggested once.
+  useEffect(() => {
+    if (!open || codeTouched) return;
+    getFacilitators()
+      .then((rows) => {
+        if (!codeTouched) setCode(suggestFacilitatorCode(rows.map((r) => r.facilitator_code)));
+      })
+      .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   /** After every hook, per the rules of hooks. */
   if (!canWrite) return null;
 
   const reset = () => {
     setCode("");
+    setCodeTouched(false);
     setName("");
     setEmail("");
     setLanguages("samburu");
@@ -125,8 +140,11 @@ export function AddFacilitatorButton() {
             Facilitator code
             <input
               value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="FAC-021"
+              onChange={(e) => {
+                setCodeTouched(true);
+                setCode(e.target.value.toUpperCase());
+              }}
+              placeholder="FAC-… — suggested automatically"
               spellCheck={false}
               className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
             />

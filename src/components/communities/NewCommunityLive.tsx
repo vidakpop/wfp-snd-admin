@@ -13,11 +13,18 @@ import { Button, Card, CardHeader } from "@/components/ui";
 import {
   createCommunity,
   createCohort,
+  getCohorts,
   getCommunities,
   getFacilitators,
+  type CohortListItem,
   type CommunityOut,
   type FacilitatorListItem,
 } from "@/lib/api";
+import { OTHER_WARD, wardsForSubcounty } from "@/lib/geo";
+import {
+  suggestCommunityCode,
+  suggestGroupCode,
+} from "@/lib/codegen";
 
 const CODE_PATTERN = /^[A-Z0-9-]{3,32}$/;
 const SUBCOUNTIES = ["Samburu Central", "Samburu East", "Samburu North"];
@@ -38,14 +45,18 @@ export function NewCommunityLive() {
   const [facilitators, setFacilitators] = useState<FacilitatorListItem[]>([]);
 
   const [code, setCode] = useState("");
+  const [codeTouched, setCodeTouched] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [subcounty, setSubcounty] = useState("");
   const [ward, setWard] = useState("");
+  const [wardCustom, setWardCustom] = useState(false);
   const [language, setLanguage] = useState("samburu");
   const [notes, setNotes] = useState("");
 
+  const [cohortCodes, setCohortCodes] = useState<string[]>([]);
   const [withCohort, setWithCohort] = useState(false);
   const [groupCode, setGroupCode] = useState("");
+  const [groupCodeTouched, setGroupCodeTouched] = useState(false);
   const [audience, setAudience] = useState<"" | (typeof AUDIENCES)[number]>("");
   const [cohortName, setCohortName] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -56,11 +67,32 @@ export function NewCommunityLive() {
   const [done, setDone] = useState<{ community: string; cohort: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  /** GRP-<COMM>-<PATH>-NN — suggested from the change handlers (never an
+   *  effect), skipped once the user edits the code by hand. */
+  const suggestGroup = (
+    commCode: string,
+    pathway: "" | "MIL" | "HUSBAND" | "PBW",
+    codes: string[],
+  ) => {
+    if (groupCodeTouched || !pathway || !commCode) return;
+    setGroupCode(suggestGroupCode(commCode, pathway, codes));
+  };
+
   useEffect(() => {
     getCommunities().then(setCommunities).catch(() => setCommunities([]));
+    getCohorts()
+      .then((rows: CohortListItem[]) => {
+        const codes = rows.map((r) => r.group_code);
+        setCohortCodes(codes);
+        suggestGroup(code, audience, codes);
+      })
+      .catch(() => setCohortCodes([]));
     getFacilitators()
       .then((rows) => setFacilitators(rows.filter((f) => f.status === "active")))
       .catch(() => setFacilitators([]));
+    // Load-once: the suggestion helper reads state captured at mount and
+    // is also re-run from every change handler, so it stays current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const validate = (next: Errors) => {
@@ -178,17 +210,50 @@ export function NewCommunityLive() {
         <div className="grid gap-4 px-5 py-5 md:grid-cols-2">
           <label className="block text-xs font-medium text-muted-foreground">
             Community code
-            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="COM-SMBC" spellCheck={false} className={inputCls} />
+            <input
+              value={code}
+              onChange={(e) => {
+                setCodeTouched(true);
+                const nextCode = e.target.value.toUpperCase();
+                setCode(nextCode);
+                suggestGroup(nextCode, audience, cohortCodes);
+              }}
+              placeholder="COM-… — suggested from the name"
+              spellCheck={false}
+              className={inputCls}
+            />
             {errors.code ? <span className="mt-1 block text-warning">{errors.code}</span> : null}
           </label>
           <label className="block text-xs font-medium text-muted-foreground">
             Display name
-            <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Maralal Central" className={inputCls} />
+            <input
+              value={displayName}
+              onChange={(e) => {
+                setDisplayName(e.target.value);
+                if (!codeTouched) {
+                  const nextCode = suggestCommunityCode(e.target.value);
+                  setCode(nextCode);
+                  suggestGroup(nextCode, audience, cohortCodes);
+                }
+              }}
+              placeholder="Maralal Central"
+              className={inputCls}
+            />
             {errors.displayName ? <span className="mt-1 block text-warning">{errors.displayName}</span> : null}
           </label>
           <label className="block text-xs font-medium text-muted-foreground">
             Subcounty
-            <select value={subcounty} onChange={(e) => setSubcounty(e.target.value)} className={inputCls}>
+            <select
+              value={subcounty}
+              onChange={(e) => {
+                if (e.target.value !== subcounty) {
+                  setWard("");
+                  setWardCustom(false);
+                }
+                setSubcounty(e.target.value);
+              }}
+              className={inputCls}
+            >
               <option value="">Select…</option>
               {SUBCOUNTIES.map((s) => (
                 <option key={s} value={s}>{s}</option>
@@ -198,7 +263,33 @@ export function NewCommunityLive() {
           </label>
           <label className="block text-xs font-medium text-muted-foreground">
             Ward
-            <input value={ward} onChange={(e) => setWard(e.target.value)} placeholder="Maralal" className={inputCls} />
+            {wardCustom ? (
+              <input
+                value={ward}
+                onChange={(e) => setWard(e.target.value)}
+                placeholder="Ward name"
+                className={inputCls}
+              />
+            ) : (
+              <select
+                value={subcounty && wardsForSubcounty(subcounty).includes(ward) ? ward : ""}
+                onChange={(e) => {
+                  if (e.target.value === OTHER_WARD) {
+                    setWard("");
+                    setWardCustom(true);
+                  } else {
+                    setWard(e.target.value);
+                  }
+                }}
+                className={inputCls}
+              >
+                <option value="">{subcounty ? "Select ward…" : "Select subcounty first"}</option>
+                {wardsForSubcounty(subcounty).map((w) => (
+                  <option key={w} value={w}>{w}</option>
+                ))}
+                <option value={OTHER_WARD}>Other — type it in</option>
+              </select>
+            )}
             {errors.ward ? <span className="mt-1 block text-warning">{errors.ward}</span> : null}
           </label>
           <label className="block text-xs font-medium text-muted-foreground">
@@ -237,12 +328,29 @@ export function NewCommunityLive() {
           <div className="grid gap-4 px-5 py-5 md:grid-cols-2">
             <label className="block text-xs font-medium text-muted-foreground">
               Group code
-              <input value={groupCode} onChange={(e) => setGroupCode(e.target.value.toUpperCase())} placeholder="GRP-SMBC-MIL-02" spellCheck={false} className={inputCls} />
+              <input
+                value={groupCode}
+                onChange={(e) => {
+                  setGroupCodeTouched(true);
+                  setGroupCode(e.target.value.toUpperCase());
+                }}
+                placeholder="GRP-… — suggested once audience is chosen"
+                spellCheck={false}
+                className={inputCls}
+              />
               {errors.groupCode ? <span className="mt-1 block text-warning">{errors.groupCode}</span> : null}
             </label>
             <label className="block text-xs font-medium text-muted-foreground">
               Audience
-              <select value={audience} onChange={(e) => setAudience(e.target.value as "" | (typeof AUDIENCES)[number])} className={inputCls}>
+              <select
+                value={audience}
+                onChange={(e) => {
+                  const next = e.target.value as "" | (typeof AUDIENCES)[number];
+                  setAudience(next);
+                  suggestGroup(code, next, cohortCodes);
+                }}
+                className={inputCls}
+              >
                 <option value="">Select…</option>
                 {AUDIENCES.map((a) => (
                   <option key={a} value={a}>{AUDIENCE_LABEL[a]}</option>

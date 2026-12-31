@@ -779,6 +779,8 @@ export const getDevice = (tabletDeviceId: string): Promise<DeviceOut> =>
 export interface ParticipantQuery {
   cohortCode?: string;
   active?: boolean;
+  /** Case-insensitive search over the participant code AND the roster name. */
+  q?: string;
   limit: number;
   offset: number;
 }
@@ -793,6 +795,7 @@ export const getParticipantsPage = (
   };
   if (query.cohortCode !== undefined) params.cohort_code = query.cohortCode;
   if (query.active !== undefined) params.active = String(query.active);
+  if (query.q !== undefined) params.q = query.q;
   return apiGet<ParticipantOut[]>(withQuery("/admin/participants", params));
 };
 
@@ -1820,7 +1823,7 @@ const PARALLEL_PAGES = 8;
 export const MAX_REGISTER_ROWS = PAGE_LIMIT * PARALLEL_PAGES * 6; // 2,400
 
 export async function getParticipantRegister(
-  filter: { cohortCode?: string; active?: boolean } = {},
+  filter: { cohortCode?: string; active?: boolean; q?: string } = {},
 ): Promise<ParticipantRegisterResult> {
   const rows: ParticipantOut[] = [];
   for (

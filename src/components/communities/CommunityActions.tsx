@@ -11,6 +11,12 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button, ConfirmDialog } from "@/components/ui";
 import {
+  OTHER_WARD,
+  SAMBURU_COUNTY,
+  SAMBURU_SUBCOUNTIES,
+  wardsForSubcounty,
+} from "@/lib/geo";
+import {
   assignDevice,
   createCohort,
   getDevices,
@@ -165,6 +171,10 @@ function EditDialog({
   const [county, setCounty] = useState(community.county ?? "");
   const [subcounty, setSubcounty] = useState(community.subcounty ?? "");
   const [ward, setWard] = useState(community.ward ?? "");
+  const [wardCustom, setWardCustom] = useState(
+    !!community.ward &&
+      !wardsForSubcounty(community.subcounty ?? "").includes(community.ward),
+  );
   const [defaultLanguage, setDefaultLanguage] = useState(
     community.default_language,
   );
@@ -237,15 +247,59 @@ function EditDialog({
         <div className="grid grid-cols-3 gap-3">
           <label className="block text-xs font-medium text-muted-foreground">
             County
-            <input value={county} onChange={(e) => setCounty(e.target.value)} className={inputCls} />
+            <select
+              value={county || SAMBURU_COUNTY}
+              onChange={(e) => setCounty(e.target.value)}
+              className={inputCls}
+            >
+              <option value={SAMBURU_COUNTY}>{SAMBURU_COUNTY}</option>
+            </select>
           </label>
           <label className="block text-xs font-medium text-muted-foreground">
             Sub-county
-            <input value={subcounty} onChange={(e) => setSubcounty(e.target.value)} className={inputCls} />
+            <select
+              value={subcounty}
+              onChange={(e) => {
+                if (e.target.value !== subcounty) {
+                  setWard("");
+                  setWardCustom(false);
+                }
+                setSubcounty(e.target.value);
+              }}
+              className={inputCls}
+            >
+              <option value="">Select…</option>
+              {SAMBURU_SUBCOUNTIES.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
           </label>
           <label className="block text-xs font-medium text-muted-foreground">
             Ward
-            <input value={ward} onChange={(e) => setWard(e.target.value)} className={inputCls} />
+            {wardCustom ? (
+              <input value={ward} onChange={(e) => setWard(e.target.value)} placeholder="Ward name" className={inputCls} />
+            ) : (
+              <select
+                value={
+                  subcounty && wardsForSubcounty(subcounty).includes(ward) ? ward : ""
+                }
+                onChange={(e) => {
+                  if (e.target.value === OTHER_WARD) {
+                    setWard("");
+                    setWardCustom(true);
+                  } else {
+                    setWard(e.target.value);
+                  }
+                }}
+                className={inputCls}
+              >
+                <option value="">{subcounty ? "Select ward…" : "Select sub-county first"}</option>
+                {wardsForSubcounty(subcounty).map((w) => (
+                  <option key={w} value={w}>{w}</option>
+                ))}
+                <option value={OTHER_WARD}>Other — type it in</option>
+              </select>
+            )}
           </label>
         </div>
         <label className="block text-xs font-medium text-muted-foreground">

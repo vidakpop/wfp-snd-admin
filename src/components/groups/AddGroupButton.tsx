@@ -10,7 +10,14 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/communities/ConfirmDialog";
 import { useCanWrite } from "@/lib/auth/session";
-import { createCohort, getCommunities, type CommunityListItem } from "@/lib/api";
+import {
+  createCohort,
+  getCohorts,
+  getCommunities,
+  type CohortListItem,
+  type CommunityListItem,
+} from "@/lib/api";
+import { suggestGroupCode } from "@/lib/codegen";
 import { inputCls, labelCls } from "./GroupWriteDialogs";
 
 const CODE_PATTERN = /^[A-Z0-9-]{4,32}$/;
@@ -21,6 +28,8 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
   const [communities, setCommunities] = useState<CommunityListItem[]>([]);
   const [communityCode, setCommunityCode] = useState("");
   const [groupCode, setGroupCode] = useState("");
+  const [groupCodeTouched, setGroupCodeTouched] = useState(false);
+  const [cohorts, setCohorts] = useState<CohortListItem[]>([]);
   const [name, setName] = useState("");
   const [audience, setAudience] = useState<"MIL" | "HUSBAND" | "PBW">("MIL");
   const [startDate, setStartDate] = useState("");
@@ -35,10 +44,44 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
       .catch(() => setCommunities([]));
   }, [open, communities.length]);
 
+  /** GRP-<COMM>-<PATH>-NN — the next sequence for the chosen community
+   *  and pathway. Called from the change handlers (never an effect), and
+   *  skipped entirely once the user edits the code by hand. */
+  const suggestFor = (
+    comm: string,
+    pathway: "MIL" | "HUSBAND" | "PBW",
+    rows: CohortListItem[],
+  ) => {
+    if (groupCodeTouched || !comm) return;
+    const existing = rows
+      .filter((c) => c.community_code === comm)
+      .map((c) => c.group_code);
+    setGroupCode(suggestGroupCode(comm, pathway, existing));
+  };
+
+  useEffect(() => {
+    if (!open || cohorts.length > 0) return;
+    getCohorts()
+      .then((rows) => {
+        setCohorts(rows);
+        // Suggest as soon as the live roster is known (async callback, so
+        // the React-compiler set-state-in-effect rule does not apply).
+        if (!groupCodeTouched && communityCode) {
+          const existing = rows
+            .filter((c) => c.community_code === communityCode)
+            .map((c) => c.group_code);
+          setGroupCode(suggestGroupCode(communityCode, audience, existing));
+        }
+      })
+      .catch(() => setCohorts([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, cohorts.length]);
+
   if (!canWrite) return null;
 
   const reset = () => {
     setGroupCode("");
+    setGroupCodeTouched(false);
     setName("");
     setAudience("MIL");
     setStartDate("");
@@ -120,7 +163,10 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
                 Community
                 <select
                   value={communityCode}
-                  onChange={(e) => setCommunityCode(e.target.value)}
+                  onChange={(e) => {
+                    setCommunityCode(e.target.value);
+                    suggestFor(e.target.value, audience, cohorts);
+                  }}
                   className={inputCls}
                 >
                   <option value="">Pick a community…</option>
@@ -136,8 +182,11 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
                   Group code
                   <input
                     value={groupCode}
-                    onChange={(e) => setGroupCode(e.target.value.toUpperCase())}
-                    placeholder="GRP-SMBC-MIL-02"
+                    onChange={(e) => {
+                    setGroupCodeTouched(true);
+                    setGroupCode(e.target.value.toUpperCase());
+                  }}
+                    placeholder="GRP-… — suggested automatically"
                     spellCheck={false}
                     className={inputCls}
                   />
@@ -156,9 +205,11 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
                 Pathway (fixes the course track)
                 <select
                   value={audience}
-                  onChange={(e) =>
-                    setAudience(e.target.value as "MIL" | "HUSBAND" | "PBW")
-                  }
+                  onChange={(e) => {
+                    const next = e.target.value as "MIL" | "HUSBAND" | "PBW";
+                    setAudience(next);
+                    suggestFor(communityCode, next, cohorts);
+                  }}
                   className={inputCls}
                 >
                   <option value="MIL">Mothers-in-law</option>

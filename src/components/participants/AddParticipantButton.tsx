@@ -15,8 +15,10 @@ import { Button, ConfirmDialog } from "@/components/ui";
 import {
   createParticipant,
   getCohorts,
+  getParticipantsPage,
   type CohortListItem,
 } from "@/lib/api";
+import { suggestParticipantCode } from "@/lib/codegen";
 
 const CODE_PATTERN = /^[A-Z0-9-]{3,48}$/;
 
@@ -30,6 +32,8 @@ export function AddParticipantButton() {
 
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
+  const [codeTouched, setCodeTouched] = useState(false);
+  const [cohortCodes, setCohortCodes] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [groupCode, setGroupCode] = useState("");
   const [language, setLanguage] = useState<"samburu" | "sw">("samburu");
@@ -48,12 +52,27 @@ export function AddParticipantButton() {
       .catch(() => setCohorts([]));
   }, [open, cohorts.length]);
 
+  // Suggest <GROUP>-PNN — the next roster number in the chosen cohort.
+  // Manual edits are respected; re-suggests when the cohort changes.
+  useEffect(() => {
+    if (!open || codeTouched || !groupCode) return;
+    if (cohortCodes.length > 0 && cohortCodes[0]?.startsWith(groupCode)) return;
+    getParticipantsPage({ limit: 500, offset: 0, cohortCode: groupCode })
+      .then((rows) => {
+        setCohortCodes(rows.map((r) => r.participant_code));
+        setCode(suggestParticipantCode(groupCode, rows.map((r) => r.participant_code)));
+      })
+      .catch(() => setCohortCodes([]));
+  }, [open, groupCode, codeTouched, cohortCodes]);
+
   /** Write surfaces are hidden for read-only roles — the backend would
    * refuse the action anyway. (After every hook, per the rules of hooks.) */
   if (!canWrite) return null;
 
   const reset = () => {
     setCode("");
+    setCodeTouched(false);
+    setCohortCodes([]);
     setName("");
     setGroupCode("");
     setLanguage("samburu");
@@ -137,8 +156,11 @@ export function AddParticipantButton() {
             Participant code
             <input
               value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="PBW-0214"
+              onChange={(e) => {
+                setCodeTouched(true);
+                setCode(e.target.value.toUpperCase());
+              }}
+              placeholder="Suggested once the cohort is chosen"
               spellCheck={false}
               className={inputCls}
             />
