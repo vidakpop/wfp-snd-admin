@@ -426,12 +426,20 @@ export function GroupDetailLive({ groupCode }: { groupCode: string }) {
             title={detail.cohort.cohort_name}
             subtitle={`Group ${detail.cohort.group_code} · ${detail.cohort.active ? "Active" : "Archived"} · ${AUDIENCE_LABEL[detail.cohort.audience] ?? detail.cohort.audience}${detail.community ? ` · ${detail.community.display_name}` : ""}`}
             actions={
-              <Link
-                href={`/communities/${detail.community?.community_code ?? ""}`}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
-              >
-                View community
-              </Link>
+              <>
+                <Link
+                  href={`/groups/${detail.cohort.group_code}/roster`}
+                  className="inline-flex items-center gap-2 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-deep"
+                >
+                  Open call-out roster
+                </Link>
+                <Link
+                  href={`/communities/${detail.community?.community_code ?? ""}`}
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
+                >
+                  View community
+                </Link>
+              </>
             }
           />
           <GroupDetailContent detail={detail} sessions={sessions} />

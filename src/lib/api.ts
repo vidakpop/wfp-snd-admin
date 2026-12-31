@@ -1790,6 +1790,13 @@ export const downloadRosterExport = (
   entity: RosterExportEntity,
 ): Promise<Blob> => fetchExportBlob(`/admin/${entity}/export.xlsx`);
 
+/** Call-out roster for ONE group — the single RESTRICTED name-bearing
+ * export (master roster, PRV-02); audited on download. */
+export const downloadGroupRoster = (groupCode: string): Promise<Blob> =>
+  fetchExportBlob(
+    `/admin/cohorts/${encodeURIComponent(groupCode)}/roster.xlsx`,
+  );
+
 /**
  * The participants endpoint returns no total count, so the register pages
  * the current filter with real limit/offset requests until a short page
