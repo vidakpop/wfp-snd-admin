@@ -1453,18 +1453,58 @@ export const publishModule = (moduleCode: string): Promise<PublishResult> =>
 /* ---------------------------------------------------- module game decks ---- */
 
 /** One card in a game deck (all five templates share this shape). */
-export interface DeckCard {
-  key: string;
-  label?: string | null;
+/** One answer option on a card (G02 outcomes, G04 helper picks).
+ * Mirrors the backend DeckChoice, which mirrors the tablet contract. */
+export interface DeckChoice {
+  option_id: string;
   image_asset_key?: string | null;
-  audio_asset_key?: string | null;
-  category?: string | null;
+  is_valid?: boolean | null;
+  outcome_asset_key?: string | null;
+  outcome_audio_asset_key?: string | null;
   note?: string | null;
 }
 
-/** Deck manifest: spoken instruction + classification buckets + cards. */
+export type ClassifyTarget = "GO" | "GROW" | "GLOW";
+export type AgeBand = "under_6m" | "6_to_23m" | "24m_plus";
+export type GameMode =
+  | "multiple_valid_no_correct"
+  | "flip_and_discover"
+  | "choose_outcome"
+  | "classify_one_by_one"
+  | "build_plate"
+  | "multi_select_helpers"
+  | "promise";
+
+/** One card in a game deck, the authoring mirror of the tablet contract
+ * (contracts/game-deck.schema.json). Templates read the fields their
+ * engine needs: G01 flips (image + question audio + reveal stack),
+ * G02 scenario choices with outcomes, G03 classify buckets, G04 helper
+ * picks with is_valid, G05 commitment action codes. */
+export interface DeckCard {
+  key: string;
+  order?: number | null;
+  label?: string | null;
+  image_asset_key?: string | null;
+  question_audio_asset_key?: string | null;
+  prompt_text_en?: string | null;
+  answer_items_en?: string[];
+  classify_target?: ClassifyTarget | null;
+  explanation_audio_asset_key?: string | null;
+  choices?: DeckChoice[];
+  action_code?: string | null;
+  age_band?: AgeBand | null;
+  note?: string | null;
+}
+
+/** Deck manifest, the authoring mirror of the tablet contract. G05
+ * Family Promise decks must carry skip_allowed and aggregate_only true,
+ * the server refuses anything else. */
 export interface GameDeck {
   instruction_audio_asset_key?: string | null;
+  mode?: GameMode | null;
+  child_age_band?: AgeBand | null;
+  skip_allowed: boolean;
+  aggregate_only: boolean;
   categories: string[];
   cards: DeckCard[];
 }

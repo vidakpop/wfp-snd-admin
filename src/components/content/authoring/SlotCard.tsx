@@ -29,7 +29,7 @@ const TYPE_ICONS: Record<ScreenSlot["type"], string> = {
   game_ref: "◈",
 };
 
-function AudioPlayer({ assetId, language }: { assetId: string; language: string }) {
+export function AudioPlayer({ assetId, language }: { assetId: string; language: string }) {
   // Object URLs keyed by asset id. After a Replace the id changes and the
   // new id simply has no entry yet, so the <audio> src can never sit on a
   // revoked URL; every URL minted here is revoked on unmount.
