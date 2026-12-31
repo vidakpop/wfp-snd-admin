@@ -46,12 +46,15 @@ export function consumedAssetKeys(blocks: ModuleScreenBlock[]): Set<string> {
   return keys;
 }
 
-/** The programme's narration languages. This set mirrors the backend's
- * closed upload literal (samburu | sw) and its seeded language
- * catalogue - the two must move together when a language is added. */
+/** The programme's governed media languages. This set mirrors the
+ * backend's closed upload literal (samburu | sw | en) and its seeded
+ * language catalogue - the two must move together when a language is
+ * added. Samburu is the field voice, Swahili the approved secondary,
+ * English serves review, the facilitator guide and partner QA. */
 export const GOV_LANGUAGES: { code: AssetLanguage; label: string }[] = [
   { code: "samburu", label: "Samburu" },
   { code: "sw", label: "Swahili" },
+  { code: "en", label: "English" },
 ];
 
 export type GovLanguage = { code: AssetLanguage; label: string };

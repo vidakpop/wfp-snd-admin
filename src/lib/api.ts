@@ -1699,7 +1699,7 @@ export const deleteSupportContact = (contactId: string): Promise<DeleteResult> =
 export type AssetType = "audio" | "video" | "image" | "document";
 
 /** Closed narration languages (registry Literal). */
-export type AssetLanguage = "samburu" | "sw";
+export type AssetLanguage = "samburu" | "sw" | "en";
 
 /** GET /admin/assets row, the stored asset (AssetOut, mirrored above as
  * ModuleAsset) joined to its module, so the library renders the module
