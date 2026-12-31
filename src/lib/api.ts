@@ -499,6 +499,7 @@ export interface CohortOut {
   cohort_name: string;
   audience: string;
   roster_size: number;
+  participant_count: number;
   active: boolean;
   start_date: string | null;
   target_module: string | null;
@@ -519,6 +520,7 @@ export interface CohortListItem {
   community_code: string | null;
   community_name: string | null;
   roster_size: number;
+  participant_count: number;
   active: boolean;
   start_date: string | null;
   target_module: string | null;
@@ -1025,6 +1027,7 @@ export interface CohortOut {
   cohort_name: string;
   audience: string;
   roster_size: number;
+  participant_count: number;
   active: boolean;
   start_date: string | null;
   target_module: string | null;

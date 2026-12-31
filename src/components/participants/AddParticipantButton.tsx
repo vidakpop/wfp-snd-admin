@@ -5,7 +5,7 @@
  * are exactly CreateParticipantRequest: the opaque code, the cohort
  * (group_code — it fixes the audience, so there is no audience field to
  * get wrong), the preferred language and the roster status. Consent is
- * recorded separately and never assumed on create (§04).
+ * recorded separately and never assumed on create.
  * On success it broadcasts a "wfp:roster-changed" window event so the
  * register reloads its live resource without a full page reload.
  */
@@ -125,7 +125,7 @@ export function AddParticipantButton() {
       <ConfirmDialog
         open={open}
         title="Add participant"
-        description="Codes are opaque and permanent — the tablet identifies participants by code only. The optional name is the restricted master-roster field: it stays server-side and never syncs to devices. The cohort fixes the audience; IVR consent is recorded separately, never on create."
+        description="The tablet identifies participants by code only. The optional name appears in this portal and on the roll-call sheet — never on the tablets. The group fixes the pathway; IVR consent is recorded separately, never on create."
         confirmLabel="Create participant"
         busy={busy}
         confirmDisabled={!code || !groupCode}
@@ -144,11 +144,11 @@ export function AddParticipantButton() {
             />
           </label>
           <label className="block text-xs font-medium text-muted-foreground">
-            Roster name (restricted, optional)
+            Name (private, optional)
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Master-roster name — server-side only (PRV-02)"
+              placeholder="e.g. Namunyak Ntapaiya"
               className={inputCls}
             />
           </label>

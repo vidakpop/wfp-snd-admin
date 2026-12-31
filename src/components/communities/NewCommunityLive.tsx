@@ -49,7 +49,6 @@ export function NewCommunityLive() {
   const [audience, setAudience] = useState<"" | (typeof AUDIENCES)[number]>("");
   const [cohortName, setCohortName] = useState("");
   const [startDate, setStartDate] = useState("");
-  const [rosterSize, setRosterSize] = useState("");
   const [facilitatorCode, setFacilitatorCode] = useState("");
 
   const [errors, setErrors] = useState<Errors>({});
@@ -112,7 +111,6 @@ export function NewCommunityLive() {
           audience: audience as (typeof AUDIENCES)[number],
           cohort_name: cohortName.trim(),
           start_date: startDate,
-          roster_size: Number.parseInt(rosterSize, 10) || 0,
           facilitator_code: facilitatorCode || null,
           valid_from: startDate,
           active: true,
@@ -261,10 +259,6 @@ export function NewCommunityLive() {
               Start date
               <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={inputCls} />
               {errors.startDate ? <span className="mt-1 block text-warning">{errors.startDate}</span> : null}
-            </label>
-            <label className="block text-xs font-medium text-muted-foreground">
-              Roster size (optional)
-              <input type="number" min={0} value={rosterSize} onChange={(e) => setRosterSize(e.target.value)} placeholder="18" className={inputCls} />
             </label>
             <label className="block text-xs font-medium text-muted-foreground">
               Facilitator (optional)

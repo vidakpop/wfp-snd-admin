@@ -4,11 +4,11 @@
  * Group detail — LIVE hub (GET /admin/cohorts/{code}).
  *
  * The group is the delivery spine: this one page ties together the group
- * facts, its community, the facilitator custodianship with full transfer
- * history, the roster in register order (with the restricted master-roster
- * names), the synced session history with attendance, and the tablets
- * that pull this roster (manifest scope). Full CRUD lives here: edit the
- * group's metadata, change its custodian, add and edit participants.
+ * facts, its community, the facilitator assignment with full handover
+ * history, the roster in register order (with the participants' names),
+ * the synced session history with attendance, and the tablets that pull
+ * this roster. Full CRUD lives here: edit the group's metadata, change
+ * its facilitator, add and edit participants.
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -175,7 +175,7 @@ function GroupDetailContent({
           <Card>
             <CardHeader
               title="Roster"
-              description={`${participants.length} of ${detail.participants_total} coded participants · register order · the call-out list for roll call.`}
+              description={`${participants.length} of ${detail.participants_total} participants · register order · the roll-call list.`}
               actions={
                 canWrite ? (
                   <AddParticipantToGroupButton
@@ -188,7 +188,7 @@ function GroupDetailContent({
             {participants.length === 0 ? (
               <EmptyState
                 title="Roll-call-only group"
-                description="No coded roster entries yet — add participants here or run the roster import from the Participants page."
+                description="No participants yet — add the first one here or import the roster from the Participants page."
               />
             ) : (
               <div className="overflow-x-auto">

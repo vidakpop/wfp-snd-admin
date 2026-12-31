@@ -195,7 +195,7 @@ function CommunityDetailLiveContent({
                     <td className="table-cell">
                       <Badge tone="mint">{cohort.audience}</Badge>
                     </td>
-                    <td className="table-cell tabular-nums">{cohort.roster_size}</td>
+                    <td className="table-cell tabular-nums">{cohort.participant_count}</td>
                     <td className="table-cell tabular-nums">
                       {cohort.start_date ? formatUtcDate(cohort.start_date) : "—"}
                     </td>

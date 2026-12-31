@@ -345,8 +345,8 @@ export function CohortForm({
             <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
               Started {formatDate(cohort.start_date)} ·{" "}
               {cohort.roster_size !== null
-                ? `${cohort.roster_size} roster participants — managed via roster import (Users)`
-                : "roster pending import"}{" "}
+                ? `${cohort.roster_size} participants on the roster`
+                : "no participants yet"}{" "}
               · group code locked: stable IDs keep historical event ownership
               intact when names change.
             </p>

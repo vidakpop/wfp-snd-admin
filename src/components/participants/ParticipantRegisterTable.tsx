@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Participant register — filterable coded roster table with de-identified
+ * Participant register — filterable roster table with de-identified
  * CSV export, template download and a stage-single-participant dialog.
  * Interactive because filters/search/dialog state live here; the data
  * arrives as typed props from the server page.
@@ -149,8 +149,8 @@ export function ParticipantRegisterTable({
 
       <Card>
         <CardHeader
-          title="Coded roster"
-          description="Demo roster — select a participant code to open the profile and history. Export is authorised internal use; de-identified WFP metrics are exported separately."
+          title="Participant register"
+          description="Demo register — select a participant to open the profile and history. Export is authorised internal use; de-identified WFP metrics are exported separately."
           actions={
             <span className="text-xs text-muted">
               {filtered.length} shown · {all.length} registered

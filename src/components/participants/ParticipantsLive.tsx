@@ -339,8 +339,8 @@ function ParticipantsLiveContent({
         aria-busy={busy}
       >
         <CardHeader
-          title="Coded roster"
-          description={`Live roster for ${scopeLabel} — select a participant code to open the profile. Server-side paging at 50 rows per page.`}
+          title="Participant register"
+          description={`Live register for ${scopeLabel} — select a participant to open the profile. Server-side paging at 50 rows per page.`}
           actions={
             <span className="text-xs text-muted">
               {busy ? "Refreshing the scope… · " : ""}

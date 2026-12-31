@@ -151,7 +151,7 @@ function ParticipantDetailLiveContent({
         <div className="space-y-4 lg:col-span-2">
           <Card>
             <CardHeader
-              title="Coded profile"
+              title="Profile"
               description="Everything the live roster stores about this participant."
             />
             <dl className="divide-y divide-border/70">
@@ -165,7 +165,7 @@ function ParticipantDetailLiveContent({
                   {participant.display_name ? (
                     participant.display_name
                   ) : (
-                    <span className="text-muted">— coded only</span>
+                    <span className="text-muted">— no name recorded</span>
                   )}
                   {canWrite ? (
                     <button
@@ -279,9 +279,8 @@ function ParticipantDetailLiveContent({
             />
             <div className="space-y-3 px-5 py-4">
               <p className="text-xs leading-relaxed text-muted">
-                Only the coded roster facts shown here are stored. Phone
-                numbers are kept as masked hashes and cannot be read from
-                this page.
+                Only the facts shown here are stored. Phone numbers are
+                kept as masked hashes and cannot be read from this page.
               </p>
             </div>
           </Card>
