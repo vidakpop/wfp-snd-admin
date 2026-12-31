@@ -39,6 +39,7 @@ import {
   getRegisterSummary,
 } from "@/lib/demo/participants";
 import { RowActionsMenu } from "@/components/data/row-actions-menu";
+import { EditParticipantDialog } from "@/components/participants/RosterWriteDialogs";
 import {
   SortableTh,
   compareCells,
@@ -56,6 +57,7 @@ import {
 } from "@/lib/api";
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
+import { useCanWrite } from "@/lib/auth/session";
 import { TableSkeleton } from "@/components/data/skeleton";
 import { formatUtcDateTime, titleCase } from "@/components/data/format";
 
@@ -163,6 +165,7 @@ export function ParticipantsLive() {
       renderLive={(data) => (
         <ParticipantsLiveContent
           data={data}
+          reload={resource.reload}
           busy={resource.phase === "loading"}
           cohortFilter={cohortFilter}
           statusFilter={statusFilter}
@@ -207,6 +210,7 @@ function ParticipantsDemoFallback() {
 
 function ParticipantsLiveContent({
   data,
+  reload,
   busy = false,
   cohortFilter,
   statusFilter,
@@ -218,6 +222,8 @@ function ParticipantsLiveContent({
   onStatus,
 }: {
   data: ParticipantsLiveData;
+  /** Re-run the live fetch after a roster write (edit dialog). */
+  reload: () => void;
   /** Re-fetch in flight with the previous scope's rows still shown. */
   busy?: boolean;
   cohortFilter: string;
@@ -431,15 +437,21 @@ function ParticipantsLiveContent({
                         )}
                       </td>
                       <td className="table-cell text-right">
-                        <RowActionsMenu
-                          entityLabel="Participant"
-                          code={participant.participant_code}
-                          viewHref={`/participants/${participant.participant_code}`}
-                          consequence={`This permanently removes the coded record ${participant.participant_code} from the roster. Previously synced session events keep their recorded codes.`}
-                          action={() =>
-                            deleteParticipant(participant.participant_code)
-                          }
-                        />
+                        <span className="inline-flex items-center gap-3">
+                          <ParticipantEditButton
+                            participant={participant}
+                            onSaved={reload}
+                          />
+                          <RowActionsMenu
+                            entityLabel="Participant"
+                            code={participant.participant_code}
+                            viewHref={`/participants/${participant.participant_code}`}
+                            consequence={`This permanently removes the coded record ${participant.participant_code} from the roster. Previously synced session events keep their recorded codes.`}
+                            action={() =>
+                              deleteParticipant(participant.participant_code)
+                            }
+                          />
+                        </span>
                       </td>
                     </tr>
                   );
@@ -483,6 +495,43 @@ function ParticipantsLiveContent({
           separate from IVR consent.
         </p>
       </Card>
+    </>
+  );
+}
+
+
+
+/** Write-gated edit affordance for one roster row — opens the
+ * master-roster details dialog (name, language, status). */
+function ParticipantEditButton({
+  participant,
+  onSaved,
+}: {
+  participant: ParticipantOut;
+  onSaved: () => void;
+}) {
+  const canWrite = useCanWrite();
+  const [open, setOpen] = useState(false);
+  if (!canWrite) return null;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="text-sm font-medium text-teal hover:underline"
+      >
+        Edit
+      </button>
+      {open ? (
+        <EditParticipantDialog
+          participant={participant}
+          onClose={() => setOpen(false)}
+          onSaved={() => {
+            setOpen(false);
+            onSaved();
+          }}
+        />
+      ) : null}
     </>
   );
 }

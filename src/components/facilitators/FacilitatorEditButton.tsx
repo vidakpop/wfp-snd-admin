@@ -141,7 +141,7 @@ export function FacilitatorEditButton({
             />
             <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
               The code this facilitator types on the tablet keypad. Saving a
-              new code rotates it at the tablet's next roster pull.
+              new code rotates it at the tablet&#39;s next roster pull.
             </span>
           </label>
           {edit.error ? (

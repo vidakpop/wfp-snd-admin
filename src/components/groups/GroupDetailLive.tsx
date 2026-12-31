@@ -4,13 +4,14 @@
  * Group detail — LIVE hub (GET /admin/cohorts/{code}).
  *
  * The group is the delivery spine: this one page ties together the group
- * facts, its community, the facilitator assignment history, the roster
- * in register order (with the restricted master-roster names), the
- * tablets that pull this roster (manifest scope), and the synced session
- * history with attendance (typed projections). Every referenced entity
- * links to its own page.
+ * facts, its community, the facilitator custodianship with full transfer
+ * history, the roster in register order (with the restricted master-roster
+ * names), the synced session history with attendance, and the tablets
+ * that pull this roster (manifest scope). Full CRUD lives here: edit the
+ * group's metadata, change its custodian, add and edit participants.
  */
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { LiveSection } from "@/components/data/live-section";
 import { DataSourceChip } from "@/components/data/data-source-chip";
@@ -27,8 +28,16 @@ import {
   getCohortDetail,
   getSessionsPage,
   type CohortDetail,
+  type ParticipantOut,
   type SessionListItem,
 } from "@/lib/api";
+import {
+  GroupMetadataDialog,
+  type EditableGroupFields,
+} from "./GroupWriteDialogs";
+import { useCanWrite } from "@/lib/auth/session";
+import { AssignFacilitatorButton } from "./AssignFacilitatorButton";
+import { AddParticipantToGroupButton, EditParticipantDialog } from "@/components/participants/RosterWriteDialogs";
 
 const AUDIENCE_LABEL: Record<string, string> = {
   MIL: "Mothers-in-law",
@@ -63,16 +72,80 @@ function minutesLabel(seconds: number | null): string {
   return `${Math.round(seconds / 60)} min`;
 }
 
+/** One roster row with its edit affordance (master-roster details). */
+function RosterRow({
+  participant,
+  onEdit,
+  canWrite,
+}: {
+  participant: ParticipantOut;
+  onEdit: () => void;
+  canWrite: boolean;
+}) {
+  return (
+    <tr className="table-row">
+      <td className="table-cell">
+        <Link
+          href={`/participants/${encodeURIComponent(participant.participant_code)}`}
+          className="text-teal hover:underline"
+        >
+          {participant.display_name ?? participant.participant_code}
+        </Link>
+        <span className="block font-mono text-xs text-muted">
+          {participant.participant_code}
+        </span>
+      </td>
+      <td className="table-cell font-mono text-xs">
+        {participant.pin_display ?? (
+          <span className="text-muted">not provisioned</span>
+        )}
+      </td>
+      <td className="table-cell">{participant.preferred_language}</td>
+      <td className="table-cell">
+        {participant.ivr_opt_in ? (
+          <Badge tone="teal">Opted in</Badge>
+        ) : (
+          <Badge tone="gray">No</Badge>
+        )}
+      </td>
+      <td className="table-cell">
+        {participant.active ? (
+          <Badge tone="mint">Active</Badge>
+        ) : (
+          <Badge tone="gray">Inactive</Badge>
+        )}
+      </td>
+      <td className="table-cell text-right">
+        {canWrite ? (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="text-sm font-medium text-teal hover:underline"
+          >
+            Edit
+          </button>
+        ) : null}
+      </td>
+    </tr>
+  );
+}
+
 function GroupDetailContent({
   detail,
   sessions,
+  reload,
+  canWrite,
 }: {
   detail: CohortDetail;
   sessions: SessionListItem[];
+  reload: () => void;
+  canWrite: boolean;
 }) {
-  const { cohort, community, participants, devices, sessions: stats } = detail;
+  const { cohort, community, participants, devices } = detail;
+  const stats = detail.sessions;
   const current = cohort.assignments.filter((a) => a.is_current);
   const history = cohort.assignments.filter((a) => !a.is_current);
+  const [editing, setEditing] = useState<ParticipantOut | null>(null);
 
   return (
     <>
@@ -82,10 +155,7 @@ function GroupDetailContent({
 
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Roster size" value={String(cohort.roster_size)} />
-        <StatCard
-          label="Sessions delivered"
-          value={String(stats.sessions_total)}
-        />
+        <StatCard label="Sessions delivered" value={String(stats.sessions_total)} />
         <StatCard
           label="Attendance rate"
           value={
@@ -106,67 +176,56 @@ function GroupDetailContent({
             <CardHeader
               title="Roster"
               description={`${participants.length} of ${detail.participants_total} coded participants · register order · the call-out list for roll call.`}
+              actions={
+                canWrite ? (
+                  <AddParticipantToGroupButton
+                    groupCode={cohort.group_code}
+                    onAdded={reload}
+                  />
+                ) : undefined
+              }
             />
             {participants.length === 0 ? (
               <EmptyState
                 title="Roll-call-only group"
-                description="No coded roster entries — attendance for this group is recorded as group roll-call counts, or the roster import has not run yet."
+                description="No coded roster entries yet — add participants here or run the roster import from the Participants page."
               />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] border-collapse text-sm">
+                <table className="w-full min-w-[680px] border-collapse">
                   <thead>
                     <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
-                      <th className="py-2 pr-4">Participant</th>
-                      <th className="py-2 pr-4">Register PIN</th>
-                      <th className="py-2 pr-4">Language</th>
-                      <th className="py-2 pr-4">IVR</th>
-                      <th className="py-2 pr-4">Status</th>
+                      <th className="table-cell">Participant</th>
+                      <th className="table-cell">Register PIN</th>
+                      <th className="table-cell">Language</th>
+                      <th className="table-cell">IVR</th>
+                      <th className="table-cell">Status</th>
+                      <th className="table-cell text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {participants.map((p) => (
-                      <tr
+                      <RosterRow
                         key={p.participant_code}
-                        className="border-b border-border/60 transition-colors hover:bg-mint-soft/40"
-                      >
-                        <td className="py-2.5 pr-4">
-                          <Link
-                            href={`/participants/${encodeURIComponent(p.participant_code)}`}
-                            className="text-teal hover:underline"
-                          >
-                            {p.display_name ?? p.participant_code}
-                          </Link>
-                          <span className="block font-mono text-xs text-muted">
-                            {p.participant_code}
-                          </span>
-                        </td>
-                        <td className="py-2.5 pr-4 font-mono text-xs">
-                          {p.pin_display ?? (
-                            <span className="text-muted">not provisioned</span>
-                          )}
-                        </td>
-                        <td className="py-2.5 pr-4">{p.preferred_language}</td>
-                        <td className="py-2.5 pr-4">
-                          {p.ivr_opt_in ? (
-                            <Badge tone="teal">Opted in</Badge>
-                          ) : (
-                            <Badge tone="gray">No</Badge>
-                          )}
-                        </td>
-                        <td className="py-2.5 pr-4">
-                          {p.active ? (
-                            <Badge tone="mint">Active</Badge>
-                          ) : (
-                            <Badge tone="gray">Inactive</Badge>
-                          )}
-                        </td>
-                      </tr>
+                        participant={p}
+                        canWrite={canWrite}
+                        onEdit={() => setEditing(p)}
+                      />
                     ))}
                   </tbody>
                 </table>
               </div>
             )}
+            {editing ? (
+              <EditParticipantDialog
+                participant={editing}
+                onClose={() => setEditing(null)}
+                onSaved={() => {
+                  setEditing(null);
+                  reload();
+                }}
+              />
+            ) : null}
           </Card>
 
           <Card>
@@ -181,31 +240,24 @@ function GroupDetailContent({
               />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-sm">
+                <table className="w-full min-w-[720px] border-collapse">
                   <thead>
                     <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
-                      <th className="py-2 pr-4">Date</th>
-                      <th className="py-2 pr-4">Module</th>
-                      <th className="py-2 pr-4">Facilitator</th>
-                      <th className="py-2 pr-4">Duration</th>
-                      <th className="py-2 pr-4">Registered</th>
-                      <th className="py-2 pr-4">Present</th>
-                      <th className="py-2 pr-4">Status</th>
+                      <th className="table-cell">Date</th>
+                      <th className="table-cell">Module</th>
+                      <th className="table-cell">Facilitator</th>
+                      <th className="table-cell">Duration</th>
+                      <th className="table-cell">Registered</th>
+                      <th className="table-cell">Present</th>
+                      <th className="table-cell">Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {sessions.map((s) => (
-                      <tr
-                        key={s.session_uuid}
-                        className="border-b border-border/60 transition-colors hover:bg-mint-soft/40"
-                      >
-                        <td className="py-2.5 pr-4">
-                          {s.session_date_local ?? "—"}
-                        </td>
-                        <td className="py-2.5 pr-4">
-                          {s.module_id ?? "—"}
-                        </td>
-                        <td className="py-2.5 pr-4">
+                      <tr key={s.session_uuid} className="table-row">
+                        <td className="table-cell">{s.session_date_local ?? "—"}</td>
+                        <td className="table-cell">{s.module_id ?? "—"}</td>
+                        <td className="table-cell">
                           {s.facilitator_code ? (
                             <Link
                               href={`/facilitators/${s.facilitator_code}`}
@@ -217,23 +269,19 @@ function GroupDetailContent({
                             "—"
                           )}
                         </td>
-                        <td className="py-2.5 pr-4">
+                        <td className="table-cell">
                           {minutesLabel(s.active_duration_sec)}
                         </td>
-                        <td className="py-2.5 pr-4 tabular-nums">
+                        <td className="table-cell">
                           {s.attendees_registered_count ?? "—"}
                           {s.attendees_guest_count
                             ? ` +${s.attendees_guest_count} guests`
                             : ""}
                         </td>
-                        <td className="py-2.5 pr-4 tabular-nums">
-                          {s.present_count}
-                        </td>
-                        <td className="py-2.5 pr-4">
+                        <td className="table-cell">{s.present_count}</td>
+                        <td className="table-cell">
                           <Badge
-                            tone={
-                              STATUS_TONE[s.completion_status ?? ""] ?? "gray"
-                            }
+                            tone={STATUS_TONE[s.completion_status ?? ""] ?? "gray"}
                           >
                             {(s.completion_status ?? "—").replace("_", " ")}
                           </Badge>
@@ -304,7 +352,10 @@ function GroupDetailContent({
                 <Badge tone="amber">No facilitator currently assigned</Badge>
               ) : (
                 current.map((a) => (
-                  <div key={a.facilitator_code} className="flex items-center justify-between gap-3">
+                  <div
+                    key={a.facilitator_code}
+                    className="flex items-center justify-between gap-3"
+                  >
                     <div>
                       <Link
                         href={`/facilitators/${a.facilitator_code}`}
@@ -381,7 +432,15 @@ function GroupDetailContent({
                           : " · roster not pulled"}
                       </span>
                     </div>
-                    <Badge tone={d.sync_band === "active" ? "mint" : d.sync_band === "expected" ? "teal" : "amber"}>
+                    <Badge
+                      tone={
+                        d.sync_band === "active"
+                          ? "mint"
+                          : d.sync_band === "expected"
+                            ? "teal"
+                            : "amber"
+                      }
+                    >
                       {d.sync_band}
                     </Badge>
                   </div>
@@ -398,6 +457,7 @@ function GroupDetailContent({
 }
 
 export function GroupDetailLive({ groupCode }: { groupCode: string }) {
+  const canWrite = useCanWrite();
   const resource = useLiveResource(async () => {
     const detail = await getCohortDetail(groupCode);
     const sessions = await getSessionsPage({
@@ -407,6 +467,15 @@ export function GroupDetailLive({ groupCode }: { groupCode: string }) {
     });
     return { detail, sessions };
   });
+  const { reload } = resource;
+  const [editOpen, setEditOpen] = useState(false);
+
+  // Roster writes elsewhere (facilitator assign) reload this hub.
+  useEffect(() => {
+    const handler = () => reload();
+    window.addEventListener("wfp:roster-changed", handler);
+    return () => window.removeEventListener("wfp:roster-changed", handler);
+  }, [reload]);
 
   return (
     <LiveSection
@@ -420,31 +489,74 @@ export function GroupDetailLive({ groupCode }: { groupCode: string }) {
           <div className="h-48 animate-pulse rounded-xl bg-mint-soft/60" />
         </div>
       }
-      renderLive={({ detail, sessions }) => (
-        <>
-          <PageHeader
-            title={detail.cohort.cohort_name}
-            subtitle={`Group ${detail.cohort.group_code} · ${detail.cohort.active ? "Active" : "Archived"} · ${AUDIENCE_LABEL[detail.cohort.audience] ?? detail.cohort.audience}${detail.community ? ` · ${detail.community.display_name}` : ""}`}
-            actions={
-              <>
-                <Link
-                  href={`/groups/${detail.cohort.group_code}/roster`}
-                  className="inline-flex items-center gap-2 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-deep"
-                >
-                  Open call-out roster
-                </Link>
-                <Link
-                  href={`/communities/${detail.community?.community_code ?? ""}`}
-                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
-                >
-                  View community
-                </Link>
-              </>
-            }
-          />
-          <GroupDetailContent detail={detail} sessions={sessions} />
-        </>
-      )}
+      renderLive={({ detail, sessions }) => {
+        const cohort: EditableGroupFields = {
+          group_code: detail.cohort.group_code,
+          cohort_name: detail.cohort.cohort_name,
+          start_date: detail.cohort.start_date,
+          target_module: detail.cohort.target_module,
+          meeting_schedule: detail.cohort.meeting_schedule,
+          roster_size: detail.cohort.roster_size,
+          active: detail.cohort.active,
+        };
+        const currentName =
+          detail.cohort.assignments.find((a) => a.is_current)
+            ?.facilitator_name ?? null;
+        return (
+          <>
+            <PageHeader
+              title={detail.cohort.cohort_name}
+              subtitle={`Group ${detail.cohort.group_code} · ${detail.cohort.active ? "Active" : "Archived"} · ${AUDIENCE_LABEL[detail.cohort.audience] ?? detail.cohort.audience}${detail.community ? ` · ${detail.community.display_name}` : ""}`}
+              actions={
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href={`/groups/${detail.cohort.group_code}/roster`}
+                    className="inline-flex items-center gap-2 rounded-lg bg-teal px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-deep"
+                  >
+                    Open call-out roster
+                  </Link>
+                  {canWrite ? (
+                    <button
+                      type="button"
+                      onClick={() => setEditOpen(true)}
+                      className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
+                    >
+                      Edit group
+                    </button>
+                  ) : null}
+                  <AssignFacilitatorButton
+                    groupCode={detail.cohort.group_code}
+                    currentName={currentName}
+                    onAssigned={reload}
+                  />
+                  <Link
+                    href={`/communities/${detail.community?.community_code ?? ""}`}
+                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
+                  >
+                    View community
+                  </Link>
+                </div>
+              }
+            />
+            <GroupDetailContent
+              detail={detail}
+              sessions={sessions}
+              reload={reload}
+              canWrite={canWrite}
+            />
+            {editOpen ? (
+              <GroupMetadataDialog
+                cohort={cohort}
+                onClose={() => setEditOpen(false)}
+                onSaved={() => {
+                  setEditOpen(false);
+                  reload();
+                }}
+              />
+            ) : null}
+          </>
+        );
+      }}
       renderDemo={() => (
         <EmptyState
           title="Demo group detail unavailable"
