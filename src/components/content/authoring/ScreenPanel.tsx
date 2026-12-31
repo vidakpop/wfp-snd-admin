@@ -17,6 +17,7 @@ import type { ModuleAsset, ModuleScreenBlock, ScreenSlot } from "@/lib/api";
 import {
   screenCompletion,
   screenDestination,
+  screenKind,
   screenShortLabel,
   type GovLanguage,
 } from "./coverage";
@@ -64,6 +65,7 @@ export function ScreenPanel({
   onChanged: () => void;
 }) {
   const completion = screenCompletion(block, languages);
+  const kind = screenKind(block);
   const audioSlots = block.slots.filter((s) => s.type === "audio");
   const otherSlots = block.slots.filter((s) => s.type !== "audio" && s.type !== "game_ref");
   const gameSlots = block.slots.filter((s) => s.type === "game_ref");
@@ -84,9 +86,15 @@ export function ScreenPanel({
         <p className="mt-1 text-sm text-muted">{screenDestination(block)}</p>
         <p className="mt-2 text-sm">
           {completion.total === 0 ? (
-            <span className="text-muted">
-              Facilitation only: this screen runs from the module script, no uploads needed.
-            </span>
+            kind === "game" ? (
+              <span className="text-muted">
+                Group game: its deck is authored on the game authoring page, nothing is uploaded here.
+              </span>
+            ) : (
+              <span className="text-muted">
+                Facilitation only: this screen runs from the session script, no uploads needed.
+              </span>
+            )
           ) : completion.complete ? (
             <span className="font-medium text-teal">
               ✓ This screen is complete ({completion.filled} of {completion.total} uploads in place)

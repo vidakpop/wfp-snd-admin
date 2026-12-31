@@ -30,29 +30,35 @@ const TYPE_ICONS: Record<ScreenSlot["type"], string> = {
 };
 
 function AudioPlayer({ assetId, language }: { assetId: string; language: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const urlRef = useRef<string | null>(null);
+  // Object URLs keyed by asset id. After a Replace the id changes and the
+  // new id simply has no entry yet, so the <audio> src can never sit on a
+  // revoked URL; every URL minted here is revoked on unmount.
+  const [urls, setUrls] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let alive = true;
+    // The URL this effect run mints, revoked by this run's own cleanup
+    // when the id changes or the player unmounts. Keyed by id in state
+    // so a Replace (new id) never renders the previous revoked URL.
+    let minted: string | null = null;
     (async () => {
       try {
         const blob = await getAssetFileBlob(assetId);
         if (!alive) return;
-        const objectUrl = URL.createObjectURL(blob);
-        urlRef.current = objectUrl;
-        setUrl(objectUrl);
+        minted = URL.createObjectURL(blob);
+        setUrls((prev) => ({ ...prev, [assetId]: minted! }));
       } catch {
         /* the row still shows "Ready"; the player is a convenience */
       }
     })().catch(() => undefined);
     return () => {
       alive = false;
-      if (urlRef.current !== null) URL.revokeObjectURL(urlRef.current);
+      if (minted !== null) URL.revokeObjectURL(minted);
     };
   }, [assetId]);
 
-  if (url === null) {
+  const url = urls[assetId];
+  if (url === undefined) {
     return (
       <span className="text-xs text-muted" aria-label={`${language} audio`}>
         Loading player…
@@ -96,7 +102,7 @@ function LanguageRow({
         file,
       });
       toast.success(`${language.label} ${slot.label.toLowerCase()} uploaded`, {
-        description: "It now fills this slot on the tablet content.",
+        description: "It plays on this screen on the tablet.",
       });
       onChanged();
     } catch (cause) {

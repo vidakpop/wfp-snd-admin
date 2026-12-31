@@ -43,7 +43,14 @@ import {
   publishBlockers,
 } from "@/components/content/module-meta";
 
-export function PublishBoardLive() {
+export function PublishBoardLive({
+  focusModule,
+}: {
+  /** The ?module= the workspace links here with: its row is highlighted
+   * when it sits on the board, otherwise an honest notice says why it is
+   * not here yet (draft and retired modules stay off the board). */
+  focusModule?: string;
+}) {
   const { user } = useSession();
   const isAdmin = user.role === "ADMIN";
   const resource = useLiveResource<ModuleListItem[]>(() => getModules());
@@ -74,7 +81,12 @@ export function PublishBoardLive() {
           </div>
         </>
       ) : (
-        <PublishBoardContent modules={modules} isAdmin={isAdmin} onRefresh={resource.reload} />
+        <PublishBoardContent
+          modules={modules}
+          isAdmin={isAdmin}
+          onRefresh={resource.reload}
+          focusModule={focusModule}
+        />
       )}
     </>
   );
@@ -84,10 +96,12 @@ function PublishBoardContent({
   modules,
   isAdmin,
   onRefresh,
+  focusModule,
 }: {
   modules: ModuleListItem[];
   isAdmin: boolean;
   onRefresh: () => void;
+  focusModule?: string;
 }) {
   // The module whose publish is in flight, a ref, not state: the click
   // handler sets it and runs the mutation in the same tick, so the
@@ -131,6 +145,25 @@ function PublishBoardContent({
   );
   const published = modules.filter((m) => m.status === "published");
 
+  // The workspace links here with ?module=; when that module is not on
+  // the board the author gets the honest next step, never a dead end.
+  let focusNotice: string | null = null;
+  if (focusModule !== undefined) {
+    const onBoard =
+      inReview.some((m) => m.module_code === focusModule) ||
+      ready.some((m) => m.module_code === focusModule) ||
+      published.some((m) => m.module_code === focusModule);
+    if (!onBoard) {
+      const record = modules.find((m) => m.module_code === focusModule);
+      focusNotice =
+        record === undefined
+          ? `Module ${focusModule} was not found in the registry.`
+          : record.status === "draft"
+            ? `${focusModule} is still in draft. Fill its screens in its authoring workspace and move it to review there, then it appears on this board.`
+            : `${focusModule} is retired, retired modules stay off the publish board.`;
+    }
+  }
+
   const onPublish = (module: ModuleListItem) => {
     publishAct.clear();
     pendingRef.current = module;
@@ -144,6 +177,15 @@ function PublishBoardContent({
           Publishing is an admin-only registry write, the buttons are
           absent for your role, and the server enforces the same boundary.
         </p>
+      ) : null}
+
+      {focusNotice ? (
+        <div
+          role="status"
+          className="mb-4 rounded-lg border border-primary/25 bg-mint-soft px-3 py-2 text-xs leading-relaxed text-teal"
+        >
+          {focusNotice}
+        </div>
       ) : null}
 
       {gateDetail ? (
@@ -196,6 +238,7 @@ function PublishBoardContent({
           isAdmin={isAdmin}
           busy={publishAct.busy}
           onPublish={onPublish}
+          focusModule={focusModule}
           emptyTitle="Nothing in review yet"
           emptyDescription="Move a module to review from its detail page."
         />
@@ -210,6 +253,7 @@ function PublishBoardContent({
           isAdmin={isAdmin}
           busy={publishAct.busy}
           onPublish={onPublish}
+          focusModule={focusModule}
           emptyTitle="Nothing is ready to publish yet"
           emptyDescription="A module becomes ready when it is in review, cleared for publishing (programme sign-off) and carries at least one registered asset."
         />
@@ -224,6 +268,7 @@ function PublishBoardContent({
           isAdmin={isAdmin}
           busy={publishAct.busy}
           onPublish={onPublish}
+          focusModule={focusModule}
           emptyTitle="Nothing published yet"
           emptyDescription="Publishing mints a content package, published modules appear here."
         />
@@ -246,6 +291,7 @@ function GroupCard({
   isAdmin,
   busy,
   onPublish,
+  focusModule,
   emptyTitle,
   emptyDescription,
 }: {
@@ -256,6 +302,7 @@ function GroupCard({
   isAdmin: boolean;
   busy: boolean;
   onPublish: (module: ModuleListItem) => void;
+  focusModule?: string;
   emptyTitle: string;
   emptyDescription: string;
 }) {
@@ -295,8 +342,13 @@ function GroupCard({
                   publishable: module.publishable,
                   assetCount: module.asset_count,
                 });
+                const focused =
+                  focusModule !== undefined && module.module_code === focusModule;
                 return (
-                  <tr key={module.module_code} className="table-row">
+                  <tr
+                    key={module.module_code}
+                    className={`table-row${focused ? " ring-1 ring-inset ring-primary/50" : ""}`}
+                  >
                     <td className="table-cell">
                       <Link
                         href={`/content/${module.module_code}`}
