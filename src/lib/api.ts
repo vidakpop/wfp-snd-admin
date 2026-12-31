@@ -549,10 +549,14 @@ export interface DeviceOut {
   revoked: boolean;
 }
 
-/** Coded participant — deliberately minimal (§04 privacy). */
+/** Coded participant — the wire stays minimal (§04 privacy). The
+ * RESTRICTED master-roster name is server-side only: it never reaches
+ * the device roster manifest and never enters the WFP/M&E exports. */
 export interface ParticipantOut {
   participant_code: string;
   cohort_code: string;
+  /** Master-roster name (PRV-02) — null for coded-only rows. */
+  display_name: string | null;
   preferred_language: string;
   active: boolean;
   ivr_opt_in: boolean;
@@ -643,6 +647,125 @@ export const getCommunityDetail = (
 
 export const getCohorts = (): Promise<CohortListItem[]> =>
   apiGet<CohortListItem[]>("/admin/cohorts");
+
+/** KPI-02 session roll-up for one group — honest zeros; the rate is
+ * null when the enrolled size is unknown (never a fake denominator). */
+export interface CohortSessionStats {
+  sessions_total: number;
+  sessions_completed: number;
+  last_session_date_local: string | null;
+  last_session_module_id: string | null;
+  registered_total: number;
+  guests_total: number;
+  attendance_rate_pct: number | null;
+}
+
+/** GET /admin/cohorts/{code} — the delivery-spine hub read model. */
+export interface CohortDetail {
+  cohort: CohortOut;
+  community: CommunityRef | null;
+  participants: ParticipantOut[];
+  participants_total: number;
+  devices: DeviceOut[];
+  sessions: CohortSessionStats;
+}
+
+export const getCohortDetail = (groupCode: string): Promise<CohortDetail> =>
+  apiGet<CohortDetail>(`/admin/cohorts/${encodeURIComponent(groupCode)}`);
+
+/** One synced session (typed projection row) — the delivery read side. */
+export interface SessionListItem {
+  session_uuid: string;
+  tablet_device_id: string | null;
+  device_profile: string | null;
+  delivery_mode: string | null;
+  audience_track: string | null;
+  module_id: string | null;
+  facilitator_code: string | null;
+  group_cohort_id: string | null;
+  session_date_local: string | null;
+  started_at_local: string | null;
+  ended_at_local: string | null;
+  completion_status: string | null;
+  attendees_registered_count: number | null;
+  attendees_guest_count: number | null;
+  active_duration_sec: number | null;
+  quiz_score_pct: number | null;
+  /** Register roll-call truth: attendance rows marked present. */
+  present_count: number;
+}
+
+/** One register roll-call row for a session (codes only, §04). */
+export interface AttendanceRowOut {
+  attendance_uuid: string;
+  session_uuid: string;
+  group_cohort_id: string | null;
+  participant_code: string | null;
+  display_label: string | null;
+  present: boolean | null;
+  pin_display: string | null;
+  ivr_linked: boolean | null;
+  ivr_mobile_masked: string | null;
+  ivr_link_consent: boolean | null;
+  recorded_at_local: string | null;
+}
+
+export interface SessionDetail {
+  session: SessionListItem;
+  attendance: AttendanceRowOut[];
+}
+
+export interface SessionQuery {
+  groupCode?: string;
+  facilitatorCode?: string;
+  tabletDeviceId?: string;
+  completionStatus?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  limit: number;
+  offset: number;
+}
+
+/** GET /admin/sessions — delivery history, newest first. */
+export const getSessionsPage = (
+  query: SessionQuery,
+): Promise<SessionListItem[]> => {
+  const params: Record<string, string> = {
+    limit: String(query.limit),
+    offset: String(query.offset),
+  };
+  if (query.groupCode !== undefined) params.group_code = query.groupCode;
+  if (query.facilitatorCode !== undefined)
+    params.facilitator_code = query.facilitatorCode;
+  if (query.tabletDeviceId !== undefined)
+    params.tablet_device_id = query.tabletDeviceId;
+  if (query.completionStatus !== undefined)
+    params.completion_status = query.completionStatus;
+  if (query.dateFrom !== undefined) params.date_from = query.dateFrom;
+  if (query.dateTo !== undefined) params.date_to = query.dateTo;
+  return apiGet<SessionListItem[]>(withQuery("/admin/sessions", params));
+};
+
+export const getSessionDetail = (
+  sessionUuid: string,
+): Promise<SessionDetail> =>
+  apiGet<SessionDetail>(`/admin/sessions/${encodeURIComponent(sessionUuid)}`);
+
+/** PATCH /admin/participants/{code} — master-roster fields (name,
+ * language, status). Explicit null clears the name (KDPA minimisation);
+ * consent and PIN keep their own dedicated endpoints. */
+export const patchParticipant = (
+  participantCode: string,
+  input: {
+    display_name?: string | null;
+    preferred_language?: "samburu" | "sw";
+    status?: "active" | "inactive";
+  },
+): Promise<ParticipantOut> =>
+  apiPatch<ParticipantOut>(
+    `/admin/participants/${encodeURIComponent(participantCode)}`,
+    input,
+  );
 
 /** GET /admin/devices ignores limit params — always returns the full fleet. */
 export const getDevices = (): Promise<DeviceOut[]> =>

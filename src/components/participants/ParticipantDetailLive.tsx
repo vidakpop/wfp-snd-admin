@@ -147,17 +147,20 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
                   {participant.participant_code}
                 </span>
               </ProfileRow>
-              <ProfileRow label="Cohort">
-                {community ? (
-                  <Link
-                    href={`/communities/${community.community_code}`}
-                    className="text-teal hover:underline"
-                  >
-                    {cohort.group_code} · {cohort.cohort_name}
-                  </Link>
+              <ProfileRow label="Roster name (restricted)">
+                {participant.display_name ? (
+                  participant.display_name
                 ) : (
-                  `${cohort.group_code} · ${cohort.cohort_name}`
+                  <span className="text-muted">— coded only</span>
                 )}
+              </ProfileRow>
+              <ProfileRow label="Group">
+                <Link
+                  href={`/groups/${cohort.group_code}`}
+                  className="text-teal hover:underline"
+                >
+                  {cohort.group_code} · {cohort.cohort_name}
+                </Link>
               </ProfileRow>
               <ProfileRow label="Audience">
                 <Badge tone="mint">{cohort.audience}</Badge>

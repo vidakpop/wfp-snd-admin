@@ -36,6 +36,7 @@ import {
   PhoneCall,
   ShieldCheck,
   TabletSmartphone,
+  UserRoundSearch,
   Users,
   UsersRound,
 } from "lucide-react";
@@ -71,7 +72,8 @@ const NAV: NavGroup[] = [
     group: "Delivery & learning",
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { href: "/communities", label: "Communities & groups", icon: UsersRound },
+      { href: "/communities", label: "Communities", icon: UsersRound },
+      { href: "/groups", label: "Groups", icon: UserRoundSearch },
       { href: "/participants", label: "Participants", icon: Users },
       { href: "/facilitators", label: "Facilitators", icon: GraduationCap },
     ],

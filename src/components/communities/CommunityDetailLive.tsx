@@ -184,7 +184,12 @@ function CommunityDetailLiveContent({
                 return (
                   <tr key={cohort.group_code} className="table-row">
                     <td className="table-cell">
-                      <p className="font-medium text-teal-dark">{cohort.cohort_name}</p>
+                      <Link
+                        href={`/groups/${cohort.group_code}`}
+                        className="font-medium text-teal-dark hover:underline"
+                      >
+                        {cohort.cohort_name}
+                      </Link>
                       <p className="font-mono text-xs text-muted">{cohort.group_code}</p>
                     </td>
                     <td className="table-cell">

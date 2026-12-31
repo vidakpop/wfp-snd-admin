@@ -198,7 +198,12 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
                   {assignments.map((assignment) => (
                     <tr key={`${assignment.cohort_code}-${assignment.valid_from}`} className="table-row">
                       <td className="table-cell font-mono text-xs font-semibold">
-                        {assignment.cohort_code}
+                        <Link
+                          href={`/groups/${assignment.cohort_code}`}
+                          className="text-teal hover:underline"
+                        >
+                          {assignment.cohort_code}
+                        </Link>
                       </td>
                       <td className="table-cell">{assignment.facilitator_name}</td>
                       <td className="table-cell tabular-nums">
@@ -308,7 +313,18 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
                   </Link>
                 </ProfileRow>
                 <ProfileRow label="Asset tag">{orDash(device.asset_tag)}</ProfileRow>
-                <ProfileRow label="Cohort">{orDash(device.group_cohort_id)}</ProfileRow>
+                <ProfileRow label="Group">
+                  {device.group_cohort_id ? (
+                    <Link
+                      href={`/groups/${device.group_cohort_id}`}
+                      className="text-teal hover:underline"
+                    >
+                      {device.group_cohort_id}
+                    </Link>
+                  ) : (
+                    orDash(null)
+                  )}
+                </ProfileRow>
                 <ProfileRow label="APK version">{orDash(device.apk_version)}</ProfileRow>
                 <ProfileRow label="Package">{orDash(device.active_package_version)}</ProfileRow>
                 <ProfileRow label="Roster">{orDash(device.roster_version)}</ProfileRow>
