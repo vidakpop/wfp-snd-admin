@@ -1417,6 +1417,20 @@ export const getModules = (
 export const getModule = (moduleCode: string): Promise<ModuleDetail> =>
   apiGet<ModuleDetail>(`/admin/modules/${encodeURIComponent(moduleCode)}`);
 
+/** POST /admin/modules. ADMIN only; the server enforces unique codes,
+ * per-audience sequence order and the MIL06 sign-off gate. New modules
+ * start as draft; authoring continues on the module's workspace page. */
+export interface ModuleCreateInput {
+  module_code: string;
+  audience_track: AudienceTrack;
+  title: string;
+  module_order: number;
+  publishable?: boolean;
+}
+
+export const createModule = (input: ModuleCreateInput): Promise<ModuleDetail> =>
+  apiPost<ModuleDetail>("/admin/modules", input);
+
 /** PATCH /admin/modules/{code}. ADMIN only (422 carries the server's
  * governance/validation detail verbatim, e.g. the MIL06 sign-off gate). */
 export const patchModule = (
