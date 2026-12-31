@@ -44,7 +44,7 @@ export default async function ReportPreviewPage({
   if (!report) notFound();
 
   // Live mode: the demo preview fixtures must never be presented as real
-  // programme data — the live workbook downloads live on /reports.
+  // programme data, the live workbook downloads live on /reports.
   if (!DEMO_MODE) {
     return (
       <>
@@ -103,7 +103,7 @@ export default async function ReportPreviewPage({
         subtitle={
           isWfp
             ? "Verify what WFP will receive before generating the export. Record each approved export version and audit access."
-            : "Internal report preview — pseudonymous codes only; identifiable fields are excluded."
+            : "Internal report preview, pseudonymous codes only; identifiable fields are excluded."
         }
         actions={
           <ExportActions
@@ -117,7 +117,7 @@ export default async function ReportPreviewPage({
       {isWfp ? null : (
         <Card className="mb-6 border-amber/40 bg-amber-soft px-5 py-4">
           <p className="text-xs leading-relaxed text-amber">
-            Restricted — internal staff only, not for WFP delivery. This
+            Restricted, internal staff only, not for WFP delivery. This
             extract carries pseudonymous codes only; phone, PIN and name fields
             do not exist in it, and raw participant events are never included
             in WFP-facing workbooks.

@@ -61,7 +61,7 @@ const VERSIONS = ["v1.0.0", "v1.1.0"];
 
 function CompletionTable({ mods }: { mods: ModuleCompletion[] }) {
   if (mods.length === 0) {
-    return <EmptyState title="No completion data in this scope" description="No assigned module-instances match the active filters (—)." />;
+    return <EmptyState title="No completion data in this scope" description="No assigned module-instances match the active filters (-)." />;
   }
   return (
     <div className="max-w-full overflow-x-auto">
@@ -83,7 +83,7 @@ function CompletionTable({ mods }: { mods: ModuleCompletion[] }) {
             return (
               <tr key={m.moduleId} className="table-row">
                 <td className="table-cell font-medium">{m.moduleId}</td>
-                <td className="table-cell text-muted">{meta?.title ?? "—"}</td>
+                <td className="table-cell text-muted">{meta?.title ?? "-"}</td>
                 <td className="table-cell text-right tabular-nums">{fmt(m.assigned)}</td>
                 <td className="table-cell text-right tabular-nums">{fmt(m.started)}</td>
                 <td className="table-cell text-right tabular-nums">{fmt(m.completed)}</td>
@@ -155,13 +155,13 @@ export function OverviewScreen() {
     `Module: ${moduleId}`,
     `Language: ${language}`,
     `Version: ${version}`,
-    `Period: ${ANALYTICS_PERIOD.start} – ${ANALYTICS_PERIOD.end} (event occurrence)`,
+    `Period: ${ANALYTICS_PERIOD.start} - ${ANALYTICS_PERIOD.end} (event occurrence)`,
   ];
 
   const latencyBands: Band[] = [
     { label: "< 10 s", count: questions.latencyBands.under10, tone: "teal" },
-    { label: "10–30 s", count: questions.latencyBands.sec10to30, tone: "mint" },
-    { label: "30–60 s", count: questions.latencyBands.sec30to60, tone: "amber" },
+    { label: "10-30 s", count: questions.latencyBands.sec10to30, tone: "mint" },
+    { label: "30-60 s", count: questions.latencyBands.sec30to60, tone: "amber" },
     { label: "> 60 s", count: questions.latencyBands.over60, tone: "rose" },
   ];
   const attemptsBands: Band[] = [
@@ -174,8 +174,8 @@ export function OverviewScreen() {
   ];
   const activeBands: Band[] = [
     { label: "< 10 min", count: active.buckets.under10, tone: "teal" },
-    { label: "10–20 min", count: active.buckets.min10to20, tone: "mint" },
-    { label: "20–30 min", count: active.buckets.min20to30, tone: "amber" },
+    { label: "10-20 min", count: active.buckets.min10to20, tone: "mint" },
+    { label: "20-30 min", count: active.buckets.min20to30, tone: "amber" },
     { label: "> 30 min", count: active.buckets.over30, tone: "rose" },
   ];
 
@@ -188,7 +188,7 @@ export function OverviewScreen() {
         <FilterSelect label="Language" options={[LANGUAGE_ALL, "Samburu", "Swahili"]} value={language} onChange={setLanguage} />
         <FilterSelect label="Version" options={[VERSION_ALL, ...VERSIONS]} value={version} onChange={setVersion} />
         <span className="text-xs text-muted">
-          Period {ANALYTICS_PERIOD.start} – {ANALYTICS_PERIOD.end} (event occurrence)
+          Period {ANALYTICS_PERIOD.start} - {ANALYTICS_PERIOD.end} (event occurrence)
         </span>
         <span className="flex-1" />
         {filtersActive ? (
@@ -208,10 +208,10 @@ export function OverviewScreen() {
         <p className="text-xs text-muted">{SYNC_COVERAGE_NOTE}</p>
       </div>
       {SHOW_DEMO_NOTE ? (
-        <p className="mb-6 text-xs text-muted">Synthetic demo fixtures — no real participant data.</p>
+        <p className="mb-6 text-xs text-muted">Synthetic demo fixtures, no real participant data.</p>
       ) : null}
 
-      {/* Login & reach — §10: participant logins, eligible activity and facilitator logins reported separately */}
+      {/* Login & reach, §10: participant logins, eligible activity and facilitator logins reported separately */}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Participants reached"
@@ -228,7 +228,7 @@ export function OverviewScreen() {
           label="Failed logins (diagnostic)"
           tone="amber"
           value={fmt(reach.failedAttempts)}
-          hint={`${fmt(reach.failedCodes)} distinct codes · unsuccessful logins are diagnostic only — never counted as reach or activity`}
+          hint={`${fmt(reach.failedCodes)} distinct codes · unsuccessful logins are diagnostic only, never counted as reach or activity`}
         />
         <StatCard
           label="Group sessions delivered"
@@ -240,10 +240,10 @@ export function OverviewScreen() {
 
       {householdScope ? (
         <>
-          {/* Completion — §10: assigned denominator; started-to-completed separate */}
+          {/* Completion, §10: assigned denominator; started-to-completed separate */}
           <Card className="mb-6">
             <CardHeader
-              title="Completion — household self-guided (PBW)"
+              title="Completion, household self-guided (PBW)"
               description="Distinct eligible assigned participants who completed / assigned; started-to-completed reported separately."
             />
             <div className="grid gap-3 px-5 py-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -273,7 +273,7 @@ export function OverviewScreen() {
                   denominator={`${fmt(reach.assigned)} assigned`}
                   lines={[
                     `${pct(reach.completersAny, reach.assigned)} of assigned`,
-                    `Started → completed: ${num(reach.completersAny, reach.startersAny)} (${pct(reach.completersAny, reach.startersAny)}) — reported separately`,
+                    `Started → completed: ${num(reach.completersAny, reach.startersAny)} (${pct(reach.completersAny, reach.startersAny)}), reported separately`,
                   ]}
                 />
               )}
@@ -283,7 +283,7 @@ export function OverviewScreen() {
                 denominator={`${fmt(reach.assigned)} assigned`}
                 lines={[
                   `${pct(reach.startersAny, reach.assigned)} of assigned · distinct starters, not module-instances`,
-                  `Distinct codes with eligible activity: ${fmt(reach.eligibleActivity)} (logins ${fmt(reach.reachedLogins)}) — all three reported separately`,
+                  `Distinct codes with eligible activity: ${fmt(reach.eligibleActivity)} (logins ${fmt(reach.reachedLogins)}), all three reported separately`,
                 ]}
               />
               <MetricStat
@@ -300,7 +300,7 @@ export function OverviewScreen() {
             </div>
           </Card>
 
-          {/* Question response quality — §10: first-attempt accuracy, final accuracy, retries, skip vs timeout */}
+          {/* Question response quality, §10: first-attempt accuracy, final accuracy, retries, skip vs timeout */}
           <Card className="mb-6">
             <CardHeader
               title="Question response quality"
@@ -333,7 +333,7 @@ export function OverviewScreen() {
               />
               <MetricStat
                 label="Median first-response latency"
-                value={medianLatency === null ? "—" : `${medianLatency} s`}
+                value={medianLatency === null ? "-" : `${medianLatency} s`}
                 lines={[
                   "Question shown → first submitted, excluding background/idle periods",
                   "Grouped estimate from the distribution below; skipped questions reported separately",
@@ -343,23 +343,23 @@ export function OverviewScreen() {
                 label="Explicit skips"
                 value={pct(questions.explicitSkips, questions.eligibleToSkip)}
                 denominator={num(questions.explicitSkips, questions.eligibleToSkip)}
-                lines={["Explicit question_skipped events / questions shown and eligible to skip", "Deliberate skips only — never merged with timeouts"]}
+                lines={["Explicit question_skipped events / questions shown and eligible to skip", "Deliberate skips only, never merged with timeouts"]}
               />
               <MetricStat
                 label="Timed out without response"
                 value={pct(questions.timeoutsNoResponse, questions.eligibleToSkip)}
                 denominator={num(questions.timeoutsNoResponse, questions.eligibleToSkip)}
-                lines={["Exited or timed out without a submission / questions shown", "Reported separately from skips — a timeout is not classified as a skip"]}
+                lines={["Exited or timed out without a submission / questions shown", "Reported separately from skips, a timeout is not classified as a skip"]}
               />
             </div>
             <div className="grid gap-6 border-t border-border/70 px-5 py-4 lg:grid-cols-2">
               <BandBar
                 bands={latencyBands}
-                caption={`First-response latency distribution — n = ${fmt(questions.scoredAnswered)} first valid scored submissions (skips and timeouts excluded)`}
+                caption={`First-response latency distribution, n = ${fmt(questions.scoredAnswered)} first valid scored submissions (skips and timeouts excluded)`}
               />
               <BandBar
                 bands={attemptsBands}
-                caption={`Attempts-to-correct distribution — n = ${fmt(questions.scoredAnswered)} scored instances answered`}
+                caption={`Attempts-to-correct distribution, n = ${fmt(questions.scoredAnswered)} scored instances answered`}
               />
             </div>
             <div className="border-t border-border/70">
@@ -381,7 +381,7 @@ export function OverviewScreen() {
                     {mlv.length === 0 ? (
                       <tr className="table-row">
                         <td colSpan={8} className="table-cell text-muted">
-                          No scored question data in this scope (—).
+                          No scored question data in this scope (-).
                         </td>
                       </tr>
                     ) : (
@@ -398,7 +398,7 @@ export function OverviewScreen() {
                             {num(r.finalCorrect, r.scoredAnswered)} ({pct(r.finalCorrect, r.scoredAnswered)})
                           </td>
                           <td className="table-cell text-right tabular-nums">{pct(r.requiringRetry, r.scoredAnswered)}</td>
-                          <td className="table-cell text-right tabular-nums">{r.medianLatencySec === null ? "—" : `${r.medianLatencySec} s`}</td>
+                          <td className="table-cell text-right tabular-nums">{r.medianLatencySec === null ? "-" : `${r.medianLatencySec} s`}</td>
                         </tr>
                       ))
                     )}
@@ -406,13 +406,13 @@ export function OverviewScreen() {
                 </table>
               </div>
               <p className="px-5 py-3 text-[11px] text-muted">
-                First-attempt accuracy reported per module, language and content version — historical results
+                First-attempt accuracy reported per module, language and content version, historical results
                 reference the exact version actually viewed and are never recalculated against a new answer key.
               </p>
             </div>
           </Card>
 
-          {/* Video & narration — §10: plays, replays, coverage, completed threshold, read-aloud replays */}
+          {/* Video & narration, §10: plays, replays, coverage, completed threshold, read-aloud replays */}
           <Card className="mb-6">
             <CardHeader
               title="Video & narration engagement"
@@ -436,17 +436,17 @@ export function OverviewScreen() {
                 label={`Completed plays (≥ ${WATCH_THRESHOLD_PCT}%)`}
                 value={pct(media.videoCompleted90, media.videoPlays)}
                 denominator={num(media.videoCompleted90, media.videoPlays)}
-                lines={[`Watched proportion based on unique coverage, excluding seek gaps`, `Weighted median watch ${media.medianWatchPct === null ? "—" : `${media.medianWatchPct}%`}`]}
+                lines={[`Watched proportion based on unique coverage, excluding seek gaps`, `Weighted median watch ${media.medianWatchPct === null ? "-" : `${media.medianWatchPct}%`}`]}
               />
               <MetricStat
                 label="Narration & read-aloud plays"
                 value={fmt(media.narrationPlays)}
-                lines={["Read-aloud narration play instances by screen", "No online text-to-speech — pre-recorded approved audio only"]}
+                lines={["Read-aloud narration play instances by screen", "No online text-to-speech, pre-recorded approved audio only"]}
               />
               <MetricStat
                 label="Read-aloud replays"
                 value={fmt(media.narrationReplays)}
-                lines={["Replay events by screen and language — top screens below"]}
+                lines={["Replay events by screen and language, top screens below"]}
               />
             </div>
             <div className="border-t border-border/70">
@@ -468,7 +468,7 @@ export function OverviewScreen() {
                     {mediaMl.length === 0 ? (
                       <tr className="table-row">
                         <td colSpan={8} className="table-cell text-muted">
-                          No media data in this scope (—).
+                          No media data in this scope (-).
                         </td>
                       </tr>
                     ) : (
@@ -485,7 +485,7 @@ export function OverviewScreen() {
                           <td className="table-cell text-right tabular-nums">
                             {num(r.videoCompleted90, r.videoPlays)} ({pct(r.videoCompleted90, r.videoPlays)})
                           </td>
-                          <td className="table-cell text-right tabular-nums">{r.medianWatchPct === null ? "—" : `${r.medianWatchPct}%`}</td>
+                          <td className="table-cell text-right tabular-nums">{r.medianWatchPct === null ? "-" : `${r.medianWatchPct}%`}</td>
                         </tr>
                       ))
                     )}
@@ -498,13 +498,13 @@ export function OverviewScreen() {
                 Top read-aloud replay counts by screen and language
               </p>
               {readAloud.length === 0 ? (
-                <p className="text-xs text-muted">No read-aloud replays in this scope (—).</p>
+                <p className="text-xs text-muted">No read-aloud replays in this scope (-).</p>
               ) : (
                 <ul className="flex flex-wrap gap-2">
                   {readAloud.map((r) => (
                     <li key={`${r.moduleId}|${r.screenId}`}>
                       <Badge tone="mint">
-                        {r.screenId} · {languageLabel(r.languageId)} — {fmt(r.replays)} replays
+                        {r.screenId} · {languageLabel(r.languageId)}, {fmt(r.replays)} replays
                       </Badge>
                     </li>
                   ))}
@@ -513,7 +513,7 @@ export function OverviewScreen() {
             </div>
           </Card>
 
-          {/* Active learning time — §10: foreground intervals with idle cutoff */}
+          {/* Active learning time, §10: foreground intervals with idle cutoff */}
           <Card className="mb-6">
             <CardHeader
               title="Active learning time"
@@ -525,29 +525,29 @@ export function OverviewScreen() {
                 value={fmtHours(active.activeMinutes)}
                 lines={[
                   `${fmt(active.sessions)} received household sessions in scope`,
-                  `Wall-clock total ${fmtHours(active.wallMinutes)} shown separately — background/inactive time is not counted`,
+                  `Wall-clock total ${fmtHours(active.wallMinutes)} shown separately, background/inactive time is not counted`,
                 ]}
               />
               <MetricStat
                 label="Median active time per session"
-                value={active.medianActiveMinutes === null ? "—" : `${active.medianActiveMinutes} min`}
+                value={active.medianActiveMinutes === null ? "-" : `${active.medianActiveMinutes} min`}
                 lines={["Grouped estimate from the session distribution below", `Idle cutoff ${IDLE_CUTOFF_SECONDS} s; overlapping intervals not double-counted`]}
               />
               <MetricStat
                 label="Video watch time (component)"
                 value={fmtHours(active.videoWatchMinutes)}
-                lines={["Foreground playback, seek gaps excluded — a component of active time"]}
+                lines={["Foreground playback, seek gaps excluded, a component of active time"]}
               />
               <MetricStat
                 label="Active response time (component)"
                 value={fmtHours(active.responseMinutes)}
-                lines={["Question and interaction response time — a component of active time"]}
+                lines={["Question and interaction response time, a component of active time"]}
               />
             </div>
             <div className="border-t border-border/70 px-5 py-4">
               <BandBar
                 bands={activeBands}
-                caption={`Session active-time distribution — n = ${fmt(active.sessions)} sessions`}
+                caption={`Session active-time distribution, n = ${fmt(active.sessions)} sessions`}
               />
             </div>
           </Card>
@@ -561,11 +561,11 @@ export function OverviewScreen() {
         </Card>
       )}
 
-      {/* Facilitator group sessions — §10: planned vs delivered, attendance, turns/reveals, checklist, discussions */}
+      {/* Facilitator group sessions, §10: planned vs delivered, attendance, turns/reveals, checklist, discussions */}
       {groupScope ? (
         <Card className="mb-6">
           <CardHeader
-            title="Facilitator group sessions — MIL · HUSBAND"
+            title="Facilitator group sessions. MIL · HUSBAND"
             description="Planned vs delivered sessions, attendance, game turns and reveals at group level; checklist and discussion completion."
             actions={
               <Link href="/analytics/group-sessions" className="text-sm font-medium text-teal hover:underline">
@@ -579,7 +579,7 @@ export function OverviewScreen() {
               value={`${fmt(group.delivered)} / ${fmt(group.planned)}`}
               lines={[
                 "Completed / planned in period, confirmed by received data",
-                `${group.syncPending} field-reported awaiting sync — not counted undelivered · ${group.upcoming} upcoming`,
+                `${group.syncPending} field-reported awaiting sync, not counted undelivered · ${group.upcoming} upcoming`,
               ]}
             />
             <MetricStat
@@ -596,13 +596,13 @@ export function OverviewScreen() {
               value={fmt(group.gameTurns)}
               lines={[
                 "Group-level pass-and-play turn count",
-                `Attributed to an identified participant code in ${fmt(group.attributedTurns)} of ${fmt(group.gameTurns)} turns — no individual accuracy inferred`,
+                `Attributed to an identified participant code in ${fmt(group.attributedTurns)} of ${fmt(group.gameTurns)} turns, no individual accuracy inferred`,
               ]}
             />
             <MetricStat
               label="Game reveals"
               value={fmt(group.gameReveals)}
-              lines={["Unscored reveals — valid participation indicators, not scores"]}
+              lines={["Unscored reveals, valid participation indicators, not scores"]}
             />
             <MetricStat
               label="Scored game rounds (objective only)"

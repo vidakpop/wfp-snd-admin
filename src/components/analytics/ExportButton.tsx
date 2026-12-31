@@ -18,7 +18,7 @@ export function ExportButton({ label, scope }: { label: string; scope: string[] 
       </Button>
       {open ? (
         <div className="absolute right-0 top-11 z-20 w-80 rounded-xl border border-border bg-white p-4 shadow-[0_8px_24px_rgba(36,59,53,0.12)]">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Demo build — export preview</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Demo build, export preview</p>
           <p className="mt-1.5 text-xs leading-relaxed text-muted">
             Reports are generated from Reports &amp; exports with the same cut-off and inherit the active
             filters:

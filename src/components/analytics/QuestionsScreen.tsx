@@ -52,14 +52,14 @@ export function QuestionsScreen() {
     `Module: ${moduleId}`,
     `Language: ${language}`,
     `Version: ${version}`,
-    `Period: ${ANALYTICS_PERIOD.start} – ${ANALYTICS_PERIOD.end}`,
+    `Period: ${ANALYTICS_PERIOD.start} - ${ANALYTICS_PERIOD.end}`,
   ];
 
   return (
     <div>
       <p className="mb-2 text-lg font-semibold tracking-tight text-foreground">
         Questions • PBW household{" "}
-        {moduleId === MODULE_ALL ? "— all modules" : moduleId}
+        {moduleId === MODULE_ALL ? "- all modules" : moduleId}
       </p>
       <FilterBar>
         <FilterSelect label="Module" options={[MODULE_ALL, ...HOUSEHOLD_MODULES.map((m) => m.id)]} value={moduleId} onChange={setModuleId} />
@@ -70,17 +70,17 @@ export function QuestionsScreen() {
         <ExportButton label="Export question data" scope={scopeChips} />
       </FilterBar>
       <p className="mb-4 text-xs text-muted">
-        Facilitator-guided group screens are unscored discussion and game activities — group engagement is
+        Facilitator-guided group screens are unscored discussion and game activities, group engagement is
         reported on the Group sessions tab. Attempt-level exports use coded IDs only.
       </p>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
         <FreshnessNote asOf={ANALYTICS_AS_OF} />
-        {SHOW_DEMO_NOTE ? <p className="text-xs text-muted">Synthetic demo fixtures — no real participant data.</p> : null}
+        {SHOW_DEMO_NOTE ? <p className="text-xs text-muted">Synthetic demo fixtures, no real participant data.</p> : null}
       </div>
 
       <Card className="mb-6">
         <CardHeader
-          title="Scope totals — received scored responses"
+          title="Scope totals, received scored responses"
           description="Aggregates for the active filters; excludes unscored, skipped, timed-out and invalid submissions."
         />
         <div className="grid gap-3 px-5 py-4 sm:grid-cols-2 xl:grid-cols-6">
@@ -98,7 +98,7 @@ export function QuestionsScreen() {
           />
           <MetricStat
             label="Median 1st response"
-            value={medianLatency === null ? "—" : `${medianLatency} s`}
+            value={medianLatency === null ? "-" : `${medianLatency} s`}
             lines={["Shown → first submitted, excl. background/idle"]}
           />
           <MetricStat
@@ -114,7 +114,7 @@ export function QuestionsScreen() {
           <MetricStat
             label="Timed out"
             value={pct(totals.timeoutsNoResponse, totals.eligibleToSkip)}
-            lines={["Exited without response — distinct from skips"]}
+            lines={["Exited without response, distinct from skips"]}
           />
         </div>
       </Card>
@@ -122,12 +122,12 @@ export function QuestionsScreen() {
       <Card className="mb-6">
         <CardHeader
           title="Questions"
-          description="Question ID + version + language — never merge incompatible answer keys. Drill into a question for its response breakdown."
+          description="Question ID + version + language, never merge incompatible answer keys. Drill into a question for its response breakdown."
         />
         {rows.length === 0 ? (
           <EmptyState
             title="No questions in this scope"
-            description="No received question data matches the active filters (—). Pending device data is never shown as zero."
+            description="No received question data matches the active filters (-). Pending device data is never shown as zero."
           />
         ) : (
           <div className="max-w-full overflow-x-auto">
@@ -168,7 +168,7 @@ export function QuestionsScreen() {
                       <td className="table-cell text-right tabular-nums">{fmt(agg.shown)}</td>
                       <td className="table-cell text-right tabular-nums">
                         {row.unscored ? (
-                          <span title="Unscored question — excluded from accuracy">—</span>
+                          <span title="Unscored question, excluded from accuracy">-</span>
                         ) : (
                           <>
                             {num(agg.firstCorrect, agg.scoredAnswered)}{" "}
@@ -177,14 +177,14 @@ export function QuestionsScreen() {
                         )}
                       </td>
                       <td className="table-cell text-right tabular-nums">
-                        {row.unscored ? "—" : <>{num(agg.finalCorrect, agg.scoredAnswered)} <span className="text-muted">({pct(agg.finalCorrect, agg.scoredAnswered)})</span></>}
+                        {row.unscored ? "-" : <>{num(agg.finalCorrect, agg.scoredAnswered)} <span className="text-muted">({pct(agg.finalCorrect, agg.scoredAnswered)})</span></>}
                       </td>
                       <td className="table-cell text-right tabular-nums">
-                        {row.unscored || row.medianLatencySec === null ? "—" : `${row.medianLatencySec} s`}
+                        {row.unscored || row.medianLatencySec === null ? "-" : `${row.medianLatencySec} s`}
                         {row.medianEstimate ? <span className="block text-[11px] text-muted">grouped est.</span> : null}
                       </td>
                       <td className="table-cell text-right tabular-nums">
-                        {row.unscored ? "—" : <>{fmt(agg.requiringRetry)} <span className="text-muted">({pct(agg.requiringRetry, agg.scoredAnswered)})</span></>}
+                        {row.unscored ? "-" : <>{fmt(agg.requiringRetry)} <span className="text-muted">({pct(agg.requiringRetry, agg.scoredAnswered)})</span></>}
                       </td>
                       <td className="table-cell text-right tabular-nums">
                         {fmt(agg.explicitSkips)} <span className="text-muted">({pct(agg.explicitSkips, agg.eligibleToSkip)})</span>
@@ -214,7 +214,7 @@ export function QuestionsScreen() {
         </NoteCard>
         <NoteCard label="Interpretation">
           First correct = correct first valid answers / first scored answers; final accuracy reported
-          separately. A high retry rate may reflect unclear instructions or genuine learning — review
+          separately. A high retry rate may reflect unclear instructions or genuine learning, review
           script/audio before concluding.
         </NoteCard>
         <NoteCard label="Time">

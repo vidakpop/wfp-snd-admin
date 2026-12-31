@@ -1,9 +1,9 @@
 /**
- * Review & publish route (WFP-43) — /content/publish. Walkthrough screen
+ * Review & publish route (WFP-43), /content/publish. Walkthrough screen
  * "Review, approve and publish": a content release is a verified offline
  * package with explicit audience, language and version.
  *
- * Live mode: the real publish board from the content registry — modules
+ * Live mode: the real publish board from the content registry, modules
  * grouped by their pipeline stage (GET /admin/modules) with the per-
  * module publish action (POST /admin/modules/{code}/publish) and the
  * server's preconditions surfaced honestly.

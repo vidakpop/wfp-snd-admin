@@ -6,7 +6,7 @@ import { LivePending } from "@/components/shell/LivePending";
 import { DEMO_MODE } from "@/lib/api";
 
 export const metadata: Metadata = {
-  title: "Question-level analytics — WFP SND Admin",
+  title: "Question-level analytics. WFP SND Admin",
 };
 
 function QuestionsPageDemo() {

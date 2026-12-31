@@ -21,7 +21,7 @@ function SupportPageDemo() {
     <>
       <PageHeader
         title="Support contacts and escalation"
-        subtitle="The offline help directory the tablet shows for help and referrals — programme-wide or community-scoped."
+        subtitle="The offline help directory the tablet shows for help and referrals, programme-wide or community-scoped."
       />
       <div className="space-y-6">
         <FreshnessNote asOf={SUPPORT_AS_OF} />
@@ -39,7 +39,7 @@ export default function SupportPage() {
       <>
         <PageHeader
           title="Support contacts and escalation"
-          subtitle="The offline help directory the tablet shows for help and referrals — programme-wide or community-scoped."
+          subtitle="The offline help directory the tablet shows for help and referrals, programme-wide or community-scoped."
         />
         <SupportContactsLive />
       </>

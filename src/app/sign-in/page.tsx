@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Sign-in — the only entry point to the portal (admin walkthrough p02).
+ * Sign-in, the only entry point to the portal (admin walkthrough p02).
  * Real password login against the FastAPI backend (POST /api/v1/auth/login
  * via src/lib/auth/client.ts): no demo bypass, no fake success. The
  * original premium design is kept and extended with the honest failure
@@ -80,7 +80,7 @@ export default function SignInPage() {
     if (lockedSeconds === null) return;
     const timer = setTimeout(() => {
       // Tick down; hitting zero releases the form (the server-side lock
-      // has elapsed by then — a clock skew just produces one more 423).
+      // has elapsed by then, a clock skew just produces one more 423).
       setLockedSeconds((s) => (s === null || s <= 1 ? null : s - 1));
     }, 1_000);
     return () => clearTimeout(timer);
@@ -106,13 +106,13 @@ export default function SignInPage() {
       case "invalid-mfa-code":
         setNotice({
           message:
-            "That code didn’t match. Codes rotate every 30 seconds — enter the current one from your app.",
+            "That code didn’t match. Codes rotate every 30 seconds, enter the current one from your app.",
         });
         break;
       case "mfa-challenge-invalid":
         setChallengeToken(null);
         setNotice({
-          message: "This verification request has expired — enter your password again.",
+          message: "This verification request has expired, enter your password again.",
           actionLabel: "Start over",
           action: () => backToCredentials(),
         });
@@ -122,7 +122,7 @@ export default function SignInPage() {
         setUnreachable(true);
         break;
       default:
-        // bad-request / server / unexpected — the server's own words.
+        // bad-request / server / unexpected, the server's own words.
         setNotice({ message: error.message });
         break;
     }
@@ -208,7 +208,7 @@ export default function SignInPage() {
 
   // Demo deployment (no NEXT_PUBLIC_API_BASE_URL): there is no backend to
   // authenticate against, so a login form would only produce a dishonest
-  // "can't reach server" error. Render an explicit demo entry instead —
+  // "can't reach server" error. Render an explicit demo entry instead -
   // the portal itself opens in demo mode (gate passes through, every page
   // chipped "Demo data").
   if (!hasApiBase()) {
@@ -410,7 +410,7 @@ export default function SignInPage() {
             </div>
           )}
           <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Multi-factor authentication is optional — enable it from your
+            Multi-factor authentication is optional, enable it from your
             account menu after sign-in.
           </p>
         </Card>
@@ -421,7 +421,7 @@ export default function SignInPage() {
 }
 
 /** Inline, honest failure notice (invalid credentials, expired challenge,
- * validation) — announced once via role="alert". */
+ * validation), announced once via role="alert". */
 function NoticePanel({ id, notice }: { id: string; notice: Notice }) {
   return (
     <div
@@ -444,7 +444,7 @@ function NoticePanel({ id, notice }: { id: string; notice: Notice }) {
   );
 }
 
-/** Backend unreachable — names the origin it tried, offers an honest retry. */
+/** Backend unreachable, names the origin it tried, offers an honest retry. */
 function UnreachablePanel({ onRetry }: { onRetry: () => void }) {
   return (
     <div
@@ -496,7 +496,7 @@ function DemoEntry() {
               <div className="text-xs leading-relaxed">
                 <p className="font-semibold text-warning">Demo data only</p>
                 <p className="mt-0.5 text-muted-foreground">
-                  This deployment is not connected to the live API — sign-in is
+                  This deployment is not connected to the live API, sign-in is
                   disabled and every page is labelled “Demo data”. Live
                   sign-in and real programme data require a configured
                   backend (NEXT_PUBLIC_API_BASE_URL).
@@ -550,7 +550,7 @@ function topBarDate(): string {
   );
 }
 
-/** WFP + SND lockup strip — walkthrough sign-in card (p02). */
+/** WFP + SND lockup strip, walkthrough sign-in card (p02). */
 function LogoStrip() {
   return (
     <div className="flex items-center justify-center gap-8" aria-hidden>

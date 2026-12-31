@@ -17,7 +17,7 @@ import {
 /**
  * Administration, roles and audit log (admin brief §14). Live wiring
  * (staff roster, audit trail, account security) when an API base is
- * configured; the deterministic demo fixtures otherwise — exactly the
+ * configured; the deterministic demo fixtures otherwise, exactly the
  * alerts-page gating, so the walkthrough stays reviewable.
  */
 export default function AdministrationPage() {
@@ -32,7 +32,7 @@ export default function AdministrationPage() {
   );
 }
 
-/** In-page section anchors (walkthrough sub-navigation) — demo body. */
+/** In-page section anchors (walkthrough sub-navigation), demo body. */
 const SECTIONS = [
   { href: "#posture", label: "Security posture" },
   { href: "#roles", label: "Roles & permissions" },
@@ -41,7 +41,7 @@ const SECTIONS = [
   { href: "#settings", label: "Settings" },
 ];
 
-/** Demo registry content — served when no API base is configured. */
+/** Demo registry content, served when no API base is configured. */
 function AdministrationDemoBody() {
   const totalAccounts = STAFF_ACCOUNTS.length;
   const activeAccounts = STAFF_ACCOUNTS.filter(
@@ -74,7 +74,7 @@ function AdministrationDemoBody() {
           label="Staff accounts"
           value={String(activeAccounts)}
           denominator={String(totalAccounts)}
-          hint="Named accounts only — no shared logins"
+          hint="Named accounts only, no shared logins"
         />
         <StatCard
           label="MFA enforced"
@@ -83,7 +83,7 @@ function AdministrationDemoBody() {
           hint="Required at first sign-in; exports blocked until enrolled"
         />
         <StatCard
-          label="Audit events · 22–28 Dec"
+          label="Audit events · 22-28 Dec"
           value={String(AUDIT_EVENTS.length)}
           hint="Imports, edits, consent, publishes, exports, logins, privileged access"
           tone="sky"

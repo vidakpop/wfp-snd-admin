@@ -146,7 +146,7 @@ export function ContactForm({
     const errs: DraftErrors = {};
     if (draft.role.trim() === "") errs.role = "Role / display name is required.";
     if (maskPhoneInput(draft.phone) === null)
-      errs.phone = "Enter a +254 7… number — the portal stores masked values only.";
+      errs.phone = "Enter a +254 7… number, the portal stores masked values only.";
     if (draft.operating_hours.trim() === "")
       errs.operating_hours = "Operating hours are required.";
     if (draft.languages.length === 0)
@@ -208,7 +208,7 @@ export function ContactForm({
     <Card>
       <CardHeader
         title={
-          editing ? `Edit contact — ${editing.contact_id}` : "New support contact"
+          editing ? `Edit contact, ${editing.contact_id}` : "New support contact"
         }
         description="Saved contacts are cached on tablet help screens with the next approved roster/config sync. Numbers are stored masked."
         actions={
@@ -293,7 +293,7 @@ export function ContactForm({
           label="Phone"
           htmlFor="contact-phone"
           error={errors.phone}
-          hint="Stored masked — full numbers are never displayed or exported."
+          hint="Stored masked, full numbers are never displayed or exported."
         >
           <input
             id="contact-phone"
@@ -333,7 +333,7 @@ export function ContactForm({
             type="text"
             value={draft.operating_hours}
             onChange={(e) => set("operating_hours", e.target.value)}
-            placeholder="Mon–Sat 08:00–17:00"
+            placeholder="Mon-Sat 08:00-17:00"
             aria-invalid={errors.operating_hours !== undefined}
             className={inputCls(errors.operating_hours !== undefined)}
           />

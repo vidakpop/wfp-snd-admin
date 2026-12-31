@@ -12,7 +12,7 @@
 export const ADMIN_AS_OF = "28 Dec 2026, 18:00";
 
 /* ------------------------------------------------------------------ */
-/* Roles & permissions matrix — admin brief §14, wording followed       */
+/* Roles & permissions matrix, admin brief §14, wording followed       */
 /* exactly. Never only hidden navigation: scopes are enforced by the   */
 /* FastAPI backend on every request.                                   */
 /* ------------------------------------------------------------------ */
@@ -20,9 +20,9 @@ export const ADMIN_AS_OF = "28 Dec 2026, 18:00";
 export interface RoleMatrixRow {
   key: string;
   role: string;
-  /** Where the role operates (surface) — from the walkthrough screen. */
+  /** Where the role operates (surface), from the walkthrough screen. */
   surface: string;
-  /** §14 "Allowed capabilities (proposed)" — exact. */
+  /** §14 "Allowed capabilities (proposed)", exact. */
   coreRights: string[];
   /** §14 restrictions plus the walkthrough screen restrictions. */
   restrictions: string[];
@@ -32,7 +32,7 @@ export const ROLE_MATRIX: RoleMatrixRow[] = [
   {
     key: "system-administrator",
     role: "System administrator",
-    surface: "Full portal — staff, devices, settings, security, audit, backup",
+    surface: "Full portal, staff, devices, settings, security, audit, backup",
     coreRights: [
       "Manage staff access, device provisioning, settings, security, audit and backup",
     ],
@@ -41,7 +41,7 @@ export const ROLE_MATRIX: RoleMatrixRow[] = [
   {
     key: "programme-manager",
     role: "Programme manager",
-    surface: "Portal — assigned communities and groups",
+    surface: "Portal, assigned communities and groups",
     coreRights: [
       "Community / group assignments",
       "Authorised roster management",
@@ -64,7 +64,7 @@ export const ROLE_MATRIX: RoleMatrixRow[] = [
   {
     key: "monitoring-evaluation",
     role: "Monitoring & evaluation",
-    surface: "Analytics and exports — pseudonymous IDs only",
+    surface: "Analytics and exports, pseudonymous IDs only",
     coreRights: [
       "Pseudonymous data analysis",
       "Export of authorised reports",
@@ -91,7 +91,7 @@ export const SEPARATION_NOTES = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Staff accounts — named users, MFA required, revocation, session     */
+/* Staff accounts, named users, MFA required, revocation, session     */
 /* timeout. All data synthetic.                                        */
 /* ------------------------------------------------------------------ */
 
@@ -116,7 +116,7 @@ export interface StaffAccount {
   scope: string;
   scopeNote?: string;
   mfa: MfaStatus;
-  /** "—" when the account has never signed in (hint explains why). */
+  /** "-" when the account has never signed in (hint explains why). */
   lastLogin: string;
   lastLoginHint?: string;
   status: AccountStatus;
@@ -181,7 +181,7 @@ export const STAFF_ACCOUNTS: StaffAccount[] = [
     name: "Felix Barasa",
     email: "felix.barasa@snd.example.org",
     role: "Content publisher",
-    scope: "Designated publisher — approved packages only",
+    scope: "Designated publisher, approved packages only",
     mfa: "Enforced",
     lastLogin: "27 Dec 2026, 17:40 EAT",
     status: "Active",
@@ -203,7 +203,7 @@ export const STAFF_ACCOUNTS: StaffAccount[] = [
     email: "grace.naserian@snd.example.org",
     role: "Facilitator",
     scope: "GRP-SMBC-MIL-01 · GRP-SMBC-PBW-03 · tablet TAB-SMB-C-001",
-    scopeNote: "Optional limited portal access per assignment — no global dashboard",
+    scopeNote: "Optional limited portal access per assignment, no global dashboard",
     mfa: "Enforced",
     lastLogin: "25 Dec 2026, 14:26 EAT",
     status: "Active",
@@ -214,9 +214,9 @@ export const STAFF_ACCOUNTS: StaffAccount[] = [
     email: "peter.lemoi@snd.example.org",
     role: "Facilitator",
     scope: "GRP-SMBC-HUSB-01 · tablet TAB-SMB-C-002",
-    scopeNote: "Optional limited portal access per assignment — no global dashboard",
+    scopeNote: "Optional limited portal access per assignment, no global dashboard",
     mfa: "Enrollment pending",
-    lastLogin: "—",
+    lastLogin: "-",
     lastLoginHint: "Invited 27 Dec 2026 · MFA enrollment due within 72 hours",
     status: "Active",
   },
@@ -225,7 +225,7 @@ export const STAFF_ACCOUNTS: StaffAccount[] = [
     name: "Isaac Kipkorir",
     email: "isaac.kipkorir@snd.example.org",
     role: "Content editor",
-    scope: "—",
+    scope: "-",
     mfa: "Enforced",
     lastLogin: "11 Dec 2026, 09:20 EAT",
     status: "Revoked",
@@ -235,10 +235,10 @@ export const STAFF_ACCOUNTS: StaffAccount[] = [
 
 /** Session & MFA policy note rendered under the staff accounts table. */
 export const SESSION_POLICY =
-  "Idle portal sessions expire after 30 minutes; privileged actions (staff changes, settings, exports) require a fresh MFA challenge. MFA enrollment is required within 72 hours of invitation — accounts without MFA cannot export data.";
+  "Idle portal sessions expire after 30 minutes; privileged actions (staff changes, settings, exports) require a fresh MFA challenge. MFA enrollment is required within 72 hours of invitation, accounts without MFA cannot export data.";
 
 /* ------------------------------------------------------------------ */
-/* Audit log — timestamp, actor, action type, target entity, detail.  */
+/* Audit log, timestamp, actor, action type, target entity, detail.  */
 /* Import history included. Sorted newest first (deterministic).       */
 /* ------------------------------------------------------------------ */
 
@@ -503,12 +503,12 @@ export const AUDIT_EVENTS: AuditEvent[] = [
   },
 ];
 
-/** Walkthrough audit note — what the trail records. */
+/** Walkthrough audit note, what the trail records. */
 export const AUDIT_RETENTION_NOTE =
   "Append-only audit trail, retained for 24 months. Imports, edits, consent changes, publishes, exports, logins and privileged access are recorded with actor, action, target entity and detail.";
 
 /* ------------------------------------------------------------------ */
-/* Settings — retention, backup and data governance (§14 safeguards).  */
+/* Settings, retention, backup and data governance (§14 safeguards).  */
 /* ------------------------------------------------------------------ */
 
 export interface SettingRow {
@@ -521,7 +521,7 @@ export const RETENTION_SETTINGS: SettingRow[] = [
   {
     label: "Engagement events (Session · Attendance · Event)",
     value: "24 months, then de-identified aggregates only",
-    note: "Proposed — pending governance sign-off",
+    note: "Proposed, pending governance sign-off",
   },
   {
     label: "Rosters & consent (RosterVersion · Consent · Contact)",
@@ -567,7 +567,7 @@ export const GOVERNANCE_SETTINGS: SettingRow[] = [
   {
     label: "Data ownership & processing",
     value: "Agreements defined with project governance",
-    note: "WFP · MSC · OLM — required before production records",
+    note: "WFP · MSC · OLM, required before production records",
   },
   {
     label: "Contact & consent separation",
@@ -589,18 +589,18 @@ export const GOVERNANCE_SETTINGS: SettingRow[] = [
 
 /** Proposed-value caveat shown with the settings section. */
 export const SETTINGS_SCOPE_NOTE =
-  "Retention, deletion and backup windows are proposed values — confirmed with project governance before production use (admin brief §14).";
+  "Retention, deletion and backup windows are proposed values, confirmed with project governance before production use (admin brief §14).";
 
-/** §15 security acceptance — authorisation is a server concern. */
+/** §15 security acceptance, authorisation is a server concern. */
 export const SECURITY_ACCEPTANCE = {
   headline:
-    "No WFP dashboard access; authorisation is enforced server-side (FastAPI) on every request — never only hidden navigation.",
+    "No WFP dashboard access; authorisation is enforced server-side (FastAPI) on every request, never only hidden navigation.",
   detail:
     "A security and privacy review must be conducted before production participant records are accepted. Role-based least privilege, named staff accounts, MFA, revocation and session timeout are enforced server-side; PINs and phone linkage are encrypted at rest; transport and device authentication are secure.",
 };
 
 /* ------------------------------------------------------------------ */
-/* Security posture — walkthrough "Status … Enabled" chips.           */
+/* Security posture, walkthrough "Status … Enabled" chips.           */
 /* ------------------------------------------------------------------ */
 
 export interface PostureItem {

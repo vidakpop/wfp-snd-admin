@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Devices & sync — LIVE inventory (GET /admin/devices; the endpoint takes
+ * Devices & sync. LIVE inventory (GET /admin/devices; the endpoint takes
  * no query parameters and always returns the full fleet).
  *
  * Field mapping: see LiveDevicesTable. Filters run client-side over the
  * live fleet; bands come from the server's sync_band (never-connected is
- * last_sync_at_utc = null). Stats are computed from the same response —
+ * last_sync_at_utc = null). Stats are computed from the same response -
  * the demo page's 30-tablet copy is replaced by the real fleet numbers.
  */
 import Link from "next/link";
@@ -98,7 +98,7 @@ function DevicesDemoFallback() {
           hint="Synced within the last 7 days"
         />
         <StatCard
-          label="Expected 8–28 d"
+          label="Expected 8-28 d"
           value={String(stats.expected)}
           denominator={String(stats.total)}
           tone="amber"
@@ -109,14 +109,14 @@ function DevicesDemoFallback() {
           value={String(stats.stale + stats.never)}
           denominator={String(stats.total)}
           tone="rose"
-          hint={`Includes ${stats.never} never connected — their data is incomplete`}
+          hint={`Includes ${stats.never} never connected, their data is incomplete`}
         />
       </div>
 
       <Card>
         <CardHeader
           title="Inventory"
-          description="Demo registry fleet — 20 facilitator and 10 household rotation tablets as planned. Bands: Active ≤ 7 d · Expected 8–28 d · Stale > 28 d."
+          description="Demo registry fleet, 20 facilitator and 10 household rotation tablets as planned. Bands: Active ≤ 7 d · Expected 8-28 d · Stale > 28 d."
         />
         <InventoryTable devices={sorted} />
       </Card>
@@ -184,7 +184,7 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
           hint="Synced within the last 7 days"
         />
         <StatCard
-          label="Expected 8–28 d"
+          label="Expected 8-28 d"
           value={String(bands.expected)}
           denominator={String(devices.length)}
           tone="amber"
@@ -195,7 +195,7 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
           value={String(bands.stale + bands.never)}
           denominator={String(devices.length)}
           tone="rose"
-          hint={`Includes ${bands.never} never connected — their data is incomplete`}
+          hint={`Includes ${bands.never} never connected, their data is incomplete`}
         />
       </div>
 
@@ -239,7 +239,7 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
       <Card>
         <CardHeader
           title="Inventory"
-          description="Live fleet. Bands: Active ≤ 7 d · Expected 8–28 d · Stale > 28 d · Never synced = no successful sync recorded."
+          description="Live fleet. Bands: Active ≤ 7 d · Expected 8-28 d · Stale > 28 d · Never synced = no successful sync recorded."
           actions={
             <span className="text-xs text-muted">
               {sorted.length} shown · {devices.length} total

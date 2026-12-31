@@ -4,7 +4,7 @@
  * Subcounty -> wards: the approved structure behind the community form's
  * dependent dropdowns. A ward not in the list (e.g. a new settlement or a
  * town like Baragoi, which sits inside El-Barta) stays enterable through
- * the free-text fallback — the structured lists speed up entry, they
+ * the free-text fallback, the structured lists speed up entry, they
  * never block it.
  */
 
@@ -41,7 +41,7 @@ export const WARDS_BY_SUBCOUNTY: Record<string, readonly string[]> = {
 /** Select option value for "the ward is not on the approved list". */
 export const OTHER_WARD = "__other__";
 
-/** Wards for a subcounty — empty for unknown/free-text subcounties. */
+/** Wards for a subcounty, empty for unknown/free-text subcounties. */
 export function wardsForSubcounty(subcounty: string): readonly string[] {
   return WARDS_BY_SUBCOUNTY[subcounty] ?? [];
 }

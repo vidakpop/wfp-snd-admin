@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Participant profile — LIVE view (GET /admin/participants/{participant_code}).
+ * Participant profile. LIVE view (GET /admin/participants/{participant_code}).
  *
  * Field mapping demo ↔ live (demo Participant detail → ParticipantDetail):
  *   code                → participant.participant_code
@@ -12,7 +12,7 @@
  *   status              → participant.active
  *   ivrPhone / consent  → participant.ivr_opt_in + ivr_consent_at_utc
  *   sessions / quiz / game history → NOT in the live API (§04 privacy:
- *   per-participant learning exposure is deliberately absent) — honest
+ *   per-participant learning exposure is deliberately absent), honest
  *   placeholders instead of demo rows.
  */
 import Link from "next/link";
@@ -144,7 +144,7 @@ function ParticipantDetailLiveContent({
 
       <p className="mb-6 text-xs text-muted-foreground">
         Identified by code only. This profile shows the roster facts on
-        record — no names, phone numbers or learning activity are stored.
+        record, no names, phone numbers or learning activity are stored.
       </p>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -165,7 +165,7 @@ function ParticipantDetailLiveContent({
                   {participant.display_name ? (
                     participant.display_name
                   ) : (
-                    <span className="text-muted">— no name recorded</span>
+                    <span className="text-muted">- no name recorded</span>
                   )}
                   {canWrite ? (
                     <button
@@ -198,7 +198,7 @@ function ParticipantDetailLiveContent({
                     {community.display_name}
                   </Link>
                 ) : (
-                  "—"
+                  "-"
                 )}
               </ProfileRow>
               <ProfileRow label="Preferred language">
@@ -223,7 +223,7 @@ function ParticipantDetailLiveContent({
                   formatUtcDateTime(participant.ivr_consent_at_utc)
                 ) : (
                   <span className="text-muted">
-                    — (consent is never assumed from registration)
+                   , (consent is never assumed from registration)
                   </span>
                 )}
               </ProfileRow>
@@ -258,7 +258,7 @@ function ParticipantDetailLiveContent({
                 IVR consent:{" "}
                 {participant.ivr_opt_in
                   ? `recorded ${formatUtcDateTime(participant.ivr_consent_at_utc)}`
-                  : "not recorded — the participant has not opted in"}
+                  : "not recorded, the participant has not opted in"}
               </p>
               <p className="text-xs text-muted">
                 Consent can be withdrawn at any time and is never assumed from
@@ -275,7 +275,7 @@ function ParticipantDetailLiveContent({
           <Card>
             <CardHeader
               title="Data minimisation"
-              description="What this profile stores — and what it never stores."
+              description="What this profile stores, and what it never stores."
             />
             <div className="space-y-3 px-5 py-4">
               <p className="text-xs leading-relaxed text-muted">
@@ -290,7 +290,7 @@ function ParticipantDetailLiveContent({
       <EntityDangerZone
         entityLabel="Participant"
         code={participant.participant_code}
-        consequence={`This permanently removes the coded roster row ${participant.participant_code} (${cohort.group_code}). No other table references a participant, so this removes exactly that row — the audit log keeps the code.`}
+        consequence={`This permanently removes the coded roster row ${participant.participant_code} (${cohort.group_code}). No other table references a participant, so this removes exactly that row, the audit log keeps the code.`}
         action={() => deleteParticipant(participant.participant_code)}
         listHref="/participants"
       />

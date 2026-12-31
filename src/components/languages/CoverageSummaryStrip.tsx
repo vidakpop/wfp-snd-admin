@@ -43,13 +43,13 @@ export function CoverageSummaryStrip({
               <span>
                 Text{" "}
                 <span className="font-medium text-teal-dark">
-                  {language.configured ? `${counts.textTranslated} / ${counts.textTotal}` : `— / ${counts.textTotal}`}
+                  {language.configured ? `${counts.textTranslated} / ${counts.textTotal}` : `- / ${counts.textTotal}`}
                 </span>
               </span>
               <span>
                 Audio{" "}
                 <span className="font-medium text-teal-dark">
-                  {language.configured ? `${counts.audioApproved} / ${counts.audioTotal}` : `— / ${counts.audioTotal}`}
+                  {language.configured ? `${counts.audioApproved} / ${counts.audioTotal}` : `- / ${counts.audioTotal}`}
                 </span>
               </span>
             </div>

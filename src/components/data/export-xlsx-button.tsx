@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Roster export button — downloads the backend's one-sheet workbook
+ * Roster export button, downloads the backend's one-sheet workbook
  * (GET /admin/{entity}/export.xlsx). A plain <a href> cannot carry the
  * Authorization header, so the file is fetched as an authenticated blob
  * and saved from an object URL. Status is announced politely; failures

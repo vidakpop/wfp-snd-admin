@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Language catalogue — LIVE body. The governed list of narration
+ * Language catalogue. LIVE body. The governed list of narration
  * languages (GET /admin/languages) with real per-language asset
  * coverage, plus ADMIN-only catalogue management: add a language,
  * edit label/status/notes, retire, and a guarded delete (the backend
@@ -58,7 +58,7 @@ export function LanguagesLive() {
   const submitAdd = async () => {
     setAddError(null);
     if (!CODE_PATTERN.test(draft.code)) {
-      setAddError("Code: lowercase letters, digits, hyphens or underscores (2–16).");
+      setAddError("Code: lowercase letters, digits, hyphens or underscores (2-16).");
       return;
     }
     if (!draft.label.trim()) {
@@ -120,7 +120,7 @@ export function LanguagesLive() {
       await patchLanguage(row.language, { status: next });
       toast.success(
         next === "retired"
-          ? `Language ${row.language} retired — new assets can no longer target it.`
+          ? `Language ${row.language} retired, new assets can no longer target it.`
           : `Language ${row.language} reactivated.`,
       );
       resource.retry();
@@ -186,7 +186,7 @@ export function LanguagesLive() {
         <Card>
           <EmptyState
             title="No languages in the catalogue"
-            description="Add the programme's narration languages here — coverage counts appear as soon as assets are registered against them."
+            description="Add the programme's narration languages here, coverage counts appear as soon as assets are registered against them."
           />
         </Card>
       ) : (
@@ -225,7 +225,7 @@ export function LanguagesLive() {
                     {row.asset_count} {row.asset_count === 1 ? "asset" : "assets"}
                   </td>
                   <td className="max-w-[22rem] px-5 py-3 text-xs leading-relaxed text-muted">
-                    {row.notes || "—"}
+                    {row.notes || "-"}
                   </td>
                   <td className="px-5 py-3 text-xs text-muted">
                     {row.updated_at_utc
@@ -234,7 +234,7 @@ export function LanguagesLive() {
                           month: "short",
                           year: "numeric",
                         })
-                      : "—"}
+                      : "-"}
                   </td>
                   {canWrite ? (
                     <td className="px-5 py-3">
@@ -286,7 +286,7 @@ export function LanguagesLive() {
       <ConfirmDialog
         open={addOpen}
         title="Add language"
-        description="Catalogue codes are stable — assets and reports reference them."
+        description="Catalogue codes are stable, assets and reports reference them."
         confirmLabel="Add language"
         busy={addBusy}
         onConfirm={() => void submitAdd()}
@@ -334,7 +334,7 @@ export function LanguagesLive() {
       <ConfirmDialog
         open={editRow !== null}
         title={editRow ? `Edit ${editRow.language}` : ""}
-        description="The code is permanent — only the label and notes change."
+        description="The code is permanent, only the label and notes change."
         confirmLabel="Save changes"
         busy={editBusy}
         onConfirm={() => void submitEdit()}

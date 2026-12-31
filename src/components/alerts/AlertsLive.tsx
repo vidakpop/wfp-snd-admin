@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Alerts & exceptions — LIVE queue (GET /admin/alerts[?status=]).
+ * Alerts & exceptions. LIVE queue (GET /admin/alerts[?status=]).
  *
  * Field mapping demo ↔ live (demo Alert → AlertOut):
  *   id                  → alert_code
@@ -12,11 +12,11 @@
  *   entity/affected     → affected_kind + affected_ref (device refs link to
  *                          the device page)
  *   recommendedAction   → recommended_action
- *   status              → status (open|acknowledged|resolved — same states)
+ *   status              → status (open|acknowledged|resolved, same states)
  *   owner               → owner
  *   occurrences         → occurrences
  *   earliest/latest     → first_/latest_occurred_at_utc
- *   history / supportTicket → NOT in the live API — placeholders on the
+ *   history / supportTicket → NOT in the live API, placeholders on the
  *                          detail page; the list omits the demo bulk-action
  *                          bar (no alert write endpoints yet).
  */
@@ -95,7 +95,7 @@ export function AlertsLive() {
 
   const resource = useLiveResource<AlertOut[]>(() => getLiveAlerts(statusValue));
 
-  // Status filter runs server-side (?status=) — reload refetches on change.
+  // Status filter runs server-side (?status=), reload refetches on change.
   const handleStatus = (value: string) => {
     setStatusLabel(value);
     resource.reload();
@@ -121,7 +121,7 @@ export function AlertsLive() {
 
 /**
  * Fetch-failure fallback: the deterministic demo alert queue beneath the
- * error panel — chip stays "Demo data".
+ * error panel, chip stays "Demo data".
  */
 function AlertsDemoFallback() {
   const alerts = getAlerts();
@@ -130,18 +130,18 @@ function AlertsDemoFallback() {
     <>
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         <StatCard
-          label="Red — critical"
+          label="Red, critical"
           value={String(s.red)}
           denominator={String(s.total)}
           tone="rose"
           hint="Extended delay, repeated failure, consent or integrity risk"
         />
         <StatCard
-          label="Amber — warning"
+          label="Amber, warning"
           value={String(s.amber)}
           denominator={String(s.total)}
           tone="amber"
-          hint="Sync overdue — flagged for review"
+          hint="Sync overdue, flagged for review"
         />
         <StatCard
           label="Open"
@@ -155,7 +155,7 @@ function AlertsDemoFallback() {
           value={String(s.acknowledged)}
           denominator={String(s.total)}
           tone="teal"
-          hint="Owner aware — action in progress"
+          hint="Owner aware, action in progress"
         />
         <StatCard
           label="Resolved"
@@ -173,7 +173,7 @@ function AlertsDemoFallback() {
       <Card>
         <CardHeader
           title="Proposed thresholds"
-          description="Configurable by cadence, baseline and approved minimum sample — proposed values must be agreed with field operations before enforcement."
+          description="Configurable by cadence, baseline and approved minimum sample, proposed values must be agreed with field operations before enforcement."
         />
         <dl className="divide-y divide-border/70">
           {ALERT_THRESHOLD_NOTES.map((t) => (
@@ -268,7 +268,7 @@ function AlertsLiveContent({
           value={String(warning)}
           denominator={String(alerts.length)}
           tone="amber"
-          hint="Sync overdue — flagged for review"
+          hint="Sync overdue, flagged for review"
         />
         <StatCard
           label="Open"
@@ -282,7 +282,7 @@ function AlertsLiveContent({
           value={String(acknowledged)}
           denominator={String(alerts.length)}
           tone="teal"
-          hint="Owner aware — action in progress"
+          hint="Owner aware, action in progress"
         />
         <StatCard
           label="Resolved"
@@ -318,7 +318,7 @@ function AlertsLiveContent({
         <Card>
           <CardHeader
             title="Alert queue"
-            description="Grouped incidents — click an alert code to open its record."
+            description="Grouped incidents, click an alert code to open its record."
             actions={
               <span className="text-xs text-muted">
                 {rows.length} shown · {alerts.length} incidents
@@ -334,7 +334,7 @@ function AlertsLiveContent({
             <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[1080px] text-left">
                 <caption className="sr-only">
-                  Alert queue — filter by status.
+                  Alert queue, filter by status.
                 </caption>
                 <thead className="table-head">
                   <tr>

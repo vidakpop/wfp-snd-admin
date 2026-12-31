@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Facilitator roster table — search + community/status/language/provisioning
+ * Facilitator roster table, search + community/status/language/provisioning
  * filters (walkthrough: "Facilitators" screen). Rows link to the facilitator
  * profile. Dense admin table per the shared design language.
  */
@@ -142,7 +142,7 @@ export function FacilitatorTable({
         {filtered.length === 0 ? (
           <EmptyState
             title="No facilitators match these filters"
-            description="Adjust the search or filters. Pending or unknown values show as “—”, never zero."
+            description="Adjust the search or filters. Pending or unknown values show as “-”, never zero."
             action={
               hasFilters ? (
                 <Button variant="secondary" onClick={clearFilters}>
@@ -202,7 +202,7 @@ export function FacilitatorTable({
                             </span>
                           ))
                         ) : (
-                          <span className="text-muted">— groups handed over</span>
+                          <span className="text-muted">- groups handed over</span>
                         )}
                       </td>
                       <td className="table-cell text-xs">
@@ -213,7 +213,7 @@ export function FacilitatorTable({
                           f.device.device_id
                         ) : (
                           <span className="text-muted">
-                            —{" "}
+                            -{" "}
                             <span className="text-xs">
                               ({f.device_history.length > 0
                                 ? `transferred to ${f.device_history[0].to}`
@@ -226,7 +226,7 @@ export function FacilitatorTable({
                         <span className="font-medium">{totals.delivered}</span>
                         <span className="text-muted"> / {totals.planned}</span>
                       </td>
-                      <td className="table-cell">{f.last_login ? fmtDate(f.last_login) : "—"}</td>
+                      <td className="table-cell">{f.last_login ? fmtDate(f.last_login) : "-"}</td>
                       <td className="table-cell">
                         <Badge tone={PROVISIONING_TONES[PROVISIONING_LABELS[f.provisioning]]}>
                           {PROVISIONING_LABELS[f.provisioning]}

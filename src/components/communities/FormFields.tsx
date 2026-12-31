@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Controlled form field primitives for the communities forms — consistent
+ * Controlled form field primitives for the communities forms, consistent
  * labels, required markers, hints and inline validation errors with
  * aria-describedby / aria-invalid wiring. Structured inputs only: no
  * free-text mapping, no GPS fields anywhere.

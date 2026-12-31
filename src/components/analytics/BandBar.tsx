@@ -18,7 +18,7 @@ const TONE_BG: Record<BandTone, string> = {
 };
 
 /**
- * Horizontal distribution bar with labelled counts — used for latency bands,
+ * Horizontal distribution bar with labelled counts, used for latency bands,
  * attempts-to-correct and active-time distributions. Pure presentational,
  * usable from server and client components.
  */
@@ -27,7 +27,7 @@ export function BandBar({ bands, caption }: { bands: Band[]; caption?: string })
   if (total === 0) {
     return (
       <p className="text-xs text-muted">
-        {caption ? `${caption} — ` : ""}No received responses in this scope (—). Pending device data is
+        {caption ? `${caption}, ` : ""}No received responses in this scope (-). Pending device data is
         never shown as zero.
       </p>
     );

@@ -30,7 +30,7 @@ function SettingList({ title, rows }: { title: string; rows: SettingRow[] }) {
 }
 
 /**
- * Settings — retention & deletion, backup & recovery and data governance
+ * Settings, retention & deletion, backup & recovery and data governance
  * pointers, plus the §15 security acceptance note. Server Component.
  */
 export function SettingsPanel() {

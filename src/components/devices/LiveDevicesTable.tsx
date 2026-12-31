@@ -3,7 +3,7 @@
  *
  * Field mapping demo ↔ live (demo Device → DeviceOut):
  *   device_id            → tablet_device_id
- *   asset_tag            → asset_tag (nullable → "—")
+ *   asset_tag            → asset_tag (nullable → "-")
  *   type facilitator|household → device_profile FACILITATOR|HOUSEHOLD
  *   community (name)     → community_name (+ community_code)
  *   assignments[].group_id → group_cohort_id (live: one cohort per tablet)
@@ -13,9 +13,9 @@
  *   roster_version       → roster_version
  *   last_successful_sync → last_sync_at_utc (+ days_since_sync from the server)
  *   last_reported_queue  → last_queue_rows
- *   battery_pct/storage_free_gb → same fields (nullable → "—")
+ *   battery_pct/storage_free_gb → same fields (nullable → "-")
  *   registered_at        → provisioned_at_utc
- *   —                    → revoked (live-only flag)
+ *  ,                    → revoked (live-only flag)
  * The demo table's "Update due" content badge compares installed vs
  * assigned; the live API exposes no assigned release, so the column shows
  * the installed version only.
@@ -31,7 +31,7 @@ export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
     <div className="max-w-full overflow-x-auto">
       <table className="w-full min-w-[1240px] text-left">
         <caption className="sr-only">
-          Tablet fleet — queue, battery and storage are each tablet’s
+          Tablet fleet, queue, battery and storage are each tablet’s
           last reported values.
         </caption>
         <thead className="table-head">
@@ -86,7 +86,7 @@ export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
                     <p className="text-xs text-muted">{device.community_code}</p>
                   </>
                 ) : (
-                  <span className="text-muted">—</span>
+                  <span className="text-muted">-</span>
                 )}
               </td>
               <td className="table-cell font-mono text-xs">
@@ -111,20 +111,20 @@ export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
                 <p className="mt-1 text-xs text-muted">
                   {device.last_sync_at_utc === null
                     ? "Never connected"
-                    : `${formatUtcDate(device.last_sync_at_utc)} · ${device.days_since_sync ?? "—"} d ago`}
+                    : `${formatUtcDate(device.last_sync_at_utc)} · ${device.days_since_sync ?? "-"} d ago`}
                 </p>
               </td>
               <td className="table-cell tabular-nums">
-                {device.last_queue_rows === null ? "—" : device.last_queue_rows}
+                {device.last_queue_rows === null ? "-" : device.last_queue_rows}
               </td>
               <td className="table-cell tabular-nums">
                 {device.battery_pct === null && device.storage_free_gb === null ? (
-                  "—"
+                  "-"
                 ) : (
                   <>
-                    {device.battery_pct === null ? "—" : `${device.battery_pct}%`}
+                    {device.battery_pct === null ? "-" : `${device.battery_pct}%`}
                     {" · "}
-                    {device.storage_free_gb === null ? "—" : `${device.storage_free_gb} GB`}
+                    {device.storage_free_gb === null ? "-" : `${device.storage_free_gb} GB`}
                   </>
                 )}
               </td>
@@ -156,7 +156,7 @@ export function liveBandCount(devices: DeviceOut[]): {
   return { active, expected, stale, never };
 }
 
-/** Stale and never-connected first — the screen exists to surface them. */
+/** Stale and never-connected first, the screen exists to surface them. */
 export function sortDevicesBySeverity(devices: DeviceOut[]): DeviceOut[] {
   const severity = (device: DeviceOut): number =>
     device.last_sync_at_utc === null || device.sync_band === "stale"
@@ -193,7 +193,7 @@ export function RequiresEndpointCard({
           Arrives with {endpoint}.
         </p>
         <p className="mt-2 text-xs text-muted">
-          Shown empty for now — it fills in automatically once the data is
+          Shown empty for now, it fills in automatically once the data is
           available.
         </p>
       </div>

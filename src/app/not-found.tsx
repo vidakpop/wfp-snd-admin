@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /**
- * Root not-found — branded, honest, and one click back to work. A bad
+ * Root not-found, branded, honest, and one click back to work. A bad
  * URL keeps the portal chrome out (no rail to a page that does not
  * exist) and instead answers with the same card language as the rest
  * of the portal.
@@ -25,7 +25,7 @@ export default function NotFound() {
           />
         </div>
         <p className="mt-6 font-mono text-xs font-medium uppercase tracking-widest text-muted">
-          404 — page not found
+          404 · Page not found
         </p>
         <h1 className="mt-2 text-xl font-semibold text-teal-dark">
           This address does not exist in the portal

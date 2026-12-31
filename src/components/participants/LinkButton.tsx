@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 /**
- * Link styled like the shared Button primitive — for navigation actions in
+ * Link styled like the shared Button primitive, for navigation actions in
  * server components (where an onClick handler is not possible).
  */
 export function LinkButton({

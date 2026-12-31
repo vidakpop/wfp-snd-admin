@@ -5,7 +5,7 @@ import { Button } from "@/components/ui";
 
 export interface TransferDeviceOption {
   device_id: string;
-  /** Current custodian code, last reported — codes only, never names. */
+  /** Current custodian code, last reported, codes only, never names. */
   current_code: string | null;
 }
 
@@ -19,7 +19,7 @@ const LABEL_CLASS =
 /**
  * Transfer record (walkthrough: "Household tablet custody and rotation").
  * The admin records the handover centrally; the tablet and the facilitator
- * register reconcile on the next device sync — no live location assumption.
+ * register reconcile on the next device sync, no live location assumption.
  */
 export function TransferForm({
   devices,
@@ -56,7 +56,7 @@ export function TransferForm({
     if (found.length > 0) return;
 
     setSaved(
-      `${deviceId} · ${current?.current_code ?? "—"} → ${incoming.trim()} · ${date} · ${condition}`,
+      `${deviceId} · ${current?.current_code ?? "-"} → ${incoming.trim()} · ${date} · ${condition}`,
     );
     setIncoming("");
     setCondition("");
@@ -87,7 +87,7 @@ export function TransferForm({
             ))}
           </select>
           <p className="mt-1 text-xs text-muted">
-            Current custodian (last reported): {current?.current_code ?? "—"}
+            Current custodian (last reported): {current?.current_code ?? "-"}
           </p>
         </div>
         <div>
@@ -185,7 +185,7 @@ export function TransferForm({
           Transfer recorded in the custody register: {saved}. The tablet and the
           facilitator register reconcile on the next device sync.
           <span className="mt-1 block text-xs text-muted">
-            Demo mode — this entry is illustrative and is not persisted.
+            Demo mode, this entry is illustrative and is not persisted.
           </span>
         </p>
       ) : null}

@@ -1,5 +1,5 @@
 /**
- * Unknown facilitator ID — styled in the portal's design language with a way
+ * Unknown facilitator ID, styled in the portal's design language with a way
  * back to the roster.
  */
 import Link from "next/link";

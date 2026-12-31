@@ -2,7 +2,7 @@
 
 /**
  * Inline load-failure banner for live sections that must NOT fall back to
- * demo fixtures — the staff roster and the audit trail. Administration
+ * demo fixtures, the staff roster and the audit trail. Administration
  * data is security-sensitive: a failed fetch shows an honest "could not
  * be loaded" banner with Retry, never fabricated rows. (The shared
  * ErrorPanel assumes demo data beneath it, so it is deliberately not
@@ -32,10 +32,10 @@ export function LoadErrorBanner({
         </p>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           {error.isUnreachable
-            ? `Could not reach the server — ${error.message}.`
-            : `The request failed — ${error.message}${error.detail ? `: ${error.detail}` : ""}.`}
+            ? `Could not reach the server, ${error.message}.`
+            : `The request failed, ${error.message}${error.detail ? `: ${error.detail}` : ""}.`}
           {" "}
-          Nothing here is invented — Retry reloads the real data once the
+          Nothing here is invented. Retry reloads the real data once the
           server responds.
         </p>
       </div>

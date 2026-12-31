@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Media library table (WFP-43) — walkthrough screen "Media upload and asset
+ * Media library table (WFP-43), walkthrough screen "Media upload and asset
  * library". Versioned assets with MIME, size, duration, checksum and rights
  * columns; client-side type/module filters. Replacing an asset creates a new
- * version — old reports retain original references.
+ * version, old reports retain original references.
  */
 import Link from "next/link";
 import { useState } from "react";
@@ -55,7 +55,7 @@ export function AssetLibrary({
     <Card>
       <CardHeader
         title="Module media assets"
-        description={`${filtered.length} of ${assets.length} assets — versioned; the previous version stays reportable after replacement.`}
+        description={`${filtered.length} of ${assets.length} assets, versioned; the previous version stays reportable after replacement.`}
         actions={
           <label className="flex items-center gap-2 text-xs font-medium text-muted">
             Module
@@ -127,7 +127,7 @@ export function AssetLibrary({
                       ) : null}
                     </td>
                     <td className="table-cell">{ASSET_KIND_LABELS[a.kind]}</td>
-                    <td className="table-cell">{a.language ?? "—"}</td>
+                    <td className="table-cell">{a.language ?? "-"}</td>
                     <td className="table-cell font-mono text-xs">{a.version}</td>
                     <td className="table-cell">{a.size}</td>
                     <td className="table-cell">{a.duration}</td>

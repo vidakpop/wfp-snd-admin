@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Attempt history (design p27 + brief §11): one row per provider attempt —
+ * Attempt history (design p27 + brief §11): one row per provider attempt -
  * unique attempt ID, message version, eligible participant code, attempt
  * ordinal, scheduled/sent/connected/end timestamps (EAT), provider status,
- * duration listened, keypress outcome, failure reason — plus a
+ * duration listened, keypress outcome, failure reason, plus a
  * consent-state column showing withdraw effects. Selecting an attempt
  * reveals the full record; callbacks are idempotent.
  */
@@ -50,7 +50,7 @@ function Timeline({ label, value }: { label: string; value: string | null }) {
       {value ? (
         <span className="text-teal-dark">{value}</span>
       ) : (
-        <span className="text-muted">—</span>
+        <span className="text-muted">-</span>
       )}
     </span>
   );
@@ -186,7 +186,7 @@ export function AttemptHistory({
                     </td>
                     <td className="table-cell whitespace-nowrap">{a.participantCode}</td>
                     <td className="table-cell whitespace-nowrap text-xs">
-                      {consent?.state === "none" ? "—" : (consent?.msisdnMasked ?? "—")}
+                      {consent?.state === "none" ? "-" : (consent?.msisdnMasked ?? "-")}
                     </td>
                     <td className="table-cell whitespace-nowrap text-xs">{a.messageVersion}</td>
                     <td className="table-cell">{a.attemptOrdinal} of {retryMax}</td>
@@ -213,7 +213,7 @@ export function AttemptHistory({
                       {KEYPRESS_LABELS[a.keypress]}
                     </td>
                     <td className="table-cell max-w-56 text-xs">
-                      {a.failureReason ?? "—"}
+                      {a.failureReason ?? "-"}
                     </td>
                     <td className="table-cell">
                       {consent ? (
@@ -227,13 +227,13 @@ export function AttemptHistory({
                             <span className="mt-1 block max-w-48 text-xs text-rose">
                               Future calls stopped
                               {a.providerStatus === "stopped"
-                                ? " — this retry was cancelled before send"
+                                ? ", this retry was cancelled before send"
                                 : ""}
                             </span>
                           ) : null}
                         </>
                       ) : (
-                        "—"
+                        "-"
                       )}
                     </td>
                   </tr>
@@ -266,19 +266,19 @@ export function AttemptHistory({
                 {attemptDisplayStatus(selected, retryMax) === "Retry due"
                   ? " · retry requires valid consent at dispatch"
                   : attemptDisplayStatus(selected, retryMax) === "Failed"
-                    ? " · no further attempts — max retries or provider failure"
+                    ? " · no further attempts, max retries or provider failure"
                     : ""}
               </p>
               <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
                 {[
-                  ["Scheduled (EAT)", selected.scheduledAt ? fmtDayTime(selected.scheduledAt) : "—"],
-                  ["Sent (EAT)", selected.sentAt ? fmtDayTime(selected.sentAt) : "—"],
-                  ["Connected (EAT)", selected.connectedAt ? fmtDayTime(selected.connectedAt) : "—"],
-                  ["Ended (EAT)", selected.endedAt ? fmtDayTime(selected.endedAt) : "—"],
+                  ["Scheduled (EAT)", selected.scheduledAt ? fmtDayTime(selected.scheduledAt) : "-"],
+                  ["Sent (EAT)", selected.sentAt ? fmtDayTime(selected.sentAt) : "-"],
+                  ["Connected (EAT)", selected.connectedAt ? fmtDayTime(selected.connectedAt) : "-"],
+                  ["Ended (EAT)", selected.endedAt ? fmtDayTime(selected.endedAt) : "-"],
                   ["Duration listened", fmtDuration(selected.durationListenedSec)],
                   ["Keypress outcome", KEYPRESS_LABELS[selected.keypress]],
-                  ["Failure reason", selected.failureReason ?? "—"],
-                  ["Note", selected.note ?? "—"],
+                  ["Failure reason", selected.failureReason ?? "-"],
+                  ["Note", selected.note ?? "-"],
                 ].map(([term, value]) => (
                   <div key={term}>
                     <dt className="text-muted">{term}</dt>
@@ -298,8 +298,8 @@ export function AttemptHistory({
                     {CONSENT_META[selectedConsent.state].label}
                   </span>
                   {selectedConsent.state === "withdrawn"
-                    ? ` — withdrawn ${selectedConsent.withdrawnAt ? fmtDate(selectedConsent.withdrawnAt) : ""} via ${selectedConsent.withdrawalChannel ?? "recorded withdrawal"}. Withdrawal stops future calls: queued retries are cancelled and the record leaves the dispatch queue. No learning penalty.`
-                    : " — consent valid at dispatch and re-evaluated at every send. A withdrawal that syncs later stops future calls immediately."}
+                    ? `, withdrawn ${selectedConsent.withdrawnAt ? fmtDate(selectedConsent.withdrawnAt) : ""} via ${selectedConsent.withdrawalChannel ?? "recorded withdrawal"}. Withdrawal stops future calls: queued retries are cancelled and the record leaves the dispatch queue. No learning penalty.`
+                    : ", consent valid at dispatch and re-evaluated at every send. A withdrawal that syncs later stops future calls immediately."}
                 </div>
               ) : null}
               <p className="text-xs text-muted">
@@ -313,7 +313,7 @@ export function AttemptHistory({
         ) : (
           <p className="px-5 py-6 text-xs text-muted">
             Select an attempt ID in the table to view the full provider record
-            — timestamps, listen duration, keypress, failure reason and
+           , timestamps, listen duration, keypress, failure reason and
             consent effects.
           </p>
         )}

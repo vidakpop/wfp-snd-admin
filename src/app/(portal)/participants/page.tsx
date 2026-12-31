@@ -14,10 +14,10 @@ import {
 } from "@/lib/demo/participants";
 
 /**
- * Participant register — the roster across the three audiences with the
+ * Participant register, the roster across the three audiences with the
  * approved delivery pathways. Live API roster (authed client fetch, 50-row
  * server-side paging) when an API base is configured; deterministic demo
- * registry otherwise — always labelled by the data-source chip.
+ * registry otherwise, always labelled by the data-source chip.
  */
 export default function ParticipantsPage() {
   return (
@@ -50,7 +50,7 @@ export default function ParticipantsPage() {
   );
 }
 
-/** Demo registry content — served when no API base is configured. */
+/** Demo registry content, served when no API base is configured. */
 function ParticipantsDemoBody() {
   const participants = getParticipants();
   const summary = getRegisterSummary(participants);

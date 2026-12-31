@@ -8,11 +8,11 @@ import { DataSourceChip } from "@/components/data/data-source-chip";
 import { DEMO_MODE } from "@/lib/api";
 
 /**
- * Dashboard overview (WFP-35) — answers three questions at a glance: are
+ * Dashboard overview (WFP-35), answers three questions at a glance: are
  * devices connecting, are sessions reaching participants, and are learners
  * engaging and understanding? Live API figures when NEXT_PUBLIC_API_BASE_URL
  * is configured (client-fetched per session); the deterministic demo
- * registry otherwise — every render is labelled honestly.
+ * registry otherwise, every render is labelled honestly.
  */
 export default function DashboardPage() {
   return (

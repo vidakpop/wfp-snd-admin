@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Dashboard — LIVE view (GET /admin/overview + the small list endpoints).
+ * Dashboard. LIVE view (GET /admin/overview + the small list endpoints).
  *
  * Field mapping demo ↔ live (DASHBOARD_DEMO → ProgrammeOverview & lists):
  *   demo deviceFacts            → /admin/overview devices{total,synced_30d,by_band} + /admin/devices
@@ -12,7 +12,7 @@
  *   demo facilitator roster     → /admin/facilitators
  *   demo moduleFacts/ivrFacts (learning series) → NO live equivalent:
  *     the panel is replaced by honest coverage/band panels computed from the
- *     endpoints above — never a fabricated learning series.
+ *     endpoints above, never a fabricated learning series.
  */
 import Link from "next/link";
 import { useMemo } from "react";
@@ -244,7 +244,7 @@ function LiveFreshnessCard({
           </FreshnessFact>
           <FreshnessFact label="Communities awaiting sync">
             {staleCommunities.length === 0
-              ? "None — all reporting on time"
+              ? "None, all reporting on time"
               : staleCommunities.join(", ")}
           </FreshnessFact>
         </div>
@@ -377,7 +377,7 @@ function LiveOperationalList({
         severity: "warning",
         category: "Sync",
         title: `${d.tablet_device_id} overdue for sync`,
-        detail: `${d.days_since_sync ?? "—"} days since last sync · ${d.community_name ?? "no community"}`,
+        detail: `${d.days_since_sync ?? "-"} days since last sync · ${d.community_name ?? "no community"}`,
         href: `/devices/${d.tablet_device_id}`,
       }));
     const unassignedCohorts: LiveOpsItem[] = cohorts
@@ -460,7 +460,7 @@ function LiveOperationalList({
  * Replaces the demo weekly-completion/module-trend series: real device-band
  * and cohort-audience distributions computed from the live endpoints. The
  * per-module learning table is explicitly marked as requiring analytics
- * endpoints — no numbers are invented.
+ * endpoints, no numbers are invented.
  */
 function FleetAndCohortsPanel({
   overview,
@@ -471,7 +471,7 @@ function FleetAndCohortsPanel({
 }) {
   const bands = [
     { label: "Active ≤ 7 d", value: overview.devices.by_band.active, className: "bg-primary" },
-    { label: "Expected 8–28 d", value: overview.devices.by_band.expected, className: "bg-primary/60" },
+    { label: "Expected 8-28 d", value: overview.devices.by_band.expected, className: "bg-primary/60" },
     { label: "Stale > 28 d", value: overview.devices.by_band.stale, className: "bg-primary/30" },
   ];
   const maxBand = Math.max(...bands.map((b) => b.value), 1);

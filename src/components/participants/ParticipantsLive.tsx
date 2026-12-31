@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Participant register — LIVE view.
+ * Participant register. LIVE view.
  *
  * Data: GET /admin/participants?cohort_code=&active=&limit=&offset= paged
  * at 50 rows per request (real server-side paging). The endpoint returns no
  * total count, so the current filter's pages are fetched until a short
- * page is seen (see getParticipantRegister) — giving exact counts and
+ * page is seen (see getParticipantRegister), giving exact counts and
  * within-filter search without guessing. Cohort filter options come from
  * GET /admin/cohorts; headline counts from GET /admin/overview.
  *
@@ -18,7 +18,7 @@
  *   status           → active (boolean)
  *   ivrPhone/consent → ivr_opt_in + ivr_consent_at_utc
  *   lastActivityDay  → NOT in the live API (§04 privacy: no per-participant
- *                      activity exposure) — the "Last activity" column is
+ *                      activity exposure), the "Last activity" column is
  *                      omitted rather than fabricated.
  */
 import Link from "next/link";
@@ -77,7 +77,7 @@ export function ParticipantsLive() {
   // pasted links); React state stays the single owner the fetcher
   // closes over, so a navigation transition can never race a fetch.
   // Mount seeds state from the URL; afterwards the URL is a one-way
-  // projection of state (router.replace — filter changes are view
+  // projection of state (router.replace, filter changes are view
   // state, not history steps, so Back leaves the register cleanly).
   const router = useRouter();
   const pathname = usePathname();
@@ -100,7 +100,7 @@ export function ParticipantsLive() {
   const [search, setSearch] = useState(
     () => new URLSearchParams(window.location.search).get("q") ?? "",
   );
-  /** Debounced copy — the server-side q search refetches once typing
+  /** Debounced copy, the server-side q search refetches once typing
    *  settles, not on every keystroke. */
   const [debouncedSearch, setDebouncedSearch] = useState(search);
   useEffect(() => {
@@ -131,7 +131,7 @@ export function ParticipantsLive() {
 
   const resource = useLiveResource<ParticipantsLiveData>(fetcher);
 
-  // Mirror the current filter into the URL (replace, never push — the
+  // Mirror the current filter into the URL (replace, never push, the
   // filter is a view state, not a history step; defaults are omitted so
   // the clean register stays a clean URL).
   useEffect(() => {
@@ -192,7 +192,7 @@ export function ParticipantsLive() {
 
 /**
  * Fetch-failure fallback: the deterministic demo roster beneath the error
- * panel — chip stays "Demo data"; live and demo rows never mix.
+ * panel, chip stays "Demo data"; live and demo rows never mix.
  */
 function ParticipantsDemoFallback() {
   const participants = getParticipants();
@@ -204,7 +204,7 @@ function ParticipantsDemoFallback() {
           Privacy &amp; access
         </p>
         <p className="mt-1.5 text-sm text-teal-dark">
-          Participants are identified by code only — no names or phone
+          Participants are identified by code only, no names or phone
           numbers are stored. {summary.total} registered ·{" "}
           {summary.active} active · {summary.consentGranted} opted in to
           IVR.
@@ -258,7 +258,7 @@ function ParticipantsLiveContent({
     );
   }, [data.register.rows, search]);
 
-  /** Column sort — client-side over the search-scoped rows, applied
+  /** Column sort, client-side over the search-scoped rows, applied
    * before the 50-row page slice. */
   const [sort, setSort] = useState<SortState>(null);
   const sorted = useMemo(() => {
@@ -303,7 +303,7 @@ function ParticipantsLiveContent({
           Privacy &amp; access
         </p>
         <p className="mt-1.5 text-sm text-teal-dark">
-          Participants are identified by code only — no names or phone numbers
+          Participants are identified by code only, no names or phone numbers
           are stored, and no per-participant activity is tracked.{" "}
           {data.overview.participants.total} registered ·{" "}
           {data.overview.participants.active} active ·{" "}
@@ -350,7 +350,7 @@ function ParticipantsLiveContent({
       >
         <CardHeader
           title="Participant register"
-          description={`Live register for ${scopeLabel} — select a participant to open the profile. Server-side paging at 50 rows per page.`}
+          description={`Live register for ${scopeLabel}, select a participant to open the profile. Server-side paging at 50 rows per page.`}
           actions={
             <span className="text-xs text-muted">
               {busy ? "Refreshing the scope… · " : ""}
@@ -364,7 +364,7 @@ function ParticipantsLiveContent({
         {pageRows.length === 0 ? (
           <EmptyState
             title="No participants match the current filters"
-            description={`Adjust the search or filters — the live register returned ${data.register.rows.length} rows for ${scopeLabel}.`}
+            description={`Adjust the search or filters, the live register returned ${data.register.rows.length} rows for ${scopeLabel}.`}
           />
         ) : (
           <div className="max-w-full overflow-x-auto">
@@ -418,7 +418,7 @@ function ParticipantsLiveContent({
                         {cohort ? (
                           <Badge tone="mint">{cohort.audience}</Badge>
                         ) : (
-                          <span className="text-muted">—</span>
+                          <span className="text-muted">-</span>
                         )}
                       </td>
                       <td className="table-cell">
@@ -473,7 +473,7 @@ function ParticipantsLiveContent({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-5 py-3">
           <p className="text-xs text-muted">
-            Showing {firstRow}–{lastRow} of{" "}
+            Showing {firstRow}-{lastRow} of{" "}
             {data.register.complete
               ? scoped.length
               : `${scoped.length}+ (first ${MAX_REGISTER_ROWS})`}{" "}
@@ -511,7 +511,7 @@ function ParticipantsLiveContent({
 
 
 
-/** Write-gated edit affordance for one roster row — opens the
+/** Write-gated edit affordance for one roster row, opens the
  * master-roster details dialog (name, language, status). */
 function ParticipantEditButton({
   participant,

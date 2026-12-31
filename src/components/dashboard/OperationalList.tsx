@@ -1,5 +1,5 @@
 /**
- * Priority follow-up — operational exceptions with click-through to the
+ * Priority follow-up, operational exceptions with click-through to the
  * owning section (Devices & sync, Course content, IVR tracking, roster
  * imports). Whole rows are links; severity and category are labelled.
  */
@@ -32,7 +32,7 @@ export function OperationalList({ items }: { items: OpsItem[] }) {
     <Card>
       <CardHeader
         title="Priority follow-up"
-        description="Overdue devices, out-of-date content, IVR exceptions and failed batches — click a row to open its section."
+        description="Overdue devices, out-of-date content, IVR exceptions and failed batches, click a row to open its section."
         actions={<Badge tone="rose">{items.length} open</Badge>}
       />
       {items.length === 0 ? (

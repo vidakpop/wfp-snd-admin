@@ -1,7 +1,7 @@
 /**
- * Auth token storage — single owner contract.
+ * Auth token storage, single owner contract.
  * Consumers: sign-in flow (writes), api fetcher (reads), AppShell (reads/clears).
- * Never store passwords or MFA secrets here — only the short-lived JWT.
+ * Never store passwords or MFA secrets here, only the short-lived JWT.
  */
 
 const TOKEN_KEY = 'wfp_snd_admin_token';
@@ -20,7 +20,7 @@ export function setToken(token: string): void {
   try {
     window.localStorage.setItem(TOKEN_KEY, token);
   } catch {
-    // storage unavailable (private mode) — session will be memory-only
+    // storage unavailable (private mode), session will be memory-only
   }
 }
 

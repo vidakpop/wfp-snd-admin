@@ -27,7 +27,7 @@ import {
 } from "@/lib/demo/reports";
 
 /**
- * Reports & exports (walkthrough pp. 32–33, admin brief §12).
+ * Reports & exports (walkthrough pp. 32-33, admin brief §12).
  * Report catalogue, generate form, export safeguards and the download
  * history / audit table. WFP never logs in: it receives reviewed aggregate
  * exports through agreed channels.
@@ -59,7 +59,7 @@ export default function ReportsPage() {
         }
       />
 
-      {/* Cut-off / freshness strip (walkthrough p. 32) — demo fixtures only */}
+      {/* Cut-off / freshness strip (walkthrough p. 32), demo fixtures only */}
       {DEMO_MODE ? (
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <FreshnessNote asOf={DATA_AS_OF} />
@@ -75,7 +75,7 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* Report catalogue — demo fixture cards; hidden in live mode where
+      {/* Report catalogue, demo fixture cards; hidden in live mode where
           the LiveExports card above is the real workbook source. */}
       {DEMO_MODE ? (
         <Card className="mb-6">
@@ -176,7 +176,7 @@ export default function ReportsPage() {
         </dl>
       </Card>
 
-      {/* Download history / audit table — demo fixtures; the live export
+      {/* Download history / audit table, demo fixtures; the live export
           audit trail lives in the backend sync/export logs. */}
       {DEMO_MODE ? (
         <div id="export-history" className="scroll-mt-24">

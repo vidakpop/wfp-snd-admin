@@ -16,7 +16,7 @@ const ALL_MFA = "All MFA states";
 const ALL_STATUSES = "All statuses";
 
 /**
- * Staff accounts — named users with server-enforced scopes, MFA status,
+ * Staff accounts, named users with server-enforced scopes, MFA status,
  * last login and active/revoked state. Client component: filter controls
  * only; all mutations stay with the backend.
  */
@@ -55,7 +55,7 @@ export function StaffAccountsTable({
     <Card>
       <CardHeader
         title="Staff accounts"
-        description="Named accounts only — no shared logins. MFA is required before any export."
+        description="Named accounts only, no shared logins. MFA is required before any export."
       />
       <div className="px-5 py-4">
         <FilterBar>
@@ -140,9 +140,9 @@ export function StaffAccountsTable({
                       </Badge>
                     </td>
                     <td className="table-cell align-top">
-                      {account.lastLogin === "—" ? (
+                      {account.lastLogin === "-" ? (
                         <>
-                          —
+                          -
                           {account.lastLoginHint ? (
                             <p className="mt-0.5 text-xs text-muted">
                               {account.lastLoginHint}

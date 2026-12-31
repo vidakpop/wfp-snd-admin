@@ -1,5 +1,5 @@
 /**
- * Severity and status chips — shared by the alert list and detail screens.
+ * Severity and status chips, shared by the alert list and detail screens.
  * Severity: red = rose tone, amber = amber tone (per §13 thresholds).
  * Status: open = sky, acknowledged = mint, resolved = teal.
  */

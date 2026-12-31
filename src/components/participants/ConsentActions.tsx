@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Participant IVR consent and PIN management — restricted actions for
+ * Participant IVR consent and PIN management, restricted actions for
  * authorised programme staff (walkthrough screen 10). Consent is separate
  * from registration and PIN; the stored PIN is never displayed; every action
  * appends to the audit trail and is reconciled with queued IVR attempts.
@@ -68,7 +68,7 @@ export function ConsentActions({
       status: "withdrawn",
       recordedAt: "28 Dec 2026",
       source: "Super admin",
-      scope: "Approved IVR follow-up — withdrawn",
+      scope: "Approved IVR follow-up, withdrawn",
       queuedAttempts: 0,
     }));
     setQueuedAttempts(0);
@@ -160,7 +160,7 @@ export function ConsentActions({
       <Card>
         <CardHeader
           title="IVR consent & phone linkage"
-          description="Record explicit consent scope, language, timestamp and source — withdraw without interrupting learning"
+          description="Record explicit consent scope, language, timestamp and source, withdraw without interrupting learning"
         />
         <div className="grid gap-x-6 gap-y-3 px-5 py-4 sm:grid-cols-2">
           <Info label="Linked phone (masked)" value={phoneLinked ? MASKED_PHONE : "No phone linked"} />
@@ -174,18 +174,18 @@ export function ConsentActions({
             value={
               consent.recordedAt
                 ? `${consent.recordedAt} · ${consent.source}`
-                : "—"
+                : "-"
             }
           />
           <Info
             label="Consent scope"
-            value={consent.scope ?? "— not recorded —"}
+            value={consent.scope ?? "- not recorded -"}
           />
           <Info
             label="Queued IVR attempts"
             value={
               queuedAttempts > 0
-                ? `${queuedAttempts} pending — checked against consent before dispatch`
+                ? `${queuedAttempts} pending, checked against consent before dispatch`
                 : "None queued"
             }
             hint={
@@ -226,7 +226,7 @@ export function ConsentActions({
             </Button>
           )}
           <span className="ml-auto text-xs text-muted">
-            Restricted — authorised staff only · every change is audited
+            Restricted, authorised staff only · every change is audited
           </span>
         </div>
         {editingPhone ? (
@@ -246,7 +246,7 @@ export function ConsentActions({
             </label>
             <p className="max-w-sm text-xs text-muted">
               Demo: only the masked display and an msisdn_hash are retained.
-              Consent is recorded separately — linking a phone never implies
+              Consent is recorded separately, linking a phone never implies
               consent to IVR.
             </p>
             <Button type="submit" variant="primary">
@@ -265,23 +265,23 @@ export function ConsentActions({
         ) : null}
       </Card>
 
-      {/* Login credentials — PIN lifecycle */}
+      {/* Login credentials. PIN lifecycle */}
       <Card>
         <CardHeader
-          title="Login credentials — PIN lifecycle"
+          title="Login credentials. PIN lifecycle"
           description={`Numeric PIN: protected · Participant identity: ${participant.code}`}
         />
         <div className="grid gap-x-6 gap-y-3 px-5 py-4 sm:grid-cols-2">
           <Info label="PIN state" value={<Badge tone={pinChip.tone}>{pinChip.text}</Badge>} />
-          <Info label="Participant identity" value={participant.code} hint="Opaque ID — separate from the device login code" />
-          <Info label="Issued" value={pin.issuedAt ?? "—"} />
-          <Info label="Last reset / reissue" value={pin.lastResetAt ?? "—"} />
+          <Info label="Participant identity" value={participant.code} hint="Opaque ID, separate from the device login code" />
+          <Info label="Issued" value={pin.issuedAt ?? "-"} />
+          <Info label="Last reset / reissue" value={pin.lastResetAt ?? "-"} />
           <Info label="Protection" value={pin.verifierNote} />
           <Info label="Rate limit" value={pin.rateLimitNote} />
           <Info
             label="Household device"
-            value={pin.device ?? "— (group delivery)"}
-            hint={pin.device ? "Numeric code active on this tablet only" : "Facilitator tablet login — no individual PIN"}
+            value={pin.device ?? "- (group delivery)"}
+            hint={pin.device ? "Numeric code active on this tablet only" : "Facilitator tablet login, no individual PIN"}
           />
           <Info label="Attempts" value="Rate-limited · lockout escalates" hint="Failed attempts are audit-logged; the stored PIN is never displayed" />
         </div>

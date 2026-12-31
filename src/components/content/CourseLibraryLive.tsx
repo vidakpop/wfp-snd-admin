@@ -1,23 +1,23 @@
 "use client";
 
 /**
- * Course library — LIVE body (GET /admin/modules[?audience_track=]).
+ * Course library. LIVE body (GET /admin/modules[?audience_track=]).
  * Audience tabs are URL-driven (?audience=) exactly like the demo page's
  * pathway tabs: the server page reads the query, so this stays a plain
  * client body that refetches when the audience prop changes.
  *
  * No demo fallback, ever: the registry is the single source of module
- * truth and a failed fetch shows the honest load error with Retry —
+ * truth and a failed fetch shows the honest load error with Retry -
  * fabricated modules in a live deployment are the exact bug the
  * LivePending gate was holding back.
  *
  * Field mapping demo ↔ live (demo Module → ModuleListItem):
  *   id            → module_code (registry identifiers are stable MIL01-style)
  *   sequence      → module_order
- *   version/       → not in the live API — dropped (packages mint at publish)
+ *   version/       → not in the live API, dropped (packages mint at publish)
  *     draftVersion
  *   languages     → languages (distinct asset languages, not configured sets)
- *   availability/  → not in the live API — dropped
+ *   availability/  → not in the live API, dropped
  *     prerequisites
  *   status        → status (draft|review|published|retired)
  *   flags/locked   → publishable (registry sign-off flag; the MIL06 gate
@@ -60,7 +60,7 @@ export function CourseLibraryLive({
   const { reload: reloadModules } = resource;
 
   // The tabs navigate (?audience=), the server page re-renders with a new
-  // prop and the resource refetches — the hook's fetcher ref already holds
+  // prop and the resource refetches, the hook's fetcher ref already holds
   // the new closure, so only the reload must fire. Skipped on first mount
   // so the initial fetch is not doubled.
   const fetchedAudience = useRef(audience);
@@ -74,7 +74,7 @@ export function CourseLibraryLive({
   const modules = resource.phase === "live" ? resource.data : null;
 
   // Tab counts are honest about what is loaded: the All fetch carries
-  // every track, an audience fetch only its own rows — unknown counts
+  // every track, an audience fetch only its own rows, unknown counts
   // simply do not render (never a guessed number).
   const knownCounts = new Map<string, number>();
   if (modules !== null) {
@@ -168,7 +168,7 @@ function ModuleListCard({
   return (
     <Card>
       <CardHeader
-        title={`${audience === null ? "Course library" : audienceLabel(audience)} — ${summary}`}
+        title={`${audience === null ? "Course library" : audienceLabel(audience)}, ${summary}`}
         description="Registry modules with their review state, programme sign-off flag and registered assets. Open a module for its detail and publishing controls."
         actions={
           <Link href="/content/publish" className={linkButtonClass}>
@@ -183,13 +183,13 @@ function ModuleListCard({
               ? "No modules registered yet"
               : `No ${audienceLabel(audience).toLowerCase()} modules yet`
           }
-          description="The registry is the single source of module truth — modules appear here as the content team registers them."
+          description="The registry is the single source of module truth, modules appear here as the content team registers them."
         />
       ) : (
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[64rem] text-left">
             <caption className="sr-only">
-              Course library — registry modules for the selected audience,
+              Course library, registry modules for the selected audience,
               with status, sign-off, assets, languages and last update
             </caption>
             <thead className="table-head">
@@ -248,7 +248,7 @@ function ModuleListCard({
                   </td>
                   <td className="table-cell">
                     {module.languages.length === 0 ? (
-                      <span className="text-sm text-muted">—</span>
+                      <span className="text-sm text-muted">-</span>
                     ) : (
                       <div className="flex flex-wrap gap-1">
                         {module.languages.map((code) => (

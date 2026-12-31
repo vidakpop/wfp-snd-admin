@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Add group — live create dialog (POST /admin/communities/{code}/cohorts).
+ * Add group, live create dialog (POST /admin/communities/{code}/cohorts).
  * Community + pathway + name + schedule create the delivery unit; the
  * facilitator is assigned separately (custodianship history is preserved,
  * so create never fabricates history).
@@ -44,7 +44,7 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
       .catch(() => setCommunities([]));
   }, [open, communities.length]);
 
-  /** GRP-<COMM>-<PATH>-NN — the next sequence for the chosen community
+  /** GRP-<COMM>-<PATH>-NN, the next sequence for the chosen community
    *  and pathway. Called from the change handlers (never an effect), and
    *  skipped entirely once the user edits the code by hand. */
   const suggestFor = (
@@ -97,7 +97,7 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
     }
     if (!CODE_PATTERN.test(groupCode)) {
       setFieldError(
-        "Group code: 4–32 uppercase letters, digits and hyphens (e.g. GRP-SMBC-MIL-02).",
+        "Group code: 4-32 uppercase letters, digits and hyphens (e.g. GRP-SMBC-MIL-02).",
       );
       return;
     }
@@ -155,7 +155,7 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
           body={
             <div className="space-y-3">
               <p className="text-sm leading-relaxed text-muted">
-                The group is the unit of delivery — sessions run with it, the
+                The group is the unit of delivery, sessions run with it, the
                 register is its roll. The code is stable forever; tablets,
                 sessions and attendance reference it.
               </p>
@@ -186,7 +186,7 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
                     setGroupCodeTouched(true);
                     setGroupCode(e.target.value.toUpperCase());
                   }}
-                    placeholder="GRP-… — suggested automatically"
+                    placeholder="GRP-…, suggested automatically"
                     spellCheck={false}
                     className={inputCls}
                   />
@@ -239,11 +239,11 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
                 </label>
               </div>
               <p className="text-xs text-muted">
-                Participants are added on the group page once it exists — the
+                Participants are added on the group page once it exists, the
                 group&#39;s size is simply the number of people on its roster.
               </p>
               <p className="text-xs text-muted">
-                The facilitator is assigned on the group page after creation —
+                The facilitator is assigned on the group page after creation -
                 handovers keep the full history.
               </p>
               {fieldError ? (

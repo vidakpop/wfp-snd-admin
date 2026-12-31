@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Bulk participant upload — four-step wizard (walkthrough screen 08):
+ * Bulk participant upload, four-step wizard (walkthrough screen 08):
  * 1 Template download → 2 Upload CSV/XLSX (visual, demo) → 3 Validate with
  * row-level errors + downloadable corrections → 4 Preview & explicit dry-run
  * confirm → transactional import summary, plus retained import history with
@@ -37,7 +37,7 @@ function csvTextNote(fileName: string): ReactNode {
   if (fileName.toLowerCase().endsWith(".xlsx")) {
     return (
       <p className="max-w-md text-right text-xs text-muted">
-        XLSX contents are not parsed client-side — save the workbook as CSV
+        XLSX contents are not parsed client-side, save the workbook as CSV
         and re-upload for a live import.
       </p>
     );
@@ -124,7 +124,7 @@ export function BulkUploadWizard({
       const parsed = parseRosterCsv(text);
       if (parsed.length === 0) {
         setParseNote(
-          "Template mismatch — the file is missing the required participant_code column. Download the template and use its column headers.",
+          "Template mismatch, the file is missing the required participant_code column. Download the template and use its column headers.",
         );
         return;
       }
@@ -136,7 +136,7 @@ export function BulkUploadWizard({
       [...DEMO_ROSTER_ROWS],
       file.name,
       true,
-      `${file.name} received — the demo validator runs against the bundled approved sample (${DEMO_ROSTER_ROWS.length} rows) because XLSX contents are not parsed client-side.`,
+      `${file.name} received, the demo validator runs against the bundled approved sample (${DEMO_ROSTER_ROWS.length} rows) because XLSX contents are not parsed client-side.`,
     );
   };
 
@@ -173,7 +173,7 @@ export function BulkUploadWizard({
     }
     if (!DEMO_MODE && csvText === null) {
       setCommitError(
-        "The original CSV text is unavailable — re-upload the CSV file. XLSX files: save as CSV first.",
+        "The original CSV text is unavailable, re-upload the CSV file. XLSX files: save as CSV first.",
       );
       return;
     }
@@ -287,7 +287,7 @@ function StepIndicator({ step, committed }: { step: number; committed: boolean }
               {isDone ? <span className="sr-only"> (done)</span> : null}
             </span>
             {n < STEPS.length ? (
-              <span aria-hidden="true" className="mx-1 text-border">—</span>
+              <span aria-hidden="true" className="mx-1 text-border">-</span>
             ) : null}
           </li>
         );
@@ -297,7 +297,7 @@ function StepIndicator({ step, committed }: { step: number; committed: boolean }
 }
 
 /* ------------------------------------------------------------------ */
-/* Step 1 — template                                                    */
+/* Step 1, template                                                    */
 /* ------------------------------------------------------------------ */
 
 function TemplateStep({ onContinue }: { onContinue: () => void }) {
@@ -305,7 +305,7 @@ function TemplateStep({ onContinue }: { onContinue: () => void }) {
     <Card>
       <CardHeader
         title="Template"
-        description="Required participant code, community, group, audience, language and status — IDs are validated against configuration"
+        description="Required participant code, community, group, audience, language and status. IDs are validated against configuration"
         actions={
           <Button
             variant="primary"
@@ -321,20 +321,20 @@ function TemplateStep({ onContinue }: { onContinue: () => void }) {
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">Required columns</p>
           <ul className="mt-1.5 space-y-1 text-sm text-teal-dark">
-            <li>participant_code — opaque stable ID (or generated at import)</li>
-            <li>community — configured community name</li>
-            <li>group — configured group ID</li>
-            <li>audience — MIL, HUSBAND or PBW</li>
-            <li>language — en, sw, samburu, turkana or maasai</li>
-            <li>status — active or inactive</li>
+            <li>participant_code, opaque stable ID (or generated at import)</li>
+            <li>community, configured community name</li>
+            <li>group, configured group ID</li>
+            <li>audience. MIL, HUSBAND or PBW</li>
+            <li>language, en, sw, samburu, turkana or maasai</li>
+            <li>status, active or inactive</li>
           </ul>
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">Optional / prohibited</p>
           <ul className="mt-1.5 space-y-1 text-sm text-teal-dark">
-            <li>ivr_phone — participant-approved; stored masked, consent recorded separately</li>
-            <li>internal_reference — approved internal reference (codes only, no personal names)</li>
-            <li className="text-rose">pin — prohibited. No PIN in donor exports; credentials are provisioned separately after commit</li>
+            <li>ivr_phone, participant-approved; stored masked, consent recorded separately</li>
+            <li>internal_reference, approved internal reference (codes only, no personal names)</li>
+            <li className="text-rose">pin, prohibited. No PIN in donor exports; credentials are provisioned separately after commit</li>
           </ul>
         </div>
       </div>
@@ -353,7 +353,7 @@ function TemplateStep({ onContinue }: { onContinue: () => void }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Step 2 — upload (visual, demo)                                      */
+/* Step 2, upload (visual, demo)                                      */
 /* ------------------------------------------------------------------ */
 
 function UploadStep({
@@ -377,7 +377,7 @@ function UploadStep({
     <Card>
       <CardHeader
         title="Upload CSV / XLSX"
-        description="Pick the approved roster file — validation runs before anything is written"
+        description="Pick the approved roster file, validation runs before anything is written"
         actions={
           <Button variant="secondary" onClick={onUseDemo}>
             Use demo roster ({DEMO_ROSTER_FILE})
@@ -431,7 +431,7 @@ function UploadStep({
 }
 
 /* ------------------------------------------------------------------ */
-/* Step 3 — validation results                                          */
+/* Step 3, validation results                                          */
 /* ------------------------------------------------------------------ */
 
 function ValidateStep({
@@ -475,7 +475,7 @@ function ValidateStep({
       >
         {hasErrors
           ? `${summary.validCount} rows valid • ${summary.errorCount} errors. Correct the errors, or explicitly confirm the permitted partial import at the next step.`
-          : `All ${summary.validCount} rows valid — continue to the preview.`}{" "}
+          : `All ${summary.validCount} rows valid, continue to the preview.`}{" "}
         <span className="text-xs">
           ({summary.newCount} new · {summary.updateCount} update candidates
           {summary.flagCount > 0 ? ` · ${summary.flagCount} flagged shared phone` : ""})
@@ -541,7 +541,7 @@ function ValidateStep({
 }
 
 /* ------------------------------------------------------------------ */
-/* Step 4 — dry-run preview, explicit confirm, transactional summary   */
+/* Step 4, dry-run preview, explicit confirm, transactional summary   */
 /* ------------------------------------------------------------------ */
 
 function ConfirmStep({
@@ -576,7 +576,7 @@ function ConfirmStep({
       <Card>
         <CardHeader
           title="Review preview & commit roster"
-          description="Explicit dry run — nothing is written until you confirm"
+          description="Explicit dry run, nothing is written until you confirm"
         />
         <div className="space-y-4 px-5 py-4">
           <div className="flex flex-wrap gap-2">
@@ -590,7 +590,7 @@ function ConfirmStep({
           <p className="text-xs text-muted">
             Dry run on <span className="font-medium text-teal-dark">{fileName}</span>{" "}
             ({validations.length} rows). Valid records are imported only after
-            you confirm. The import is transactional — all valid rows commit
+            you confirm. The import is transactional, all valid rows commit
             together or none do. Participant codes are upsert keys: importing
             the same file again updates in place and creates zero duplicates.
             The committed roster publishes to assigned devices at the next
@@ -605,14 +605,14 @@ function ConfirmStep({
                 {rejected.map((v) => (
                   <li key={`reject-${v.row.row}`} className="text-teal-dark">
                     <span className="font-medium">Row {v.row.row}</span>{" "}
-                    ({v.row.participantCode}) —{" "}
+                    ({v.row.participantCode}) -{" "}
                     <span className="text-rose">{v.category}</span>
                     <span className="text-muted"> · {v.detail}</span>
                   </li>
                 ))}
               </ul>
               <p className="mt-2 text-xs text-amber">
-                Confirming imports the {summary.validCount} valid rows only —
+                Confirming imports the {summary.validCount} valid rows only -
                 this is the permitted partial import and it is recorded as such
                 in the import history.
               </p>
@@ -634,7 +634,7 @@ function ConfirmStep({
             {commitBusy
               ? "Importing…"
               : summary.errorCount > 0
-                ? `Confirm import — valid rows only (${summary.validCount})`
+                ? `Confirm import, valid rows only (${summary.validCount})`
                 : `Confirm import (${summary.validCount} rows)`}
           </Button>
           </span>
@@ -689,7 +689,7 @@ function ConfirmStep({
                   .filter((r) => r.status === "error")
                   .map((r) => (
                     <li key={`reason-${r.row}`} className="text-teal-dark">
-                      Row {r.row} ({r.code ?? "—"}) —{" "}
+                      Row {r.row} ({r.code ?? "-"}) -{" "}
                       <span className="text-rose">{r.error}</span>
                     </li>
                   ))}
@@ -704,21 +704,21 @@ function ConfirmStep({
             <ul className="mt-1.5 space-y-1 text-sm">
               {outcome.rejected.map((r) => (
                 <li key={`reason-${r.row}`} className="text-teal-dark">
-                  Row {r.row} ({r.code}) — <span className="text-rose">{r.reason}</span>
+                  Row {r.row} ({r.code}), <span className="text-rose">{r.reason}</span>
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
         <p className="text-xs text-muted">
-          Roster version queued — assigned devices receive the affected cohort
+          Roster version queued, assigned devices receive the affected cohort
           records at next sync. PIN credentials were not touched: provisioning
           and resets happen separately on each participant’s consent &
           credentials page.
         </p>
         <p className="rounded-lg bg-mint px-3 py-2 text-xs text-teal">
           Duplicate-import guard: participant codes are upsert keys, so
-          re-importing {fileName} now updates in place — zero duplicates. Run
+          re-importing {fileName} now updates in place, zero duplicates. Run
           the validation again to see every row as an update candidate.
         </p>
       </div>
@@ -748,7 +748,7 @@ function ImportHistory({ history }: { history: ImportHistoryEntry[] }) {
     <Card>
       <CardHeader
         title="Import history"
-        description="Totals and rejection reasons are retained for every run — dry runs are recorded separately and commit nothing"
+        description="Totals and rejection reasons are retained for every run, dry runs are recorded separately and commit nothing"
       />
       {history.length === 0 ? (
         <EmptyState
@@ -789,7 +789,7 @@ function ImportHistory({ history }: { history: ImportHistoryEntry[] }) {
                   </td>
                   <td className="table-cell">
                     {entry.rejectionReasons.length === 0 ? (
-                      <span className="text-muted">—</span>
+                      <span className="text-muted">-</span>
                     ) : (
                       <ul className="space-y-0.5 text-xs text-muted">
                         {entry.rejectionReasons.map((reason) => (
@@ -815,7 +815,7 @@ function ImportHistory({ history }: { history: ImportHistoryEntry[] }) {
         </div>
       )}
       <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
-        Re-importing a previously committed file never creates duplicates —
+        Re-importing a previously committed file never creates duplicates -
         codes are upsert keys. Authorised internal rosters are exported
         separately from de-identified WFP metrics.{" "}
         <Link href="/participants" className="text-teal hover:underline">

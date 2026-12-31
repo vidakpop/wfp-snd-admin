@@ -22,7 +22,7 @@ interface CellPart {
 
 const textCell = (status: KeyCoverage["text"], configured: boolean): CellPart => {
   if (status === null)
-    return { cls: "bg-offwhite text-muted border border-border", glyph: "T —", label: "No translatable text (audio-only key)" };
+    return { cls: "bg-offwhite text-muted border border-border", glyph: "T -", label: "No translatable text (audio-only key)" };
   if (!configured)
     return { cls: "bg-offwhite text-muted border border-border", glyph: "T ·", label: "Not started (language not configured)" };
   if (status === "approved") return { cls: "bg-mint text-teal", glyph: "T ✓", label: "Text approved" };
@@ -36,7 +36,7 @@ const textCell = (status: KeyCoverage["text"], configured: boolean): CellPart =>
 
 const audioCell = (status: KeyCoverage["audio"], configured: boolean): CellPart => {
   if (status === "not_required")
-    return { cls: "bg-offwhite text-muted border border-border", glyph: "A —", label: "Read-aloud not required for this element" };
+    return { cls: "bg-offwhite text-muted border border-border", glyph: "A -", label: "Read-aloud not required for this element" };
   if (!configured)
     return { cls: "bg-offwhite text-muted border border-border", glyph: "A ·", label: "Not started (language not configured)" };
   if (status === "approved") return { cls: "bg-mint text-teal", glyph: "A ✓", label: "Audio approved" };
@@ -55,12 +55,12 @@ export function AllLanguagesMatrix({ rows }: { rows: AllLanguagesRow[] }) {
   return (
     <div className="max-w-full overflow-x-auto">
       <p className="border-b border-border/70 px-5 py-2.5 text-xs text-muted">
-        Legend — <span className="font-mono font-semibold">T</span> text ·{" "}
+        Legend, <span className="font-mono font-semibold">T</span> text ·{" "}
         <span className="font-mono font-semibold">A</span> read-aloud audio ·{" "}
         <span className="font-semibold text-teal">✓</span> approved ·{" "}
         <span className="font-semibold text-amber">~</span> in progress ·{" "}
         <span className="font-semibold text-rose">✗</span> missing ·{" "}
-        <span className="text-muted">— / ·</span> not applicable or not started
+        <span className="text-muted">- / ·</span> not applicable or not started
       </p>
       <table className="w-full min-w-[900px] text-left">
         <thead className="table-head">

@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * Admin support queue — incident tickets with device/user reference, issue
+ * Admin support queue, incident tickets with device/user reference, issue
  * type, severity, owner, status and resolution (admin brief §05, ticket
  * WFP-42). Status flow is forward-only: open → acknowledged → resolved, and
  * closing a ticket requires an operational resolution note. Summaries and
- * resolutions stay factual — no sensitive personal narratives are stored.
+ * resolutions stay factual, no sensitive personal narratives are stored.
  */
 import { useState } from "react";
 import type { BadgeTone } from "@/components/ui";
@@ -161,7 +161,7 @@ export function IncidentQueue({
       <p className="border-b border-border/70 bg-offwhite px-5 py-2.5 text-xs text-muted">
         Status flow: open → acknowledged → resolved · a resolution note is
         required to close a ticket · assign an incident owner and restrict
-        sensitive information — operational detail only, no personal
+        sensitive information, operational detail only, no personal
         narratives.
       </p>
       <div className="px-5 pt-4">
@@ -222,7 +222,7 @@ export function IncidentQueue({
                     </span>
                   </td>
                   <td className="table-cell text-xs">
-                    {supportCommunityName(incident.community_id) ?? "—"}
+                    {supportCommunityName(incident.community_id) ?? "-"}
                   </td>
                   <td className="table-cell text-xs">
                     {INCIDENT_ISSUE_LABELS[incident.issue_type]}
@@ -295,7 +295,7 @@ export function IncidentQueue({
                             type="text"
                             value={resolutionDraft}
                             onChange={(e) => setResolutionDraft(e.target.value)}
-                            placeholder="What fixed it — operational detail only"
+                            placeholder="What fixed it, operational detail only"
                             aria-invalid={resolutionError !== null}
                             className={`w-full rounded-lg border bg-white px-2.5 py-1.5 text-xs text-teal-dark ${
                               resolutionError !== null ? "border-rose" : "border-border"
@@ -331,7 +331,7 @@ export function IncidentQueue({
                         className="max-w-[16rem] text-xs leading-5 text-muted line-clamp-2"
                         title={incident.resolution ?? undefined}
                       >
-                        {incident.resolution ?? "—"}
+                        {incident.resolution ?? "-"}
                       </p>
                     )}
                   </td>

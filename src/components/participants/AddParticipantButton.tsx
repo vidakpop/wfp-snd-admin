@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Add participant — live modal form (POST /admin/participants). Fields
+ * Add participant, live modal form (POST /admin/participants). Fields
  * are exactly CreateParticipantRequest: the opaque code, the cohort
- * (group_code — it fixes the audience, so there is no audience field to
+ * (group_code, it fixes the audience, so there is no audience field to
  * get wrong), the preferred language and the roster status. Consent is
  * recorded separately and never assumed on create.
  * On success it broadcasts a "wfp:roster-changed" window event so the
@@ -26,7 +26,7 @@ const inputCls =
   "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 export function AddParticipantButton() {
-  /** Write surfaces are hidden for read-only roles — the backend would
+  /** Write surfaces are hidden for read-only roles, the backend would
    * refuse the action anyway. */
   const canWrite = useCanWrite();
 
@@ -52,7 +52,7 @@ export function AddParticipantButton() {
       .catch(() => setCohorts([]));
   }, [open, cohorts.length]);
 
-  // Suggest <GROUP>-PNN — the next roster number in the chosen cohort.
+  // Suggest <GROUP>-PNN, the next roster number in the chosen cohort.
   // Manual edits are respected; re-suggests when the cohort changes.
   useEffect(() => {
     if (!open || codeTouched || !groupCode) return;
@@ -65,7 +65,7 @@ export function AddParticipantButton() {
       .catch(() => setCohortCodes([]));
   }, [open, groupCode, codeTouched, cohortCodes]);
 
-  /** Write surfaces are hidden for read-only roles — the backend would
+  /** Write surfaces are hidden for read-only roles, the backend would
    * refuse the action anyway. (After every hook, per the rules of hooks.) */
   if (!canWrite) return null;
 
@@ -86,15 +86,15 @@ export function AddParticipantButton() {
     setFieldError(null);
     setError(null);
     if (!CODE_PATTERN.test(code)) {
-      setFieldError("Code: uppercase letters, digits and hyphens (3–48).");
+      setFieldError("Code: uppercase letters, digits and hyphens (3-48).");
       return;
     }
     if (!groupCode) {
-      setFieldError("Pick the cohort — it fixes the audience.");
+      setFieldError("Pick the cohort, it fixes the audience.");
       return;
     }
     if (pin.trim() && !/^\d{4,8}$/.test(pin.trim())) {
-      setFieldError("Register PIN: 4–8 digits.");
+      setFieldError("Register PIN: 4-8 digits.");
       return;
     }
     setBusy(true);
@@ -144,7 +144,7 @@ export function AddParticipantButton() {
       <ConfirmDialog
         open={open}
         title="Add participant"
-        description="The tablet identifies participants by code only. The optional name appears in this portal and on the roll-call sheet — never on the tablets. The group fixes the pathway; IVR consent is recorded separately, never on create."
+        description="The tablet identifies participants by code only. The optional name appears in this portal and on the roll-call sheet, never on the tablets. The group fixes the pathway; IVR consent is recorded separately, never on create."
         confirmLabel="Create participant"
         busy={busy}
         confirmDisabled={!code || !groupCode}
@@ -190,7 +190,7 @@ export function AddParticipantButton() {
             </select>
           </label>
           <label className="block text-xs font-medium text-muted-foreground">
-            Register PIN (optional, 4–8 digits)
+            Register PIN (optional, 4-8 digits)
             <input
               value={pin}
               onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
@@ -201,7 +201,7 @@ export function AddParticipantButton() {
             />
             <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
               Shows beside the code on the tablet&apos;s attendance register.
-              PINs are provisioned here only — never through bulk imports.
+              PINs are provisioned here only, never through bulk imports.
             </span>
           </label>
           <div className="grid grid-cols-2 gap-3">

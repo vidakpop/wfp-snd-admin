@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * New community & cohort — LIVE form.
+ * New community & cohort. LIVE form.
  * POST /admin/communities, then POST /admin/communities/{code}/cohorts
  * when the optional initial cohort is filled. Stable codes are checked
  * client-side against the live lists (the server still enforces 409).
@@ -67,7 +67,7 @@ export function NewCommunityLive() {
   const [done, setDone] = useState<{ community: string; cohort: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  /** GRP-<COMM>-<PATH>-NN — suggested from the change handlers (never an
+  /** GRP-<COMM>-<PATH>-NN, suggested from the change handlers (never an
    *  effect), skipped once the user edits the code by hand. */
   const suggestGroup = (
     commCode: string,
@@ -97,7 +97,7 @@ export function NewCommunityLive() {
 
   const validate = (next: Errors) => {
     if (!CODE_PATTERN.test(code)) {
-      next.code = "Uppercase letters, digits and hyphens (3–32).";
+      next.code = "Uppercase letters, digits and hyphens (3-32).";
     } else if (
       communities.some((c) => c.community_code.toUpperCase() === code.toUpperCase())
     ) {
@@ -110,7 +110,7 @@ export function NewCommunityLive() {
 
     if (withCohort) {
       if (!CODE_PATTERN.test(groupCode)) {
-        next.groupCode = "Uppercase letters, digits and hyphens (3–32).";
+        next.groupCode = "Uppercase letters, digits and hyphens (3-32).";
       }
       if (!audience) next.audience = "Select the audience.";
       if (!cohortName.trim()) next.cohortName = "Cohort name is required.";
@@ -174,7 +174,7 @@ export function NewCommunityLive() {
           {done.community} created{done.cohort ? ` with cohort ${done.cohort}` : ""}.
         </p>
         <p className="mt-2 text-sm text-muted">
-          Codes are permanent — records can be deactivated later, never renamed.
+          Codes are permanent, records can be deactivated later, never renamed.
         </p>
         <div className="mt-5 flex justify-center gap-3">
           <Link
@@ -205,7 +205,7 @@ export function NewCommunityLive() {
       <Card>
         <CardHeader
           title="Community"
-          description="Stable community code — permanent once created; removal is guarded and audited."
+          description="Stable community code, permanent once created; removal is guarded and audited."
         />
         <div className="grid gap-4 px-5 py-5 md:grid-cols-2">
           <label className="block text-xs font-medium text-muted-foreground">
@@ -218,7 +218,7 @@ export function NewCommunityLive() {
                 setCode(nextCode);
                 suggestGroup(nextCode, audience, cohortCodes);
               }}
-              placeholder="COM-… — suggested from the name"
+              placeholder="COM-…, suggested from the name"
               spellCheck={false}
               className={inputCls}
             />
@@ -287,7 +287,7 @@ export function NewCommunityLive() {
                 {wardsForSubcounty(subcounty).map((w) => (
                   <option key={w} value={w}>{w}</option>
                 ))}
-                <option value={OTHER_WARD}>Other — type it in</option>
+                <option value={OTHER_WARD}>Other, type it in</option>
               </select>
             )}
             {errors.ward ? <span className="mt-1 block text-warning">{errors.ward}</span> : null}
@@ -311,7 +311,7 @@ export function NewCommunityLive() {
       <Card>
         <CardHeader
           title="Initial cohort"
-          description="Optional — the first learning group for this community."
+          description="Optional, the first learning group for this community."
           actions={
             <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <input
@@ -334,7 +334,7 @@ export function NewCommunityLive() {
                   setGroupCodeTouched(true);
                   setGroupCode(e.target.value.toUpperCase());
                 }}
-                placeholder="GRP-… — suggested once audience is chosen"
+                placeholder="GRP-…, suggested once audience is chosen"
                 spellCheck={false}
                 className={inputCls}
               />

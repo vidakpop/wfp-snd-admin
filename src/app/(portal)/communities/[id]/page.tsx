@@ -110,7 +110,7 @@ export default async function CommunityDetailPage({
           value={String(detail.receivedInPeriod)}
           denominator={String(detail.devices.length)}
           tone={detail.receivedInPeriod === detail.devices.length ? "teal" : "amber"}
-          hint="Assigned devices received 21–28 Dec"
+          hint="Assigned devices received 21-28 Dec"
         />
       </div>
 

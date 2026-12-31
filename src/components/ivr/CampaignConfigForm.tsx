@@ -2,7 +2,7 @@
 
 /**
  * Campaign configuration + test & approval gates (design p26, brief §11).
- * Draft-only demo surface: saving and gates are preview-only — no provider
+ * Draft-only demo surface: saving and gates are preview-only, no provider
  * credentials, no dispatch configuration, and no call ever leaves from this
  * portal. The consent precondition is explicit: no dispatch without
  * recorded consent; withdrawal stops future calls.
@@ -143,9 +143,9 @@ export function CampaignConfigForm({
       errs.push("Jingle / message selection is required.");
     } else {
       const asset = audioAssets.find((a) => a.id === jingleId);
-      if (!asset) errs.push("Selected jingle/message is no longer available — reselect.");
+      if (!asset) errs.push("Selected jingle/message is no longer available, reselect.");
       else if (!asset.approved)
-        errs.push("Selected jingle/message is not approved — approval is required before dispatch.");
+        errs.push("Selected jingle/message is not approved, approval is required before dispatch.");
     }
     if (!(windowEnd > windowStart))
       errs.push("Contact window end must be after start (EAT).");
@@ -169,8 +169,8 @@ export function CampaignConfigForm({
       errs.length === 0
         ? [
             mode === "create"
-              ? "Draft campaign created — demo preview only. Configure and pass the gates below before requesting approval."
-              : "Draft configuration saved — demo preview only. No provider credentials and no dispatch configuration live in this portal.",
+              ? "Draft campaign created, demo preview only. Configure and pass the gates below before requesting approval."
+              : "Draft configuration saved, demo preview only. No provider credentials and no dispatch configuration live in this portal.",
           ]
         : [],
     );
@@ -185,13 +185,13 @@ export function CampaignConfigForm({
     setErrors([]);
     setAudioTest({ done: true, at: DEMO_ACTION_AT });
     setNotices([
-      `Test call placed to an internal test number (${MASKED_MSISDN}) — ${MESSAGE_DURATION_SEC}s message played, DTMF 1 received. Logged ${fmtDateTime(DEMO_ACTION_AT)} (EAT).`,
+      `Test call placed to an internal test number (${MASKED_MSISDN}), ${MESSAGE_DURATION_SEC}s message played, DTMF 1 received. Logged ${fmtDateTime(DEMO_ACTION_AT)} (EAT).`,
     ]);
   }
 
   function onRecordReview() {
     setReviewDone(true);
-    setNotices(["Programme review recorded — demo preview only."]);
+    setNotices(["Programme review recorded, demo preview only."]);
   }
 
   function onApprove() {
@@ -200,7 +200,7 @@ export function CampaignConfigForm({
       if (!audioTest.done) missing.push("audio test call");
       if (!reviewDone) missing.push("programme review");
       if (!ackConsent) missing.push("consent precondition confirmation");
-      setErrors([`Approval blocked — complete first: ${missing.join(", ")}.`]);
+      setErrors([`Approval blocked, complete first: ${missing.join(", ")}.`]);
       return;
     }
     const configErrors = validate();
@@ -211,14 +211,14 @@ export function CampaignConfigForm({
     setApproved(true);
     setErrors([]);
     setNotices([
-      "Approved for dispatch — demo preview only. Dispatch still evaluates consent per record at send time: no consent, no call.",
+      "Approved for dispatch, demo preview only. Dispatch still evaluates consent per record at send time: no consent, no call.",
     ]);
   }
 
   function onResume() {
     setResumed(true);
     setNotices([
-      "Resume recorded — demo preview only. Reconcile outstanding provider callbacks first; held retries re-enter the approved window and consent is re-evaluated at dispatch.",
+      "Resume recorded, demo preview only. Reconcile outstanding provider callbacks first; held retries re-enter the approved window and consent is re-evaluated at dispatch.",
     ]);
   }
 
@@ -234,7 +234,7 @@ export function CampaignConfigForm({
       <Card>
         <CardHeader
           title="Campaign configuration"
-          description="Approved audio, trigger rule, language, schedule, retries and opt-out — confirmed before any calls are dispatched."
+          description="Approved audio, trigger rule, language, schedule, retries and opt-out, confirmed before any calls are dispatched."
           actions={
             <Badge tone={STATUS_META[currentStatus].tone}>
               {STATUS_META[currentStatus].label}
@@ -322,7 +322,7 @@ export function CampaignConfigForm({
               <option value="">Select approved audio…</option>
               {jingleOptions.map((a) => (
                 <option key={a.id} value={a.id} disabled={!a.approved}>
-                  {a.id} · {a.durationSec}s{a.approved ? "" : ` — ${a.note ?? "not approved"}`}
+                  {a.id} · {a.durationSec}s{a.approved ? "" : `, ${a.note ?? "not approved"}`}
                 </option>
               ))}
               {jingleOptions.length === 0 ? (
@@ -335,7 +335,7 @@ export function CampaignConfigForm({
               {selectedJingle
                 ? selectedJingle.approved
                   ? `Approved ${fmtDateTime(selectedJingle.approvedAt ?? DEMO_ACTION_AT)} (EAT) · ${selectedJingle.durationSec}s · IVR-ready derivative`
-                  : (selectedJingle.note ?? "Not approved — cannot dispatch")
+                  : (selectedJingle.note ?? "Not approved, cannot dispatch")
                 : "Only approved jingle/message audio can be selected; unapproved audio is disabled."}
             </span>
           </label>
@@ -402,7 +402,7 @@ export function CampaignConfigForm({
               className={inputClass}
             />
             <span className="mt-1 block text-[11px] text-muted">
-              Set the approved contact window — calls are placed only inside
+              Set the approved contact window, calls are placed only inside
               it, in EAT. Offline late arrivals never dispatch outside the
               window.
             </span>
@@ -434,7 +434,7 @@ export function CampaignConfigForm({
               className={inputClass}
             />
             <span className="mt-1 block text-[11px] text-muted">
-              Retries are spaced by this interval inside the approved window —
+              Retries are spaced by this interval inside the approved window -
               confirm the approved policy.
             </span>
           </label>
@@ -454,7 +454,7 @@ export function CampaignConfigForm({
             </select>
             <span className="mt-1 block text-[11px] text-muted">
               Withdrawals stop future calls immediately and remove the record
-              from the queue on sync — no learning penalty.
+              from the queue on sync, no learning penalty.
             </span>
           </label>
         </div>
@@ -463,7 +463,7 @@ export function CampaignConfigForm({
       {/* ---- Consent precondition (explicit, brief §11) ---- */}
       <Card>
         <CardHeader
-          title="Consent precondition — required"
+          title="Consent precondition, required"
           description="Mandatory opt-in and authorised phone link. No dispatch without recorded consent."
           actions={<Badge tone="rose">No consent, no call</Badge>}
         />
@@ -475,7 +475,7 @@ export function CampaignConfigForm({
               stop future dispatch; pending withdrawals sync promptly.
             </li>
             <li>
-              IVR consent is separate from registration and PIN linking —
+              IVR consent is separate from registration and PIN linking -
               participants learn without providing a phone, and opt-outs carry
               no learning penalty.
             </li>
@@ -490,7 +490,7 @@ export function CampaignConfigForm({
               Current consent state for this campaign:{" "}
               <span className="font-semibold">{consentStats.eligible} consented</span>{" "}
               · {consentStats.withdrawn} withdrawn ·{" "}
-              {consentStats.noConsent} without a consent record — of{" "}
+              {consentStats.noConsent} without a consent record, of{" "}
               {consentStats.milestoneSynced} synced milestone records. Records
               without current consent are never callable.
             </p>
@@ -551,7 +551,7 @@ export function CampaignConfigForm({
                 </p>
                 <p className="mt-0.5 text-xs text-muted">
                   {reviewDone
-                    ? `Recorded${campaign?.gates.review.reviewedAt ? ` · ${fmtDateTime(campaign.gates.review.reviewedAt)} (EAT)` : ""}${campaign?.gates.review.reviewedBy ? ` · ${campaign.gates.review.reviewedBy}` : ""} — trigger rule, window, retry policy and opt-out confirmed.`
+                    ? `Recorded${campaign?.gates.review.reviewedAt ? ` · ${fmtDateTime(campaign.gates.review.reviewedAt)} (EAT)` : ""}${campaign?.gates.review.reviewedBy ? ` · ${campaign.gates.review.reviewedBy}` : ""}, trigger rule, window, retry policy and opt-out confirmed.`
                     : "Confirm retry limits, safe contact windows and stale-event handling before approval."}
                 </p>
               </div>
@@ -576,7 +576,7 @@ export function CampaignConfigForm({
                   {approved
                     ? campaign?.gates.approval.approvedAt
                       ? `Approved ${fmtDateTime(campaign.gates.approval.approvedAt)} (EAT) by ${campaign.gates.approval.approvedBy}`
-                      : `Approved — demo preview only. Dispatch evaluates consent per record at send time.`
+                      : `Approved, demo preview only. Dispatch evaluates consent per record at send time.`
                     : "Requires the audio test, programme review and the consent precondition confirmation above."}
                 </p>
               </div>
@@ -628,7 +628,7 @@ export function CampaignConfigForm({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-5 py-4">
           <p className="max-w-xl text-xs text-muted">
-            Draft only — no provider credentials or dispatch configuration in
+            Draft only, no provider credentials or dispatch configuration in
             this demo. Integration, provider and IVR-ready file format remain
             to be confirmed; test before activation.
           </p>

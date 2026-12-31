@@ -37,8 +37,8 @@ export default async function EditCohortPage({ params }: EditCohortPageProps) {
         ]}
       />
       <PageHeader
-        title={`Edit cohort — ${cohort.cohort_name}`}
-        subtitle={`${cohort.group_id} · ${community.display_name}. Audience, schedule and facilitator can change; the group code is stable and never changes on rename. Archive — never delete — preserves reporting history.`}
+        title={`Edit cohort, ${cohort.cohort_name}`}
+        subtitle={`${cohort.group_id} · ${community.display_name}. Audience, schedule and facilitator can change; the group code is stable and never changes on rename. Archive, never delete, preserves reporting history.`}
       />
       <CohortForm
         mode="edit"

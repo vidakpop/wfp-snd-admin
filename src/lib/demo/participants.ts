@@ -1,5 +1,5 @@
 /**
- * Participants — deterministic demo fixtures and roster-import logic.
+ * Participants, deterministic demo fixtures and roster-import logic.
  *
  * Zero real PII by construction: participants are opaque codes (never names),
  * phones are stored/displayed masked (+254 7XX XXX XXX), and PINs exist only
@@ -12,7 +12,7 @@
  *
  * P0 coherence: groups and communities come from the registry (canonical
  * 13 cohorts / 5 communities). The fixture roster is the PBW household
- * cohort — the 200-participant denominator the dashboard reach KPI uses
+ * cohort, the 200-participant denominator the dashboard reach KPI uses
  * (GRP-SMBC-PBW-03 80 · GRP-SGTM-PBW-01 50 · GRP-ANGN-PBW-02 40 ·
  * GRP-ARCP-PBW-01 30), with 144 participants reached in the demo period.
  * MIL/HUSBAND cohorts record attendance as group roll-call, not coded
@@ -88,7 +88,7 @@ const groupById = (id: string): GroupConfig | undefined =>
   GROUPS.find((g) => g.id === id);
 
 /**
- * Facilitator label per community for generated attendance rows — derived
+ * Facilitator label per community for generated attendance rows, derived
  * from the registry (the community's PBW household-cohort custodian, with a
  * fallback to a facilitator based in the community).
  */
@@ -148,7 +148,7 @@ export interface Participant {
   pin: PinRecord;
 }
 
-const PIN_VERIFIER_NOTE = "Argon2id hash + per-device verifier — plaintext never stored, displayed or exported";
+const PIN_VERIFIER_NOTE = "Argon2id hash + per-device verifier, plaintext never stored, displayed or exported";
 const PIN_RATE_LIMIT_NOTE = "5 attempts / 15 min per device · lockout escalates to programme admin and is audit-logged";
 
 const consentGranted = (
@@ -169,7 +169,7 @@ const consentWithdrawn = (day: string): ConsentRecord => ({
   status: "withdrawn",
   recordedAt: day,
   source: "Programme officer (admin)",
-  scope: "Approved IVR follow-up — withdrawn",
+  scope: "Approved IVR follow-up, withdrawn",
   languageId: null,
   queuedAttempts: 0,
 });
@@ -312,7 +312,7 @@ const COHORT_PLANS: CohortPlan[] = [
     facilitator: "FAC-006",
   },
   {
-    // Archer's Post: household tablets pending delivery — cohort temporarily
+    // Archer's Post: household tablets pending delivery, cohort temporarily
     // shares the facilitator tablet, so only a handful have activity.
     group: "GRP-ARCP-PBW-01", roster: 30, reached: 4, firstGenerated: 3,
     tablets: [],
@@ -321,7 +321,7 @@ const COHORT_PLANS: CohortPlan[] = [
   },
 ];
 
-/** Deterministic bulk filler — same output every render, exact reach counts. */
+/** Deterministic bulk filler, same output every render, exact reach counts. */
 function generateCohort(plan: CohortPlan): Participant[] {
   const group = groupById(plan.group);
   if (!group) throw new Error(`Unknown demo group: ${plan.group}`);
@@ -446,7 +446,7 @@ export const FEATURED_CODE = "GRP-SMBC-PBW-03-P01";
 
 const pad = (n: number): string => String(n).padStart(2, "0");
 
-/** Deterministic string hash — keeps generated demo data stable across renders. */
+/** Deterministic string hash, keeps generated demo data stable across renders. */
 const seed = (code: string): number => {
   let h = 7;
   for (let i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) % 100003;
@@ -564,7 +564,7 @@ function generateAudit(p: Participant): AuditEntry[] {
   ) => entries.push({ timestamp: `${day} Dec 2026 ${time} EAT`, actor, action, details });
 
   if (p.phoneMasked)
-    push(24, "10:12", "Programme officer (admin)", "Restricted view — phone unmasked", "Access logged; no changes made.");
+    push(24, "10:12", "Programme officer (admin)", "Restricted view, phone unmasked", "Access logged; no changes made.");
   if (p.consent.status === "granted" && p.consent.recordedAt)
     push(22, "15:03", p.consent.source ?? "Facilitator (tablet)", "IVR consent recorded", `Scope: approved IVR follow-up · language: ${languageLabel(p.consent.languageId ?? p.languageId)} · source: facilitator interview.`);
   if (p.consent.status === "withdrawn" && p.consent.recordedAt)
@@ -588,22 +588,22 @@ const FEATURED_MODULES: ModuleProgress[] = [
   ...Array.from({ length: 9 }, (_, i) => futureModule(`PBW${pad(i + 4)}`, "samburu")),
 ];
 
-/* Rotation check-ins for GRP-SMBC-PBW-03 (self-guided cohort — attendance rows
+/* Rotation check-ins for GRP-SMBC-PBW-03 (self-guided cohort, attendance rows
  * reference facilitators.ts session records SES-106/108/109 exactly). The
  * 19 Dec check-in was taken on paper and has not been entered at the hub yet:
  * the server shows it as not-recorded (pending, never zero). */
 const FEATURED_ATTENDANCE: AttendanceRecord[] = [
-  { sessionId: "—", date: "19 Dec 2026", receivedAt: null, mark: "not-recorded", groupAttendance: null, facilitator: "Facilitator FAC-001" },
+  { sessionId: "-", date: "19 Dec 2026", receivedAt: null, mark: "not-recorded", groupAttendance: null, facilitator: "Facilitator FAC-001" },
   { sessionId: "SES-109", date: "15 Dec 2026", receivedAt: "16 Dec 09:12", mark: "present", groupAttendance: { num: 18, den: 20 }, facilitator: "Facilitator FAC-001" },
   { sessionId: "SES-108", date: "21 Nov 2026", receivedAt: "22 Nov 09:12", mark: "present", groupAttendance: { num: 17, den: 20 }, facilitator: "Facilitator FAC-001" },
   { sessionId: "SES-106", date: "24 Oct 2026", receivedAt: "25 Oct 09:12", mark: "absent", groupAttendance: { num: 16, den: 20 }, facilitator: "Facilitator FAC-001" },
 ];
 
 const FEATURED_AUDIT: AuditEntry[] = [
-  { timestamp: "24 Dec 2026 10:12 EAT", actor: "Programme officer (admin)", action: "Restricted view — phone unmasked", details: "Access logged; no changes made." },
+  { timestamp: "24 Dec 2026 10:12 EAT", actor: "Programme officer (admin)", action: "Restricted view, phone unmasked", details: "Access logged; no changes made." },
   { timestamp: "22 Dec 2026 15:03 EAT", actor: "Facilitator FAC-001 (tablet)", action: "IVR consent recorded", details: "Scope: approved IVR follow-up · language: Samburu · source: facilitator interview." },
   { timestamp: "22 Dec 2026 15:04 EAT", actor: "Super admin", action: "PIN reset", details: "Verifier rotated · updated roster queued for next device sync." },
-  { timestamp: "18 Dec 2026 11:40 EAT", actor: "Super admin", action: "Roster import — profile updated", details: "IMP-2026-12-18 · 2 field changes (preferred language, status)." },
+  { timestamp: "18 Dec 2026 11:40 EAT", actor: "Super admin", action: "Roster import, profile updated", details: "IMP-2026-12-18 · 2 field changes (preferred language, status)." },
   { timestamp: "14 Dec 2026 09:20 EAT", actor: "Super admin", action: "PIN issued at provisioning", details: "Household tablet TAB-SMB-H-004 assigned · numeric login PIN separate from participant identity." },
   { timestamp: "12 Dec 2026 08:55 EAT", actor: "Super admin", action: "Participant registered", details: "Approved roster import IMP-2026-12-04 · stable code assigned at import." },
 ];
@@ -628,7 +628,7 @@ export function getParticipantProfile(code: string): ParticipantProfile | null {
 }
 
 /* ------------------------------------------------------------------ */
-/* Roster import — CSV template, parsing, validation, transactional     */
+/* Roster import. CSV template, parsing, validation, transactional     */
 /* commit with a hard upsert-by-code guard (zero duplicates)            */
 /* ------------------------------------------------------------------ */
 
@@ -643,7 +643,7 @@ export interface RosterRow {
   status: string;
   ivrPhone?: string;
   internalReference?: string;
-  /** Prohibited column — presence is a row-level error. */
+  /** Prohibited column, presence is a row-level error. */
   pin?: string;
 }
 
@@ -700,7 +700,7 @@ export function validateRoster(
         result: "error",
         category: "Required field missing",
         detail: `Missing: ${missing.join(", ")}`,
-        suggestion: "Fill every required column — see the downloadable template.",
+        suggestion: "Fill every required column, see the downloadable template.",
       });
       continue;
     }
@@ -709,7 +709,7 @@ export function validateRoster(
         row: r,
         result: "error",
         category: "PIN in import file",
-        detail: "PINs are never imported — credentials are provisioned separately after the roster commit.",
+        detail: "PINs are never imported, credentials are provisioned separately after the roster commit.",
         suggestion: "Delete the pin column and re-upload.",
       });
       continue;
@@ -792,7 +792,7 @@ export function validateRoster(
         out.push({
           row: r,
           result: "flag",
-          category: "Duplicate phone — flagged, not rejected",
+          category: "Duplicate phone, flagged, not rejected",
           detail: `Phone also used at row ${firstPhoneRow}. Shared household numbers are allowed; verify with the participant.`,
           suggestion: "Confirm shared household use with the facilitator.",
         });
@@ -805,7 +805,7 @@ export function validateRoster(
       out.push({
         row: r,
         result: "valid",
-        category: "Existing ID — update candidate",
+        category: "Existing ID, update candidate",
         detail: "Record will be updated in place (upsert by participant code; no duplicate created).",
         suggestion: null,
       });
@@ -862,7 +862,7 @@ export function applyImport(
       rejected.push({
         row: v.row.row,
         code: v.row.participantCode,
-        reason: `${v.category} — ${v.detail}`,
+        reason: `${v.category}, ${v.detail}`,
       });
       continue;
     }
@@ -916,15 +916,15 @@ export function buildHistoryEntry(
     updateCount: outcome.updateCount,
     rejectedCount: outcome.rejected.length,
     rejectionReasons: outcome.rejected.map(
-      (r) => `Row ${r.row} (${r.code}) — ${r.reason}`,
+      (r) => `Row ${r.row} (${r.code}), ${r.reason}`,
     ),
     committedBy,
     duplicatesCreated: 0,
     status: "Committed",
     note:
       outcome.rejected.length > 0
-        ? "Permitted partial import — valid rows only, confirmed explicitly."
-        : "Full import — all rows passed validation.",
+        ? "Permitted partial import, valid rows only, confirmed explicitly."
+        : "Full import, all rows passed validation.",
   };
 }
 
@@ -938,16 +938,16 @@ export const IMPORT_HISTORY: readonly ImportHistoryEntry[] = [
     updateCount: 19,
     rejectedCount: 3,
     rejectionReasons: [
-      // Historical rejection record — the group code was never in configuration
+      // Historical rejection record, the group code was never in configuration
       // (invalid-by-design reference, coherence: allow-invalid-id).
-      "Row 9 (GRP-SMBC-PBW-09-P01) — Group not found — GRP-SMBC-PBW-09 is not in configuration.",
-      "Row 31 (GRP-SMBC-PBW-03-P14) — Invalid language — Unknown language \"kisw\".",
-      "Row 58 (GRP-SMBC-PBW-01-P07) — Required field missing — status.",
+      "Row 9 (GRP-SMBC-PBW-09-P01). Group not found. GRP-SMBC-PBW-09 is not in configuration.",
+      "Row 31 (GRP-SMBC-PBW-03-P14). Invalid language. Unknown language \"kisw\".",
+      "Row 58 (GRP-SMBC-PBW-01-P07). Required field missing, status.",
     ],
     committedBy: "Super admin",
     duplicatesCreated: 0,
     status: "Committed",
-    note: "Permitted partial import — valid rows only, confirmed explicitly.",
+    note: "Permitted partial import, valid rows only, confirmed explicitly.",
   },
   {
     id: "IMP-2026-12-11",
@@ -961,7 +961,7 @@ export const IMPORT_HISTORY: readonly ImportHistoryEntry[] = [
     committedBy: "Programme officer",
     duplicatesCreated: 0,
     status: "Committed",
-    note: "Full import — all rows passed validation.",
+    note: "Full import, all rows passed validation.",
   },
   {
     id: "IMP-2026-12-04",
@@ -972,13 +972,13 @@ export const IMPORT_HISTORY: readonly ImportHistoryEntry[] = [
     updateCount: 39,
     rejectedCount: 2,
     rejectionReasons: [
-      "Row 14 (GRP-SMBC-MIL-01-P03) — Duplicate in import — first occurrence at row 6.",
-      "Row 27 (GRP-SMBC-MIL-01-P11) — PIN in import file — delete the pin column.",
+      "Row 14 (GRP-SMBC-MIL-01-P03). Duplicate in import, first occurrence at row 6.",
+      "Row 27 (GRP-SMBC-MIL-01-P11). PIN in import file, delete the pin column.",
     ],
     committedBy: "Super admin",
     duplicatesCreated: 0,
     status: "Committed",
-    note: "Re-import of the IMP-2026-12-03 roster — zero duplicates created (upsert by participant code).",
+    note: "Re-import of the IMP-2026-12-03 roster, zero duplicates created (upsert by participant code).",
   },
   {
     id: "IMP-2026-12-02",
@@ -992,7 +992,7 @@ export const IMPORT_HISTORY: readonly ImportHistoryEntry[] = [
     committedBy: "Programme officer",
     duplicatesCreated: 0,
     status: "Dry run only",
-    note: "Dry run validated; nothing committed — file superseded by IMP-2026-12-04.",
+    note: "Dry run validated; nothing committed, file superseded by IMP-2026-12-04.",
   },
 ];
 
@@ -1064,7 +1064,7 @@ export function buildCorrectionsCsv(
   return [header, ...lines].join("\n");
 }
 
-/** De-identified register export — codes and dimensions only. */
+/** De-identified register export, codes and dimensions only. */
 export function buildRegisterCsv(
   participants: readonly Participant[],
 ): string {
@@ -1134,7 +1134,7 @@ function parseCsvLine(line: string): string[] {
 
 /**
  * Parse an uploaded CSV roster. Row numbers count the header as row 1, so the
- * first data row is row 2 — matching the validation table in the walkthrough.
+ * first data row is row 2, matching the validation table in the walkthrough.
  * Returns no rows when the template columns are absent.
  */
 export function parseRosterCsv(text: string): RosterRow[] {
@@ -1172,7 +1172,7 @@ export function parseRosterCsv(text: string): RosterRow[] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Bundled demo roster (20 rows — the approved sample the walkthrough   */
+/* Bundled demo roster (20 rows, the approved sample the walkthrough   */
 /* validates) + its CSV representation                                 */
 /* ------------------------------------------------------------------ */
 
@@ -1263,7 +1263,7 @@ export function createStagedParticipant(draft: ParticipantDraft): Participant {
 /* ------------------------------------------------------------------ */
 
 export const activityLabel = (day: number | null): string =>
-  day === null ? "—" : `${day} Dec`;
+  day === null ? "-" : `${day} Dec`;
 
 export const activityHint = (day: number | null): string =>
   day === null ? "No activity recorded yet" : `Last synced activity ${day} Dec 2026`;

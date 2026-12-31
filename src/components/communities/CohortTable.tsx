@@ -2,8 +2,8 @@
 
 /**
  * Cohort (group) table for a community, with drill-in rows: each cohort
- * expands to its full §03 record — cohort name, start date, target module,
- * facilitator, meeting schedule, roster, linked devices — plus edit and
+ * expands to its full §03 record, cohort name, start date, target module,
+ * facilitator, meeting schedule, roster, linked devices, plus edit and
  * archive actions. Archive keeps history; nothing is ever deleted.
  */
 import Link from "next/link";
@@ -27,7 +27,7 @@ const DEVICE_TYPE_LABEL = {
 const QUEUE_LABEL = {
   empty: "Empty",
   pending: "Pending",
-  failed: "Failed — retry due",
+  failed: "Failed, retry due",
 } as const;
 
 export function CohortTable({
@@ -56,7 +56,7 @@ export function CohortTable({
     const groupId = pendingArchive.cohort.group_id;
     setArchivedIds((prev) => (prev.includes(groupId) ? prev : [...prev, groupId]));
     setNotice(
-      `${groupId} archived — roster, attendance and synced events are preserved for reporting. The cohort cannot receive new assignments.`,
+      `${groupId} archived, roster, attendance and synced events are preserved for reporting. The cohort cannot receive new assignments.`,
     );
     setPendingArchive(null);
   };
@@ -120,7 +120,7 @@ export function CohortTable({
                         </>
                       ) : (
                         <span className="text-muted" title="To be confirmed before the start date">
-                          —
+                          -
                         </span>
                       )}
                     </td>
@@ -138,7 +138,7 @@ export function CohortTable({
                         cohort.roster_size
                       ) : (
                         <span className="text-muted" title="Awaiting roster import">
-                          —
+                          -
                         </span>
                       )}
                     </td>
@@ -197,7 +197,7 @@ export function CohortTable({
                               <p className="mt-0.5 text-sm">{cohort.meeting_schedule}</p>
                             ) : (
                               <p className="mt-0.5 text-sm text-muted" title="Schedule not yet agreed with the community">
-                                — to be agreed
+                               , to be agreed
                               </p>
                             )}
                           </div>
@@ -230,7 +230,7 @@ export function CohortTable({
                                         {DEVICE_TYPE_LABEL[device.tablet_type]}
                                       </td>
                                       <td className="table-cell px-3 py-2 font-mono text-xs">
-                                        {device.custodian_id ?? "—"}
+                                        {device.custodian_id ?? "-"}
                                       </td>
                                       <td className="table-cell px-3 py-2 text-xs">
                                         {device.last_sync ? (
@@ -258,7 +258,7 @@ export function CohortTable({
                             <p className="mt-1.5 text-sm text-amber">
                               No devices allocated yet
                               {cohort.delivery_mode === "self-guided"
-                                ? " — household rotation tablets required before the cohort can start."
+                                ? ", household rotation tablets required before the cohort can start."
                                 : "."}
                             </p>
                           )}
@@ -282,7 +282,7 @@ export function CohortTable({
                           ) : (
                             <span className="text-xs text-muted">
                               Archived {cohort.archived_on ? formatDate(cohort.archived_on) : "(demo)"}
-                              — history preserved
+                             , history preserved
                             </span>
                           )}
                         </div>
@@ -307,7 +307,7 @@ export function CohortTable({
           <>
             <p>
               {pendingArchive?.cohort.cohort_name} has{" "}
-              {pendingArchive?.cohort.roster_size ?? "—"} roster participants
+              {pendingArchive?.cohort.roster_size ?? "-"} roster participants
               and {pendingArchive?.devices.length ?? 0} linked device
               {(pendingArchive?.devices.length ?? 0) === 1 ? "" : "s"}.
             </p>

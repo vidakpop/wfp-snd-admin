@@ -6,7 +6,7 @@ export const metadata = { title: "Call-out roster" };
 
 /**
  * The printable call-out roster for one group. RESTRICTED artifact: it
- * carries master-roster names (PRV-02) — print for roll call, never leave
+ * carries master-roster names (PRV-02), print for roll call, never leave
  * the sheet unattended. Live mode only (demo serves group data through
  * the community pages).
  */

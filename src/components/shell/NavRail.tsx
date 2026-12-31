@@ -5,7 +5,7 @@
  * lockups and the Live/Demo data indicator, grouped nav with active state
  * (mint pill + 2px teal inset bar), section labels, and a staff chip showing
  * the REAL identity from GET /auth/me (session context) with sign-out and
- * MFA self-enrollment. The desktop rail collapses to an icon rail — the
+ * MFA self-enrollment. The desktop rail collapses to an icon rail, the
  * preference is persisted to localStorage and only ever applies at the lg+
  * breakpoint, so mobile never sees a collapsed rail (uniti pattern). In a
  * live session the alerts badge is the real open-alert count from
@@ -123,7 +123,7 @@ function subscribeRail(callback: () => void) {
   };
 }
 
-/** Collapsed preference — persisted to localStorage and observed via
+/** Collapsed preference, persisted to localStorage and observed via
  * useSyncExternalStore, but only applied at the lg+ breakpoint so the
  * mobile sheet always renders the full rail. */
 export function useRailCollapsed(): [boolean, (next: boolean) => void] {
@@ -144,7 +144,7 @@ export function useRailCollapsed(): [boolean, (next: boolean) => void] {
   return [collapsed && desktop, toggle];
 }
 
-/** Live/Demo indicator. A live production session is the normal state —
+/** Live/Demo indicator. A live production session is the normal state -
  * it says nothing (no badge in the chrome). Only the demo build keeps
  * its honest amber marker so fixtures are never mistaken for records. */
 function DataModeBadge({ dark = false }: { dark?: boolean }) {
@@ -185,10 +185,10 @@ function RailFooterDate() {
   );
 }
 
-/** Brand block — the official WFP + SND lockup (the design's brand strip)
+/** Brand block, the official WFP + SND lockup (the design's brand strip)
  * in the white reversed variant directly on the deep-green rail: no white
  * plate strip, the logos ARE the header. The collapse control lives in the
- * content column's top bar (RailToggleButton) — the rail itself stays pure
+ * content column's top bar (RailToggleButton), the rail itself stays pure
  * brand + nav in both states, like the sidebar of every major application. */
 function BrandBlock({ collapsed = false }: { collapsed?: boolean }) {
   if (collapsed) {
@@ -226,7 +226,7 @@ function StaffChip({ collapsed = false }: { collapsed?: boolean }) {
   const role = roleLabel(user.role);
 
   /** Sign-out: token cleared first, best-effort server logout fired, then
-   * the redirect — never blocked by a dead backend. */
+   * the redirect, never blocked by a dead backend. */
   const handleSignOut = (): void => {
     signOut();
     router.replace("/sign-in");
@@ -307,7 +307,7 @@ function StaffChip({ collapsed = false }: { collapsed?: boolean }) {
   );
 }
 
-/** Live alerts count — replaces the demo badge numbers in a live session so
+/** Live alerts count, replaces the demo badge numbers in a live session so
  * the rail never shows a fabricated count next to real pages. */
 function useLiveOpenAlerts(): number | undefined {
   const [open, setOpen] = useState<number | undefined>(undefined);
@@ -417,7 +417,7 @@ function RailContent({
   );
 }
 
-/** Desktop rail — sticky, full viewport height, pathname-aware; collapses
+/** Desktop rail, sticky, full viewport height, pathname-aware; collapses
  * to a 72px icon rail when the persisted (lg-gated) preference is on. */
 export function NavRail({ badges }: { badges: Record<string, number> }) {
   const [collapsed] = useRailCollapsed();
@@ -434,8 +434,8 @@ export function NavRail({ badges }: { badges: Record<string, number> }) {
 }
 
 /** The sidebar's collapse/expand control. It lives in the content column's
- * slim top bar (RailToggleButton mounted by AppShell) — the industry
- * placement — so its position never moves whether the rail is expanded
+ * slim top bar (RailToggleButton mounted by AppShell), the industry
+ * placement, so its position never moves whether the rail is expanded
  * or collapsed, and the rail itself carries no controls. Ghost styling
  * matches the content area's chrome; the preference stays localStorage-
  * persisted and lg-gated (mobile always gets the Sheet, never a collapsed
@@ -460,7 +460,7 @@ export function RailToggleButton() {
   );
 }
 
-/** Mobile top bar — same content via a left Sheet (always expanded). */
+/** Mobile top bar, same content via a left Sheet (always expanded). */
 export function MobileNav({ badges }: { badges: Record<string, number> }) {
   const [open, setOpen] = useState(false);
   return (

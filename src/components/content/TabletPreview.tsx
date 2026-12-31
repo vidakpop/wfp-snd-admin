@@ -1,5 +1,5 @@
 /**
- * Draft tablet preview — simplified landscape tablet/phone frame showing a
+ * Draft tablet preview, simplified landscape tablet/phone frame showing a
  * single screen's text with the read-aloud speaker icon, so translators see
  * context while editing (WFP-43; walkthrough "Preview tablet": render the
  * actual tablet view with the selected language and version).
@@ -94,7 +94,7 @@ export function TabletPreview({
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <p className="text-xs text-muted">
-          Draft tablet preview — {moduleCode}
+          Draft tablet preview, {moduleCode}
           {screenKey ? (
             <span className="font-mono"> · {screenKey}</span>
           ) : null}

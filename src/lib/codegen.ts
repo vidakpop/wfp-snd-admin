@@ -1,5 +1,5 @@
 /**
- * Code standards — the platform's uniform identifier conventions.
+ * Code standards, the platform's uniform identifier conventions.
  *
  * Codes are stable forever (sessions, attendance and devices reference
  * them), so these helpers only ever SUGGEST: they prefill create dialogs
@@ -34,7 +34,7 @@ const PATHWAY_TAG: Record<string, string> = {
 };
 
 /**
- * GRP-<COMM>-<PATHWAY>-NN — the next sequence for that community+pathway,
+ * GRP-<COMM>-<PATHWAY>-NN, the next sequence for that community+pathway,
  * derived from the codes that already exist.
  */
 export function suggestGroupCode(
@@ -54,7 +54,7 @@ export function suggestGroupCode(
   return `${prefix}${String(next).padStart(2, "0")}`;
 }
 
-/** <GROUP-CODE>-PNN — the next roster sequence in that group. */
+/** <GROUP-CODE>-PNN, the next roster sequence in that group. */
 export function suggestParticipantCode(
   groupCode: string,
   existingCodes: readonly string[],
@@ -69,7 +69,7 @@ export function suggestParticipantCode(
   return `${prefix}${String(next).padStart(2, "0")}`;
 }
 
-/** FAC-NNN — the next facilitator in the global sequence. */
+/** FAC-NNN, the next facilitator in the global sequence. */
 export function suggestFacilitatorCode(
   existingCodes: readonly string[],
 ): string {

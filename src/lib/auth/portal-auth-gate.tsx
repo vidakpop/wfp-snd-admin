@@ -6,7 +6,7 @@
  * mount behind a branded full-screen check, so protected content never
  * flashes. A 401/403 from /me clears the token and redirects to /sign-in.
  * An unreachable server keeps the (possibly still valid) session on ice and
- * offers an honest retry — a dead backend is not a reason to silently sign
+ * offers an honest retry, a dead backend is not a reason to silently sign
  * somebody out.
  */
 
@@ -34,7 +34,7 @@ export function PortalAuthGate({ children }: { children: ReactNode }) {
   // authentication, every page is chipped "Demo data", and sign-in offers a
   // demo entry instead of a login that cannot reach a backend. Auth is
   // enforced only when an API base is actually configured. hasApiBase()
-  // is env-constant, so this dispatch is stable across renders — but it
+  // is env-constant, so this dispatch is stable across renders, but it
   // must not sit above the live gate's hooks, hence the split component.
   if (!hasApiBase()) {
     return (
@@ -84,7 +84,7 @@ function LiveAuthGate({ children }: { children: ReactNode }) {
 
   // Mount validation. react-hooks/set-state-in-effect forbids setState
   // reachable synchronously from an effect, so the (async) validation is
-  // handed off through a zero-delay timer — invisible, because the initial
+  // handed off through a zero-delay timer, invisible, because the initial
   // phase already renders the checking state.
   useEffect(() => {
     const timer = setTimeout(() => void validate(), 0);
@@ -95,7 +95,7 @@ function LiveAuthGate({ children }: { children: ReactNode }) {
     void validate({ silent: true });
   }, [validate]);
 
-  /** Retry from the unreachable state — an event handler, so showing the
+  /** Retry from the unreachable state, an event handler, so showing the
    * checking state again (and its setState) is fine here. */
   const retry = useCallback(() => {
     setPhase("checking");
@@ -115,7 +115,7 @@ function LiveAuthGate({ children }: { children: ReactNode }) {
   );
 }
 
-/** Branded full-screen session check — the same brand block as /sign-in. */
+/** Branded full-screen session check, the same brand block as /sign-in. */
 function SessionCheck() {
   return (
     <main className="grid min-h-dvh place-items-center bg-background px-4 py-10">
@@ -163,7 +163,7 @@ function ServerUnreachable({ onRetry }: { onRetry: () => void }) {
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
           The admin API at{" "}
           <span className="font-medium text-foreground">{apiOrigin()}</span>{" "}
-          isn’t responding. Your session is kept — check the connection, then
+          isn’t responding. Your session is kept, check the connection, then
           try again.
         </p>
         <Button onClick={onRetry} className="mt-5 w-full">

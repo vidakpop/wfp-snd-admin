@@ -28,7 +28,7 @@ import {
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-/** Stale and never-connected first — the screen exists to surface them. */
+/** Stale and never-connected first, the screen exists to surface them. */
 const SEVERITY: Record<DeviceSyncBand, number> = {
   stale: 0,
   never: 0,
@@ -43,8 +43,8 @@ export default async function DevicesPage({
 }) {
   const registerTitle =
     DEMO_MODE
-      ? "Device registration writes to the device service — not available in demo mode"
-      : "Device registration writes to the device service — not yet wired in the portal";
+      ? "Device registration writes to the device service, not available in demo mode"
+      : "Device registration writes to the device service, not yet wired in the portal";
 
   return (
     <>
@@ -80,7 +80,7 @@ export default async function DevicesPage({
   );
 }
 
-/** Demo registry content — served when no API base is configured. */
+/** Demo registry content, served when no API base is configured. */
 async function DevicesDemoContent({
   searchParams,
 }: {
@@ -145,7 +145,7 @@ async function DevicesDemoContent({
           hint="Last successful sync within the approved cadence"
         />
         <StatCard
-          label="Expected 8–28 d"
+          label="Expected 8-28 d"
           value={String(stats.expected)}
           denominator={String(stats.total)}
           tone="amber"
@@ -156,14 +156,14 @@ async function DevicesDemoContent({
           value={String(stats.stale + stats.never)}
           denominator={String(stats.total)}
           tone="rose"
-          hint={`Includes ${stats.never} never connected — their data is incomplete`}
+          hint={`Includes ${stats.never} never connected, their data is incomplete`}
         />
       </div>
 
       <p className="mb-6 max-w-3xl text-xs text-muted">
         Last sync shown is the last successful sync; last attempt and reported
         diagnostics are on the device page. Offline queue counts, battery and
-        storage are the device’s last reported values — never live. Status
+        storage are the device’s last reported values, never live. Status
         thresholds depend on approved community sync schedules.
       </p>
 
@@ -174,7 +174,7 @@ async function DevicesDemoContent({
       <Card>
         <CardHeader
           title="Inventory"
-          description="20 facilitator and 10 household rotation tablets as planned. Bands: Active ≤ 7 d · Expected 8–28 d · Stale > 28 d."
+          description="20 facilitator and 10 household rotation tablets as planned. Bands: Active ≤ 7 d · Expected 8-28 d · Stale > 28 d."
         />
         {sorted.length > 0 ? (
           <InventoryTable devices={sorted} />

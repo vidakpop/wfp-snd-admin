@@ -2,7 +2,7 @@ import { Badge, Card, CardHeader } from "@/components/ui";
 import { ROLE_MATRIX, SEPARATION_NOTES } from "@/lib/demo/administration";
 
 /**
- * Roles & permissions matrix (admin brief §14) — capabilities per role with
+ * Roles & permissions matrix (admin brief §14), capabilities per role with
  * explicit restrictions. Server Component: static reference data.
  */
 export function RolesMatrix() {
@@ -10,7 +10,7 @@ export function RolesMatrix() {
     <Card>
       <CardHeader
         title="Roles & permissions"
-        description="Permissions are enforced on the server — hidden navigation is never the only barrier."
+        description="Permissions are enforced on the server, hidden navigation is never the only barrier."
       />
       <div className="max-w-full overflow-x-auto">
         <table className="w-full text-left">

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Sortable table header — the register tables' column sort. Click cycles
+ * Sortable table header, the register tables' column sort. Click cycles
  * asc → desc; the active column carries aria-sort and a chevron so screen
  * readers and scanners both see the order. Sorting is client-side over the
  * loaded rows (the registers hold full row sets), so it needs no backend

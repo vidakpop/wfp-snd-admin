@@ -4,7 +4,7 @@
  * Help directory table with scope/status filters, publish-to-sync state and
  * the add/edit contact form (design: "Support contacts and escalation").
  * All state is demo-local: contact edits mark unpublished changes, and
- * Publish queues them for the next approved roster/config sync — mirroring
+ * Publish queues them for the next approved roster/config sync, mirroring
  * the tablet contract where numbers are cached offline, never pushed live.
  */
 import { useState } from "react";
@@ -127,7 +127,7 @@ export function SupportDirectory({
   const handlePublish = () => {
     if (pendingCount === 0) return;
     setPublishNote(
-      `${pendingCount} contact change${pendingCount === 1 ? "" : "s"} queued — tablets cache the updated directory with the next approved roster/config sync.`,
+      `${pendingCount} contact change${pendingCount === 1 ? "" : "s"} queued, tablets cache the updated directory with the next approved roster/config sync.`,
     );
     setPendingCount(0);
   };
@@ -136,7 +136,7 @@ export function SupportDirectory({
     pendingCount > 0
       ? {
           className: "border-b border-border/70 bg-amber-soft px-5 py-2.5 text-xs text-amber",
-          text: `${pendingCount} unpublished contact change${pendingCount === 1 ? "" : "s"} — publish to queue for the next approved roster/config sync.`,
+          text: `${pendingCount} unpublished contact change${pendingCount === 1 ? "" : "s"}, publish to queue for the next approved roster/config sync.`,
         }
       : publishNote
         ? {
@@ -246,7 +246,7 @@ export function SupportDirectory({
                         {contact.phone_masked}
                       </span>
                       <span className="block text-xs text-muted">
-                        Esc: {contact.escalation_phone_masked ?? "—"}
+                        Esc: {contact.escalation_phone_masked ?? "-"}
                       </span>
                     </td>
                     <td className="table-cell text-xs">

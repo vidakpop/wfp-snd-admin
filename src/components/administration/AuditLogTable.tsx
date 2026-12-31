@@ -40,7 +40,7 @@ const ACTION_TONES: Record<AuditActionType, BadgeTone> = {
 };
 
 /**
- * Audit log — timestamp, actor, action type, target entity and detail for
+ * Audit log, timestamp, actor, action type, target entity and detail for
  * imports, edits, consent changes, publishes, exports, logins and
  * privileged access. Client component: filter controls only.
  */
@@ -78,7 +78,7 @@ export function AuditLogTable({
     <Card>
       <CardHeader
         title="Audit log"
-        description="Append-only trail: imports, edits, consent changes, publishes, exports, logins and privileged access — import history included."
+        description="Append-only trail: imports, edits, consent changes, publishes, exports, logins and privileged access, import history included."
       />
       <div className="px-5 py-4">
         <FilterBar>

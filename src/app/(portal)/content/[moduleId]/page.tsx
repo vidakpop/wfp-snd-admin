@@ -1,11 +1,11 @@
 /**
- * Module editor route (WFP-43) — /content/[moduleId]. Server page resolving
+ * Module editor route (WFP-43), /content/[moduleId]. Server page resolving
  * the module from demo fixtures and rendering header, module settings and
  * the interactive editor (screen sequence, assets, release history).
  *
  * Live mode: the module detail body is the content registry's record for
  * the module (GET /admin/modules/{code}) with the admin publishing
- * controls — screen-sequence authoring against the registry ships with
+ * controls, screen-sequence authoring against the registry ships with
  * the authoring story, so the live page shows registry truth only.
  */
 import Link from "next/link";
@@ -79,7 +79,7 @@ async function ModuleEditorPageDemo({
         </p>
         <p className="text-sm text-muted-foreground">
           {moduleRecord.id} · {pathway?.name ?? ""} ·{" "}
-          {pathway?.deliveryMode ?? ""} — {moduleRecord.screens.length} screens
+          {pathway?.deliveryMode ?? ""}, {moduleRecord.screens.length} screens
           · {assets.length} assets · {games.length} game
           {games.length === 1 ? "" : "s"}
         </p>
@@ -120,7 +120,7 @@ async function ModuleEditorPageDemo({
             <div className="flex items-start justify-between gap-3">
               <dt className="text-muted">Jingle / IVR association</dt>
               <dd className="max-w-[60%] text-right font-mono text-xs text-teal-dark">
-                {moduleRecord.jingleId ?? "— none associated"}
+                {moduleRecord.jingleId ?? "- none associated"}
               </dd>
             </div>
           </dl>

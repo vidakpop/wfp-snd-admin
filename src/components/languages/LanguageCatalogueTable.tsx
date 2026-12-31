@@ -1,5 +1,5 @@
 /**
- * Language catalogue table — one row per approved language with stable IDs,
+ * Language catalogue table, one row per approved language with stable IDs,
  * coverage counts, workflow/approval status, active flag, per-group
  * preference and per-row actions (admin brief §05, ticket WFP-41).
  */
@@ -18,7 +18,7 @@ export function LanguageCatalogueTable({
     <Card>
       <CardHeader
         title="Language catalogue"
-        description="Dec 29 meeting decision — five languages approved for the Samburu programme. Stable language IDs are independent of display labels."
+        description="Dec 29 meeting decision, five languages approved for the Samburu programme. Stable language IDs are independent of display labels."
       />
       <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[900px] text-left">
@@ -66,7 +66,7 @@ export function LanguageCatalogueTable({
                   <p className="mt-1 text-xs text-muted">
                     {language.isMaster
                       ? "Master text source"
-                      : `Fallback: ${language.fallbackCode ?? "—"} (approved)`}
+                      : `Fallback: ${language.fallbackCode ?? "-"} (approved)`}
                   </p>
                 </td>
                 <td className="table-cell">
@@ -85,7 +85,7 @@ export function LanguageCatalogueTable({
                       ))}
                     </span>
                   ) : (
-                    <span className="text-sm text-muted">—</span>
+                    <span className="text-sm text-muted">-</span>
                   )}
                 </td>
                 <td className="table-cell text-right">
@@ -99,7 +99,7 @@ export function LanguageCatalogueTable({
                     <HintedButton
                       variant="secondary"
                       className="px-3 py-1.5 text-xs"
-                      title="Demo build — language configuration opens here (active status, fallback, preferences)"
+                      title="Demo build, language configuration opens here (active status, fallback, preferences)"
                     >
                       Configure
                     </HintedButton>

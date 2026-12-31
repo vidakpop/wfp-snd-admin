@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Game authoring (WFP-43) — walkthrough screen "Game authoring and
+ * Game authoring (WFP-43), walkthrough screen "Game authoring and
  * pass-and-play". Card deck editor for picture cards, spoken prompts,
  * reveal content and choice feedback, with the unscored-reveal vs
  * scored-question toggle and the group game rules from admin brief §06:
@@ -192,7 +192,7 @@ export function GameAuthoring({
                     onChange={(e) => setGame({ ...game, scored: e.target.checked })}
                   />
                   <span>
-                    Scored question — requires a correct answer and choice
+                    Scored question, requires a correct answer and choice
                     feedback
                     <span className="block text-xs text-muted">
                       Unchecked = unscored reveal (discussion, never counted as
@@ -301,7 +301,7 @@ export function GameAuthoring({
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
                         <label className={fieldLabel} htmlFor={`fb-ok-${card.id}`}>
-                          Feedback — correct
+                          Feedback, correct
                         </label>
                         <textarea
                           id={`fb-ok-${card.id}`}
@@ -317,7 +317,7 @@ export function GameAuthoring({
                       </div>
                       <div>
                         <label className={fieldLabel} htmlFor={`fb-no-${card.id}`}>
-                          Feedback — incorrect
+                          Feedback, incorrect
                         </label>
                         <textarea
                           id={`fb-no-${card.id}`}
@@ -374,7 +374,7 @@ export function GameAuthoring({
 
             <label className="flex items-center gap-2 text-sm text-teal-dark">
               <input type="checkbox" checked disabled readOnly />
-              Repeat turns allowed — multiple independent turns per card
+              Repeat turns allowed, multiple independent turns per card
               <span className="text-xs text-muted">(locked by the group game rule)</span>
             </label>
 
@@ -394,7 +394,7 @@ export function GameAuthoring({
             <Button
               onClick={() =>
                 setSaved(
-                  `Activity “${game.name}” saved — ${game.cards.length} cards, ${game.scored ? "scored question" : "unscored reveal"} (demo).`,
+                  `Activity “${game.name}” saved, ${game.cards.length} cards, ${game.scored ? "scored question" : "unscored reveal"} (demo).`,
                 )
               }
             >
@@ -409,11 +409,11 @@ export function GameAuthoring({
         <Card className="px-5 py-4">
           <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
             <CardFlipIcon className="h-4 w-4 text-teal" />
-            Tablet preview — two card states
+            Tablet preview, two card states
           </p>
           <TabletPreview
             moduleCode={game.moduleId}
-            blockLabel={`${GAME_TYPE_LABELS[game.type]} — front`}
+            blockLabel={`${GAME_TYPE_LABELS[game.type]}, front`}
             languageLabel="SAQ"
             title={card.spokenPrompt || "Spoken prompt"}
             text={card.frontImage || "Picture card front"}
@@ -423,7 +423,7 @@ export function GameAuthoring({
           <div className="mt-5">
             <TabletPreview
               moduleCode={game.moduleId}
-              blockLabel={`${GAME_TYPE_LABELS[game.type]} — reveal`}
+              blockLabel={`${GAME_TYPE_LABELS[game.type]}, reveal`}
               languageLabel="SAQ"
               title={game.scored ? card.correctChoice || "Correct answer" : "Reveal"}
               text={card.revealText || card.feedbackCorrect || "Approved response / explanation"}

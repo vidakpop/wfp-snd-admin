@@ -21,7 +21,7 @@ const TONE_CHIPS: Record<string, string> = {
 /**
  * Eligibility view for one campaign (brief §11): synced milestone records
  * with consent state, masked phone link, dispatch state and withdraw
- * effects. Server component — no interactivity needed.
+ * effects. Server component, no interactivity needed.
  */
 export function EligibilityTable({
   campaign,
@@ -89,7 +89,7 @@ export function EligibilityTable({
                   ) : null}
                   {r.consentState === "withdrawn" && r.withdrawnAt ? (
                     <span className="mt-1 block text-xs text-rose">
-                      {r.withdrawalChannel} · {fmtDate(r.withdrawnAt)} — future calls stopped
+                      {r.withdrawalChannel} · {fmtDate(r.withdrawnAt)}, future calls stopped
                     </span>
                   ) : null}
                   {r.consentState === "none" && r.consentNote ? (
@@ -98,7 +98,7 @@ export function EligibilityTable({
                 </td>
                 <td className="table-cell text-xs">
                   {r.consentState === "none" ? (
-                    "Not linked — no call"
+                    "Not linked, no call"
                   ) : (
                     <>
                       <span className="font-medium text-teal-dark">{r.msisdnMasked}</span>
@@ -132,7 +132,7 @@ export function EligibilityTable({
                       ) : null}
                     </>
                   ) : (
-                    "—"
+                    "-"
                   )}
                 </td>
               </tr>
@@ -141,7 +141,7 @@ export function EligibilityTable({
           {records.length === 0 ? (
             <tr className="table-row">
               <td className="table-cell text-muted" colSpan={8}>
-                No synced milestone records for this campaign yet — eligibility
+                No synced milestone records for this campaign yet, eligibility
                 is evaluated only after the qualifying event syncs.
               </td>
             </tr>

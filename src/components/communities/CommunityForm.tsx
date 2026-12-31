@@ -59,7 +59,7 @@ export function CommunityForm({
   const [displayName, setDisplayName] = useState(community?.display_name ?? "");
   const [subcounty, setSubcounty] = useState(community?.subcounty ?? "");
   const [ward, setWard] = useState(community?.ward ?? "");
-  /** A ward outside the approved list (new settlement, town centre) — typed
+  /** A ward outside the approved list (new settlement, town centre), typed
    *  instead of picked, so the hierarchy stays clean but nothing is blocked. */
   const [wardCustom, setWardCustom] = useState(
     mode === "edit" &&
@@ -94,7 +94,7 @@ export function CommunityForm({
   };
 
   const validateCohort = (next: Errors) => {
-    if (audience === "") return; // cohort section left empty — allowed
+    if (audience === "") return; // cohort section left empty, allowed
     if (!CODE_PATTERN.test(groupCode)) {
       next.groupCode = "Group code is required (uppercase letters, digits, hyphens).";
     } else if (
@@ -102,7 +102,7 @@ export function CommunityForm({
         (id) => id.toUpperCase() === groupCode.toUpperCase(),
       )
     ) {
-      next.groupCode = "This group code already exists — codes must be unique.";
+      next.groupCode = "This group code already exists, codes must be unique.";
     }
     if (!cohortName) next.cohortName = "Cohort name is required.";
     if (!startDate) next.startDate = "Start date is required.";
@@ -114,11 +114,11 @@ export function CommunityForm({
 
   const validateCommunity = (next: Errors) => {
     if (!CODE_PATTERN.test(code)) {
-      next.code = "Community code is required (uppercase letters, digits, hyphens; 3–16 characters).";
+      next.code = "Community code is required (uppercase letters, digits, hyphens; 3-16 characters).";
     } else if (
       existingCommunityIds.some((id) => id.toUpperCase() === code.toUpperCase())
     ) {
-      next.code = "This community code already exists — codes must be unique.";
+      next.code = "This community code already exists, codes must be unique.";
     }
     if (!displayName.trim()) next.displayName = "Display name is required.";
     if (!subcounty) next.subcounty = "Select the subcounty (approved hierarchy).";
@@ -141,7 +141,7 @@ export function CommunityForm({
     } else if (
       existingCommunityIds.some((id) => id.toUpperCase() === code.toUpperCase())
     ) {
-      next.code = "This community code already exists — codes must be unique.";
+      next.code = "This community code already exists, codes must be unique.";
     }
     if (mode === "create" && !displayName.trim()) {
       next.displayName = "Display name is required, even for a draft.";
@@ -155,7 +155,7 @@ export function CommunityForm({
       <Card>
         <CardHeader
           title={saved === "saved" ? "Community saved" : "Draft saved"}
-          description="Structured register entries keep stable IDs — renaming later never rewrites event ownership."
+          description="Structured register entries keep stable IDs, renaming later never rewrites event ownership."
         />
         <div className="px-5 py-4">
           <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -168,19 +168,19 @@ export function CommunityForm({
             <div>
               <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Hierarchy</dt>
               <dd className="mt-0.5 text-sm">
-                {COUNTY} · {subcounty || "—"} · {ward || "—"}
+                {COUNTY} · {subcounty || "-"} · {ward || "-"}
               </dd>
             </div>
             <div>
               <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Default language</dt>
               <dd className="mt-0.5 text-sm">
-                {language ? `${languageName(language)} (${language})` : "—"}
+                {language ? `${languageName(language)} (${language})` : "-"}
               </dd>
             </div>
             <div>
               <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Support contact</dt>
               <dd className="mt-0.5 text-sm">
-                {supportContact || "— to be designated"}
+                {supportContact || "- to be designated"}
               </dd>
             </div>
             {mode === "create" && audience !== "" ? (
@@ -189,7 +189,7 @@ export function CommunityForm({
                 <dd className="mt-0.5 text-sm">
                   <span className="font-mono">{groupCode}</span> ·{" "}
                   {AUDIENCE_LABEL[audience]} ·{" "}
-                  {saved === "saved" ? "active" : "draft — not active until assignments are valid"}
+                  {saved === "saved" ? "active" : "draft, not active until assignments are valid"}
                 </dd>
               </div>
             ) : null}
@@ -205,7 +205,7 @@ export function CommunityForm({
             </div>
           </dl>
           <p className="mt-4 rounded-lg border border-border bg-offwhite px-4 py-2.5 text-xs text-muted">
-            Demo mode — this build renders deterministic fixtures; the FastAPI
+            Demo mode, this build renders deterministic fixtures; the FastAPI
             backend persists submissions once connected. Nothing was written
             by this preview.
           </p>
@@ -242,7 +242,7 @@ export function CommunityForm({
       <Card>
         <CardHeader
           title="Community"
-          description="Use the approved location, language and support lists — structured entries, not free text."
+          description="Use the approved location, language and support lists, structured entries, not free text."
         />
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 px-5 py-4 md:grid-cols-2">
           <TextField
@@ -348,7 +348,7 @@ export function CommunityForm({
                   value: w,
                   label: w,
                 })),
-                { value: OTHER_WARD, label: "Other — type it in" },
+                { value: OTHER_WARD, label: "Other, type it in" },
               ]}
               error={errors.ward}
             />
@@ -374,10 +374,10 @@ export function CommunityForm({
             value={supportContact}
             onChange={setSupportContact}
             options={[
-              { value: "", label: "— to be designated" },
+              { value: "", label: "- to be designated" },
               ...supportContacts.map((s) => ({
                 value: s.contact_id,
-                label: `${s.contact_id} — ${s.role}`,
+                label: `${s.contact_id}, ${s.role}`,
               })),
             ]}
             hint="Designated help contact; phone numbers are masked for unauthorised users."
@@ -389,7 +389,7 @@ export function CommunityForm({
               value={notes}
               onChange={setNotes}
               rows={3}
-              placeholder="Operational notes — meeting points, sync logistics"
+              placeholder="Operational notes, meeting points, sync logistics"
               hint="Operational notes only. No exact household GPS coordinates, no personal data."
             />
           </div>
@@ -418,7 +418,7 @@ export function CommunityForm({
               value={groupCode}
               onChange={(v) => setGroupCode(v.toUpperCase())}
               placeholder="GRP-XXXX-…"
-              hint="Stable identifier — never changes on rename."
+              hint="Stable identifier, never changes on rename."
               error={errors.groupCode}
             />
             <TextField
@@ -487,7 +487,7 @@ export function CommunityForm({
                 { value: "", label: "Choose facilitator" },
                 ...facilitators.map((f) => ({
                   value: f.facilitator_id,
-                  label: `${f.facilitator_id} — ${f.display_name}`,
+                  label: `${f.facilitator_id}, ${f.display_name}`,
                 })),
               ]}
               hint="Authorised facilitators only; multiple groups per facilitator are allowed per approved rules."
@@ -499,7 +499,7 @@ export function CommunityForm({
               value={schedule}
               onChange={setSchedule}
               placeholder="e.g. Thursdays 10:00 · church hall"
-              hint="If agreed with the community — leave blank if not yet scheduled."
+              hint="If agreed with the community, leave blank if not yet scheduled."
             />
           </div>
         </Card>

@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Device detail — LIVE view (GET /admin/devices/{tablet_device_id}).
+ * Device detail. LIVE view (GET /admin/devices/{tablet_device_id}).
  *
  * Field mapping demo ↔ live (demo Device → DeviceOut): see
- * LiveDevicesTable. Panels the live API does not expose yet — sync batch
+ * LiveDevicesTable. Panels the live API does not expose yet, sync batch
  * history, event receipts, package download/checksum state and the
- * revocation action — render honest "not yet in the live API" panels
+ * revocation action, render honest "not yet in the live API" panels
  * instead of demo or fabricated values. Revocation exists as a backend
  * endpoint (POST /admin/devices/{id}/revoke) but is deliberately not
  * wired: it is destructive and belongs to the device service workflow.
@@ -70,10 +70,10 @@ function DeviceDemoRecord({ code }: { code: string }) {
         { label: "Asset tag", value: device.asset_tag },
         { label: "Type", value: device.type === "facilitator" ? "Facilitator tablet" : "Household rotation tablet" },
         { label: "Community", value: device.community },
-        { label: "Group(s)", value: device.assignments.map((a) => a.group_id).join(", ") || "—" },
-        { label: "Custodian", value: device.custodian_code ?? "—" },
-        { label: "Installed release", value: device.content_installed ?? "—" },
-        { label: "Roster version", value: device.roster_version ?? "—" },
+        { label: "Group(s)", value: device.assignments.map((a) => a.group_id).join(", ") || "-" },
+        { label: "Custodian", value: device.custodian_code ?? "-" },
+        { label: "Installed release", value: device.content_installed ?? "-" },
+        { label: "Roster version", value: device.roster_version ?? "-" },
         { label: "Sync band", value: deviceBand(device) },
       ]}
     />
@@ -101,12 +101,12 @@ function DeviceDetailLiveContent({
 }) {
   const [confirmRevoke, setConfirmRevoke] = useState(false);
   const [confirmRestore, setConfirmRestore] = useState(false);
-  /** Revocation is a write — hidden for read-only roles (the backend
+  /** Revocation is a write, hidden for read-only roles (the backend
    * would 403 anyway); the status card itself stays informative. */
   const canWrite = useCanWrite();
 
   const revoke = useAdminMutation(() => revokeDevice(device.tablet_device_id), {
-    successMessage: `${device.tablet_device_id} revoked — the app locks at its next server contact.`,
+    successMessage: `${device.tablet_device_id} revoked, the app locks at its next server contact.`,
     onDone: () => {
       setConfirmRevoke(false);
       onRefresh();
@@ -170,7 +170,7 @@ function DeviceDetailLiveContent({
         </p>
       </div>
 
-      {/* Status strip — walkthrough: "Device detail and sync log" */}
+      {/* Status strip, walkthrough: "Device detail and sync log" */}
       <Card className="mb-6 px-5 py-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <SyncBandBadge band={band} />
@@ -180,11 +180,11 @@ function DeviceDetailLiveContent({
               <span className="font-medium">
                 {formatUtcDateTime(device.last_sync_at_utc)}
               </span>{" "}
-              · {device.days_since_sync ?? "—"} d ago
+              · {device.days_since_sync ?? "-"} d ago
             </p>
           ) : (
             <p className="text-sm text-teal-dark">
-              Never connected — no successful sync has been recorded
+              Never connected, no successful sync has been recorded
             </p>
           )}
           {device.revoked ? (
@@ -194,7 +194,7 @@ function DeviceDetailLiveContent({
           )}
         </div>
         <p className="mt-2 max-w-3xl text-xs text-muted">
-          Current connection and queue size are unknown — the server
+          Current connection and queue size are unknown, the server
           cannot see a disconnected tablet. Overdue is inferred from the
           community sync schedule, not a live connectivity test; an offline
           tablet cannot be remotely forced to sync.
@@ -214,7 +214,7 @@ function DeviceDetailLiveContent({
         />
         <StatCard
           label="Last queue"
-          value={device.last_queue_rows === null ? "—" : String(device.last_queue_rows)}
+          value={device.last_queue_rows === null ? "-" : String(device.last_queue_rows)}
           hint="Last reported by the tablet"
         />
         <StatCard
@@ -234,7 +234,7 @@ function DeviceDetailLiveContent({
 
       <div className="mb-6">
         <RequiresEndpointCard
-          title="Recent events — device clock vs server receipt"
+          title="Recent events, device clock vs server receipt"
           description="Client timestamps come from the device clock (drift and out-of-order arrival are expected); received_at is the server's confirmed commit time."
           endpoint="the event history release"
         />
@@ -244,7 +244,7 @@ function DeviceDetailLiveContent({
         <Card>
           <CardHeader
             title="Assignment"
-            description="Stable identifiers — history is preserved when devices move."
+            description="Stable identifiers, history is preserved when devices move."
           />
           <dl className="grid grid-cols-1 gap-x-6 gap-y-4 px-5 py-5">
             <Field label="Asset tag">{orDash(device.asset_tag)}</Field>
@@ -262,7 +262,7 @@ function DeviceDetailLiveContent({
                   </span>
                 </>
               ) : (
-                "—"
+                "-"
               )}
             </Field>
             <Field label="Cohort">{orDash(device.group_cohort_id)}</Field>
@@ -294,19 +294,19 @@ function DeviceDetailLiveContent({
           <Card>
             <CardHeader
               title="Sync diagnostics"
-              description="State as reported in the device's last sync — not current."
+              description="State as reported in the device's last sync, not current."
               actions={<Badge tone="sky">Last reported</Badge>}
             />
             <dl className="grid grid-cols-1 gap-x-6 gap-y-4 px-5 py-5">
               <Field label="Battery">
-                {device.battery_pct === null ? "—" : `${device.battery_pct}%`}
+                {device.battery_pct === null ? "-" : `${device.battery_pct}%`}
               </Field>
               <Field label="Storage free">
-                {device.storage_free_gb === null ? "—" : `${device.storage_free_gb} GB`}
+                {device.storage_free_gb === null ? "-" : `${device.storage_free_gb} GB`}
               </Field>
               <Field label="Last seen">{formatUtcDateTime(device.last_seen_at_utc)}</Field>
               <Field label="Days since sync">
-                {device.days_since_sync === null ? "—" : `${device.days_since_sync} d`}
+                {device.days_since_sync === null ? "-" : `${device.days_since_sync} d`}
               </Field>
               <Field label="Revoked">
                 {device.revoked ? <Badge tone="rose">Yes</Badge> : <Badge tone="mint">No</Badge>}
@@ -327,7 +327,7 @@ function DeviceDetailLiveContent({
             </h2>
             <p className="mt-1 max-w-2xl text-xs text-muted">
               {device.revoked
-                ? "This tablet is revoked — the app is locked out at its next server contact. Restore only if the tablet is recovered and the revocation was a mistake."
+                ? "This tablet is revoked, the app is locked out at its next server contact. Restore only if the tablet is recovered and the revocation was a mistake."
                 : "Revoking locks the app at the tablet’s next server contact (401_REVOKED). It can be restored until the tablet actually connects."}
             </p>
             {revoke.message || revoke.error || restore.message || restore.error ? (
@@ -373,7 +373,7 @@ function DeviceDetailLiveContent({
       <ConfirmDialog
         open={confirmRevoke}
         title={`Revoke ${device.tablet_device_id}?`}
-        description="The app locks at this tablet’s next server contact. It stays recoverable until that contact happens — restore is one click away until then."
+        description="The app locks at this tablet’s next server contact. It stays recoverable until that contact happens, restore is one click away until then."
         confirmLabel="Revoke device"
         focusCancel
         tone="danger"

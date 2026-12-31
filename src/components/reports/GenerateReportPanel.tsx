@@ -25,7 +25,7 @@ type GenerateState = "idle" | "generating" | "logged";
 
 /**
  * "Generate report" form (walkthrough p. 32). Preview navigates to the real
- * report preview page; generation is simulated in demo mode — the button
+ * report preview page; generation is simulated in demo mode, the button
  * states and audit note show exactly what production records.
  */
 export function GenerateReportPanel({
@@ -148,7 +148,7 @@ export function GenerateReportPanel({
 
         {restrictedBlocked ? (
           <p className="rounded-lg bg-amber-soft px-3 py-2 text-xs text-amber">
-            {report.title} is restricted to internal staff — a WFP-facing
+            {report.title} is restricted to internal staff, a WFP-facing
             aggregate audience is not available for it. Switch the audience to
             “{options.audiences[1]}” or choose a WFP-facing report.
           </p>
@@ -177,7 +177,7 @@ export function GenerateReportPanel({
             ))}
           </ul>
           <p className="mt-2 text-[11px] text-muted">
-            Raw participant events are only available in internal reports —
+            Raw participant events are only available in internal reports -
             never in a WFP-facing workbook.
           </p>
         </fieldset>

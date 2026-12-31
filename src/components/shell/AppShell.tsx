@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Desktop chrome strip — the sidebar toggle at the top-left edge
+        {/* Desktop chrome strip, the sidebar toggle at the top-left edge
             of the content (Gmail/Notion pattern). Its position is stable
             whether the rail is expanded or collapsed; the strip replaces
             the content's old top padding, so pages start where they

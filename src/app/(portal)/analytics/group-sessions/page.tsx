@@ -6,7 +6,7 @@ import { LivePending } from "@/components/shell/LivePending";
 import { DEMO_MODE } from "@/lib/api";
 
 export const metadata: Metadata = {
-  title: "Facilitator group-session analytics — WFP SND Admin",
+  title: "Facilitator group-session analytics. WFP SND Admin",
 };
 
 function GroupSessionsPageDemo() {

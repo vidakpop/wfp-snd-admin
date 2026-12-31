@@ -1,15 +1,15 @@
 /**
- * Learning funnel — household and group pathways side by side. Each pathway
+ * Learning funnel, household and group pathways side by side. Each pathway
  * renders as ONE clean segmented bar: every segment is the share of the
  * assigned cohort that stopped at that step (dashed = pending sync), with
  * the darkest segment as completion. Steps below carry numerator/denominator
- * as text; pending slices render "—", never zero. No chart libraries.
+ * as text; pending slices render "-", never zero. No chart libraries.
  */
 import { Card, CardHeader } from "@/components/ui";
 import { cn } from "cn";
 import type { FunnelColumn, FunnelStepValue } from "./metrics";
 
-/** Segment shade per step — lightest (early drop-off) to solid (completed). */
+/** Segment shade per step, lightest (early drop-off) to solid (completed). */
 const SEGMENT_SHADE = [
   "bg-primary/15",
   "bg-primary/30",
@@ -21,7 +21,7 @@ const SEGMENT_SHADE = [
 interface Segment {
   /** Width as a share of the assigned cohort (percent). */
   width: number;
-  /** True when the split is unknown (pending sync) — rendered dashed. */
+  /** True when the split is unknown (pending sync), rendered dashed. */
   pending: boolean;
 }
 
@@ -61,7 +61,7 @@ export function FunnelPanel({ funnel }: { funnel: FunnelColumn[] }) {
         {funnel.map((column) => {
           const segments = buildSegments(column.steps);
           const hasPending = segments.some((s) => s.pending);
-          /* Rows past the pending cut have no solid segment — dashed swatch. */
+          /* Rows past the pending cut have no solid segment, dashed swatch. */
           const solidCount = segments.findIndex((s) => s.pending);
           const swatchFor = (i: number) =>
             solidCount === -1 || i < solidCount
@@ -113,10 +113,10 @@ export function FunnelPanel({ funnel }: { funnel: FunnelColumn[] }) {
                       </span>
                     </span>
                     <span className="shrink-0 text-sm font-semibold tabular-nums text-primary">
-                      {step.value === null ? "—" : step.value}
+                      {step.value === null ? "-" : step.value}
                       <span className="font-normal text-muted-foreground">
                         {" "}
-                        / {step.total === null ? "—" : step.total}
+                        / {step.total === null ? "-" : step.total}
                       </span>
                     </span>
                   </li>

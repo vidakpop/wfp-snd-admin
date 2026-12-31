@@ -1,9 +1,9 @@
 /**
- * Learning analytics — deterministic synthetic demo fixtures (ticket WFP-47).
+ * Learning analytics, deterministic synthetic demo fixtures (ticket WFP-47).
  *
  * Metric definitions follow admin brief §10 (LEARNING ANALYTICS) exactly:
  * every aggregate carries its denominator, scope and exclusions so pages can
- * state them inline. All data below is synthetic — zero real participant
+ * state them inline. All data below is synthetic, zero real participant
  * data. Participants appear only as opaque codes; never names, PINs or phone
  * numbers (§04, §14).
  *
@@ -41,7 +41,7 @@ export const ANALYTICS_PERIOD = { start: "28 Nov 2026", end: "28 Dec 2026" };
 export const IDLE_CUTOFF_SECONDS = 30;
 export const WATCH_THRESHOLD_PCT = 90;
 export const SYNC_COVERAGE_NOTE =
-  "17 of 20 expected tablets synced in period · TAB-SMB-C-010, TAB-SMB-H-009 and TAB-SMB-H-010 have not synced in period — their events may be missing (pending is not zero)";
+  "17 of 20 expected tablets synced in period · TAB-SMB-C-010, TAB-SMB-H-009 and TAB-SMB-H-010 have not synced in period, their events may be missing (pending is not zero)";
 export const SHOW_DEMO_NOTE = DEMO_MODE;
 
 /** Community names derive from the canonical registry (no redefined records). */
@@ -54,7 +54,7 @@ export interface ModuleMeta {
   activeVersions: string[];
 }
 
-/** Tracked household modules this cycle — ids and titles are content.ts's
+/** Tracked household modules this cycle, ids and titles are content.ts's
  * canonical PW-PBW-HOME pathway modules; each module is the registry target
  * of exactly one PBW cohort (see MODULE_OWNER below). */
 export const HOUSEHOLD_MODULES: ModuleMeta[] = [
@@ -95,7 +95,7 @@ const MODULE_OWNER: Record<string, string> = {
   PBW05: "Maralal Central",
 };
 
-/* Deterministic largest-remainder split — no randomness anywhere in this file. */
+/* Deterministic largest-remainder split, no randomness anywhere in this file. */
 function splitExact(total: number, weights: number[]): number[] {
   const weightTotal = weights.reduce((a, b) => a + b, 0);
   const fracs = weights.map((w) => (total * w) / weightTotal);
@@ -134,7 +134,7 @@ export interface ReachRow {
 }
 
 /** Reach per canonical PBW cohort. startersAny sums to 144 and completersAny
- * to 112 — the dashboard "participants reached 144/200" and "modules
+ * to 112, the dashboard "participants reached 144/200" and "modules
  * completed 112/144" KPIs derive from these rows. Archer's Post is barely
  * engaged: household tablets are pending delivery and the cohort temporarily
  * shares the facilitator tablet (registry community note). */
@@ -209,11 +209,11 @@ export function facilitatorLoginSummary(community: string | null): FacilitatorLo
 
 /** Per tracked module: assigned = owning cohort's roster; started/completed
  * are that cohort's starters and completers of the module (registry target
- * module). Totals: 200 assigned / 144 started / 112 completed — equal to the
+ * module). Totals: 200 assigned / 144 started / 112 completed, equal to the
  * REACH_ROWS sums, so module-view and cohort-view completions agree.
  * PBW03 carries one extra starter outside its owner: the featured Maralal
  * participant GRP-SMBC-PBW-03-P01 works self-paced one module behind her
- * cohort target (see FEATURED_P01) — counted in the straggler cell below. */
+ * cohort target (see FEATURED_P01), counted in the straggler cell below. */
 const COMPLETION_BASE: Record<string, { assigned: number; started: number; completed: number }> = {
   PBW02: { assigned: 30, started: 4, completed: 3 },
   PBW03: { assigned: 40, started: 32, completed: 25 },
@@ -284,7 +284,7 @@ export function completionTotals(mods: ModuleCompletion[]): { assigned: number; 
 /* Question-level fixtures (household self-guided scored questions +     */
 /* unscored reflection screens). §10: first-attempt accuracy excludes   */
 /* unscored, skipped, invalid. Historical rows reference the exact      */
-/* content version viewed — answer keys are never merged.              */
+/* content version viewed, answer keys are never merged.              */
 /* ------------------------------------------------------------------ */
 
 export type QuestionAttempts = {
@@ -332,7 +332,7 @@ interface QuestionSpec {
 }
 
 const QUESTION_SPECS: Record<string, QuestionSpec[]> = {
-  /* PBW02 (owner: Archer's Post — 4 starters; small-n rows are honest) */
+  /* PBW02 (owner: Archer's Post, 4 starters; small-n rows are honest) */
   PBW02: [
     { questionId: "PBW02-Q01", label: "What you need to register", baseShown: 4, firstCorrectRate: 0.75, skipRate: 0, timeoutRate: 0.25, medianLatencySec: 16, medianActiveSec: 34 },
     { questionId: "PBW02-Q02", label: "Why the registered name matters", baseShown: 4, firstCorrectRate: 0.5, skipRate: 0, timeoutRate: 0, medianLatencySec: 22, medianActiveSec: 48 },
@@ -342,7 +342,7 @@ const QUESTION_SPECS: Record<string, QuestionSpec[]> = {
     { questionId: "PBW02-Q06", label: "Using the balance check", baseShown: 2, firstCorrectRate: 0.5, skipRate: 0, timeoutRate: 0, medianLatencySec: 13, medianActiveSec: 29 },
     { questionId: "PBW02-CHECK", label: "Reflection: my registration plan", baseShown: 2, firstCorrectRate: 0, skipRate: 0, timeoutRate: 0, medianLatencySec: 0, medianActiveSec: 0, unscored: true },
   ],
-  /* PBW03 (owner: Angata Nanyukie — 32 starters + 1 Maralal straggler) */
+  /* PBW03 (owner: Angata Nanyukie, 32 starters + 1 Maralal straggler) */
   PBW03: [
     { questionId: "PBW03-Q01", label: "Where money waits safely", baseShown: 33, firstCorrectRate: 0.85, skipRate: 0.05, timeoutRate: 0.03, medianLatencySec: 11, medianActiveSec: 24 },
     { questionId: "PBW03-Q02", label: "Why the account matters", baseShown: 31, firstCorrectRate: 0.66, skipRate: 0.09, timeoutRate: 0.04, medianLatencySec: 19, medianActiveSec: 42 },
@@ -352,7 +352,7 @@ const QUESTION_SPECS: Record<string, QuestionSpec[]> = {
     { questionId: "PBW03-Q06", label: "Keeping the phone safe", baseShown: 25, firstCorrectRate: 0.81, skipRate: 0.06, timeoutRate: 0.03, medianLatencySec: 14, medianActiveSec: 30 },
     { questionId: "PBW03-CHECK", label: "Reflection: my savings goal", baseShown: 24, firstCorrectRate: 0, skipRate: 0.09, timeoutRate: 0.03, medianLatencySec: 0, medianActiveSec: 0, unscored: true },
   ],
-  /* PBW04 (owner: Suguta Marmar — 42 starters; v1.0.0/v1.1.0 mix) */
+  /* PBW04 (owner: Suguta Marmar, 42 starters; v1.0.0/v1.1.0 mix) */
   PBW04: [
     { questionId: "PBW04-Q01", label: "Planning before shopping", baseShown: 42, firstCorrectRate: 0.8, skipRate: 0.06, timeoutRate: 0.03, medianLatencySec: 13, medianActiveSec: 28 },
     { questionId: "PBW04-Q02", label: "Unit prices at the stall", baseShown: 40, firstCorrectRate: 0.66, skipRate: 0.09, timeoutRate: 0.04, medianLatencySec: 18, medianActiveSec: 41 },
@@ -362,7 +362,7 @@ const QUESTION_SPECS: Record<string, QuestionSpec[]> = {
     { questionId: "PBW04-Q06", label: "When the budget runs short", baseShown: 34, firstCorrectRate: 0.69, skipRate: 0.08, timeoutRate: 0.04, medianLatencySec: 19, medianActiveSec: 43 },
     { questionId: "PBW04-CHECK", label: "Reflection: my market list", baseShown: 32, firstCorrectRate: 0, skipRate: 0.1, timeoutRate: 0.03, medianLatencySec: 0, medianActiveSec: 0, unscored: true },
   ],
-  /* PBW05 (owner: Maralal Central — 65 starters on the cohort target module) */
+  /* PBW05 (owner: Maralal Central, 65 starters on the cohort target module) */
   PBW05: [
     { questionId: "PBW05-Q01", label: "Greeting the vendor", baseShown: 65, firstCorrectRate: 0.84, skipRate: 0.06, timeoutRate: 0.03, medianLatencySec: 12, medianActiveSec: 26 },
     { questionId: "PBW05-Q02", label: "Asking the price clearly", baseShown: 63, firstCorrectRate: 0.62, skipRate: 0.13, timeoutRate: 0.05, medianLatencySec: 23, medianActiveSec: 52 },
@@ -564,8 +564,8 @@ export function aggregateQuestions(rows: QuestionStatRow[]): QuestionAggregate {
 
 /**
  * Grouped median for first-response latency: interpolated inside the band
- * that contains the middle response (last band assumed 60–120 s). Returns
- * null when no responses were received in scope — never zero.
+ * that contains the middle response (last band assumed 60-120 s). Returns
+ * null when no responses were received in scope, never zero.
  */
 export function groupedMedianSeconds(bands: LatencyBands): number | null {
   const ranges: Array<[number, number, number]> = [
@@ -587,7 +587,7 @@ export function groupedMedianSeconds(bands: LatencyBands): number | null {
   return null;
 }
 
-/** Grouped median for per-session active minutes (last band assumed 30–50 min). */
+/** Grouped median for per-session active minutes (last band assumed 30-50 min). */
 export function groupedMedianMinutes(buckets: ActiveBuckets): number | null {
   const ranges: Array<[number, number, number]> = [
     [0, 10, buckets.under10],
@@ -708,7 +708,7 @@ export function accuracyByModuleLanguageVersion(f: ScopeFilter): MlvAccuracyRow[
   );
 }
 
-/** All received rows for one question (any language/version) — drill-down scope. */
+/** All received rows for one question (any language/version), drill-down scope. */
 export function questionRowsById(questionId: string): QuestionStatRow[] {
   return QUESTION_ROWS.filter((r) => r.questionId === questionId);
 }
@@ -977,7 +977,7 @@ export function activeSummary(f: { community: string | null; module: string | nu
 /* ------------------------------------------------------------------ */
 /* Facilitator group sessions (§10: planned vs delivered, attendance   */
 /* separate from turns, checklist, discussion confirms; no individual   */
-/* accuracy attribution — §06/§09)                                     */
+/* accuracy attribution, §06/§09)                                     */
 /* ------------------------------------------------------------------ */
 
 export interface GroupSession {
@@ -1018,10 +1018,10 @@ function fmtSessionDate(iso: string): string {
 }
 
 /** Group sessions are DERIVED from the facilitator feature's session records
- * (facilitators.ts owns session facts — no parallel session universe here).
+ * (facilitators.ts owns session facts, no parallel session universe here).
  * MIL/HUSBAND delivery sessions only: PBW cohorts are self-guided, so their
  * rotation check-ins stay facilitator records and analytics attendance for
- * self-guided cohorts renders "—" (§10). Registered counts come from the
+ * self-guided cohorts renders "-" (§10). Registered counts come from the
  * facilitator attendance rosters (registry cohort sizes for planned sessions). */
 function deriveGroupSessions(): GroupSession[] {
   const rows: GroupSession[] = [];
@@ -1139,7 +1139,7 @@ export function groupSessionSummary(rows: GroupSession[]): GroupSummary {
 }
 
 /* ------------------------------------------------------------------ */
-/* Participant-level activity (pseudonymous codes only — §04, §12)      */
+/* Participant-level activity (pseudonymous codes only, §04, §12)      */
 /* ------------------------------------------------------------------ */
 
 export type EventKind =
@@ -1267,12 +1267,12 @@ function buildSession(s: SessionSpec, languageId: HouseholdLanguage): Participan
   };
 }
 
-/** Featured participant — GRP-SMBC-PBW-03-P01 (Maralal Central, registry cohort
+/** Featured participant. GRP-SMBC-PBW-03-P01 (Maralal Central, registry cohort
  * GRP-SMBC-PBW-03). The timeline mirrors participants.ts FEATURED_MODULES
  * exactly: PBW01 completed 25 Dec (first score 2/3, one retry), PBW02
  * completed 26 Dec (first score 1/2, two retries), PBW03 active 27 Dec
  * (partial). Device TAB-SMB-H-004, assigned 14 Dec per the participants audit
- * trail. The cohort's unlocked module is PBW05 — this participant is self-paced
+ * trail. The cohort's unlocked module is PBW05, this participant is self-paced
  * and behind the cohort target (counted as the PBW03 straggler in
  * COMPLETION_STRAGGLERS). */
 const FEATURED_P01: ParticipantActivity = {
@@ -1359,7 +1359,7 @@ interface ParticipantSpec {
   sessions: SessionSpec[];
 }
 
-/** Drill-down participants — canonical registry cohorts, target modules and
+/** Drill-down participants, canonical registry cohorts, target modules and
  * household tablets (H-001…004 Maralal, H-005…007 Suguta, H-008…010 Angata;
  * Archer's Post shares facilitator tablet TAB-SMB-C-008 while household
  * tablets are pending delivery). */
@@ -1436,7 +1436,7 @@ const PARTICIPANT_SPECS: ParticipantSpec[] = [
     ],
   },
   /* GRP-ARCP-PBW-01 · Archer's Post · target module PBW02 · household tablets
-   * pending delivery — cohort temporarily shares facilitator tablet C-008. */
+   * pending delivery, cohort temporarily shares facilitator tablet C-008. */
   {
     code: "GRP-ARCP-PBW-01-P01", community: "Archer's Post", groupId: "GRP-ARCP-PBW-01", languageId: "samburu",
     sessions: [
@@ -1501,7 +1501,7 @@ export function participantTotals(p: ParticipantActivity): ParticipantTotals {
     skips: events.filter((e) => e.kind === "skip").length,
     timeouts: events.filter((e) => e.kind === "timeout_exit").length,
     completedModules: p.sessions.filter((s) => s.completed).length,
-    lastActive: p.sessions.length > 0 ? p.sessions[p.sessions.length - 1].occurred : "—",
+    lastActive: p.sessions.length > 0 ? p.sessions[p.sessions.length - 1].occurred : "-",
   };
 }
 
@@ -1509,19 +1509,19 @@ export function participantTotals(p: ParticipantActivity): ParticipantTotals {
 /* Formatting helpers                                                  */
 /* ------------------------------------------------------------------ */
 
-/** Thousands separator (deterministic — no locale-dependent formatting). */
+/** Thousands separator (deterministic, no locale-dependent formatting). */
 export function fmt(n: number): string {
   return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-/** Percentage with explicit denominator; "—" when the denominator is empty. */
+/** Percentage with explicit denominator; "-" when the denominator is empty. */
 export function pct(n: number, d: number): string {
-  return d > 0 ? `${Math.round((n / d) * 100)}%` : "—";
+  return d > 0 ? `${Math.round((n / d) * 100)}%` : "-";
 }
 
-/** Numerator / denominator pair; "—" when the denominator is empty. */
+/** Numerator / denominator pair; "-" when the denominator is empty. */
 export function num(n: number, d: number): string {
-  return d > 0 ? `${fmt(n)} / ${fmt(d)}` : "—";
+  return d > 0 ? `${fmt(n)} / ${fmt(d)}` : "-";
 }
 
 export function fmtHours(minutes: number): string {
@@ -1530,7 +1530,7 @@ export function fmtHours(minutes: number): string {
 }
 
 export function fmtActiveSeconds(sec: number | null): string {
-  if (sec === null) return "—";
+  if (sec === null) return "-";
   if (sec < 90) return `${sec} s`;
   return `${Math.round(sec / 60)} min`;
 }

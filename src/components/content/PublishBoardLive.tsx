@@ -1,21 +1,21 @@
 "use client";
 
 /**
- * Review & publish — LIVE publish board (GET /admin/modules + POST
+ * Review & publish. LIVE publish board (GET /admin/modules + POST
  * /admin/modules/{code}/publish). Modules are grouped by where they sit
  * in the registry's publish pipeline:
  *
- *   In review        status "review", preconditions still unmet — each row
+ *   In review        status "review", preconditions still unmet, each row
  *                    says which ones (the same blockers as the module
  *                    detail page, never a dead button).
- *   Ready to publish status "review" + publishable + ≥1 registered asset —
+ *   Ready to publish status "review" + publishable + ≥1 registered asset -
  *                    the publish action is live (ADMIN; the server
  *                    refuses writes from other roles on every request).
- *   Published        status "published" — the registry's current published
+ *   Published        status "published", the registry's current published
  *                    set; the minted package facts live on the module's
  *                    detail page.
  *
- * Draft and retired modules stay off the board — they are managed from
+ * Draft and retired modules stay off the board, they are managed from
  * the course library. No demo fallback: a failed fetch is the honest
  * load error with Retry, never fixture modules.
  */
@@ -89,7 +89,7 @@ function PublishBoardContent({
   isAdmin: boolean;
   onRefresh: () => void;
 }) {
-  // The module whose publish is in flight — a ref, not state: the click
+  // The module whose publish is in flight, a ref, not state: the click
   // handler sets it and runs the mutation in the same tick, so the
   // action must read it synchronously (React state would still be null
   // in that render's closure). The 422s surface verbatim, and the
@@ -141,7 +141,7 @@ function PublishBoardContent({
     <>
       {!isAdmin ? (
         <p className="mb-4 text-xs text-muted">
-          Publishing is an admin-only registry write — the buttons are
+          Publishing is an admin-only registry write, the buttons are
           absent for your role, and the server enforces the same boundary.
         </p>
       ) : null}
@@ -154,7 +154,7 @@ function PublishBoardContent({
           <p className="text-xs font-semibold text-warning">Governance gate</p>
           <p className="mt-1 text-xs font-medium text-warning">{gateDetail}</p>
           <p className="mt-1 text-xs text-muted">
-            The registry refused this publish — the message above is the
+            The registry refused this publish, the message above is the
             server&apos;s own wording.
           </p>
         </div>
@@ -166,7 +166,7 @@ function PublishBoardContent({
           aria-live="polite"
           className="mb-4 rounded-lg border border-primary/25 bg-mint-soft px-3 py-2 text-xs font-medium text-teal"
         >
-          Published {lastPublish.module_code} — content package{" "}
+          Published {lastPublish.module_code}, content package{" "}
           <span className="font-mono">{lastPublish.package_version}</span>{" "}
           minted ({lastPublish.asset_count}{" "}
           {lastPublish.asset_count === 1 ? "asset" : "assets"}).
@@ -204,7 +204,7 @@ function PublishBoardContent({
       <div className="mb-6">
         <GroupCard
           title="Ready to publish"
-          description="In review, cleared for publishing, with registered assets — every precondition the registry enforces is met."
+          description="In review, cleared for publishing, with registered assets, every precondition the registry enforces is met."
           modules={ready}
           state="ready"
           isAdmin={isAdmin}
@@ -218,26 +218,26 @@ function PublishBoardContent({
       <div className="mb-6">
         <GroupCard
           title="Published"
-          description="The registry's published modules — each publish mints a content package; the module's detail page carries the publishing controls."
+          description="The registry's published modules, each publish mints a content package; the module's detail page carries the publishing controls."
           modules={published}
           state="published"
           isAdmin={isAdmin}
           busy={publishAct.busy}
           onPublish={onPublish}
           emptyTitle="Nothing published yet"
-          emptyDescription="Publishing mints a content package — published modules appear here."
+          emptyDescription="Publishing mints a content package, published modules appear here."
         />
       </div>
 
       <p className="text-xs text-muted">
-        Draft and retired modules stay off the board — manage them from
+        Draft and retired modules stay off the board, manage them from
         the course library. Timestamps shown in EAT.
       </p>
     </>
   );
 }
 
-/** One pipeline group — a card with the group's module rows. */
+/** One pipeline group, a card with the group's module rows. */
 function GroupCard({
   title,
   description,
@@ -262,7 +262,7 @@ function GroupCard({
   return (
     <Card>
       <CardHeader
-        title={`${title} — ${modules.length} module${modules.length === 1 ? "" : "s"}`}
+        title={`${title}, ${modules.length} module${modules.length === 1 ? "" : "s"}`}
         description={description}
       />
       {modules.length === 0 ? (
@@ -271,7 +271,7 @@ function GroupCard({
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[56rem] text-left">
             <caption className="sr-only">
-              {title} — registry modules in this publish-pipeline stage
+              {title}, registry modules in this publish-pipeline stage
             </caption>
             <thead className="table-head">
               <tr>
@@ -343,7 +343,7 @@ function GroupCard({
                             </Button>
                           </span>
                         ) : (
-                          <span className="text-xs text-muted">—</span>
+                          <span className="text-xs text-muted">-</span>
                         )
                       ) : (
                         <div className="text-xs leading-relaxed text-muted">

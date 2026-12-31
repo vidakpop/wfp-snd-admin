@@ -1,21 +1,21 @@
 /**
- * Alerts & exceptions — deterministic demo fixtures (admin brief §13).
+ * Alerts & exceptions, deterministic demo fixtures (admin brief §13).
  *
  * Privacy: owners are staff roles (never names), participants appear as codes,
  * phone numbers are masked (+254 7XX XXX XXX), IVR consent is tracked
  * separately from registration. Learning-quality flags exist for
- * content/language review — never participant penalties. Unknown values
- * (e.g. unsynced queues) show "—" with a hint, never zero.
+ * content/language review, never participant penalties. Unknown values
+ * (e.g. unsynced queues) show "-" with a hint, never zero.
  */
 import { syncBand, type SyncBand } from "@/lib/api";
 
-/** Demo "now" — matches the shell's top bar (28 Dec 2026, EAT). */
+/** Demo "now", matches the shell's top bar (28 Dec 2026, EAT). */
 export const ALERTS_AS_OF = "2026-12-28T18:00:00+03:00";
 
 export type AlertSeverity = "red" | "amber";
 export type AlertStatus = "open" | "acknowledged" | "resolved";
 
-/** Trigger categories — admin brief §13 "Trigger (configurable)". */
+/** Trigger categories, admin brief §13 "Trigger (configurable)". */
 export const ALERT_TYPES = [
   "Device overdue for sync",
   "Repeated sync failure",
@@ -49,7 +49,7 @@ export type HistoryAction =
 export interface AlertHistoryEntry {
   /** ISO 8601 with +03:00 offset (EAT). */
   at: string;
-  /** Staff role or "System" — never a personal name. */
+  /** Staff role or "System", never a personal name. */
   actor: string;
   action: HistoryAction;
   note?: string;
@@ -112,13 +112,13 @@ export interface Alert {
   occurrences: number;
   recommendedAction: string;
   suggestedFollowUp?: string;
-  /** Underlying reason — what the monitor observed, and what it is not. */
+  /** Underlying reason, what the monitor observed, and what it is not. */
   cause: string;
   /** Caveat shown under the cause (no-punishment / not-lost language). */
   reviewNote?: string;
   affectedEntities: AffectedEntity[];
   diagnostics?: AlertDiagnosticRow[];
-  /** Learning-quality flags only — alert fires after the approved minimum sample. */
+  /** Learning-quality flags only, alert fires after the approved minimum sample. */
   minSample?: AlertMinSample;
   supportTicket?: SupportTicketLink;
   history: AlertHistoryEntry[];
@@ -166,7 +166,7 @@ export function entityKindLabel(kind: AffectedKind): string {
   return kind.charAt(0).toUpperCase() + kind.slice(1);
 }
 
-/* ---------- Fixtures (synthetic — zero real personal data) ---------- */
+/* ---------- Fixtures (synthetic, zero real personal data) ---------- */
 
 export const ALERTS: Alert[] = [
   {
@@ -188,19 +188,19 @@ export const ALERTS: Alert[] = [
       "Contact the assigned field lead; on next connectivity the device syncs its queued records. Do not treat offline as lost or reassign the tablet yet.",
     suggestedFollowUp: "Contact FAC-009 (covering FAC-004's approved leave) before the next rotation visit",
     cause:
-      "Last successful sync was 18 Dec 2026 — 10 days ago, beyond the agreed weekly cadence plus grace (2 missed expected syncs grouped into this incident). The device reports sent batches, but the server has not received a commit acknowledgement (lost ACK); the v1.1.0 content package download was also interrupted. Staleness band: expected.",
+      "Last successful sync was 18 Dec 2026, 10 days ago, beyond the agreed weekly cadence plus grace (2 missed expected syncs grouped into this incident). The device reports sent batches, but the server has not received a commit acknowledgement (lost ACK); the v1.1.0 content package download was also interrupted. Staleness band: expected.",
     reviewNote:
-      "Not proof of a lost or broken tablet — records remain queued on the device until a successful sync.",
+      "Not proof of a lost or broken tablet, records remain queued on the device until a successful sync.",
     affectedEntities: [
       {
         code: "TAB-SMB-C-004",
         kind: "device",
-        label: "Facilitator tablet — custodian FAC-004 (Suguta Marmar)",
+        label: "Facilitator tablet, custodian FAC-004 (Suguta Marmar)",
       },
       {
         code: "GRP-SGTM-PBW-01",
         kind: "group",
-        label: "PBW audience group — 50 participants by code",
+        label: "PBW audience group, 50 participants by code",
       },
       {
         code: "Suguta Marmar",
@@ -212,12 +212,12 @@ export const ALERTS: Alert[] = [
       { label: "Last successful sync", value: "18 Dec 2026, 09:47 EAT" },
       {
         label: "Unsent queue",
-        value: "—",
-        hint: "Unknown until the device syncs — never zero-filled",
+        value: "-",
+        hint: "Unknown until the device syncs, never zero-filled",
       },
       {
         label: "Sync band",
-        value: `${SYNC_BAND_LABEL[syncBand(10)]} — 10 days since last sync`,
+        value: `${SYNC_BAND_LABEL[syncBand(10)]}, 10 days since last sync`,
         hint: "Active ≤ 7 days · Expected ≤ 28 days · Stale > 28 days",
       },
     ],
@@ -227,7 +227,7 @@ export const ALERTS: Alert[] = [
         actor: "System",
         action: "raised",
         note:
-          "Missed expected weekly sync (7-day cadence + 3-day grace) — amber raised per proposed threshold.",
+          "Missed expected weekly sync (7-day cadence + 3-day grace), amber raised per proposed threshold.",
       },
       {
         at: "2026-12-22T10:40:00+03:00",
@@ -240,14 +240,14 @@ export const ALERTS: Alert[] = [
         actor: "Field lead",
         action: "note",
         note:
-          "Custodian on approved leave; FAC-009 covering rotations — connectivity expected at the next exchange visit.",
+          "Custodian on approved leave; FAC-009 covering rotations, connectivity expected at the next exchange visit.",
       },
       {
         at: "2026-12-28T08:15:00+03:00",
         actor: "System",
         action: "note",
         note:
-          "Second missed expected sync; batch acknowledgements still missing (lost ACK) — no field verification yet.",
+          "Second missed expected sync; batch acknowledgements still missing (lost ACK), no field verification yet.",
       },
     ],
   },
@@ -267,12 +267,12 @@ export const ALERTS: Alert[] = [
     recommendedAction:
       "Retry safely from the device sync screen and inspect the stored error reason; keep technical ticket INC-2026-023 open until a clean batch completes.",
     cause:
-      "The last received batch (B-0902, 44 events) failed the server-side commit after a partial acknowledgement (E-SRV-UNAVAILABLE). The device was told to retry with exponential backoff and has not been re-received since 20 Nov — 38 days. 128 records remain safely on the tablet until a successful sync completes.",
+      "The last received batch (B-0902, 44 events) failed the server-side commit after a partial acknowledgement (E-SRV-UNAVAILABLE). The device was told to retry with exponential backoff and has not been re-received since 20 Nov, 38 days. 128 records remain safely on the tablet until a successful sync completes.",
     affectedEntities: [
       {
         code: "TAB-SMB-C-010",
         kind: "device",
-        label: "Facilitator tablet — hub spare (Maralal office, unassigned)",
+        label: "Facilitator tablet, hub spare (Maralal office, unassigned)",
       },
       {
         code: "Maralal Central",
@@ -281,17 +281,17 @@ export const ALERTS: Alert[] = [
       },
     ],
     diagnostics: [
-      { label: "Failed batches", value: "1 (B-0902 — commit failed)" },
+      { label: "Failed batches", value: "1 (B-0902, commit failed)" },
       { label: "Last error reason", value: "E-SRV-UNAVAILABLE (server-side commit)" },
       {
         label: "Records retained on device",
-        value: "Yes — 128 queued locally",
+        value: "Yes, 128 queued locally",
         hint: "Failed batches are retried safely; no records discarded",
       },
     ],
     supportTicket: {
       id: "INC-2026-023",
-      subject: "TAB-SMB-C-010 — batch commit failure, retry pending",
+      subject: "TAB-SMB-C-010, batch commit failure, retry pending",
     },
     history: [
       {
@@ -311,7 +311,7 @@ export const ALERTS: Alert[] = [
         at: "2026-12-08T09:00:00+03:00",
         actor: "System",
         action: "note",
-        note: "Severity escalated to red — no re-receive 18+ days after the failed commit.",
+        note: "Severity escalated to red, no re-receive 18+ days after the failed commit.",
       },
       {
         at: "2026-12-28T08:00:00+03:00",
@@ -341,22 +341,22 @@ export const ALERTS: Alert[] = [
     recommendedAction:
       "Check the installed version, storage and app version on the tablet; confirm the PBW05 v1.2.0 manifest/checksum and re-queue the assignment for the next sync.",
     cause:
-      "Assigned release v1.2.0 (PBW05 package) was not installed after two expected syncs — the device still reports content v1.1.0 with a manifest checksum mismatch (registry: H-004 installed v1.1.0, assigned v1.2.0).",
+      "Assigned release v1.2.0 (PBW05 package) was not installed after two expected syncs, the device still reports content v1.1.0 with a manifest checksum mismatch (registry: H-004 installed v1.1.0, assigned v1.2.0).",
     affectedEntities: [
       {
         code: "TAB-SMB-H-004",
         kind: "device",
-        label: "Household rotation tablet — Maralal Central",
+        label: "Household rotation tablet. Maralal Central",
       },
       {
         code: "PBW05",
         kind: "module",
-        label: "Assigned v1.2.0 — installed v1.1.0 (samburu audio)",
+        label: "Assigned v1.2.0, installed v1.1.0 (samburu audio)",
       },
       {
         code: "GRP-SMBC-PBW-03",
         kind: "group",
-        label: "PBW audience group — 80 participants by code",
+        label: "PBW audience group, 80 participants by code",
       },
     ],
     diagnostics: [
@@ -402,16 +402,16 @@ export const ALERTS: Alert[] = [
     latestOccurrence: "2026-12-08T14:00:00+03:00",
     occurrences: 1,
     recommendedAction:
-      "Ask the facilitator to record absence reasons at the next session and confirm the two absent members are well. All sessions are received via TAB-SMB-C-001 (synced 27 Dec) — this is a recorded-data gap, not a sync gap.",
+      "Ask the facilitator to record absence reasons at the next session and confirm the two absent members are well. All sessions are received via TAB-SMB-C-001 (synced 27 Dec), this is a recorded-data gap, not a sync gap.",
     cause:
-      "Attendance at the 8 Dec MIL03 session was 16/18 with no absence reasons recorded — the two prior sessions (24 Nov, 1 Dec) ran at 18/18 and 17/18. All four delivered sessions arrived via TAB-SMB-C-001, which synced successfully on 27 Dec.",
+      "Attendance at the 8 Dec MIL03 session was 16/18 with no absence reasons recorded, the two prior sessions (24 Nov, 1 Dec) ran at 18/18 and 17/18. All four delivered sessions arrived via TAB-SMB-C-001, which synced successfully on 27 Dec.",
     reviewNote:
-      "Distinguish not yet synced from confirmed missing — attendance counts only include synced sessions.",
+      "Distinguish not yet synced from confirmed missing, attendance counts only include synced sessions.",
     affectedEntities: [
       {
         code: "GRP-SMBC-MIL-01",
         kind: "group",
-        label: "MIL audience group — 18 participants by code",
+        label: "MIL audience group, 18 participants by code",
       },
       {
         code: "FAC-001",
@@ -421,14 +421,14 @@ export const ALERTS: Alert[] = [
       {
         code: "TAB-SMB-C-001",
         kind: "device",
-        label: "Custodian device — synced 27 Dec; queue clear",
+        label: "Custodian device, synced 27 Dec; queue clear",
       },
     ],
     diagnostics: [
       {
         label: "Attendance 8 Dec",
         value: "16 / 18",
-        hint: "Prior sessions 18 / 18 · 17 / 18 — synced sessions only",
+        hint: "Prior sessions 18 / 18 · 17 / 18, synced sessions only",
       },
       { label: "Absence reasons recorded", value: "0 of 2" },
       { label: "Missed planned sessions", value: "0 of 4 delivered in window" },
@@ -445,7 +445,7 @@ export const ALERTS: Alert[] = [
         actor: "Field lead",
         action: "acknowledged",
         note:
-          "Acknowledged — asking FAC-001 to record absence reasons; not treating the absences as unexplained drop-off.",
+          "Acknowledged, asking FAC-001 to record absence reasons; not treating the absences as unexplained drop-off.",
       },
       {
         at: "2026-12-15T14:00:00+03:00",
@@ -472,12 +472,12 @@ export const ALERTS: Alert[] = [
     latestOccurrence: "2026-12-26T16:20:00+03:00",
     occurrences: 14,
     recommendedAction:
-      "Flag MIL04 · Q02 for content/language review — check the Samburu audio wording and media playback, then re-check the skip rate after the next cohort. No participant-level action.",
+      "Flag MIL04 · Q02 for content/language review, check the Samburu audio wording and media playback, then re-check the skip rate after the next cohort. No participant-level action.",
     suggestedFollowUp: "Language team review of Q02 audio wording (samburu)",
     cause:
       "First-attempt skip rate on MIL04 · Q02 is 19 / 46 (41%) against a 15% observed baseline, with unusually high replay. Raised only after the programme-approved minimum sample was reached.",
     reviewNote:
-      "Learning flags prompt content and language review — not participant penalties. No targets are invented before baseline data exists.",
+      "Learning flags prompt content and language review, not participant penalties. No targets are invented before baseline data exists.",
     minSample: {
       observed: "46 first attempts",
       approvedMinimum: "30 first attempts (programme-approved)",
@@ -492,12 +492,12 @@ export const ALERTS: Alert[] = [
       {
         code: "Q02",
         kind: "question",
-        label: "Question Q02 — high skip and replay rate",
+        label: "Question Q02, high skip and replay rate",
       },
       {
         code: "GRP-SMBC-MIL-01",
         kind: "group",
-        label: "MIL audience group — 18 participants by code",
+        label: "MIL audience group, 18 participants by code",
       },
     ],
     diagnostics: [
@@ -513,7 +513,7 @@ export const ALERTS: Alert[] = [
       },
       {
         label: "Media playback",
-        value: "No media-fail events — wording review first",
+        value: "No media-fail events, wording review first",
       },
     ],
     history: [
@@ -535,14 +535,14 @@ export const ALERTS: Alert[] = [
         actor: "M&E lead",
         action: "note",
         note:
-          "Flagged for content/language review with the language team (Samburu wording) — no participant penalty.",
+          "Flagged for content/language review with the language team (Samburu wording), no participant penalty.",
       },
     ],
   },
   {
     id: "ALT-006",
     type: "IVR exception",
-    title: "IVR exception — missing consent",
+    title: "IVR exception, missing consent",
     severity: "red",
     status: "acknowledged",
     owner: "IVR lead",
@@ -557,19 +557,19 @@ export const ALERTS: Alert[] = [
     recommendedAction:
       "Hold the dispatch for GRP-SGTM-MIL-01-P16 and reconcile the IVR consent record; send only once the consent event is received or the recipient is removed from the list.",
     cause:
-      "The facilitator reports IVR consent was captured offline for GRP-SGTM-MIL-01-P16 on 23 Dec, but no consent record has synced — IVR consent is captured separately from registration. The recipient is held out of every dispatch batch until the record arrives.",
+      "The facilitator reports IVR consent was captured offline for GRP-SGTM-MIL-01-P16 on 23 Dec, but no consent record has synced. IVR consent is captured separately from registration. The recipient is held out of every dispatch batch until the record arrives.",
     reviewNote:
       "IVR consent is separate from registration; recipients are identified by masked MSISDN only.",
     affectedEntities: [
       {
         code: "IVR-MIL01-SAM-01",
         kind: "campaign",
-        label: "MIL01 reminder campaign — dispatch hold for 1 recipient",
+        label: "MIL01 reminder campaign, dispatch hold for 1 recipient",
       },
       {
         code: "GRP-SGTM-MIL-01-P16",
         kind: "recipient",
-        label: "1 recipient by code — consent record not yet received",
+        label: "1 recipient by code, consent record not yet received",
       },
       {
         code: "GRP-SGTM-MIL-01",
@@ -578,7 +578,7 @@ export const ALERTS: Alert[] = [
       },
     ],
     diagnostics: [
-      { label: "Batch status", value: "Held — not dispatched" },
+      { label: "Batch status", value: "Held, not dispatched" },
       { label: "Recipients without consent", value: "1" },
       {
         label: "Phones",
@@ -599,7 +599,7 @@ export const ALERTS: Alert[] = [
         actor: "IVR lead",
         action: "acknowledged",
         note:
-          "Acknowledged — field team re-confirmed consent was captured offline; awaiting tablet sync.",
+          "Acknowledged, field team re-confirmed consent was captured offline; awaiting tablet sync.",
       },
       {
         at: "2026-12-28T07:30:00+03:00",
@@ -628,32 +628,32 @@ export const ALERTS: Alert[] = [
     recommendedAction:
       "Quarantine both conflicting copies of EVT-20261219-0042 and investigate the source device; keep them out of aggregates until reconciled.",
     cause:
-      "The same event_id was received twice with conflicting payloads (completion true vs false) — likely a retry or replay after the device's stored queue was re-sent. Both copies are quarantined and excluded from aggregates pending investigation.",
+      "The same event_id was received twice with conflicting payloads (completion true vs false), likely a retry or replay after the device's stored queue was re-sent. Both copies are quarantined and excluded from aggregates pending investigation.",
     affectedEntities: [
       {
         code: "EVT-20261219-0042",
         kind: "event",
-        label: "Conflicting pair — completion true (19 Dec) vs false (23 Dec)",
+        label: "Conflicting pair, completion true (19 Dec) vs false (23 Dec)",
       },
       {
         code: "TAB-SMB-H-002",
         kind: "device",
-        label: "Household rotation tablet · Maralal Central — source of both copies",
+        label: "Household rotation tablet · Maralal Central, source of both copies",
       },
       {
         code: "GRP-SMBC-PBW-03",
         kind: "group",
-        label: "PBW audience group — 80 participants by code",
+        label: "PBW audience group, 80 participants by code",
       },
     ],
     diagnostics: [
       { label: "Conflicting copies", value: "2" },
       {
         label: "Quarantine",
-        value: "Applied — excluded from aggregates",
+        value: "Applied, excluded from aggregates",
         hint: "Both copies held out of analytics until reconciled",
       },
-      { label: "Aggregates impact", value: "None — quarantined before analytics" },
+      { label: "Aggregates impact", value: "None, quarantined before analytics" },
     ],
     history: [
       {
@@ -661,7 +661,7 @@ export const ALERTS: Alert[] = [
         actor: "System",
         action: "raised",
         note:
-          "Duplicate event_id with conflicting payload detected — quarantined automatically.",
+          "Duplicate event_id with conflicting payload detected, quarantined automatically.",
       },
       {
         at: "2026-12-20T08:55:00+03:00",
@@ -681,7 +681,7 @@ export const ALERTS: Alert[] = [
   {
     id: "ALT-008",
     type: "IVR exception",
-    title: "IVR exception — excessive retries",
+    title: "IVR exception, excessive retries",
     severity: "amber",
     status: "acknowledged",
     owner: "IVR lead",
@@ -696,17 +696,17 @@ export const ALERTS: Alert[] = [
     recommendedAction:
       "Decide whether to resume or close the paused IVR-MIL04-SAM-01 campaign; re-schedule the held retry inside the agreed callback window; consent remains valid.",
     cause:
-      "The provider retry queue holds 1 recipient (GRP-SMBC-MIL-01-P03) from the paused IVR-MIL04-SAM-01 campaign — the retry was accepted at the provider but held when the campaign was paused on 19 Dec, and the callback window has since elapsed. Recipients are identified by masked MSISDN only.",
+      "The provider retry queue holds 1 recipient (GRP-SMBC-MIL-01-P03) from the paused IVR-MIL04-SAM-01 campaign, the retry was accepted at the provider but held when the campaign was paused on 19 Dec, and the callback window has since elapsed. Recipients are identified by masked MSISDN only.",
     affectedEntities: [
       {
         code: "IVR-MIL04-SAM-01",
         kind: "campaign",
-        label: "MIL04 reminder campaign — paused 19 Dec; retry held at provider",
+        label: "MIL04 reminder campaign, paused 19 Dec; retry held at provider",
       },
       {
         code: "GRP-SMBC-MIL-01-P03",
         kind: "recipient",
-        label: "1 recipient by code — held retry queue",
+        label: "1 recipient by code, held retry queue",
       },
     ],
     diagnostics: [
@@ -714,7 +714,7 @@ export const ALERTS: Alert[] = [
       { label: "Retries to date", value: "1 (held at provider)" },
       {
         label: "Campaign status",
-        value: "Paused 19 Dec — consent still valid",
+        value: "Paused 19 Dec, consent still valid",
         hint: "Retry released on resume; window re-scheduled",
       },
     ],
@@ -731,13 +731,13 @@ export const ALERTS: Alert[] = [
         actor: "IVR lead",
         action: "acknowledged",
         note:
-          "Acknowledged — retry held at the provider; campaign resume decision pending content review.",
+          "Acknowledged, retry held at the provider; campaign resume decision pending content review.",
       },
       {
         at: "2026-12-27T18:00:00+03:00",
         actor: "System",
         action: "note",
-        note: "Callback window elapsed — retry must be re-scheduled on resume.",
+        note: "Callback window elapsed, retry must be re-scheduled on resume.",
       },
     ],
   },
@@ -769,7 +769,7 @@ export const ALERTS: Alert[] = [
       {
         code: "GRP-BARG-MIL-01",
         kind: "group",
-        label: "MIL audience group — 19 participants by code",
+        label: "MIL audience group, 19 participants by code",
       },
     ],
     diagnostics: [
@@ -793,7 +793,7 @@ export const ALERTS: Alert[] = [
         actor: "Field lead",
         action: "acknowledged",
         note:
-          "Acknowledged — will review absence-reason recording with the facilitator at the next visit.",
+          "Acknowledged, will review absence-reason recording with the facilitator at the next visit.",
       },
       {
         at: "2026-12-22T12:30:00+03:00",
@@ -822,24 +822,24 @@ export const ALERTS: Alert[] = [
     recommendedAction:
       "Quarantine the affected timestamps until the device clock is corrected; verify sequence numbers after the next sync.",
     cause:
-      "Client timestamps arrived about 3 hours ahead of server receipt with consistent sequence numbers — flagged as clock drift and quarantined until corrected.",
+      "Client timestamps arrived about 3 hours ahead of server receipt with consistent sequence numbers, flagged as clock drift and quarantined until corrected.",
     affectedEntities: [
       {
         code: "TAB-SMB-C-002",
         kind: "device",
-        label: "Facilitator tablet — Maralal Central",
+        label: "Facilitator tablet. Maralal Central",
       },
       {
         code: "GRP-SMBC-HUSB-01",
         kind: "group",
-        label: "HUSBAND audience group — 17 participants by code",
+        label: "HUSBAND audience group, 17 participants by code",
       },
     ],
     diagnostics: [
       { label: "Drift observed", value: "≈ 3 hours ahead" },
       {
         label: "Quarantine",
-        value: "Released 11 Dec — timestamps verified",
+        value: "Released 11 Dec, timestamps verified",
         hint: "Clock corrected after an app update",
       },
     ],
@@ -855,7 +855,7 @@ export const ALERTS: Alert[] = [
         at: "2026-12-04T10:20:00+03:00",
         actor: "Admin lead",
         action: "acknowledged",
-        note: "Acknowledged — clock correction queued for the next app update.",
+        note: "Acknowledged, clock correction queued for the next app update.",
       },
       {
         at: "2026-12-11T16:45:00+03:00",
@@ -924,7 +924,7 @@ export function sortAlertsForQueue(alerts: readonly Alert[]): Alert[] {
   });
 }
 
-/* ---------- Proposed thresholds (§13 — to be agreed with field ops) ---------- */
+/* ---------- Proposed thresholds (§13, to be agreed with field ops) ---------- */
 
 export interface AlertThresholdNote {
   area: AlertType;
@@ -935,7 +935,7 @@ export const ALERT_THRESHOLD_NOTES: AlertThresholdNote[] = [
   {
     area: "Device overdue for sync",
     rule:
-      "Amber after the expected cadence (weekly or agreed visits) plus grace; red after extended delay. Use last successful sync, group and custodian; contact the facilitator — offline is not lost.",
+      "Amber after the expected cadence (weekly or agreed visits) plus grace; red after extended delay. Use last successful sync, group and custodian; contact the facilitator, offline is not lost.",
   },
   {
     area: "Repeated sync failure",
@@ -945,26 +945,26 @@ export const ALERT_THRESHOLD_NOTES: AlertThresholdNote[] = [
   {
     area: "Content / roster out of date",
     rule:
-      "Assigned release not installed after the next expected sync — check version, storage, app version and the manifest/checksum.",
+      "Assigned release not installed after the next expected sync, check version, storage, app version and the manifest/checksum.",
   },
   {
     area: "Attendance / delivery anomaly",
     rule:
-      "Missed planned meeting, incomplete checklist or unusually low attendance — facilitator review; distinguish not yet synced from confirmed missing.",
+      "Missed planned meeting, incomplete checklist or unusually low attendance, facilitator review; distinguish not yet synced from confirmed missing.",
   },
   {
     area: "Learning quality flag",
     rule:
-      "Repeated low first-attempt accuracy, high skip/replay, long question active time or media fail — only after the programme-approved minimum sample. Flag for content/language review, not punishment; no targets before baseline data exists.",
+      "Repeated low first-attempt accuracy, high skip/replay, long question active time or media fail, only after the programme-approved minimum sample. Flag for content/language review, not punishment; no targets before baseline data exists.",
   },
   {
     area: "IVR exception",
     rule:
-      "Missing consent or language/audio, invalid phone, provider failure, excessive retries, callback delay, duplicate candidate or opt-out conflict — hold dispatch and reconcile.",
+      "Missing consent or language/audio, invalid phone, provider failure, excessive retries, callback delay, duplicate candidate or opt-out conflict, hold dispatch and reconcile.",
   },
   {
     area: "Data quality & security",
     rule:
-      "Duplicate conflicting event IDs, clock drift, unusual login failures, unknown device or inconsistent user assignment — quarantine and investigate.",
+      "Duplicate conflicting event IDs, clock drift, unusual login failures, unknown device or inconsistent user assignment, quarantine and investigate.",
   },
 ];

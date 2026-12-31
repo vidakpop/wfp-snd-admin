@@ -25,7 +25,7 @@ export default function NewCommunityPage() {
       />
       <PageHeader
         title="New community & cohort"
-        subtitle="Codes are stable and permanent — deletion is guarded and audited, and a community with cohorts or participants cannot be removed until they are."
+        subtitle="Codes are stable and permanent, deletion is guarded and audited, and a community with cohorts or participants cannot be removed until they are."
       />
       {DEMO_MODE ? (
         <CommunityForm

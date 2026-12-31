@@ -1,5 +1,5 @@
 /**
- * Game authoring route (WFP-43) — /content/games. Walkthrough screen
+ * Game authoring route (WFP-43), /content/games. Walkthrough screen
  * "Game authoring and pass-and-play": configure picture cards, spoken
  * questions, reveal content and scoring without forcing one response per
  * session.
@@ -11,7 +11,7 @@ import { GamesLive } from "@/components/content/GamesLive";
 import { DEMO_MODE } from "@/lib/api";
 
 function GamesPageDemo() {
-  // Serializable map — functions cannot cross the server→client boundary.
+  // Serializable map, functions cannot cross the server→client boundary.
   const moduleLabels: Record<string, string> = Object.fromEntries(
     GAME_ACTIVITIES.map((g) => {
       const moduleRecord = getModule(g.moduleId);
@@ -41,7 +41,7 @@ export default function GamesPage() {
       <>
         <PageHeader
           title="Game authoring"
-          subtitle="Map the five reusable game templates to each module and author their decks — cards reference the module's uploaded assets per language."
+          subtitle="Map the five reusable game templates to each module and author their decks, cards reference the module's uploaded assets per language."
         />
         <GamesLive />
       </>

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 /**
  * Breadcrumb for communities routes (walkthrough: "Communities / COM-B",
- * "Communities / New"). Server-safe — no interactivity.
+ * "Communities / New"). Server-safe, no interactivity.
  */
 export function Breadcrumbs({
   items,

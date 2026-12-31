@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * Support directory — LIVE body. The offline help directory the tablet
+ * Support directory. LIVE body. The offline help directory the tablet
  * surfaces for help and referrals: institutional service numbers
  * (CHP, clinic, safeguarding, SND office), global or community-scoped.
  * ADMIN-only add/edit/retire/delete; read-only roles see the directory.
- * Phone is shown in full — these are official service numbers the
+ * Phone is shown in full, these are official service numbers the
  * tablet dials, not participant records.
  */
 import { useEffect, useState } from "react";
@@ -89,7 +89,7 @@ export function SupportContactsLive() {
   const submitAdd = async () => {
     setAddError(null);
     if (!ID_PATTERN.test(draft.contact_id)) {
-      setAddError("Contact ID: uppercase letters, digits, hyphens (3–16).");
+      setAddError("Contact ID: uppercase letters, digits, hyphens (3-16).");
       return;
     }
     if (!draft.role.trim()) {
@@ -97,7 +97,7 @@ export function SupportContactsLive() {
       return;
     }
     if (draft.scope_type === "community" && !draft.community_code) {
-      setAddError("Pick the community — a community-scoped contact needs one.");
+      setAddError("Pick the community, a community-scoped contact needs one.");
       return;
     }
     if (!draft.phone.trim()) {
@@ -170,7 +170,7 @@ export function SupportContactsLive() {
       await patchSupportContact(row.contact_id, { status: next });
       toast.success(
         next === "inactive"
-          ? `${row.contact_id} retired — the tablet stops surfacing it.`
+          ? `${row.contact_id} retired, the tablet stops surfacing it.`
           : `${row.contact_id} reactivated.`,
       );
       resource.retry();
@@ -207,7 +207,7 @@ export function SupportContactsLive() {
     <>
       <div className="mb-3 flex items-center justify-between">
         <p className="text-xs text-muted-foreground">
-          Official service numbers the tablet shows for help and referrals —
+          Official service numbers the tablet shows for help and referrals -
           scoped programme-wide or to one community.
         </p>
         <div className="flex items-center gap-3">
@@ -242,7 +242,7 @@ export function SupportContactsLive() {
         <Card>
           <EmptyState
             title="No support contacts yet"
-            description="Add the programme's help numbers — CHP, clinic, safeguarding and office contacts the tablet will surface to facilitators."
+            description="Add the programme's help numbers. CHP, clinic, safeguarding and office contacts the tablet will surface to facilitators."
           />
         </Card>
       ) : (
@@ -285,7 +285,7 @@ export function SupportContactsLive() {
                     ) : null}
                   </td>
                   <td className="px-5 py-3 text-xs text-muted">
-                    {row.operating_hours || "—"}
+                    {row.operating_hours || "-"}
                   </td>
                   <td className="px-5 py-3 text-xs text-muted">
                     {row.languages.join(", ")}
@@ -366,7 +366,7 @@ export function SupportContactsLive() {
             <input
               value={draft.role}
               onChange={(e) => setDraft({ ...draft, role: e.target.value })}
-              placeholder="Community Health Promoter — Maralal"
+              placeholder="Community Health Promoter. Maralal"
               className={inputCls}
             />
           </label>
@@ -458,7 +458,7 @@ export function SupportContactsLive() {
               onChange={(e) =>
                 setDraft({ ...draft, operating_hours: e.target.value })
               }
-              placeholder="Mon–Fri 08:00–17:00"
+              placeholder="Mon-Fri 08:00-17:00"
               className={inputCls}
             />
           </label>
@@ -477,7 +477,7 @@ export function SupportContactsLive() {
       <ConfirmDialog
         open={editRow !== null}
         title={editRow ? `Edit ${editRow.contact_id}` : ""}
-        description="Scope is fixed at create — only the operational details change."
+        description="Scope is fixed at create, only the operational details change."
         confirmLabel="Save changes"
         busy={editBusy}
         onConfirm={() => void submitEdit()}

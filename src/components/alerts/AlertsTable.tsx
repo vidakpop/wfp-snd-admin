@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Alert queue table — filters (severity / status / type), grouped-incident
+ * Alert queue table, filters (severity / status / type), grouped-incident
  * columns and bulk owner assignment / acknowledgement / resolution.
  * Demo data is read-only: bulk changes apply in this browser session only.
  */
@@ -164,7 +164,7 @@ export function AlertsTable({ alerts }: { alerts: Alert[] }) {
       <Card className="max-w-full overflow-hidden">
         <CardHeader
           title="Alert queue"
-          description="Identical repeated alerts are grouped into one incident — earliest and latest occurrence shown with the raw event count."
+          description="Identical repeated alerts are grouped into one incident, earliest and latest occurrence shown with the raw event count."
         />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border/70 px-5 py-3">
           <p className="text-xs font-medium text-muted" aria-live="polite">
@@ -211,7 +211,7 @@ export function AlertsTable({ alerts }: { alerts: Alert[] }) {
         {rows.length === 0 ? (
           <EmptyState
             title="No alerts match the current filters"
-            description="Adjust severity, status or type filters — or clear them to see the full queue."
+            description="Adjust severity, status or type filters, or clear them to see the full queue."
             action={
               <Button variant="ghost" onClick={clearFilters}>
                 Clear filters
@@ -222,7 +222,7 @@ export function AlertsTable({ alerts }: { alerts: Alert[] }) {
           <div className="max-w-full overflow-x-auto">
             <table className="w-full table-fixed border-collapse text-left">
               <caption className="sr-only">
-                Alerts and exceptions — grouped incidents with severity, type,
+                Alerts and exceptions, grouped incidents with severity, type,
                 affected entity, occurrences, owner, status and recommended
                 action
               </caption>
@@ -284,7 +284,7 @@ export function AlertsTable({ alerts }: { alerts: Alert[] }) {
                         className="h-4 w-4 accent-teal"
                         checked={selected.has(a.id)}
                         onChange={() => toggle(a.id)}
-                        aria-label={`Select alert ${a.id} — ${a.type}`}
+                        aria-label={`Select alert ${a.id}, ${a.type}`}
                       />
                     </td>
                     <td className="table-cell">

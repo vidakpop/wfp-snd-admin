@@ -1,7 +1,7 @@
 /**
- * Alerts & exceptions (admin brief §13) — alert list.
+ * Alerts & exceptions (admin brief §13), alert list.
  * Live queue (authed client fetch) when an API base is configured;
- * deterministic demo fixtures otherwise — labelled by the data-source chip.
+ * deterministic demo fixtures otherwise, labelled by the data-source chip.
  */
 import { Card, CardHeader, FreshnessNote, PageHeader, StatCard } from "@/components/ui";
 import { DEMO_MODE } from "@/lib/api";
@@ -27,7 +27,7 @@ export default function AlertsPage() {
   );
 }
 
-/** Demo registry content — served when no API base is configured. */
+/** Demo registry content, served when no API base is configured. */
 function AlertsDemoBody() {
   const alerts = getAlerts();
   const s = summarizeAlerts(alerts);
@@ -43,14 +43,14 @@ function AlertsDemoBody() {
 
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         <StatCard
-          label="Red — critical"
+          label="Red, critical"
           value={String(s.red)}
           denominator={String(s.total)}
           tone="rose"
           hint="Extended delay, repeated failure, consent or integrity risk"
         />
         <StatCard
-          label="Amber — warning"
+          label="Amber, warning"
           value={String(s.amber)}
           denominator={String(s.total)}
           tone="amber"
@@ -68,7 +68,7 @@ function AlertsDemoBody() {
           value={String(s.acknowledged)}
           denominator={String(s.total)}
           tone="teal"
-          hint="Owner aware — action in progress"
+          hint="Owner aware, action in progress"
         />
         <StatCard
           label="Resolved"
@@ -86,7 +86,7 @@ function AlertsDemoBody() {
       <Card>
         <CardHeader
           title="Proposed thresholds"
-          description="Configurable by cadence, baseline and approved minimum sample — proposed values must be agreed with field operations before enforcement."
+          description="Configurable by cadence, baseline and approved minimum sample, proposed values must be agreed with field operations before enforcement."
         />
         <dl className="divide-y divide-border/70">
           {ALERT_THRESHOLD_NOTES.map((t) => (
@@ -104,7 +104,7 @@ function AlertsDemoBody() {
           ))}
         </dl>
         <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
-          Optional approved digest goes to staff only · alerts are internal —
+          Optional approved digest goes to staff only · alerts are internal -
           no portal accounts for WFP.
         </p>
       </Card>

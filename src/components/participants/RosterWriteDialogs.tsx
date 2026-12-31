@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Roster write dialogs for participants — add to a specific group
+ * Roster write dialogs for participants, add to a specific group
  * (POST /admin/participants with the group preselected) and edit the
  * participant details (PATCH /admin/participants/{code}: name,
- * language, status — the code, group, consent and PIN never move here).
+ * language, status, the code, group, consent and PIN never move here).
  * Privacy on the tablet register: the NAME is shown (it is how the
  * facilitator calls the roll); the PIN is the redacted bit (dots only).
  */
@@ -44,7 +44,7 @@ export function AddParticipantToGroupButton({
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Suggest <GROUP>-PNN — the next roster number — once, when opened.
+  // Suggest <GROUP>-PNN, the next roster number, once, when opened.
   useEffect(() => {
     if (!open) return;
     getParticipantsPage({ limit: 500, offset: 0, cohortCode: groupCode })
@@ -77,11 +77,11 @@ export function AddParticipantToGroupButton({
   const submit = async () => {
     setFieldError(null);
     if (!CODE_PATTERN.test(code)) {
-      setFieldError("Code: uppercase letters, digits and hyphens (3–48).");
+      setFieldError("Code: uppercase letters, digits and hyphens (3-48).");
       return;
     }
     if (pin.trim() && !/^\d{4,8}$/.test(pin.trim())) {
-      setFieldError("Register PIN: 4–8 digits.");
+      setFieldError("Register PIN: 4-8 digits.");
       return;
     }
     setBusy(true);
@@ -130,7 +130,7 @@ export function AddParticipantToGroupButton({
               <p className="text-sm leading-relaxed text-muted">
                 The group fixes the pathway; consent and PIN are separate
                 audited workflows and never assumed on create. The code is
-                stable forever — sessions and attendance reference it.
+                stable forever, sessions and attendance reference it.
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <label className={labelCls}>
@@ -185,7 +185,7 @@ export function AddParticipantToGroupButton({
                     value={pin}
                     onChange={(e) => setPin(e.target.value)}
                     inputMode="numeric"
-                    placeholder="4–8 digits"
+                    placeholder="4-8 digits"
                     className={inputCls}
                   />
                 </label>
@@ -275,7 +275,7 @@ export function EditParticipantDialog({
         <div className="space-y-3">
           <p className="text-sm leading-relaxed text-muted">
             The code, group, consent and PIN are managed on their own pages.
-            The name appears only in this portal and on the roll-call sheet —
+            The name appears only in this portal and on the roll-call sheet -
             never on the tablets, never in the WFP exports. Clearing it
             removes the name entirely.
           </p>

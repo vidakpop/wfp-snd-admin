@@ -16,7 +16,7 @@ import { DEMO_MODE } from "@/lib/api";
  * Attempt history (design p27, brief §11 delivery records): unique attempt
  * ID, message version, eligible participant code, attempt ordinal,
  * scheduled/sent/connected/end timestamps, provider status, duration
- * listened, keypress outcome, failure reason — with a consent-state column
+ * listened, keypress outcome, failure reason, with a consent-state column
  * showing withdraw effects.
  */
 async function AttemptHistoryPageDemo({

@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Edit facilitator — live modal form (PATCH /admin/facilitators/{code}).
+ * Edit facilitator, live modal form (PATCH /admin/facilitators/{code}).
  * Fields are exactly FacilitatorPatch: display_name, email, languages
  * (comma-separated), status and staff_reference. The facilitator code
- * and the device link are fixed — they never move through this form.
+ * and the device link are fixed, they never move through this form.
  * Empty fields are simply not sent (partial patch semantics).
  */
 import { useState } from "react";
@@ -66,7 +66,7 @@ export function FacilitatorEditButton({
       <ConfirmDialog
         open={open}
         title={`Edit ${facilitator.display_name}`}
-        description="The facilitator code and their tablet link are fixed — ask an administrator to reassign devices through the device register. Leave a field empty to keep its current value."
+        description="The facilitator code and their tablet link are fixed, ask an administrator to reassign devices through the device register. Leave a field empty to keep its current value."
         confirmLabel="Save changes"
         busy={edit.busy}
         confirmDisabled={!displayName.trim()}
@@ -128,7 +128,7 @@ export function FacilitatorEditButton({
             </label>
           </div>
           <label className="block text-xs font-medium text-muted-foreground">
-            Tablet login code (4–8 digits — leave empty to keep)
+            Tablet login code (4-8 digits, leave empty to keep)
             <input
               value={loginCode}
               onChange={(e) =>

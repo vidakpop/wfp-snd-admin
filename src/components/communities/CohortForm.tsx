@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Structured cohort (group) form — add or edit a cohort within a community.
+ * Structured cohort (group) form, add or edit a cohort within a community.
  * Stable group_id, controlled audience/pathway/module/facilitator lists,
  * archive-instead-of-delete, and no GPS fields. A draft cohort is not active
  * until its required fields and assignments are valid.
@@ -87,7 +87,7 @@ export function CohortForm({
     } else if (
       existingGroupIds.some((id) => id.toUpperCase() === groupCode.toUpperCase())
     ) {
-      next.groupCode = "This group code already exists — codes must be unique.";
+      next.groupCode = "This group code already exists, codes must be unique.";
     }
     if (!cohortName.trim()) next.cohortName = "Cohort name is required.";
     if (!audience) next.audience = "Select the audience.";
@@ -96,7 +96,7 @@ export function CohortForm({
     if (!targetModule) next.targetModule = "Select the target module for this audience.";
     if (!editingArchived && status === "active" && !facilitatorId) {
       next.facilitatorId =
-        "Assign a facilitator before activating — or keep the cohort planned.";
+        "Assign a facilitator before activating, or keep the cohort planned.";
     }
   };
 
@@ -114,7 +114,7 @@ export function CohortForm({
     } else if (
       existingGroupIds.some((id) => id.toUpperCase() === groupCode.toUpperCase())
     ) {
-      next.groupCode = "This group code already exists — codes must be unique.";
+      next.groupCode = "This group code already exists, codes must be unique.";
     }
     setErrors(next);
     if (Object.keys(next).length === 0) setSaved("drafted");
@@ -125,7 +125,7 @@ export function CohortForm({
       <Card>
         <CardHeader
           title={saved === "saved" ? "Cohort saved" : "Draft cohort saved"}
-          description="Group IDs are stable — cohort renames never rewrite historical event ownership."
+          description="Group IDs are stable, cohort renames never rewrite historical event ownership."
         />
         <div className="px-5 py-4">
           <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -145,24 +145,24 @@ export function CohortForm({
             <div>
               <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Audience · pathway</dt>
               <dd className="mt-0.5 text-sm">
-                {audience ? AUDIENCE_LABEL[audience] : "—"} · {delivery || "—"}
+                {audience ? AUDIENCE_LABEL[audience] : "-"} · {delivery || "-"}
               </dd>
             </div>
             <div>
               <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Start · target module</dt>
               <dd className="mt-0.5 text-sm">
-                {startDate || "—"} · {targetModule || "—"}
+                {startDate || "-"} · {targetModule || "-"}
               </dd>
             </div>
             <div>
               <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Facilitator</dt>
-              <dd className="mt-0.5 text-sm">{facilitatorId || "— to be confirmed"}</dd>
+              <dd className="mt-0.5 text-sm">{facilitatorId || "- to be confirmed"}</dd>
             </div>
             <div>
               <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Status</dt>
               <dd className="mt-0.5">
                 {saved === "drafted" ? (
-                  <Badge tone="amber">Draft — not active until assignments are valid</Badge>
+                  <Badge tone="amber">Draft, not active until assignments are valid</Badge>
                 ) : status === "active" ? (
                   <Badge tone="mint">Active</Badge>
                 ) : (
@@ -172,7 +172,7 @@ export function CohortForm({
             </div>
           </dl>
           <p className="mt-4 rounded-lg border border-border bg-offwhite px-4 py-2.5 text-xs text-muted">
-            Demo mode — this build renders deterministic fixtures; the FastAPI
+            Demo mode, this build renders deterministic fixtures; the FastAPI
             backend persists submissions once connected. Nothing was written
             by this preview.
           </p>
@@ -211,7 +211,7 @@ export function CohortForm({
         <Card>
           <CardHeader
             title="Cohort"
-            description={`${community.community_id} · ${community.display_name} — a cohort has a stable ID, audience, delivery pathway and date range.`}
+            description={`${community.community_id} · ${community.display_name}, a cohort has a stable ID, audience, delivery pathway and date range.`}
           />
           <div className="grid grid-cols-1 gap-x-6 gap-y-4 px-5 py-4 md:grid-cols-2">
             <TextField
@@ -222,7 +222,7 @@ export function CohortForm({
               value={groupCode}
               onChange={(v) => setGroupCode(v.toUpperCase())}
               placeholder="GRP-XXXX-AUD-01"
-              hint="Stable identifier — never changes on rename."
+              hint="Stable identifier, never changes on rename."
               error={errors.groupCode}
               readOnly={mode === "edit"}
             />
@@ -292,10 +292,10 @@ export function CohortForm({
               value={facilitatorId}
               onChange={setFacilitatorId}
               options={[
-                { value: "", label: "— to be confirmed" },
+                { value: "", label: "- to be confirmed" },
                 ...facilitators.map((f) => ({
                   value: f.facilitator_id,
-                  label: `${f.facilitator_id} — ${f.display_name}`,
+                  label: `${f.facilitator_id}, ${f.display_name}`,
                 })),
               ]}
               hint="Authorised facilitators only; multiple groups per facilitator are allowed per approved rules."
@@ -308,7 +308,7 @@ export function CohortForm({
                 </p>
                 <p className="mt-1.5">
                   <Badge tone="gray">
-                    Archived{cohort?.archived_on ? ` — ${formatDate(cohort.archived_on)}` : ""}
+                    Archived{cohort?.archived_on ? `, ${formatDate(cohort.archived_on)}` : ""}
                   </Badge>
                 </p>
                 <p className="mt-1 text-xs text-muted">
@@ -337,7 +337,7 @@ export function CohortForm({
                 onChange={setSchedule}
                 rows={2}
                 placeholder="e.g. Thursdays 10:00 · church hall"
-                hint="If agreed with the community — leave blank if not yet scheduled."
+                hint="If agreed with the community, leave blank if not yet scheduled."
               />
             </div>
           </div>
@@ -380,7 +380,7 @@ export function CohortForm({
                         {DEVICE_TYPE_LABEL[device.tablet_type]}
                       </td>
                       <td className="table-cell font-mono text-xs">
-                        {device.custodian_id ?? "—"}
+                        {device.custodian_id ?? "-"}
                       </td>
                       <td className="table-cell text-xs">
                         {device.last_sync ? formatSync(device.last_sync) : "Never synced"}
@@ -401,7 +401,7 @@ export function CohortForm({
           {mode === "edit" && cohort && cohort.status !== "archived" ? (
             archived ? (
               <span className="text-xs text-muted">
-                Archived — roster and event history preserved.
+                Archived, roster and event history preserved.
               </span>
             ) : (
               <button
@@ -448,7 +448,7 @@ export function CohortForm({
               {cohort?.cohort_name} has{" "}
               {cohort?.roster_size !== null && cohort?.roster_size !== undefined
                 ? cohort.roster_size
-                : "—"}{" "}
+                : "-"}{" "}
               roster participants and {linkedDevices.length} linked device
               {linkedDevices.length === 1 ? "" : "s"}.
             </p>

@@ -1,5 +1,5 @@
 /**
- * Release gate card — the "Block release" flag for the selected language
+ * Release gate card, the "Block release" flag for the selected language
  * (ticket WFP-41 / admin brief §05): publishing is blocked while approved
  * text or audio coverage is missing; fallback preview is explicit only.
  */
@@ -16,12 +16,12 @@ export function ReleaseGateCard({ summary }: { summary: LanguageCoverageSummary 
   if (counts.inReviewRequired > 0) segments.push(`${counts.inReviewRequired} in review`);
 
   const gateLine = !language.configured
-    ? "Not configured — draft the screen-key list and assign translators before release."
+    ? "Not configured, draft the screen-key list and assign translators before release."
     : counts.gate === "cleared"
-      ? "All required text and read-aloud assets are approved — this language package can be included in releases."
+      ? "All required text and read-aloud assets are approved, this language package can be included in releases."
       : counts.gate === "blocked"
-        ? `${counts.missingRequired + counts.draftRequired} required assets not approved (${segments.join(" · ")}) — this language package cannot be released.`
-        : `All required assets are present, but ${counts.inReviewRequired} are still in approval review — this language package cannot be released.`;
+        ? `${counts.missingRequired + counts.draftRequired} required assets not approved (${segments.join(" · ")}), this language package cannot be released.`
+        : `All required assets are present, but ${counts.inReviewRequired} are still in approval review, this language package cannot be released.`;
 
   const tone = !language.configured
     ? "sky"
@@ -34,7 +34,7 @@ export function ReleaseGateCard({ summary }: { summary: LanguageCoverageSummary 
   return (
     <Card className={tone === "rose" ? "border-rose/40" : undefined}>
       <CardHeader
-        title={`Release gate — ${language.nameEnglish}`}
+        title={`Release gate, ${language.nameEnglish}`}
         description="Publish is blocked while approved coverage is missing."
         actions={<ReleaseBadge summary={summary} />}
       />
@@ -52,7 +52,7 @@ export function ReleaseGateCard({ summary }: { summary: LanguageCoverageSummary 
             <span className="font-medium text-teal-dark">
               {language.configured
                 ? `${counts.textTranslated} / ${counts.textTotal} screens translated (${counts.textApproved} approved)`
-                : "— not configured"}
+                : "- not configured"}
             </span>
           </li>
           <li>
@@ -60,14 +60,14 @@ export function ReleaseGateCard({ summary }: { summary: LanguageCoverageSummary 
             <span className="font-medium text-teal-dark">
               {language.configured
                 ? `${counts.audioApproved} / ${counts.audioTotal} clips approved`
-                : "— not configured"}
+                : "- not configured"}
             </span>
           </li>
           <li>
             Fallback preview:{" "}
             {language.fallbackCode ? (
               <span className="font-medium text-teal-dark">
-                {language.fallbackCode} (explicitly approved) — flagged, never silent
+                {language.fallbackCode} (explicitly approved), flagged, never silent
               </span>
             ) : (
               <span className="font-medium text-teal-dark">master text source</span>
@@ -79,14 +79,14 @@ export function ReleaseGateCard({ summary }: { summary: LanguageCoverageSummary 
             <HintedButton
               variant="secondary"
               className="px-3 py-1.5 text-xs"
-              title="Demo build — exports the missing-asset list as CSV"
+              title="Demo build, exports the missing-asset list as CSV"
             >
               Export missing list
             </HintedButton>
             <HintedButton
               variant="secondary"
               className="px-3 py-1.5 text-xs"
-              title="Demo build — sends the selected keys to the linguistic reviewer"
+              title="Demo build, sends the selected keys to the linguistic reviewer"
             >
               Review selected
             </HintedButton>
@@ -95,7 +95,7 @@ export function ReleaseGateCard({ summary }: { summary: LanguageCoverageSummary 
         {!language.configured ? (
           <p className="text-xs text-muted">
             <Badge tone="gray">Planned</Badge>{" "}
-            <span className="ml-1">Dec 29 meeting addition — no coverage tracked yet.</span>
+            <span className="ml-1">Dec 29 meeting addition, no coverage tracked yet.</span>
           </p>
         ) : null}
       </div>

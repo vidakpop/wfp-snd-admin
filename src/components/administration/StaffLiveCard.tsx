@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * Staff accounts — LIVE roster (GET /admin/staff). The server lets only
+ * Staff accounts. LIVE roster (GET /admin/staff). The server lets only
  * ADMIN accounts read and change the roster; M&E read-only sessions never
  * reach this card (the page shows an access note instead), so the action
- * gating here is UX honesty, not the security barrier — the backend
+ * gating here is UX honesty, not the security barrier, the backend
  * enforces its side on every request.
  *
  * ADMIN sessions get:
  *  - "Add staff" (email, role, initial password with the live policy list)
- *  - per-row Suspend/Reactivate and Change role — never on the acting
+ *  - per-row Suspend/Reactivate and Change role, never on the acting
  *    admin's own row (the backend refuses self-edits with 422; the row
  *    carries a "You" marker instead).
  * Destructive steps confirm first (ConfirmDialog); every mutation
@@ -61,7 +61,7 @@ const pendingSuccess = (pending: PendingAction | null): string => {
   if (!pending) return "Done.";
   switch (pending.kind) {
     case "suspend":
-      return `${pending.account.email} suspended — the account is refused at sign-in.`;
+      return `${pending.account.email} suspended, the account is refused at sign-in.`;
     case "reactivate":
       return `${pending.account.email} reactivated.`;
     case "role":
@@ -113,7 +113,7 @@ export function StaffLiveCard({
       <Card>
         <CardHeader
           title="Staff accounts"
-          description="Named accounts only — no shared logins. MFA is required before any export."
+          description="Named accounts only, no shared logins. MFA is required before any export."
           actions={
             isAdmin ? (
               <Button
@@ -201,7 +201,7 @@ export function StaffLiveCard({
                       {isAdmin ? (
                         <td className="table-cell text-right">
                           {self ? (
-                            <span className="text-xs text-muted">—</span>
+                            <span className="text-xs text-muted">-</span>
                           ) : (
                             <span className="inline-flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
                               {account.status === "active" ? (
@@ -291,7 +291,7 @@ export function StaffLiveCard({
       <ConfirmDialog
         open={pending?.kind === "suspend"}
         title={`Suspend ${pending?.account.email ?? ""}?`}
-        description="A suspended account is refused at sign-in. Already-issued tokens stay valid until their normal expiry — suspend is reversible with Reactivate."
+        description="A suspended account is refused at sign-in. Already-issued tokens stay valid until their normal expiry, suspend is reversible with Reactivate."
         confirmLabel="Suspend account"
         focusCancel
         tone="danger"
@@ -335,9 +335,9 @@ export function StaffLiveCard({
             }}
             className={inputCls}
           >
-            <option value="ADMIN">Admin — full portal including staff</option>
+            <option value="ADMIN">Admin, full portal including staff</option>
             <option value="ME_READONLY">
-              M&amp;E read-only — analytics and the audit trail
+              M&amp;E read-only, analytics and the audit trail
             </option>
           </select>
         </label>
@@ -347,7 +347,7 @@ export function StaffLiveCard({
   );
 }
 
-/** Inline mutation failure inside an open confirm dialog — the server's
+/** Inline mutation failure inside an open confirm dialog, the server's
  * own detail when it sent one, so a refusal is never silent. */
 function PendingError({ error }: { error: string | null }) {
   if (!error) return null;
@@ -363,10 +363,10 @@ function PendingError({ error }: { error: string | null }) {
 }
 
 /**
- * Add-staff dialog — email, role and the initial password (never stored,
+ * Add-staff dialog, email, role and the initial password (never stored,
  * never echoed; the server hashes it immediately). The confirm button
  * stays disabled until the email is plausible and the password satisfies
- * the policy — the server re-validates both (409 duplicate, 422 policy).
+ * the policy, the server re-validates both (409 duplicate, 422 policy).
  */
 function AddStaffDialog({
   open,
@@ -394,7 +394,7 @@ function AddStaffDialog({
       }),
     {
       successMessage:
-        "Staff account created — share the initial password through a private channel.",
+        "Staff account created, share the initial password through a private channel.",
       onDone: () => {
         setEmail("");
         setRole("ME_READONLY");
@@ -436,9 +436,9 @@ function AddStaffDialog({
             onChange={(e) => setRole(e.target.value as StaffAccount["role"])}
             className={inputCls}
           >
-            <option value="ADMIN">Admin — full portal including staff</option>
+            <option value="ADMIN">Admin, full portal including staff</option>
             <option value="ME_READONLY">
-              M&amp;E read-only — analytics and the audit trail
+              M&amp;E read-only, analytics and the audit trail
             </option>
           </select>
         </label>

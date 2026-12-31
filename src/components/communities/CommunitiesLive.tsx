@@ -1,19 +1,19 @@
 "use client";
 
 /**
- * Communities & cohorts — LIVE view (GET /admin/communities, /admin/cohorts,
+ * Communities & cohorts. LIVE view (GET /admin/communities, /admin/cohorts,
  * /admin/overview).
  *
  * Field mapping demo ↔ live (CommunityRegisterRow → CommunityListItem):
  *   community.community_id    → community_code
  *   community.display_name   → display_name
- *   community.county/subcounty/ward → county/subcounty/ward (nullable → "—")
+ *   community.county/subcounty/ward → county/subcounty/ward (nullable → "-")
  *   community.status          → active (boolean; live has no archived state yet)
  *   community.default_language→ default_language (raw language code)
  *   groupCount/activeGroupCount → cohort_count (live has no per-status split)
  *   deviceCount               → device_count
- *   supportContact            → NOT in the live API — column omitted
- *   devicesReceived (period)  → fleet-level only (overview.synced_30d) — the
+ *   supportContact            → NOT in the live API, column omitted
+ *   devicesReceived (period)  → fleet-level only (overview.synced_30d), the
  *                               per-community sync coverage column is omitted
  *   community.notes           → notes
  */
@@ -123,7 +123,7 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
     });
   }, [communities, query, statusFilter, subcountyFilter]);
 
-  /** Column sort — client-side over the filtered rows. */
+  /** Column sort, client-side over the filtered rows. */
   const [sort, setSort] = useState<SortState>(null);
   const sorted = useMemo(() => {
     if (!sort) return filtered;
@@ -278,7 +278,7 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
                       entityLabel="Community"
                       code={community.community_code}
                       viewHref={`/communities/${community.community_code}`}
-                      consequence={`This permanently removes ${community.display_name} (${community.community_code}) from the register. Cohorts or tablet devices still referencing it will block the delete with their codes — nothing is cascaded.`}
+                      consequence={`This permanently removes ${community.display_name} (${community.community_code}) from the register. Cohorts or tablet devices still referencing it will block the delete with their codes, nothing is cascaded.`}
                       action={() => deleteCommunity(community.community_code)}
                     />
                   </td>
@@ -290,7 +290,7 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
         {filtered.length === 0 ? (
           <EmptyState
             title="No communities match the current filters"
-            description="Adjust the search term, status or subcounty filter — the list shows every community by default."
+            description="Adjust the search term, status or subcounty filter, the list shows every community by default."
           />
         ) : null}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-5 py-3">
@@ -309,7 +309,7 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
 /* ---------------------------------------------------- demo-mode content -- */
 
 /**
- * Demo registry content (env-unset / fetch-failure fallback) — identical to
+ * Demo registry content (env-unset / fetch-failure fallback), identical to
  * the server-rendered demo page, kept here so the live and demo branches
  * live behind one honest chip.
  */
@@ -339,7 +339,7 @@ function CommunitiesDemoFallback() {
           label="Sync coverage"
           value={String(stats.devicesReceived)}
           denominator={String(stats.devicesAssigned)}
-          hint="Assigned devices received 21–28 Dec · pending is not zero"
+          hint="Assigned devices received 21-28 Dec · pending is not zero"
         />
       </div>
       <CommunityRegister

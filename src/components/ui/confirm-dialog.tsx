@@ -41,11 +41,11 @@ export function ConfirmDialog({
   tone?: "primary" | "danger";
   busy?: boolean;
   /** True when the embedded form is not submittable yet (e.g. a password
-   * still failing policy) — the confirm button disables honestly instead
+   * still failing policy), the confirm button disables honestly instead
    * of silently doing nothing on click. */
   confirmDisabled?: boolean;
   /** Destructive confirms focus CANCEL on open and stop the global
-   * Enter-to-confirm shortcut — a stray keypress must never fire the
+   * Enter-to-confirm shortcut, a stray keypress must never fire the
    * destructive action. Forms keep the confirm focus and Enter submits. */
   focusCancel?: boolean;
   /** Optional extra content between description and buttons (e.g. a textarea). */

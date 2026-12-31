@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Cohort row actions — live cohort management where cohorts are shown
+ * Cohort row actions, live cohort management where cohorts are shown
  * (the community detail cohorts table). Metadata editing is a partial
  * PATCH (CohortPatchRequest only: name, dates, module, schedule, roster
- * size, active — group_code/audience/community are fixed and never
+ * size, active, group_code/audience/community are fixed and never
  * editable here). Deleting is the guarded hard delete: a 422 names the
  * blockers verbatim (participants, assignments, tablets) and nothing
  * cascades.
@@ -50,7 +50,7 @@ export function CohortRowActions({
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  /** Write surfaces are hidden for read-only roles — the backend would
+  /** Write surfaces are hidden for read-only roles, the backend would
    * refuse the action anyway. */
   const canWrite = useCanWrite();
   if (!canWrite) return null;
@@ -98,7 +98,7 @@ export function CohortRowActions({
   );
 }
 
-/** Partial metadata edit — only changed fields are sent (the server
+/** Partial metadata edit, only changed fields are sent (the server
  * rejects an empty patch with 422 "No editable fields supplied").
  * Mounted only while open, so the form seeds from the current cohort
  * on every open and a cancelled edit never leaks into the next one. */
@@ -119,7 +119,7 @@ function CohortMetadataDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  /** Changed fields only — audience/community/code are never sent. */
+  /** Changed fields only, audience/community/code are never sent. */
   const buildPatch = (): CohortPatch => {
     const patch: CohortPatch = {};
     if (name.trim() !== cohort.cohort_name && name.trim()) {
@@ -167,13 +167,13 @@ function CohortMetadataDialog({
   return (
     <ConfirmDialog
       open
-      title={`Edit cohort metadata — ${cohort.group_code}`}
+      title={`Edit cohort metadata, ${cohort.group_code}`}
       body={
         <div className="space-y-3">
           <p className="text-sm leading-relaxed text-muted">
             Only schedule and roster metadata is editable. The group code,
             audience and community anchor participant rosters and device
-            links — they never move here.
+            links, they never move here.
           </p>
           <label className="block text-xs font-medium text-muted-foreground">
             Cohort name
@@ -241,7 +241,7 @@ function CohortMetadataDialog({
   );
 }
 
-/** Guarded cohort delete — the 422 guard detail renders verbatim. */
+/** Guarded cohort delete, the 422 guard detail renders verbatim. */
 function CohortDeleteDialog({
   open,
   cohort,
@@ -266,7 +266,7 @@ function CohortDeleteDialog({
         <div className="space-y-2">
           <p className="leading-relaxed">
             This permanently removes {cohort.cohort_name} ({cohort.group_code})
-            — roster row, schedule and metadata. Participants, facilitator
+           , roster row, schedule and metadata. Participants, facilitator
             assignments or tablets still referencing it will block the
             delete, and nothing is ever cascaded.
           </p>

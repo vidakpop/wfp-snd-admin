@@ -1,5 +1,5 @@
 /**
- * Alert detail (admin brief §13) — underlying reason, affected entities,
+ * Alert detail (admin brief §13), underlying reason, affected entities,
  * recommended action, resolution history, acknowledge/resolve actions and
  * a link to create a support ticket (/support). Server component; only the
  * acknowledge/resolve block is interactive.
@@ -36,10 +36,10 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  if (!DEMO_MODE) return { title: `${id} — Alerts · WFP SND` };
+  if (!DEMO_MODE) return { title: `${id}. Alerts · WFP SND` };
   const alert = getAlertById(id);
   return {
-    title: alert ? `${alert.id} — Alerts · WFP SND` : "Alert not found · WFP SND",
+    title: alert ? `${alert.id}. Alerts · WFP SND` : "Alert not found · WFP SND",
   };
 }
 
@@ -170,7 +170,7 @@ export default async function AlertDetailPage({
           <Card>
             <CardHeader
               title="Underlying reason"
-              description="What the monitor observed — and what it is not."
+              description="What the monitor observed, and what it is not."
             />
             <div className="space-y-2 px-5 py-4">
               <p className="text-sm leading-relaxed text-teal-dark">
@@ -185,7 +185,7 @@ export default async function AlertDetailPage({
           <Card>
             <CardHeader
               title="Affected entities"
-              description="Codes only — participants by code, phones masked; IVR consent tracked separately from registration."
+              description="Codes only, participants by code, phones masked; IVR consent tracked separately from registration."
             />
             <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[540px] border-collapse text-left">
@@ -294,7 +294,7 @@ export default async function AlertDetailPage({
                 </Link>
               </p>
               <p className="text-xs text-muted">
-                Support contacts are internal — staff only. Participant codes
+                Support contacts are internal, staff only. Participant codes
                 and masked phone numbers stay as shown; no names in tickets.
               </p>
             </div>

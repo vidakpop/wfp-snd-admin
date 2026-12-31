@@ -1,11 +1,11 @@
 /**
  * Shared UI primitives for the admin portal (Operate mode: scanability,
- * consistency, real usage scene). One look, every screen — see the admin
+ * consistency, real usage scene). One look, every screen, see the admin
  * walkthrough. Built on shadcn/ui primitives (src/components/ui/*) with the
  * WFP SND brand mapped onto semantic tokens in src/app/globals.css.
  *
  * The exported prop APIs are frozen: 100+ call sites must not change.
- * Brand deltas are applied here — never by editing vendored components.
+ * Brand deltas are applied here, never by editing vendored components.
  */
 import type { ReactNode, RefObject } from "react";
 import type { VariantProps } from "class-variance-authority";
@@ -314,6 +314,6 @@ export function FreshnessNote({ asOf }: { asOf: string }) {
 /* ---------- Confirm dialog (destructive / irreversible actions) ---------- */
 
 /* Client module (owns focus so a stray Enter can never confirm a destructive
- * action) — re-exported here so every call site keeps importing from
+ * action), re-exported here so every call site keeps importing from
  * @/components/ui. */
 export { ConfirmDialog } from "@/components/ui/confirm-dialog";

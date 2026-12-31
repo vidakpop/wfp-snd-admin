@@ -13,7 +13,7 @@ const TONE_TEXT: Record<StatTone, string> = {
 /**
  * Compact in-card metric: value with denominator plus inline denominator and
  * exclusion lines (admin brief §10: every metric states its denominator and
- * exclusions inline). Pure presentational — server and client safe.
+ * exclusions inline). Pure presentational, server and client safe.
  */
 export function MetricStat({
   label,
@@ -63,7 +63,7 @@ export function EffectivenessNote() {
   return (
     <section className="rounded-xl border border-sky-soft bg-sky-soft px-5 py-4">
       <p className="text-xs font-semibold uppercase tracking-wide text-sky">
-        Effectiveness — engagement proxies, not behaviour change
+        Effectiveness, engagement proxies, not behaviour change
       </p>
       <p className="mt-1.5 max-w-4xl text-xs leading-relaxed text-teal-dark">
         Engagement, accuracy and completion are use and comprehension proxies. Report learning change only

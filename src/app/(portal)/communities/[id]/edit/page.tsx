@@ -44,7 +44,7 @@ export default async function EditCommunityPage({ params }: EditCommunityPagePro
         ]}
       />
       <PageHeader
-        title={`Edit community — ${community.display_name}`}
+        title={`Edit community, ${community.display_name}`}
         subtitle="Display name, hierarchy, language, support contact and notes can change. The community code is stable and never changes on rename."
         actions={
           <>

@@ -4,8 +4,8 @@
  * Facilitator profile tabs (walkthrough: "Facilitator profile and sessions").
  * Overview / Assigned groups / Sessions / Login history / Audit.
  *
- * Data rules: every metric shows numerator/denominator; pending shows "—" with
- * a hint; group-game turns/reveals are group records — no individual scores.
+ * Data rules: every metric shows numerator/denominator; pending shows "-" with
+ * a hint; group-game turns/reveals are group records, no individual scores.
  */
 import { useRef, useState } from "react";
 import { Badge, Card, CardHeader, StatCard } from "@/components/ui";
@@ -132,21 +132,21 @@ function Overview({ facilitator }: { facilitator: Facilitator }) {
         />
         <StatCard
           label="Attendance (delivered sessions)"
-          value={totals.attendancePresent === null ? "—" : String(totals.attendancePresent)}
-          denominator={totals.attendanceExpected === null ? "—" : String(totals.attendanceExpected)}
+          value={totals.attendancePresent === null ? "-" : String(totals.attendancePresent)}
+          denominator={totals.attendanceExpected === null ? "-" : String(totals.attendanceExpected)}
           hint={
             totals.attendancePresent === null
-              ? "No delivered sessions yet — roll call pending"
+              ? "No delivered sessions yet, roll call pending"
               : "Summed roll call across delivered sessions"
           }
         />
         <StatCard
           label="Game turns recorded"
-          value={totals.gameTurns === null ? "—" : String(totals.gameTurns)}
+          value={totals.gameTurns === null ? "-" : String(totals.gameTurns)}
           hint={
             totals.gameTurns === null
               ? "No group-game activity synced yet"
-              : "Group records — no individual attribution"
+              : "Group records, no individual attribution"
           }
         />
         <StatCard
@@ -179,7 +179,7 @@ function Overview({ facilitator }: { facilitator: Facilitator }) {
               value={
                 currentGroups.length > 0
                   ? currentGroups.map((a) => a.group_id).join(", ")
-                  : "— no current assignment"
+                  : "- no current assignment"
               }
             />
             <ProfileRow
@@ -200,7 +200,7 @@ function Overview({ facilitator }: { facilitator: Facilitator }) {
                     <Badge tone="sky">Restricted</Badge>
                   </span>
                 ) : (
-                  "— not operationally necessary"
+                  "- not operationally necessary"
                 )
               }
             />
@@ -245,7 +245,7 @@ function Overview({ facilitator }: { facilitator: Facilitator }) {
                   <p className="mt-1 text-xs">
                     Last device {facilitator.device_history[0].device_id} transferred to{" "}
                     {facilitator.device_history[0].to} on{" "}
-                    {fmtDateFull(facilitator.device_history[0].date)} — see Assigned groups tab.
+                    {fmtDateFull(facilitator.device_history[0].date)}, see Assigned groups tab.
                   </p>
                 ) : null}
               </div>
@@ -262,7 +262,7 @@ function Overview({ facilitator }: { facilitator: Facilitator }) {
                 label="Last successful login"
                 value={
                   facilitator.last_login === null
-                    ? "— never logged in"
+                    ? "- never logged in"
                     : `${fmtDateFull(facilitator.last_login)} (device login)`
                 }
               />
@@ -271,7 +271,7 @@ function Overview({ facilitator }: { facilitator: Facilitator }) {
                 label="Failed logins, last 30 days"
                 value={
                   facilitator.failed_logins_30d > 0
-                    ? `${facilitator.failed_logins_30d} — diagnostic only`
+                    ? `${facilitator.failed_logins_30d}, diagnostic only`
                     : "0"
                 }
               />
@@ -366,7 +366,7 @@ function AssignedGroups({ facilitator }: { facilitator: Facilitator }) {
           {facilitator.device_history.map((t) => (
             <li key={t.reference} className="px-5 py-3">
               <p className="text-sm text-teal-dark">
-                <span className="font-medium">{fmtDateFull(t.date)}</span> — device{" "}
+                <span className="font-medium">{fmtDateFull(t.date)}</span>, device{" "}
                 {t.device_id} transferred {t.from} → {t.to}
               </p>
               <p className="mt-0.5 text-xs text-muted">
@@ -377,7 +377,7 @@ function AssignedGroups({ facilitator }: { facilitator: Facilitator }) {
           {historyAudit.map((a) => (
             <li key={a.reference} className="px-5 py-3">
               <p className="text-sm text-teal-dark">
-                <span className="font-medium">{fmtDateFull(a.timestamp)}</span> — {a.action} ({a.actor})
+                <span className="font-medium">{fmtDateFull(a.timestamp)}</span>, {a.action} ({a.actor})
               </p>
               <p className="mt-0.5 text-xs text-muted">
                 {a.detail} · {a.reference}
@@ -459,7 +459,7 @@ function Sessions({ facilitator }: { facilitator: Facilitator }) {
                       </span>
                     )}
                   </td>
-                  <td className="table-cell">{s.game_turns ?? "—"}</td>
+                  <td className="table-cell">{s.game_turns ?? "-"}</td>
                   <td className="table-cell">
                     {s.status === "planned" ? (
                       <Badge tone="amber">Pending</Badge>
@@ -507,7 +507,7 @@ function SessionDetail({ session: s }: { session: FacilitatorSession }) {
             label="Attendance"
             value={
               s.attendance_present === null
-                ? "Pending — roll call recorded at the session"
+                ? "Pending, roll call recorded at the session"
                 : `${s.attendance_present} / ${s.attendance_expected}`
             }
           />
@@ -515,7 +515,7 @@ function SessionDetail({ session: s }: { session: FacilitatorSession }) {
             label="Game participation"
             value={
               s.game_turns === null
-                ? "— no turns synced yet"
+                ? "- no turns synced yet"
                 : `${s.game_turns} turns · ${s.game_reveals} reveals`
             }
           />
@@ -530,15 +530,15 @@ function SessionDetail({ session: s }: { session: FacilitatorSession }) {
               <li key={item.key}>
                 <Badge tone={item.done ? "mint" : "amber"}>
                   {item.label}
-                  {item.done ? "" : " — pending"}
+                  {item.done ? "" : ", pending"}
                 </Badge>
               </li>
             ))}
           </ul>
           <p className="mt-4 text-xs text-muted">
             {s.status === "done" && s.sync_acknowledged
-              ? "Sync acknowledged — the server received this session batch."
-              : "Sync pending — the server has not received this session yet."}{" "}
+              ? "Sync acknowledged, the server received this session batch."
+              : "Sync pending, the server has not received this session yet."}{" "}
             Turns and reveals are group records unless a participant is explicitly
             identified.
           </p>
@@ -562,7 +562,7 @@ function LoginHistory({ facilitator }: { facilitator: Facilitator }) {
     <Card className="overflow-hidden">
       <CardHeader
         title="Login history"
-        description="Distinct facilitator accounts only — never participant credentials. Failed attempts are diagnostic."
+        description="Distinct facilitator accounts only, never participant credentials. Failed attempts are diagnostic."
       />
       <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-left">
@@ -590,7 +590,7 @@ function LoginHistory({ facilitator }: { facilitator: Facilitator }) {
                 <td className="table-cell text-xs text-muted">
                   {ev.result === "success"
                     ? "Device login on facilitator tablet"
-                    : `Unsuccessful attempt — ${ev.reason ?? "unknown reason"} (rate-limited, no credentials recorded)`}
+                    : `Unsuccessful attempt, ${ev.reason ?? "unknown reason"} (rate-limited, no credentials recorded)`}
                 </td>
               </tr>
             ))}
@@ -600,7 +600,7 @@ function LoginHistory({ facilitator }: { facilitator: Facilitator }) {
       <p className="border-t border-border/70 px-4 py-3 text-xs text-muted">
         {facilitator.logins_30d} successful logins and {facilitator.failed_logins_30d}{" "}
         failed attempts in the last 30 days · last login{" "}
-        {facilitator.last_login ? fmtDate(facilitator.last_login) : "—"}.
+        {facilitator.last_login ? fmtDate(facilitator.last_login) : "-"}.
       </p>
     </Card>
   );

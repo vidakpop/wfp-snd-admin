@@ -1,7 +1,7 @@
 /**
- * Dashboard aggregation — pure, deterministic selectors over the demo
+ * Dashboard aggregation, pure, deterministic selectors over the demo
  * fixtures. Server truth only: every figure is derived from records the
- * server actually received, and "pending / no coverage" renders as "—",
+ * server actually received, and "pending / no coverage" renders as "-",
  * never zero (admin brief §02, §08).
  */
 import { syncBand } from "@/lib/api";
@@ -30,7 +30,7 @@ export interface DashboardFilters {
 }
 
 export const DEFAULT_FILTERS: DashboardFilters = {
-  dateRange: "28 Nov – 28 Dec 2026",
+  dateRange: "28 Nov - 28 Dec 2026",
   community: "All communities",
   audience: "All audiences",
   pathway: "All pathways",
@@ -50,14 +50,14 @@ const isAll = (value: string): boolean => value.startsWith("All ");
 
 /** Weeks covered by each date-range option (1-based week of the period). */
 const WEEK_WINDOW: Record<string, Week[]> = {
-  "28 Nov – 28 Dec 2026": [1, 2, 3, 4],
+  "28 Nov - 28 Dec 2026": [1, 2, 3, 4],
   "Last 14 days": [3, 4],
   "Last 7 days": [4],
 };
 
 /** Device "synced within window" threshold in days for each option. */
 const DAY_WINDOW: Record<string, number> = {
-  "28 Nov – 28 Dec 2026": 30,
+  "28 Nov - 28 Dec 2026": 30,
   "Last 14 days": 14,
   "Last 7 days": 7,
 };
@@ -73,7 +73,7 @@ export const windowLabel = (f: DashboardFilters): string =>
 const sum = (rows: ModuleFact[], pick: (row: ModuleFact) => number): number =>
   rows.reduce((acc, row) => acc + pick(row), 0);
 
-/** Learning/delivery facts — every dimension filter applies. */
+/** Learning/delivery facts, every dimension filter applies. */
 export function selectModuleFacts(
   data: DashboardDemoData,
   f: DashboardFilters,
@@ -95,7 +95,7 @@ export function selectModuleFacts(
 
 /**
  * Facilitator tablet fleet. Devices carry no module dimension, so a module
- * filter honestly yields no coverage ("—" upstream) rather than a fake zero.
+ * filter honestly yields no coverage ("-" upstream) rather than a fake zero.
  */
 export function selectDevices(
   data: DashboardDemoData,
@@ -114,7 +114,7 @@ export function selectDevices(
   );
 }
 
-/** IVR campaign aggregates — tracked per campaign, not per device. */
+/** IVR campaign aggregates, tracked per campaign, not per device. */
 export function selectIvr(data: DashboardDemoData, f: DashboardFilters): IvrFact[] {
   if (!isAll(f.device)) return [];
   const weeks = WEEK_WINDOW[f.dateRange];
@@ -134,7 +134,7 @@ export function selectIvr(data: DashboardDemoData, f: DashboardFilters): IvrFact
 /**
  * Operational exceptions. A filter only narrows rows it actually scopes:
  * rows without that dimension (e.g. an import failure with no device) stay
- * visible. Date range is ignored — exceptions are current state.
+ * visible. Date range is ignored, exceptions are current state.
  */
 export function selectOps(data: DashboardDemoData, f: DashboardFilters): OpsItem[] {
   const optEq = (filterValue: string, rowValue: string | undefined): boolean =>
@@ -165,7 +165,7 @@ export interface Kpi {
   href: string;
 }
 
-const NO_MATCH = "No matching records — pending sync or outside the current filters";
+const NO_MATCH = "No matching records, pending sync or outside the current filters";
 
 const pct = (numerator: number, denominator: number): number =>
   Math.round((numerator / denominator) * 100);
@@ -195,7 +195,7 @@ export function computeKpis(data: DashboardDemoData, f: DashboardFilters): Kpi[]
     {
       key: "devices",
       label: "Devices synced",
-      value: devices.length > 0 ? String(received) : "—",
+      value: devices.length > 0 ? String(received) : "-",
       denominator: devices.length > 0 ? String(devices.length) : undefined,
       hint:
         devices.length > 0
@@ -207,7 +207,7 @@ export function computeKpis(data: DashboardDemoData, f: DashboardFilters): Kpi[]
     {
       key: "reach",
       label: "Participants reached",
-      value: assigned > 0 ? String(reached) : "—",
+      value: assigned > 0 ? String(reached) : "-",
       denominator: assigned > 0 ? String(assigned) : undefined,
       hint:
         assigned > 0
@@ -219,7 +219,7 @@ export function computeKpis(data: DashboardDemoData, f: DashboardFilters): Kpi[]
     {
       key: "modules",
       label: "Modules completed",
-      value: started > 0 ? String(completed) : "—",
+      value: started > 0 ? String(completed) : "-",
       denominator: started > 0 ? String(started) : undefined,
       hint: started > 0 ? "Of household starters" : NO_MATCH,
       tone: "teal",
@@ -228,7 +228,7 @@ export function computeKpis(data: DashboardDemoData, f: DashboardFilters): Kpi[]
     {
       key: "accuracy",
       label: "First-attempt accuracy",
-      value: firstTotal > 0 ? `${pct(firstCorrect, firstTotal)}%` : "—",
+      value: firstTotal > 0 ? `${pct(firstCorrect, firstTotal)}%` : "-",
       hint: firstTotal > 0 ? "Scored first answers only" : NO_MATCH,
       tone: "teal",
       href: "/analytics",
@@ -236,7 +236,7 @@ export function computeKpis(data: DashboardDemoData, f: DashboardFilters): Kpi[]
     {
       key: "sessions",
       label: "Group sessions delivered",
-      value: planned > 0 ? String(delivered) : "—",
+      value: planned > 0 ? String(delivered) : "-",
       denominator: planned > 0 ? String(planned) : undefined,
       hint: planned > 0 ? "Completed checklists / planned" : NO_MATCH,
       tone: "amber",
@@ -245,7 +245,7 @@ export function computeKpis(data: DashboardDemoData, f: DashboardFilters): Kpi[]
     {
       key: "ivr",
       label: "IVR reach",
-      value: eligible > 0 ? String(answered) : "—",
+      value: eligible > 0 ? String(answered) : "-",
       denominator: eligible > 0 ? String(eligible) : undefined,
       hint:
         eligible > 0
@@ -316,13 +316,13 @@ export function computeFunnel(data: DashboardDemoData, f: DashboardFilters): Fun
   return [
     buildColumn(
       "household",
-      "Household — self-guided (PBW)",
+      "Household, self-guided (PBW)",
       "Attributed to logged-in participant codes · monthly unlock, one active module per participant in the period.",
       facts.filter((r) => r.deliveryMode === "self-guided"),
     ),
     buildColumn(
       "group",
-      "Group — facilitator-guided (MIL & husbands)",
+      "Group, facilitator-guided (MIL & husbands)",
       "Attendance establishes presence, not individual achievement · completion reflects facilitator participation-complete checklists.",
       facts.filter((r) => r.deliveryMode === "facilitator-guided"),
       "Participation complete recorded",
@@ -431,4 +431,4 @@ export function computeFreshness(
 /* ------------------------------------------------------------ formatters */
 
 export const formatMinutes = (minutes: number): string =>
-  minutes > 0 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : "—";
+  minutes > 0 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : "-";

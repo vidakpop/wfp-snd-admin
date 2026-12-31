@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Archive action for the community detail header. Archive — never delete:
+ * Archive action for the community detail header. Archive, never delete:
  * a community with reporting history keeps every cohort, assignment and
  * metric (admin brief §03). Confirmation is always required.
  */
@@ -23,7 +23,7 @@ export function ArchiveCommunityButton({
 }) {
   const [open, setOpen] = useState(false);
   const [archived, setArchived] = useState(false);
-  /** Write surfaces are hidden for read-only roles — the backend would
+  /** Write surfaces are hidden for read-only roles, the backend would
    * refuse the action anyway. The archived status chip stays visible to
    * everyone; only the Archive action is gated. */
   const canWrite = useCanWrite();
@@ -31,7 +31,7 @@ export function ArchiveCommunityButton({
   if (status === "archived" || archived) {
     return (
       <span className="inline-flex items-center rounded-lg border border-border bg-offwhite px-4 py-2 text-sm text-muted">
-        Archived — history preserved
+        Archived, history preserved
       </span>
     );
   }
@@ -58,7 +58,7 @@ export function ArchiveCommunityButton({
               {deviceCount === 1 ? "" : "s"} with reporting history.
             </p>
             <p className="mt-2">
-              Archiving preserves every cohort, assignment and synced metric —
+              Archiving preserves every cohort, assignment and synced metric -
               communities with programme history are never deleted. Archived
               communities cannot receive new cohorts or device assignments.
             </p>

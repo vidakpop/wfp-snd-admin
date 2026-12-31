@@ -1,5 +1,5 @@
 /**
- * Resolution history timeline — ownership, acknowledgement and resolution
+ * Resolution history timeline, ownership, acknowledgement and resolution
  * audit trail (admin brief §13 "Alert handling"). Presentational only.
  */
 import { formatAlertDateTime, type AlertHistoryEntry, type HistoryAction } from "@/lib/demo/alerts";
@@ -16,7 +16,7 @@ export function AlertHistory({ entries }: { entries: AlertHistoryEntry[] }) {
   if (entries.length === 0) {
     return (
       <p className="text-sm text-muted">
-        No history entries yet — the audit trail starts when the alert is
+        No history entries yet, the audit trail starts when the alert is
         acknowledged or resolved.
       </p>
     );

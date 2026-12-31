@@ -1,15 +1,15 @@
 /**
- * Device & sync demo fixtures — ticket WFP-40 (admin brief §03 Device /
+ * Device & sync demo fixtures, ticket WFP-40 (admin brief §03 Device /
  * Rotation record, §08 Device & sync).
  *
  * Deterministic synthetic data pinned to the demo as-of moment
- * (28 Dec 2026, 18:00 EAT — same clock as the app shell). Zero real PII:
+ * (28 Dec 2026, 18:00 EAT, same clock as the app shell). Zero real PII:
  * custodians are facilitator or participant codes only, never names.
  *
  * Sync model follows brief §08: every batch separates confirmed server
  * receipt (received_at) from device-reported state (client timestamps,
  * queue size, battery, storage). A device that resends an
- * unacknowledged batch is deduplicated server-side by event_id — counts
+ * unacknowledged batch is deduplicated server-side by event_id, counts
  * below are committed counts, never double-counted.
  */
 import { syncBand, type SyncBand } from "@/lib/api";
@@ -22,7 +22,7 @@ import {
 } from "@/lib/demo/registry";
 
 /* ------------------------------------------------------------------ */
-/* Clock helpers (EAT, UTC+3 — fixed offset, no DST)                   */
+/* Clock helpers (EAT, UTC+3, fixed offset, no DST)                   */
 /* ------------------------------------------------------------------ */
 
 export const DEMO_AS_OF = "2026-12-28T18:00:00+03:00";
@@ -105,7 +105,7 @@ export interface Device {
   type: DeviceType;
   community: string;
   assignments: DeviceAssignment[];
-  /** Facilitator or participant code — codes only, never names. "—" = spare. */
+  /** Facilitator or participant code, codes only, never names. "-" = spare. */
   custodian_code: string;
   custodian_kind: "facilitator" | "participant" | "none";
   registered_at: string;
@@ -117,7 +117,7 @@ export interface Device {
   last_successful_sync: string | null;
   /** Last sync attempt reported by the device in its latest status payload. */
   last_attempt: string | null;
-  /** Last reported local queue size — never live (brief §08). */
+  /** Last reported local queue size, never live (brief §08). */
   last_reported_queue: number | null;
   battery_pct: number | null;
   storage_free_gb: number | null;
@@ -132,7 +132,7 @@ export type BatchResult = "ok" | "partial" | "failed";
 export type BatchRetryState =
   /** Committed durably, acknowledgement delivered to the device. */
   | "committed-acked"
-  /** Device resent a batch whose ack was lost — deduplicated by event_id. */
+  /** Device resent a batch whose ack was lost, deduplicated by event_id. */
   | "resend-deduplicated"
   /** Server received the batch, commit failed; device retrying with backoff. */
   | "awaiting-retry"
@@ -150,7 +150,7 @@ export interface SyncBatch {
   event_count: number;
   /** Committed new events. */
   accepted: number;
-  /** Resend of event_ids the server had already committed — not re-counted. */
+  /** Resend of event_ids the server had already committed, not re-counted. */
   duplicates: number;
   /** Same event_id with conflicting payload, or unsupported schema. */
   quarantined: number;
@@ -210,7 +210,7 @@ export interface CustodySummaryRow {
 }
 
 /* ------------------------------------------------------------------ */
-/* Programme reference data (canonical entities live in registry.ts — */
+/* Programme reference data (canonical entities live in registry.ts, */
 /* devices.ts owns only device sync/telemetry stories on top)          */
 /* ------------------------------------------------------------------ */
 
@@ -218,7 +218,7 @@ export interface CustodySummaryRow {
 const ASSIGNED_RELEASE = ASSIGNED_CONTENT_RELEASE;
 
 /* ------------------------------------------------------------------ */
-/* Device inventory — canonical 20-device fleet from the registry      */
+/* Device inventory, canonical 20-device fleet from the registry      */
 /* (10 facilitator TAB-SMB-C-001…010 + 10 household TAB-SMB-H-001…010) */
 /* enriched with device-owned sync telemetry (queue, battery, storage, */
 /* package download, checksum, error codes).                           */
@@ -257,17 +257,17 @@ const TELEMETRY: Record<string, DeviceTelemetry> = {
   },
   "TAB-SMB-H-001": { queue: 2, battery: 82, storageGb: 6.8 },
   "TAB-SMB-H-002": { queue: 1, battery: 77, storageGb: 7.0 },
-  // Damaged in rotation — see the exception in the custody register.
+  // Damaged in rotation, see the exception in the custody register.
   // Synced 27 Dec 16:20, after the damaged transfer was recorded on the tablet.
   "TAB-SMB-H-003": { queue: 8, battery: 43, storageGb: 4.4 },
   "TAB-SMB-H-004": { queue: 14, battery: 71, storageGb: 5.9, pkg: "pending" },
-  // Charging cable not returned — exception with follow-up owner.
+  // Charging cable not returned, exception with follow-up owner.
   "TAB-SMB-H-005": { queue: 5, battery: 38, storageGb: 3.4 },
   "TAB-SMB-H-006": { queue: 22, battery: 55, storageGb: 2.9, pkg: "pending" },
-  // Checksum of the v1.1 package failed — retained last good version.
+  // Checksum of the v1.1 package failed, retained last good version.
   "TAB-SMB-H-007": { queue: 41, battery: 49, storageGb: 2.2, pkg: "pending", checksum: "failed" },
   "TAB-SMB-H-008": { queue: 0, battery: 90, storageGb: 8.3 },
-  // Overdue return, offline since 23 Nov — battery critical at last report.
+  // Overdue return, offline since 23 Nov, battery critical at last report.
   "TAB-SMB-H-009": { battery: 12, storageGb: 0.4,
     pkg: "pending", errorCode: "E-BATT-CRITICAL", errorDays: 35,
   },
@@ -284,7 +284,7 @@ function buildDevice(d: RegistryDevice): Device {
     type: d.type,
     community: communityName(d.community_id),
     assignments: [...d.assignments],
-    custodian_code: d.custodian_code ?? "—",
+    custodian_code: d.custodian_code ?? "-",
     custodian_kind: d.custodian_kind ?? "none",
     registered_at: d.registered_at,
     app_version: d.app_version ?? APP_VERSION,
@@ -319,7 +319,7 @@ const DEVICES: Device[] = REGISTRY_DEVICES.map(buildDevice);
 
 const HAND_BATCHES: Record<string, SyncBatch[]> = {
   /**
-   * TAB-SMB-C-004 — overdue facilitator tablet (walkthrough drill-down):
+   * TAB-SMB-C-004, overdue facilitator tablet (walkthrough drill-down):
    * quarantined schema-mismatch events, a lost acknowledgement and the
    * idempotent resend that followed.
    */
@@ -337,7 +337,7 @@ const HAND_BATCHES: Record<string, SyncBatch[]> = {
       error_codes: [],
       result: "ok",
       retry_state: "resend-deduplicated",
-      action: "Deduplicated by event_id — no double count; ack re-sent",
+      action: "Deduplicated by event_id, no double count; ack re-sent",
     },
     {
       batch_id: "B-0017",
@@ -352,7 +352,7 @@ const HAND_BATCHES: Record<string, SyncBatch[]> = {
       error_codes: [],
       result: "ok",
       retry_state: "committed-acked",
-      action: "Committed — acknowledgement lost in connection drop",
+      action: "Committed, acknowledgement lost in connection drop",
     },
     {
       batch_id: "B-0016",
@@ -371,7 +371,7 @@ const HAND_BATCHES: Record<string, SyncBatch[]> = {
     },
   ],
   /**
-   * TAB-SMB-C-010 — hub spare, stale: the last batch was received but the
+   * TAB-SMB-C-010, hub spare, stale: the last batch was received but the
    * commit failed; the device was told to retry with exponential backoff and
    * has not been heard from since.
    */
@@ -389,7 +389,7 @@ const HAND_BATCHES: Record<string, SyncBatch[]> = {
       error_codes: ["E-SRV-UNAVAILABLE"],
       result: "failed",
       retry_state: "awaiting-retry",
-      action: "Device retrying with exponential backoff — not yet re-received",
+      action: "Device retrying with exponential backoff, not yet re-received",
     },
     {
       batch_id: "B-0901",
@@ -404,7 +404,7 @@ const HAND_BATCHES: Record<string, SyncBatch[]> = {
       error_codes: [],
       result: "ok",
       retry_state: "committed-acked",
-      action: "None — acknowledged",
+      action: "None, acknowledged",
     },
     {
       batch_id: "B-0890",
@@ -419,14 +419,14 @@ const HAND_BATCHES: Record<string, SyncBatch[]> = {
       error_codes: [],
       result: "ok",
       retry_state: "committed-acked",
-      action: "None — acknowledged",
+      action: "None, acknowledged",
     },
   ],
 };
 
 const HAND_EVENTS: Record<string, SyncedEvent[]> = {
-  /** TAB-SMB-C-004 — clock drift, out-of-order arrival, quarantine, resend.
-   * Custodian FAC-004 (approved leave) — module PBW04 of GRP-SGTM-PBW-01. */
+  /** TAB-SMB-C-004, clock drift, out-of-order arrival, quarantine, resend.
+   * Custodian FAC-004 (approved leave), module PBW04 of GRP-SGTM-PBW-01. */
   "TAB-SMB-C-004": [
     {
       event_id: "c95d8e3a-6a17-4b02-8d45-2c7f1e9b60d3",
@@ -437,7 +437,7 @@ const HAND_EVENTS: Record<string, SyncedEvent[]> = {
       sequence_number: 1202,
       schema_version: "2.0",
       status: "accepted",
-      note: "Re-received identically in B-0018 — deduplicated by event_id",
+      note: "Re-received identically in B-0018, deduplicated by event_id",
     },
     {
       event_id: "7b2e64d0-31f7-4c58-9a20-c8831f5d24ab",
@@ -470,7 +470,7 @@ const HAND_EVENTS: Record<string, SyncedEvent[]> = {
       sequence_number: 1117,
       schema_version: "2.0",
       status: "accepted",
-      note: "Arrived out of order (after seq 1118) — committed by event_id",
+      note: "Arrived out of order (after seq 1118), committed by event_id",
     },
     {
       event_id: "e12f7a6b-5c39-4d8e-90a3-08d51c7f4b22",
@@ -492,7 +492,7 @@ const HAND_EVENTS: Record<string, SyncedEvent[]> = {
       sequence_number: 1121,
       schema_version: "2.1",
       status: "quarantined",
-      note: "Schema v2.1 not yet accepted server-side — held for review",
+      note: "Schema v2.1 not yet accepted server-side, held for review",
     },
     {
       event_id: "b7a92e05-3d64-4f1e-8c52-90d3f1a47b6c",
@@ -503,10 +503,10 @@ const HAND_EVENTS: Record<string, SyncedEvent[]> = {
       sequence_number: 1124,
       schema_version: "2.0",
       status: "accepted",
-      note: "Client clock ~4 m ahead of server — drift handled, both timestamps stored",
+      note: "Client clock ~4 m ahead of server, drift handled, both timestamps stored",
     },
   ],
-  /** TAB-SMB-C-010 — last committed events before the failed batch (previous deployment). */
+  /** TAB-SMB-C-010, last committed events before the failed batch (previous deployment). */
   "TAB-SMB-C-010": [
     {
       event_id: "6f31c8a2-9b04-4e57-a21d-84c5e2f0d311",
@@ -546,7 +546,7 @@ const HAND_EVENTS: Record<string, SyncedEvent[]> = {
 
 /* ------------------------------------------------------------------ */
 /* Deterministic generator for the rest of the fleet                   */
-/* (mulberry32 seeded from the device_id — same output every render)  */
+/* (mulberry32 seeded from the device_id, same output every render)  */
 /* ------------------------------------------------------------------ */
 
 function seedFrom(s: string): number {
@@ -619,18 +619,18 @@ function generatedBatches(dev: Device): SyncBatch[] {
   const events2 = 24 + Math.floor(rnd() * 55);
   const batches: SyncBatch[] = [
     mk(2, received, { accepted: 30 + Math.floor(rnd() * 60), duplicates: 0, quarantined: 0 },
-      "committed-acked", "None — acknowledged"),
+      "committed-acked", "None, acknowledged"),
     mk(1, shiftIso(received, -older * DAY_MS),
       { accepted: events2, duplicates: 0, quarantined: 0 },
-      "committed-acked", "None — acknowledged"),
+      "committed-acked", "None, acknowledged"),
     mk(0, shiftIso(received, -older2 * DAY_MS),
       seedFrom(dev.device_id) % 5 === 0
         ? { accepted: 0, duplicates: events2, quarantined: 0 }
         : { accepted: 20 + Math.floor(rnd() * 45), duplicates: 0, quarantined: 0 },
       seedFrom(dev.device_id) % 5 === 0 ? "resend-deduplicated" : "committed-acked",
       seedFrom(dev.device_id) % 5 === 0
-        ? "Deduplicated by event_id — no double count"
-        : "None — acknowledged"),
+        ? "Deduplicated by event_id, no double count"
+        : "None, acknowledged"),
   ];
   return batches;
 }
@@ -682,7 +682,7 @@ const P = {
 };
 
 const ROTATIONS: RotationRecord[] = [
-  // TAB-SMB-H-001 — GRP-SMBC-PBW-03 rotation (custodian FAC-001)
+  // TAB-SMB-H-001. GRP-SMBC-PBW-03 rotation (custodian FAC-001)
   { record_id: "ROT-0001", device_id: "TAB-SMB-H-001", outgoing_code: "FAC-001", incoming_code: P.smbc(1),
     transferred_at: at(8, "10:15"), condition: "good", charging_confirmed: true,
     status: "recorded", exception_note: null, follow_up_owner: null, recorded_via: "tablet" },
@@ -700,27 +700,27 @@ const ROTATIONS: RotationRecord[] = [
   { record_id: "ROT-0005", device_id: "TAB-SMB-H-002", outgoing_code: P.smbc(4), incoming_code: P.smbc(5),
     transferred_at: at(2, "07:30"), condition: "good", charging_confirmed: true,
     status: "recorded", exception_note: null, follow_up_owner: null, recorded_via: "tablet" },
-  // TAB-SMB-H-003 — damaged in rotation
+  // TAB-SMB-H-003, damaged in rotation
   { record_id: "ROT-0006", device_id: "TAB-SMB-H-003", outgoing_code: "FAC-001", incoming_code: P.smbc(6),
     transferred_at: at(6, "13:50"), condition: "good", charging_confirmed: true,
     status: "recorded", exception_note: null, follow_up_owner: null, recorded_via: "tablet" },
   { record_id: "ROT-0007", device_id: "TAB-SMB-H-003", outgoing_code: P.smbc(6), incoming_code: P.smbc(7),
     transferred_at: at(1, "15:30"), condition: "damaged", charging_confirmed: true,
     status: "exception",
-    exception_note: "Screen cracked in transit — replacement requested, tablet still usable",
+    exception_note: "Screen cracked in transit, replacement requested, tablet still usable",
     follow_up_owner: "FAC-001", recorded_via: "tablet" },
   // TAB-SMB-H-004
   { record_id: "ROT-0008", device_id: "TAB-SMB-H-004", outgoing_code: "FAC-001", incoming_code: P.smbc(8),
     transferred_at: at(8, "11:35"), condition: "good", charging_confirmed: true,
     status: "recorded", exception_note: null, follow_up_owner: null, recorded_via: "tablet" },
-  // TAB-SMB-H-005 — GRP-SGTM-PBW-01 rotation (custodian FAC-009) — charging cable not returned
+  // TAB-SMB-H-005. GRP-SGTM-PBW-01 rotation (custodian FAC-009), charging cable not returned
   { record_id: "ROT-0009", device_id: "TAB-SMB-H-005", outgoing_code: "FAC-009", incoming_code: P.sgtm(9),
     transferred_at: at(9, "13:45"), condition: "good", charging_confirmed: true,
     status: "recorded", exception_note: null, follow_up_owner: null, recorded_via: "tablet" },
   { record_id: "ROT-0010", device_id: "TAB-SMB-H-005", outgoing_code: P.sgtm(9), incoming_code: P.sgtm(10),
     transferred_at: at(4, "09:50"), condition: "minor-wear", charging_confirmed: false,
     status: "exception",
-    exception_note: "Charging cable not returned — device charging at facilitator hub",
+    exception_note: "Charging cable not returned, device charging at facilitator hub",
     follow_up_owner: "FAC-009", recorded_via: "tablet" },
   // TAB-SMB-H-006
   { record_id: "ROT-0011", device_id: "TAB-SMB-H-006", outgoing_code: "FAC-009", incoming_code: P.sgtm(11),
@@ -730,7 +730,7 @@ const ROTATIONS: RotationRecord[] = [
   { record_id: "ROT-0012", device_id: "TAB-SMB-H-007", outgoing_code: "FAC-009", incoming_code: P.sgtm(12),
     transferred_at: at(13, "09:05"), condition: "good", charging_confirmed: true,
     status: "recorded", exception_note: null, follow_up_owner: null, recorded_via: "tablet" },
-  // TAB-SMB-H-008 — GRP-ANGN-PBW-02 rotation (custodian FAC-006)
+  // TAB-SMB-H-008. GRP-ANGN-PBW-02 rotation (custodian FAC-006)
   { record_id: "ROT-0013", device_id: "TAB-SMB-H-008", outgoing_code: "FAC-006", incoming_code: P.angn(13),
     transferred_at: at(4, "11:15"), condition: "good", charging_confirmed: true,
     status: "recorded", exception_note: null, follow_up_owner: null, recorded_via: "tablet" },
@@ -738,7 +738,7 @@ const ROTATIONS: RotationRecord[] = [
     transferred_at: at(-8, "11:00"), condition: "unknown", charging_confirmed: null,
     status: "planned", exception_note: "Next scheduled rotation in the PBW household cycle",
     follow_up_owner: null, recorded_via: "portal" },
-  // TAB-SMB-H-009 — overdue return, tablet offline
+  // TAB-SMB-H-009, overdue return, tablet offline
   { record_id: "ROT-0015", device_id: "TAB-SMB-H-009", outgoing_code: "FAC-006", incoming_code: P.angn(15),
     transferred_at: at(35, "17:10"), condition: "good", charging_confirmed: true,
     status: "recorded", exception_note: null, follow_up_owner: null, recorded_via: "tablet" },
@@ -746,13 +746,13 @@ const ROTATIONS: RotationRecord[] = [
     transferred_at: at(7, "10:00"), condition: "not-returned", charging_confirmed: false,
     status: "exception",
     exception_note:
-      "Rotation overdue since 21 Dec — tablet offline since 23 Nov; no live location assumption",
+      "Rotation overdue since 21 Dec, tablet offline since 23 Nov; no live location assumption",
     follow_up_owner: "FAC-006", recorded_via: "facilitator-register" },
-  // TAB-SMB-H-010 — custody logged on the facilitator register; never connected
+  // TAB-SMB-H-010, custody logged on the facilitator register; never connected
   { record_id: "ROT-0017", device_id: "TAB-SMB-H-010", outgoing_code: "FAC-006", incoming_code: P.angn(17),
     transferred_at: at(6, "12:40"), condition: "good", charging_confirmed: true,
     status: "recorded",
-    exception_note: "Recorded in the facilitator register — device has never connected",
+    exception_note: "Recorded in the facilitator register, device has never connected",
     follow_up_owner: null, recorded_via: "facilitator-register" },
 ];
 
@@ -818,7 +818,7 @@ export function getRotationRecords(): RotationRecord[] {
   return [...done, ...planned];
 }
 
-/** Current custody per household tablet — last reported, never live. */
+/** Current custody per household tablet, last reported, never live. */
 export function getCustodySummary(): CustodySummaryRow[] {
   return listHouseholdDevices().map((device) => {
     const rows = ROTATIONS.filter(

@@ -1,5 +1,5 @@
 /**
- * Data freshness — as-of EAT timestamp, devices received vs expected, stale
+ * Data freshness, as-of EAT timestamp, devices received vs expected, stale
  * devices, last successful sync and late-arrival status (admin brief §02:
  * "pending or unknown is not zero" and stale ≠ lost).
  */
@@ -31,14 +31,14 @@ export function FreshnessCard({
     <Card>
       <CardHeader
         title="Data freshness"
-        description="Data reflects what tablets have actually synced — nothing is estimated."
+        description="Data reflects what tablets have actually synced, nothing is estimated."
       />
       <div className="flex flex-col gap-4 px-5 py-5">
         <FreshnessNote asOf={freshness.asOf} />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Fact label={`Devices received · ${windowLabel}`}>
             {freshness.received === null
-              ? "—"
+              ? "-"
               : `${freshness.received} / ${freshness.expected}`}
           </Fact>
           <Fact label="Stale devices">
@@ -54,8 +54,8 @@ export function FreshnessCard({
           <Fact label="Last successful sync">{freshness.lastSyncNote}</Fact>
           <Fact label="Late-arrival status">
             {freshness.staleCommunities.length === 0
-              ? "None — coverage complete for the window"
-              : `Possible from ${freshness.staleCommunities.join(", ")} — rerun reports when late events arrive`}
+              ? "None, coverage complete for the window"
+              : `Possible from ${freshness.staleCommunities.join(", ")}, rerun reports when late events arrive`}
           </Fact>
         </div>
       </div>

@@ -12,7 +12,7 @@ import {
 } from "@/lib/demo/analytics";
 
 /**
- * Participant activity index — pseudonymous codes only, never names, PINs or
+ * Participant activity index, pseudonymous codes only, never names, PINs or
  * phone numbers (§04/§12). Restricted to authorised internal staff.
  */
 export function ParticipantsIndex() {
@@ -23,7 +23,7 @@ export function ParticipantsIndex() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
         <FreshnessNote asOf={ANALYTICS_AS_OF} />
-        {SHOW_DEMO_NOTE ? <p className="text-xs text-muted">Synthetic demo fixtures — no real participant data.</p> : null}
+        {SHOW_DEMO_NOTE ? <p className="text-xs text-muted">Synthetic demo fixtures, no real participant data.</p> : null}
       </div>
 
       <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -36,7 +36,7 @@ export function ParticipantsIndex() {
           label="Restricted access"
           value="Coded IDs only"
           tone="sky"
-          lines={["Pseudonymous codes for the analyst; no name, PIN or phone", "Access restricted to authorised staff — WFP receives aggregates only"]}
+          lines={["Pseudonymous codes for the analyst; no name, PIN or phone", "Access restricted to authorised staff. WFP receives aggregates only"]}
         />
         <MetricStat
           label="Attempt counts"
@@ -58,7 +58,7 @@ export function ParticipantsIndex() {
           description="Trace logins, active duration, question attempts, media replays and explicit skips per pseudonymous code."
         />
         {rows.length === 0 ? (
-          <EmptyState title="No participant data received" description="No received household sessions in this period (—)." />
+          <EmptyState title="No participant data received" description="No received household sessions in this period (-)." />
         ) : (
           <div className="max-w-full overflow-x-auto">
             <table className="w-full min-w-[980px]">
@@ -111,14 +111,14 @@ export function ParticipantsIndex() {
 
       <div className="grid gap-3 md:grid-cols-3">
         <NoteCard label="Identifiers">
-          Only pseudonymous participant codes and session IDs are shown — no name, PIN or phone. Device login
+          Only pseudonymous participant codes and session IDs are shown, no name, PIN or phone. Device login
           codes are kept separate from participant identifiers.
         </NoteCard>
         <NoteCard label="Timing">
           Event time and receive time are both shown; time spent is active intervals, not elapsed since login.
         </NoteCard>
         <NoteCard label="Quality">
-          Missing events and late arrivals appear as such; avoid inferring completeness — offline tablets may
+          Missing events and late arrivals appear as such; avoid inferring completeness, offline tablets may
           hold records the server has not received.
         </NoteCard>
       </div>
@@ -128,10 +128,10 @@ export function ParticipantsIndex() {
         <Link href="/analytics/group-sessions" className="text-teal hover:underline">
           Group sessions
         </Link>{" "}
-        tab — attendance establishes presence, not individual quiz achievement.
+        tab, attendance establishes presence, not individual quiz achievement.
       </p>
       <p className="mt-2">
-        <Badge tone="gray">Restricted: authorised staff only — exports suppress small identifiable cells</Badge>
+        <Badge tone="gray">Restricted: authorised staff only, exports suppress small identifiable cells</Badge>
       </p>
     </div>
   );

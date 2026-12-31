@@ -7,7 +7,7 @@
  *
  * Nothing here fabricates or hardcodes module state: the MIL06 governance
  * gate is only ever surfaced from the server's own 422 detail by the
- * calling components — this file has no per-module logic at all.
+ * calling components, this file has no per-module logic at all.
  */
 import { Badge } from "@/components/ui";
 import type { BadgeTone } from "@/components/ui";
@@ -26,7 +26,7 @@ const AUDIENCE_LABEL: Record<AudienceTrack, string> = {
 export const audienceLabel = (track: AudienceTrack): string =>
   AUDIENCE_LABEL[track] ?? track;
 
-/** Course-library tabs — All plus one per audience track (?audience=). */
+/** Course-library tabs. All plus one per audience track (?audience=). */
 export const AUDIENCE_TABS: ReadonlyArray<{
   value: AudienceTrack | null;
   label: string;
@@ -74,7 +74,7 @@ export function ModuleStatusBadge({ status }: { status: ModuleStatus }) {
 }
 
 /**
- * The registry's publishable flag — "cleared for publishing" after
+ * The registry's publishable flag, "cleared for publishing" after
  * programme sign-off. false is not an error state, it is the gate the
  * server enforces on every publish attempt.
  */
@@ -83,8 +83,8 @@ export function PublishableBadge({ publishable }: { publishable: boolean }) {
     <span
       title={
         publishable
-          ? "Cleared for publishing — programme sign-off is recorded in the registry"
-          : "Not cleared for publishing yet — the registry gates publishing on programme sign-off"
+          ? "Cleared for publishing, programme sign-off is recorded in the registry"
+          : "Not cleared for publishing yet, the registry gates publishing on programme sign-off"
       }
     >
       <Badge tone={publishable ? "mint" : "gray"}>
@@ -108,7 +108,7 @@ export interface PublishPreconditions {
 /**
  * The server's publish preconditions (POST /publish requires status
  * "review" + publishable + at least one registered asset) as honest UI
- * reasons — a blocked publish button always says which precondition is
+ * reasons, a blocked publish button always says which precondition is
  * missing, in the server's own vocabulary. (Rows already in review never
  * carry the status blocker.)
  */
@@ -142,9 +142,9 @@ export function languageLabel(code: string): string {
   }
 }
 
-/** size_bytes → "12.4 MB"; missing values render "—", never a zero. */
+/** size_bytes → "12.4 MB"; missing values render "-", never a zero. */
 export function formatAssetSize(sizeBytes: number | null): string {
-  if (sizeBytes === null) return "—";
+  if (sizeBytes === null) return "-";
   if (sizeBytes < 1024) return `${sizeBytes} B`;
   const kb = sizeBytes / 1024;
   if (kb < 1024) return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} kB`;
@@ -154,14 +154,14 @@ export function formatAssetSize(sizeBytes: number | null): string {
   return `${gb < 10 ? gb.toFixed(1) : Math.round(gb)} GB`;
 }
 
-/** duration_sec → "2 m 14 s"; missing values render "—". */
+/** duration_sec → "2 m 14 s"; missing values render "-". */
 export function formatAssetDuration(durationSec: number | null): string {
-  if (durationSec === null) return "—";
+  if (durationSec === null) return "-";
   if (durationSec < 60) return `${durationSec} s`;
   const minutes = Math.floor(durationSec / 60);
   const seconds = durationSec % 60;
   return seconds > 0 ? `${minutes} m ${seconds} s` : `${minutes} m`;
 }
 
-/** sha256 short form for table cells — the full digest stays on hover. */
+/** sha256 short form for table cells, the full digest stays on hover. */
 export const shortSha = (sha: string): string => sha.slice(0, 12);

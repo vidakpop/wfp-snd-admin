@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Media library — LIVE body (/content/assets, WFP-EP-1 "Asset upload UI").
+ * Media library. LIVE body (/content/assets, WFP-EP-1 "Asset upload UI").
  * Two sections, each with its own honest state:
  *
- *   - the upload card (ADMIN only — ME_READONLY gets a plain note, never
+ *   - the upload card (ADMIN only. ME_READONLY gets a plain note, never
  *     hidden buttons): file picker (audio/video/image/document),
  *     module select
  *     from GET /admin/modules grouped by audience, asset_key validated
@@ -14,7 +14,7 @@
  *     state, indeterminate progress, verbatim 413/422/403 detail), then
  *     refreshes the library below without navigating away. Files above
  *     the server's 200 MiB cap are refused client-side with the same
- *     words the 413 carries — no bytes leave the browser.
+ *     words the 413 carries, no bytes leave the browser.
  *
  *   - the library table (GET /admin/assets, both roles; newest first,
  *     limit 200): module + audience, key, type, language, size, sha256
@@ -22,12 +22,12 @@
  *     The file endpoint needs the Authorization header, so previews and
  *     downloads fetch the bytes as a Blob and mint an object URL: images
  *     preview inline, audio uses the browser's native player (no added
- *     libraries), video downloads — inline video players are out of
+ *     libraries), video downloads, inline video players are out of
  *     scope for this story. No destructive row actions: the deletion
  *     endpoint is not part of this story's contract and none is invented.
  *
  * ?module= deep-links from a module's detail page; the select prefills
- * only when the code is a real registry module — never a fabricated
+ * only when the code is a real registry module, never a fabricated
  * choice.
  */
 import Link from "next/link";
@@ -84,7 +84,7 @@ const actionCls =
  * received; client-side nothing was uploaded yet). */
 const oversizeMessage = (sizeBytes: number): string =>
   `uploaded file exceeds the ${ASSET_UPLOAD_MAX_BYTES}-byte ` +
-  `(${Math.round(ASSET_UPLOAD_MAX_BYTES / (1024 * 1024))} MiB) limit — ` +
+  `(${Math.round(ASSET_UPLOAD_MAX_BYTES / (1024 * 1024))} MiB) limit, ` +
   `the selected file is ${sizeBytes} bytes; it was not uploaded`;
 
 /** Stored-file name from the registry's file_uri (…/MIL01/key__sw.png). */
@@ -145,7 +145,7 @@ export function AssetsLive({
   );
 }
 
-/** ME_READONLY upload section — an honest note, not hidden buttons. */
+/** ME_READONLY upload section, an honest note, not hidden buttons. */
 function UploadsAdminOnlyCard() {
   return (
     <Card>
@@ -159,7 +159,7 @@ function UploadsAdminOnlyCard() {
         </p>
         <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted">
           Your role (M&amp;E read-only) can browse, preview and download the
-          library below — the server refuses asset uploads for it on every
+          library below, the server refuses asset uploads for it on every
           request.
         </p>
       </div>
@@ -172,7 +172,7 @@ function UploadsAdminOnlyCard() {
  * disables every control, an indeterminate progress bar plus a status
  * line narrate the stream, and the server's own detail (413, 422, 403)
  * is surfaced verbatim on failure. The module list is its own live
- * resource — while it loads the select says so, and if it fails the
+ * resource, while it loads the select says so, and if it fails the
  * card shows the retry banner instead of a dead form.
  */
 function AssetUploadCard({
@@ -201,7 +201,7 @@ function AssetUploadCard({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [lastUpload, setLastUpload] = useState<ModuleAsset | null>(null);
 
-  // ?module= prefill — derived at render, not set in an effect: the
+  // ?module= prefill, derived at render, not set in an effect: the
   // select shows the deep-linked module only while it is a real registry
   // module and the user has not made their own choice (never a
   // fabricated selection; an unknown code leaves the select untouched).
@@ -214,7 +214,7 @@ function AssetUploadCard({
       : null;
   const selectedModule = moduleCode || prefillModule || "";
 
-  // ?key= prefill — the canonical slot key deep-linked from a module's
+  // ?key= prefill, the canonical slot key deep-linked from a module's
   // session screen. Shown only while untouched and grammar-valid; the
   // user's own typing always wins.
   const prefillKey =
@@ -243,14 +243,14 @@ function AssetUploadCard({
       setFieldErrors({});
     },
     {
-      successMessage: "Asset uploaded — registered in the content registry.",
+      successMessage: "Asset uploaded, registered in the content registry.",
       onDone: onUploaded,
     },
   );
 
   const selectFile = (selected: File | null) => {
     setFile(selected);
-    // A transcript/captions file cannot be derived server-side — select
+    // A transcript/captions file cannot be derived server-side, select
     // document for it unless the user has already chosen a type.
     if (
       selected !== null &&
@@ -265,7 +265,7 @@ function AssetUploadCard({
         : selected.size > ASSET_UPLOAD_MAX_BYTES
           ? oversizeMessage(selected.size)
           : selected.size === 0
-            ? "The selected file is empty — the registry refuses it."
+            ? "The selected file is empty, the registry refuses it."
             : null;
     setFieldErrors((prev) => ({ ...prev, file: message ?? "" }));
   };
@@ -280,7 +280,7 @@ function AssetUploadCard({
     if (file === null) {
       next.file = "Select an audio, video, image or document file to upload.";
     } else if (file.size === 0) {
-      next.file = "The selected file is empty — the registry refuses it.";
+      next.file = "The selected file is empty, the registry refuses it.";
     } else if (file.size > ASSET_UPLOAD_MAX_BYTES) {
       next.file = oversizeMessage(file.size);
     }
@@ -322,7 +322,7 @@ function AssetUploadCard({
             onRetry={modulesResource.retry}
           />
           <p className="mt-3 text-xs text-muted">
-            The upload needs the registry&apos;s module list — Retry reloads
+            The upload needs the registry&apos;s module list. Retry reloads
             it once the server responds.
           </p>
         </div>
@@ -337,7 +337,7 @@ function AssetUploadCard({
         description="Streams the file to the registry (200 MiB cap); sha256 and size are computed server-side. Re-uploading the same asset key and language replaces the asset."
       />
       <form className="space-y-4 px-5 py-4" onSubmit={submit}>
-        {/* Drop zone + file picker — accept mirrors the server's derive
+        {/* Drop zone + file picker, accept mirrors the server's derive
             set; anything else reaches the server and gets its 422. */}
         <div>
           <label
@@ -429,7 +429,7 @@ function AssetUploadCard({
                       <optgroup key={track} label={tab.label}>
                         {group.map((m) => (
                           <option key={m.module_code} value={m.module_code}>
-                            {m.module_code} — {m.title}
+                            {m.module_code}, {m.title}
                           </option>
                         ))}
                       </optgroup>
@@ -467,7 +467,7 @@ function AssetUploadCard({
               </p>
             ) : (
               <p className="mt-1 text-[11px] text-muted">
-                Lowercase letters, digits and underscores (1–64).
+                Lowercase letters, digits and underscores (1-64).
               </p>
             )}
           </div>
@@ -514,11 +514,11 @@ function AssetUploadCard({
               <option value="audio">Audio</option>
               <option value="video">Video</option>
               <option value="image">Image</option>
-              <option value="document">Document — transcript · WebVTT</option>
+              <option value="document">Document, transcript · WebVTT</option>
             </select>
             <p className="mt-1 text-[11px] text-muted">
               Left derived, the server reads the content type (422 on
-              unknowns). Documents — transcripts and captions — are always
+              unknowns). Documents, transcripts and captions, are always
               sent as their type: a PDF content type cannot be derived.
             </p>
           </div>
@@ -526,7 +526,7 @@ function AssetUploadCard({
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="max-w-lg text-xs text-muted">
-            Upsert key: module + asset key + language — uploading the same
+            Upsert key: module + asset key + language, uploading the same
             combination replaces the stored file and re-pins its digest.
           </p>
           <span
@@ -549,7 +549,7 @@ function AssetUploadCard({
               className="h-1.5 w-full accent-teal"
             />
             <p className="mt-1.5 text-xs text-muted">
-              Streaming {file?.name ?? "the file"} to the registry — the
+              Streaming {file?.name ?? "the file"} to the registry, the
               server computes its sha256 as the bytes arrive.
             </p>
           </div>
@@ -562,7 +562,7 @@ function AssetUploadCard({
             className="rounded-lg border border-primary/25 bg-mint-soft px-3 py-2 text-xs font-medium text-teal"
           >
             Uploaded {lastUpload.asset_key} to {lastUpload.module_code} (
-            {languageLabel(lastUpload.language)}) —{" "}
+            {languageLabel(lastUpload.language)}) -{" "}
             {formatAssetSize(lastUpload.size_bytes)}, sha256{" "}
             <span className="font-mono">{shortSha(lastUpload.sha256)}…</span>
             <span className="mt-1 block font-normal text-muted">
@@ -589,7 +589,7 @@ function AssetUploadCard({
   );
 }
 
-/** The registered-asset library — honest per-state: skeleton on the
+/** The registered-asset library, honest per-state: skeleton on the
  * initial fetch, retry banner on failure, an explicit empty state, and
  * the registry's own rows otherwise (never a fabricated one). */
 function AssetLibraryCard({
@@ -611,7 +611,7 @@ function AssetLibraryCard({
         title={
           assets === null
             ? "Asset library"
-            : `Asset library — ${assets.length} registered`
+            : `Asset library, ${assets.length} registered`
         }
         description="Every asset registered across the registry's modules, newest first (the server caps the list at the 200 most recent)."
       />
@@ -638,7 +638,7 @@ function AssetLibraryCard({
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[68rem] text-left">
             <caption className="sr-only">
-              Registered asset library — module, asset key, type, language,
+              Registered asset library, module, asset key, type, language,
               size, checksum, last update, preview and download
             </caption>
             <thead className="table-head">
@@ -724,7 +724,7 @@ function AssetLibraryCard({
  * Authorization header, so the bytes are fetched as a Blob and minted
  * into an object URL: images render an inline thumbnail, audio gets
  * the browser's native play/pause control (no added libraries), and
- * video downloads — inline video players are out of scope for this
+ * video downloads, inline video players are out of scope for this
  * story. The object URL is revoked when the preview closes or the row
  * unmounts, so previewed bytes never leak.
  */
@@ -786,7 +786,7 @@ function AssetRowActions({ asset }: { asset: AssetListItem }) {
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      // The object URL is only needed for the click itself — revoke it
+      // The object URL is only needed for the click itself, revoke it
       // once the browser has taken the download.
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (cause) {

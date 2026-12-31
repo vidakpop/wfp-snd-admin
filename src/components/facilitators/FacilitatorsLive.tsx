@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Facilitators — LIVE roster view (GET /admin/facilitators).
+ * Facilitators. LIVE roster view (GET /admin/facilitators).
  *
  * Field mapping demo ↔ live (demo Facilitator → FacilitatorListItem):
  *   facilitator_id   → facilitator_code
@@ -12,7 +12,7 @@
  *   community_id     → community_code + community_name (derived from the
  *                      facilitator's tablet server-side)
  *   group_ids        → cohort_codes
- *   provisioning / sessions / masked phone → NOT in the live API — the
+ *   provisioning / sessions / masked phone → NOT in the live API, the
  *                      provisioning and session columns are omitted and the
  *                      stats cards use only live-computable facts.
  */
@@ -89,7 +89,7 @@ export function FacilitatorsLive() {
 
 /**
  * Fetch-failure fallback: the deterministic demo roster beneath the error
- * panel — chip stays "Demo data".
+ * panel, chip stays "Demo data".
  */
 function FacilitatorsDemoFallback() {
   const facilitators = FACILITATORS;
@@ -177,7 +177,7 @@ function FacilitatorsLiveContent({
     });
   }, [facilitators, query, status, community, language]);
 
-  /** Column sort — client-side over the filtered rows. */
+  /** Column sort, client-side over the filtered rows. */
   const [sort, setSort] = useState<SortState>(null);
   const sorted = useMemo(() => {
     if (!sort) return filtered;
@@ -285,7 +285,7 @@ function FacilitatorsLiveContent({
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[980px] text-left">
             <caption className="sr-only">
-              Facilitator roster — codes, assignments and tablets.
+              Facilitator roster, codes, assignments and tablets.
             </caption>
             <thead className="table-head">
               <tr>
@@ -330,7 +330,7 @@ function FacilitatorsLiveContent({
                         </p>
                       </>
                     ) : (
-                      <span className="text-muted">—</span>
+                      <span className="text-muted">-</span>
                     )}
                   </td>
                   <td className="table-cell">
@@ -342,19 +342,19 @@ function FacilitatorsLiveContent({
                         {facilitator.device_id}
                       </Link>
                     ) : (
-                      <span className="text-muted">—</span>
+                      <span className="text-muted">-</span>
                     )}
                   </td>
                   <td className="table-cell">
                     {facilitator.login_code ? (
                       <span
                         className="inline-flex items-center rounded-md border border-border bg-offwhite px-2 py-1 font-mono text-xs font-semibold tracking-widest text-teal-dark"
-                        title={`Keypad code ${facilitator.login_code} — typed on the tablet's sign-in screen`}
+                        title={`Keypad code ${facilitator.login_code}, typed on the tablet's sign-in screen`}
                       >
                         {facilitator.login_code}
                       </span>
                     ) : (
-                      <span className="text-xs text-muted" title="No code provisioned — this facilitator cannot sign in on a tablet until one is set">
+                      <span className="text-xs text-muted" title="No code provisioned, this facilitator cannot sign in on a tablet until one is set">
                         Not set
                       </span>
                     )}
@@ -373,7 +373,7 @@ function FacilitatorsLiveContent({
                         ))}
                       </div>
                     ) : (
-                      <span className="text-xs text-muted">—</span>
+                      <span className="text-xs text-muted">-</span>
                     )}
                   </td>
                   <td className="table-cell text-right">
@@ -381,7 +381,7 @@ function FacilitatorsLiveContent({
                       entityLabel="Facilitator"
                       code={facilitator.facilitator_code}
                       viewHref={`/facilitators/${facilitator.facilitator_code}`}
-                      consequence={`This permanently removes ${facilitator.display_name} (${facilitator.facilitator_code}) from the roster. Any cohort assignment — current or historical — will block the delete with its codes.`}
+                      consequence={`This permanently removes ${facilitator.display_name} (${facilitator.facilitator_code}) from the roster. Any cohort assignment, current or historical, will block the delete with its codes.`}
                       action={() => deleteFacilitator(facilitator.facilitator_code)}
                     />
                   </td>

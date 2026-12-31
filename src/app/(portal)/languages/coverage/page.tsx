@@ -81,7 +81,7 @@ export default async function CoveragePage({
         actions={
           <HintedButton
             variant="primary"
-            title="Demo build — uploads approved pre-recorded narration per screen key (no online TTS)"
+            title="Demo build, uploads approved pre-recorded narration per screen key (no online TTS)"
           >
             Upload narration
           </HintedButton>
@@ -97,7 +97,7 @@ export default async function CoveragePage({
       <div className="mb-6 grid items-start gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title={`Translation workflow — ${summary.language.nameEnglish}`}
+            title={`Translation workflow, ${summary.language.nameEnglish}`}
             description="Draft → Translate → Linguistic review → Cultural/content approval → Publish. Reviewer checks clarity, cultural fit and completeness."
           />
           <div className="px-5 py-4">

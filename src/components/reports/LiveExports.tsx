@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Live Excel exports — the real backend workbooks
+ * Live Excel exports, the real backend workbooks
  * (GET /reports/wfp-simplified.xlsx, /reports/me-comprehensive.xlsx,
- * plus the cohort roster sheet from /admin/cohorts/export.xlsx — the
+ * plus the cohort roster sheet from /admin/cohorts/export.xlsx, the
  * one roster register without its own list page). Fetched with the
  * admin token and saved as a browser download; outcomes announce
  * through the toast channel like every other mutation surface.
@@ -59,7 +59,7 @@ export function LiveExports() {
     <Card>
       <CardHeader
         title="Live exports"
-        description="Generated from the live database at the moment of download — WFP receives reviewed aggregates only. Roster sheets for communities, participants, facilitators and devices download from their registers."
+        description="Generated from the live database at the moment of download. WFP receives reviewed aggregates only. Roster sheets for communities, participants, facilitators and devices download from their registers."
         actions={<Badge tone="mint">Live data</Badge>}
       />
       <div className="flex flex-wrap items-center gap-3 px-5 py-4">

@@ -151,13 +151,13 @@ export default async function DeviceDetailPage({
             </p>
           ) : (
             <p className="text-sm text-teal-dark">
-              Never connected — no successful sync has been recorded
+              Never connected, no successful sync has been recorded
             </p>
           )}
           <Badge tone="sky">Awaiting next sync</Badge>
         </div>
         <p className="mt-2 max-w-3xl text-xs text-muted">
-          Current connection and queue size are unknown — the server cannot see a
+          Current connection and queue size are unknown, the server cannot see a
           disconnected tablet. Overdue is inferred from the agreed cadence, not a
           live connectivity test; an offline device cannot be remotely forced to sync.
         </p>
@@ -166,13 +166,13 @@ export default async function DeviceDetailPage({
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Installed release"
-          value={device.content_installed ?? "—"}
+          value={device.content_installed ?? "-"}
           tone={contentBehind ? "amber" : "teal"}
           hint={
             device.content_installed === null
-              ? "Never connected — nothing installed"
+              ? "Never connected, nothing installed"
               : contentBehind
-                ? `Update due — assigned ${device.content_assigned}`
+                ? `Update due, assigned ${device.content_assigned}`
                 : "Matches the assigned manifest"
           }
         />
@@ -183,12 +183,12 @@ export default async function DeviceDetailPage({
         />
         <StatCard
           label="Last queue"
-          value={device.last_reported_queue === null ? "—" : String(device.last_reported_queue)}
-          hint="Last reported by the device — never live"
+          value={device.last_reported_queue === null ? "-" : String(device.last_reported_queue)}
+          hint="Last reported by the device, never live"
         />
         <StatCard
           label="Roster"
-          value={device.roster_version ?? "—"}
+          value={device.roster_version ?? "-"}
           hint="Roster package version on the device"
         />
       </div>
@@ -203,7 +203,7 @@ export default async function DeviceDetailPage({
 
       <Card className="mb-6">
         <CardHeader
-          title="Recent events — device clock vs server receipt"
+          title="Recent events, device clock vs server receipt"
           description="Client timestamps come from the device clock (drift and out-of-order arrival are expected); received_at is the server's confirmed commit time."
         />
         <EventReceiptTable events={events} />
@@ -213,7 +213,7 @@ export default async function DeviceDetailPage({
         <Card>
           <CardHeader
             title="Assignment"
-            description="Stable identifiers — history is preserved when devices move."
+            description="Stable identifiers, history is preserved when devices move."
             actions={
               device.type === "household" ? (
                 <Link
@@ -246,7 +246,7 @@ export default async function DeviceDetailPage({
           />
           <dl className="grid grid-cols-1 gap-x-6 gap-y-4 px-5 py-5">
             <Field label="Installed release">
-              {device.content_installed ?? "—"}
+              {device.content_installed ?? "-"}
               {contentBehind ? (
                 <span className="ml-2">
                   <Badge tone="amber">Update due</Badge>
@@ -257,7 +257,7 @@ export default async function DeviceDetailPage({
               {device.content_assigned}
               <span className="text-muted"> · assigned 14 Dec 2026</span>
             </Field>
-            <Field label="Roster version">{device.roster_version ?? "—"}</Field>
+            <Field label="Roster version">{device.roster_version ?? "-"}</Field>
             <Field label="Checksum">
               <Badge tone={CHECKSUM_TONE[device.content_checksum]}>
                 {CHECKSUM_LABEL[device.content_checksum]}
@@ -270,24 +270,24 @@ export default async function DeviceDetailPage({
           <Card>
             <CardHeader
               title="Sync diagnostics"
-              description="State as reported in the device's last sync — not current."
+              description="State as reported in the device's last sync, not current."
               actions={<Badge tone="sky">Last reported</Badge>}
             />
             <dl className="grid grid-cols-1 gap-x-6 gap-y-4 px-5 py-5">
-              <Field label="App version">{device.app_version ?? "—"}</Field>
+              <Field label="App version">{device.app_version ?? "-"}</Field>
               <Field label="Package download">
                 <Badge tone={PACKAGE_TONE[device.package_download]}>
                   {PACKAGE_LABEL[device.package_download]}
                 </Badge>
               </Field>
               <Field label="Battery">
-                {device.battery_pct !== null ? `${device.battery_pct}%` : "—"}
+                {device.battery_pct !== null ? `${device.battery_pct}%` : "-"}
               </Field>
               <Field label="Storage free">
-                {device.storage_free_gb !== null ? `${device.storage_free_gb} GB` : "—"}
+                {device.storage_free_gb !== null ? `${device.storage_free_gb} GB` : "-"}
               </Field>
               <Field label="Last attempt">
-                {device.last_attempt ? eatDateTimeLabel(device.last_attempt) : "—"}
+                {device.last_attempt ? eatDateTimeLabel(device.last_attempt) : "-"}
               </Field>
               <Field label="Last error">
                 {device.last_error_code ? (
@@ -306,10 +306,10 @@ export default async function DeviceDetailPage({
               </Field>
               <Field label="Retry">
                 {awaitingRetry
-                  ? "Device retrying with exponential backoff — unacknowledged data is retained until the server confirms durable commit"
+                  ? "Device retrying with exponential backoff, unacknowledged data is retained until the server confirms durable commit"
                   : device.last_successful_sync
                     ? "No retry pending"
-                    : "—"}
+                    : "-"}
               </Field>
             </dl>
           </Card>
@@ -318,7 +318,7 @@ export default async function DeviceDetailPage({
 
       {/* Admin brief §14 security: lost/stolen device revocation takes
           effect when the device next contacts the server (401_REVOKED
-          locks the app). Demo-mode action — the FastAPI backend enforces. */}
+          locks the app). Demo-mode action, the FastAPI backend enforces. */}
       <Card className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -329,7 +329,7 @@ export default async function DeviceDetailPage({
               Revocation locks the app at the next server contact
               (401_REVOKED) and queues a wipe of locally-held roster keys on
               the next successful sync. Unsynced event data stays encrypted on
-              device until then — revocation never deletes undelivered
+              device until then, revocation never deletes undelivered
               records.
             </p>
           </div>

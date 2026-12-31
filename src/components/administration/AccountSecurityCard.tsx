@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * Account security — the settings section's first card: the signed-in
+ * Account security, the settings section's first card: the signed-in
  * account's own controls. Every value is real: the identity comes from
  * the session (GET /auth/me, verified by the gate), "member since" comes
  * from the caller's own staff row when the role can read the roster
- * (M&E read-only shows "—"), and the password change calls
+ * (M&E read-only shows "-"), and the password change calls
  * POST /auth/me/password with the live policy checklist beside it.
  * The MFA row reuses the shared enrollment sheet (MfaEnrollSheet).
  */
@@ -28,8 +28,8 @@ const inputCls =
 export function AccountSecurityCard({
   ownAccount,
 }: {
-  /** The caller's own row from the staff roster — null when the role
-   * cannot read the roster (member since honestly shows "—"). */
+  /** The caller's own row from the staff roster, null when the role
+   * cannot read the roster (member since honestly shows "-"). */
   ownAccount: StaffAccount | null;
 }) {
   const { user, refresh } = useSession();
@@ -64,7 +64,7 @@ export function AccountSecurityCard({
       clearFields();
     } catch (cause) {
       // A 401 is already handled by the data layer (token cleared,
-      // /sign-in redirect) — hold the busy state while it lands.
+      // /sign-in redirect), hold the busy state while it lands.
       if (cause instanceof ApiError && cause.isUnauthorized) return;
       setFormError(
         cause instanceof ApiError
@@ -85,7 +85,7 @@ export function AccountSecurityCard({
     <Card>
       <CardHeader
         title="Account security"
-        description="Your sign-in account, multi-factor protection and password — changes apply to your own account only."
+        description="Your sign-in account, multi-factor protection and password, changes apply to your own account only."
       />
       <div className="grid gap-3 px-5 py-4 sm:grid-cols-2">
         <div className="rounded-lg border border-border bg-offwhite px-3 py-2.5">
@@ -97,7 +97,7 @@ export function AccountSecurityCard({
           </p>
           <p className="mt-0.5 text-xs text-muted">
             {roleLabel(user.role)} · member since{" "}
-            {ownAccount ? formatUtcDate(ownAccount.created_at_utc) : "—"}
+            {ownAccount ? formatUtcDate(ownAccount.created_at_utc) : "-"}
           </p>
         </div>
         <div className="flex flex-col gap-2 rounded-lg border border-border bg-offwhite px-3 py-2.5">
@@ -212,7 +212,7 @@ export function AccountSecurityCard({
             aria-live="polite"
             className="mt-3 rounded-lg border border-primary/25 bg-mint-soft px-3 py-2 text-xs font-medium text-teal"
           >
-            Password updated. Your current session stays signed in — use the
+            Password updated. Your current session stays signed in, use the
             new password at your next sign-in.
           </p>
         ) : null}

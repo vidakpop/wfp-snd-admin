@@ -5,7 +5,7 @@ import {
 } from "@/lib/demo/administration";
 
 /**
- * Security posture — walkthrough status chips (Audit, Role enforcement,
+ * Security posture, walkthrough status chips (Audit, Role enforcement,
  * Separation, Alerts …) plus the WFP access boundary. Server Component.
  */
 export function SecurityPosture() {

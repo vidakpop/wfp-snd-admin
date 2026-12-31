@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * Danger zone — the guarded delete surface on an entity detail page.
+ * Danger zone, the guarded delete surface on an entity detail page.
  * Roster deletes never cascade: the backend counts real references first
  * and answers 422 naming the blockers (entity + count + codes), so this
  * zone shows the server's guard text VERBATIM in a wrap-friendly alert
- * — the admin is told exactly what to resolve, never left guessing.
+ *, the admin is told exactly what to resolve, never left guessing.
  * A successful delete navigates back to the list page (the deleted
  * record's detail would 404 anyway).
  */
@@ -33,7 +33,7 @@ export function EntityDangerZone({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  /** Write surfaces are hidden for read-only roles — the backend would
+  /** Write surfaces are hidden for read-only roles, the backend would
    * refuse the action anyway. */
   const canWrite = useCanWrite();
   const deletion = useAdminMutation(action, {
@@ -58,7 +58,7 @@ export function EntityDangerZone({
             <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">
               Deleting {code} is a permanent hard delete recorded in the
               audit log. Refused deletes come back with the exact
-              blockers — nothing is ever cascaded.
+              blockers, nothing is ever cascaded.
             </p>
           </div>
           <Button

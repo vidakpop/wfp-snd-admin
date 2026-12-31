@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WFP SND — Internal admin",
+  title: "WFP SND · Internal admin",
   description:
     "WFP Samburu offline learning programme administration: communities, users, content, devices, sync, IVR and reporting.",
 };

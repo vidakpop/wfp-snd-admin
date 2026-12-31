@@ -1,5 +1,5 @@
 /**
- * Canonical programme registry — the single source of shared demo
+ * Canonical programme registry, the single source of shared demo
  * dimensions (admin brief §03 implementation context).
  *
  * OWNERSHIP (P0 coherence rules):
@@ -20,7 +20,7 @@
  *
  * Programme facts (developer brief): 20 devices, 5 communities, 13 cohorts,
  * 9 facilitators, a 200-participant PBW household cohort denominator with
- * 144 reached and 112 completed in the demo period (28 Nov – 28 Dec 2026),
+ * 144 reached and 112 completed in the demo period (28 Nov - 28 Dec 2026),
  * IVR 42 answered of 60 attempted, 17 of 20 devices synced in period.
  */
 
@@ -53,7 +53,7 @@ export interface Group {
   delivery_mode: DeliveryMode;
   cohort_name: string;
   start_date: string;
-  /** MIL01…06 | HUSB01…06 | PBW01…12 — module unlocked this cycle. */
+  /** MIL01…06 | HUSB01…06 | PBW01…12, module unlocked this cycle. */
   target_module: string;
   /** Current facilitating custodian ("rotation custodian" for self-guided). */
   facilitator_id: string | null;
@@ -75,7 +75,7 @@ export interface Device {
   community_id: string;
   /** Groups served; empty for spares. A facilitator may cover two cohorts. */
   assignments: DeviceAssignment[];
-  /** Facilitator or participant code — codes only, never names. */
+  /** Facilitator or participant code, codes only, never names. */
   custodian_code: string | null;
   custodian_kind: "facilitator" | "participant" | null;
   registered_at: string;
@@ -85,13 +85,13 @@ export interface Device {
   /** Content release assigned to the fleet (14 Dec 2026 package). */
   content_assigned: string;
   roster_version: string | null;
-  /** Last reported local queue size — never live (brief §08). */
+  /** Last reported local queue size, never live (brief §08). */
   last_reported_queue: number | null;
   /** Confirmed server receipt of a fully committed batch (null = never). */
   last_successful_sync: string | null;
   /** Last sync attempt reported by the device (null = never attempted). */
   last_attempt: string | null;
-  /** Storage / hub location label — never coordinates. */
+  /** Storage / hub location label, never coordinates. */
   location: string;
 }
 
@@ -512,7 +512,7 @@ const DEVICE_SPECS: DeviceSpec[] = [
     custodian: "GRP-SMBC-PBW-03-P05", custodianKind: "participant",
     syncDays: 2, syncTime: "08:55", location: "Maralal Central",
     queue: 1 },
-  // Damaged in rotation — see the exception in the custody register.
+  // Damaged in rotation, see the exception in the custody register.
   { id: "TAB-SMB-H-003", assetTag: "WFP-SND-0023", type: "household", communityId: "COM-SMBC",
     assignments: [{ group_id: "GRP-SMBC-PBW-03", audience: "PBW" }],
     custodian: "GRP-SMBC-PBW-03-P07", custodianKind: "participant",
@@ -524,7 +524,7 @@ const DEVICE_SPECS: DeviceSpec[] = [
     syncDays: 8, syncTime: "12:10", installed: "v1.1.0", location: "Maralal Central",
     queue: 14 },
   // --- Household rotation tablets (GRP-SGTM-PBW-01 · Suguta Marmar) ---
-  // Charging cable not returned — exception with follow-up owner.
+  // Charging cable not returned, exception with follow-up owner.
   { id: "TAB-SMB-H-005", assetTag: "WFP-SND-0025", type: "household", communityId: "COM-SGTM",
     assignments: [{ group_id: "GRP-SGTM-PBW-01", audience: "PBW" }],
     custodian: "GRP-SGTM-PBW-01-P10", custodianKind: "participant",
@@ -535,7 +535,7 @@ const DEVICE_SPECS: DeviceSpec[] = [
     custodian: "GRP-SGTM-PBW-01-P11", custodianKind: "participant",
     syncDays: 13, syncTime: "16:40", installed: "v1.1.0", location: "Suguta Marmar",
     queue: 22 },
-  // Checksum of the v1.1 package failed — retained last good version.
+  // Checksum of the v1.1 package failed, retained last good version.
   { id: "TAB-SMB-H-007", assetTag: "WFP-SND-0027", type: "household", communityId: "COM-SGTM",
     assignments: [{ group_id: "GRP-SGTM-PBW-01", audience: "PBW" }],
     custodian: "GRP-SGTM-PBW-01-P12", custodianKind: "participant",
@@ -547,7 +547,7 @@ const DEVICE_SPECS: DeviceSpec[] = [
     custodian: "GRP-ANGN-PBW-02-P13", custodianKind: "participant",
     syncDays: 1, syncTime: "11:15", location: "Angata Nanyukie",
     queue: 0 },
-  // Overdue return, offline since 23 Nov — battery critical at last report.
+  // Overdue return, offline since 23 Nov, battery critical at last report.
   { id: "TAB-SMB-H-009", assetTag: "WFP-SND-0029", type: "household", communityId: "COM-ANGN",
     assignments: [{ group_id: "GRP-ANGN-PBW-02", audience: "PBW" }],
     custodian: "GRP-ANGN-PBW-02-P16", custodianKind: "participant",

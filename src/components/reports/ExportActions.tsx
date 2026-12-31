@@ -49,7 +49,7 @@ export function ExportActions({
       <div aria-live="polite" className="max-w-md text-right">
         {done ? (
           <p className="text-[11px] leading-snug text-muted">
-            Demo — no file is produced. In production: {done} (UTF-8, metadata
+            Demo, no file is produced. In production: {done} (UTF-8, metadata
             tab, formula-injection sanitised) generated from the pinned
             snapshot, and the audit trail records the export.
           </p>

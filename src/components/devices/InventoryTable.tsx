@@ -15,7 +15,7 @@ const TYPE_LABEL: Record<Device["type"], string> = {
 
 /**
  * Dense fleet inventory (ticket WFP-40). Queue, battery and storage are the
- * device's last reported values — "—" means the device never reported them
+ * device's last reported values, "-" means the device never reported them
  * (brief §08: the server cannot know an offline tablet's current queue).
  */
 export function InventoryTable({ devices }: { devices: Device[] }) {
@@ -76,11 +76,11 @@ export function InventoryTable({ devices }: { devices: Device[] }) {
                   <p className="text-xs capitalize text-muted">{device.custodian_kind}</p>
                 </td>
                 <td className="table-cell tabular-nums" title="Reported in the device's last sync">
-                  {device.app_version ?? "—"}
+                  {device.app_version ?? "-"}
                 </td>
                 <td className="table-cell tabular-nums">
                   {device.content_installed === null ? (
-                    <span title="Never connected — no package installed yet">—</span>
+                    <span title="Never connected, no package installed yet">-</span>
                   ) : (
                     <span className="inline-flex items-center gap-2">
                       {device.content_installed}
@@ -95,7 +95,7 @@ export function InventoryTable({ devices }: { devices: Device[] }) {
                   )}
                 </td>
                 <td className="table-cell tabular-nums" title="Roster package version on the device">
-                  {device.roster_version ?? "—"}
+                  {device.roster_version ?? "-"}
                 </td>
                 <td className="table-cell">
                   {device.last_successful_sync ? (
@@ -117,7 +117,7 @@ export function InventoryTable({ devices }: { devices: Device[] }) {
                   className="table-cell tabular-nums"
                   title="Queue size as last reported by the tablet"
                 >
-                  {device.last_reported_queue ?? "—"}
+                  {device.last_reported_queue ?? "-"}
                 </td>
                 <td
                   className="table-cell tabular-nums"
@@ -125,7 +125,7 @@ export function InventoryTable({ devices }: { devices: Device[] }) {
                 >
                   {device.battery_pct !== null && device.storage_free_gb !== null
                     ? `${device.battery_pct}% · ${device.storage_free_gb} GB`
-                    : "—"}
+                    : "-"}
                 </td>
               </tr>
             );

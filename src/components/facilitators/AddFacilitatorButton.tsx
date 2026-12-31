@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Add facilitator — live modal form (POST /admin/facilitators).
+ * Add facilitator, live modal form (POST /admin/facilitators).
  * On success it broadcasts a "wfp:roster-changed" window event so the
  * roster table reloads its live resource without a full page reload.
  */
@@ -18,7 +18,7 @@ import { suggestFacilitatorCode } from "@/lib/codegen";
 const CODE_PATTERN = /^[A-Z0-9-]{3,32}$/;
 
 export function AddFacilitatorButton() {
-  /** Write surfaces are hidden for read-only roles — the backend would
+  /** Write surfaces are hidden for read-only roles, the backend would
    * refuse the action anyway. */
   const canWrite = useCanWrite();
 
@@ -44,7 +44,7 @@ export function AddFacilitatorButton() {
       .catch(() => setDevices([]));
   }, [open, devices.length]);
 
-  // FAC-NNN — the next number in the global sequence, suggested once.
+  // FAC-NNN, the next number in the global sequence, suggested once.
   useEffect(() => {
     if (!open || codeTouched) return;
     getFacilitators()
@@ -75,7 +75,7 @@ export function AddFacilitatorButton() {
     setFieldError(null);
     setError(null);
     if (!CODE_PATTERN.test(code)) {
-      setFieldError("Code: uppercase letters, digits and hyphens (3–32).");
+      setFieldError("Code: uppercase letters, digits and hyphens (3-32).");
       return;
     }
     if (!name.trim()) {
@@ -83,7 +83,7 @@ export function AddFacilitatorButton() {
       return;
     }
     if (loginCode.trim() && !/^\d{4,8}$/.test(loginCode.trim())) {
-      setFieldError("Tablet login code: 4–8 digits.");
+      setFieldError("Tablet login code: 4-8 digits.");
       return;
     }
     setBusy(true);
@@ -129,7 +129,7 @@ export function AddFacilitatorButton() {
       <ConfirmDialog
         open={open}
         title="Add facilitator"
-        description="Stable codes identify staff across sessions and reports — they can never be changed later."
+        description="Stable codes identify staff across sessions and reports, they can never be changed later."
         confirmLabel="Create facilitator"
         busy={busy}
         onConfirm={submit}
@@ -144,7 +144,7 @@ export function AddFacilitatorButton() {
                 setCodeTouched(true);
                 setCode(e.target.value.toUpperCase());
               }}
-              placeholder="FAC-… — suggested automatically"
+              placeholder="FAC-…, suggested automatically"
               spellCheck={false}
               className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
             />
@@ -184,7 +184,7 @@ export function AddFacilitatorButton() {
             </label>
           </div>
           <label className="block text-xs font-medium text-muted-foreground">
-            Tablet login code (4–8 digits — typed on the tablet keypad)
+            Tablet login code (4-8 digits, typed on the tablet keypad)
             <input
               value={loginCode}
               onChange={(e) => setLoginCode(e.target.value.replace(/\D/g, "").slice(0, 8))}
@@ -199,7 +199,7 @@ export function AddFacilitatorButton() {
             </span>
           </label>
           <label className="block text-xs font-medium text-muted-foreground">
-            Tablet (optional — community follows the tablet)
+            Tablet (optional, community follows the tablet)
             <select
               value={deviceId}
               onChange={(e) => setDeviceId(e.target.value)}

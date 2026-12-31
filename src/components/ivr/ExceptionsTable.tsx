@@ -9,7 +9,7 @@ const STATUS_CHIPS: Record<IvrException["status"], string> = {
 
 /**
  * IVR exceptions for one campaign (brief §13): hold dispatch and reconcile.
- * Server component — the exception list is derived deterministically from
+ * Server component, the exception list is derived deterministically from
  * the campaign records in src/lib/demo/ivr.ts.
  */
 export function ExceptionsTable({ exceptions }: { exceptions: IvrException[] }) {
@@ -38,7 +38,7 @@ export function ExceptionsTable({ exceptions }: { exceptions: IvrException[] }) 
               </td>
               <td className="table-cell font-medium">{e.type}</td>
               <td className="table-cell text-xs">
-                {e.record ?? "—"}
+                {e.record ?? "-"}
                 {e.attemptId ? (
                   <span className="block text-muted">{e.attemptId}</span>
                 ) : null}

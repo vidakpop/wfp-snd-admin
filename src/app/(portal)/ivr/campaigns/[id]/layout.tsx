@@ -8,7 +8,7 @@ import { STATUS_META } from "@/components/ivr/status";
 import { getCampaign, triggerRuleLabel } from "@/lib/demo/ivr";
 
 /**
- * Shared campaign shell (design p26–27): breadcrumb, campaign header with
+ * Shared campaign shell (design p26-27): breadcrumb, campaign header with
  * status and export action, then the section tabs. Every campaign page
  * renders inside this layout.
  */
