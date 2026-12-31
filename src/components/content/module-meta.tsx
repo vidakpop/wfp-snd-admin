@@ -137,6 +137,8 @@ export function languageLabel(code: string): string {
       return "Samburu";
     case "sw":
       return "Swahili";
+    case "en":
+      return "English";
     default:
       return code.replace(/_/g, " ");
   }

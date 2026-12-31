@@ -28,7 +28,12 @@ import {
   type ModuleDetail,
   type ModuleScreenBlock,
 } from "@/lib/api";
-import { ModuleStatusBadge, PublishableBadge, audienceLabel } from "@/components/content/module-meta";
+import {
+  ModuleStatusBadge,
+  PublishableBadge,
+  audienceLabel,
+  languageLabel,
+} from "@/components/content/module-meta";
 import {
   GOV_LANGUAGES,
   consumedAssetKeys,
@@ -200,7 +205,7 @@ function UnmatchedUploads({
             className="flex flex-wrap items-center gap-3 rounded-lg bg-white px-3 py-2"
           >
             <span className="font-mono text-xs text-teal-dark">{asset.asset_key}</span>
-            <Badge tone="gray">{asset.language === "sw" ? "Swahili" : "Samburu"}</Badge>
+            <Badge tone="gray">{languageLabel(asset.language)}</Badge>
             <span className="text-xs text-muted">{asset.file_uri.split("/").pop()}</span>
             {isAdmin ? (
               <button
@@ -257,7 +262,7 @@ function ContentReadyMeter({ blocks }: { blocks: ModuleScreenBlock[] }) {
         {meter.total === 0
           ? "This module runs from facilitation scripts, nothing to upload."
           : pct === 100
-            ? "Every screen has its required media in both languages."
+            ? "Every screen has its required media in every language."
             : `${meter.missingScreens} of ${meter.uploadScreens} upload screens still need files.`}
       </p>
     </div>

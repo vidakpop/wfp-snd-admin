@@ -10,8 +10,8 @@
  * Authoring rules this page enforces in the open:
  *   - Card media is an asset KEY plus per-language uploads right here
  *     (the same pattern as the module workspace): pick an existing key
- *     or upload straight into the key, Samburu and Swahili rows show
- *     Ready or Missing.
+ *     or upload straight into the key, a row per governed language
+ *     (Samburu, Swahili, English) shows Ready or Missing.
  *   - G05 Family Promise locks skip_allowed and aggregate_only on; the
  *     registry refuses anything else, the page never lets the author
  *     build a deck the server will reject.
@@ -35,6 +35,7 @@ import {
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AudioPlayer } from "@/components/content/authoring/SlotCard";
 import { GOV_LANGUAGES } from "@/components/content/authoring/coverage";
+import { languageLabel } from "@/components/content/module-meta";
 import { useCanWrite } from "@/lib/auth/session";
 import { useAdminMutation } from "@/components/data/use-admin-mutation";
 import {
@@ -424,17 +425,17 @@ function AssetKeyField({
   const key = (value ?? "").trim();
   const [busyLang, setBusyLang] = useState<string | null>(null);
 
-  const upload = async (lang: string, file: File) => {
+  const upload = async (lang: (typeof GOV_LANGUAGES)[number]["code"], file: File) => {
     if (key === "") return;
     setBusyLang(lang);
     try {
       await uploadAsset({
         moduleCode,
         assetKey: key,
-        language: lang as "samburu" | "sw",
+        language: lang,
         file,
       });
-      toast.success(`${label} uploaded (${lang === "sw" ? "Swahili" : "Samburu"})`, {
+      toast.success(`${label} uploaded (${languageLabel(lang)})`, {
         description: "It plays on this card on the tablet.",
       });
       onUploaded();
@@ -667,7 +668,7 @@ function GameDeckCard({
       <datalist id={datalistId}>
         {assets.map((a) => (
           <option key={a.id} value={a.asset_key}>
-            {a.language === "sw" ? "Swahili" : "Samburu"} · {a.file_uri.split("/").pop()}
+            {languageLabel(a.language)} · {a.file_uri.split("/").pop()}
           </option>
         ))}
       </datalist>
