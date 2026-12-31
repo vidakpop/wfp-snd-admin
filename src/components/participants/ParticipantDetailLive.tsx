@@ -16,6 +16,7 @@
  *   placeholders instead of demo rows.
  */
 import Link from "next/link";
+import { useState } from "react";
 import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
 import { RequiresEndpointCard } from "@/components/devices/LiveDevicesTable";
 import { EntityDangerZone } from "@/components/data/entity-danger-zone";
@@ -28,6 +29,8 @@ import { getParticipantProfile, languageLabel } from "@/lib/demo/participants";
 import { ParticipantPinActions } from "@/components/participants/ParticipantPinActions";
 import { DemoRecordFallback } from "@/components/data/demo-fallback";
 import { LiveSection } from "@/components/data/live-section";
+import { EditParticipantDialog } from "@/components/participants/RosterWriteDialogs";
+import { useCanWrite } from "@/lib/auth/session";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { DetailSkeleton } from "@/components/data/skeleton";
 import { formatUtcDateTime, titleCase } from "@/components/data/format";
@@ -48,7 +51,9 @@ export function ParticipantDetailLive({
       listHref="/participants"
       notFoundCode={participantCode}
       skeleton={<DetailSkeleton />}
-      renderLive={(detail) => <ParticipantDetailLiveContent detail={detail} />}
+      renderLive={(detail) => (
+        <ParticipantDetailLiveContent detail={detail} reload={resource.reload} />
+      )}
       renderDemo={() => <ParticipantDemoRecord code={participantCode} />}
     />
   );
@@ -93,8 +98,16 @@ function ProfileRow({
   );
 }
 
-function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail }) {
+function ParticipantDetailLiveContent({
+  detail,
+  reload,
+}: {
+  detail: ParticipantDetail;
+  reload: () => void;
+}) {
   const { participant, cohort, community } = detail;
+  const canWrite = useCanWrite();
+  const [editOpen, setEditOpen] = useState(false);
 
   return (
     <>
@@ -148,11 +161,22 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
                 </span>
               </ProfileRow>
               <ProfileRow label="Roster name (restricted)">
-                {participant.display_name ? (
-                  participant.display_name
-                ) : (
-                  <span className="text-muted">— coded only</span>
-                )}
+                <span className="inline-flex items-center gap-3">
+                  {participant.display_name ? (
+                    participant.display_name
+                  ) : (
+                    <span className="text-muted">— coded only</span>
+                  )}
+                  {canWrite ? (
+                    <button
+                      type="button"
+                      onClick={() => setEditOpen(true)}
+                      className="text-xs font-medium text-teal hover:underline"
+                    >
+                      Edit
+                    </button>
+                  ) : null}
+                </span>
               </ProfileRow>
               <ProfileRow label="Group">
                 <Link
@@ -206,6 +230,16 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
             </dl>
           </Card>
 
+          {editOpen ? (
+            <EditParticipantDialog
+              participant={participant}
+              onClose={() => setEditOpen(false)}
+              onSaved={() => {
+                setEditOpen(false);
+                reload();
+              }}
+            />
+          ) : null}
           <RequiresEndpointCard
             title="Learning history"
             description="Session attendance, module completion, quiz and game participation for this participant."

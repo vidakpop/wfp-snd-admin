@@ -30,6 +30,7 @@ export function AddParticipantButton() {
 
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
+  const [name, setName] = useState("");
   const [groupCode, setGroupCode] = useState("");
   const [language, setLanguage] = useState<"samburu" | "sw">("samburu");
   const [pin, setPin] = useState("");
@@ -53,6 +54,7 @@ export function AddParticipantButton() {
 
   const reset = () => {
     setCode("");
+    setName("");
     setGroupCode("");
     setLanguage("samburu");
     setStatus("active");
@@ -81,6 +83,7 @@ export function AddParticipantButton() {
       await createParticipant({
         participant_code: code,
         group_code: groupCode,
+        display_name: name.trim() || null,
         preferred_language: language,
         status,
         pin: pin.trim() || null,
@@ -122,7 +125,7 @@ export function AddParticipantButton() {
       <ConfirmDialog
         open={open}
         title="Add participant"
-        description="Codes are opaque and permanent — participants are never identified by name. The cohort fixes the audience; IVR consent is recorded separately, never on create."
+        description="Codes are opaque and permanent — the tablet identifies participants by code only. The optional name is the restricted master-roster field: it stays server-side and never syncs to devices. The cohort fixes the audience; IVR consent is recorded separately, never on create."
         confirmLabel="Create participant"
         busy={busy}
         confirmDisabled={!code || !groupCode}
@@ -137,6 +140,15 @@ export function AddParticipantButton() {
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="PBW-0214"
               spellCheck={false}
+              className={inputCls}
+            />
+          </label>
+          <label className="block text-xs font-medium text-muted-foreground">
+            Roster name (restricted, optional)
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Master-roster name — server-side only (PRV-02)"
               className={inputCls}
             />
           </label>

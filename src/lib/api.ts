@@ -1073,6 +1073,8 @@ export interface CreateParticipantRequest {
   participant_code: string;
   /** Existing cohort (group_code) — it fixes the audience (§04). */
   group_code: string;
+  /** RESTRICTED master-roster name (PRV-02) — server-side only. */
+  display_name?: string | null;
   preferred_language?: "samburu" | "sw";
   status?: "active" | "inactive";
   /** OPTIONAL register PIN (4–8 digits) — the §04 "provisioned separately"
