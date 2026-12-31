@@ -17,11 +17,12 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui";
+import { Badge, ConfirmDialog } from "@/components/ui";
 import { LoadErrorBanner } from "@/components/administration/LoadErrorBanner";
 import { TableSkeleton } from "@/components/data/skeleton";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import {
+  deleteAsset,
   getModuleScreens,
   patchModule,
   type ModuleDetail,
@@ -30,6 +31,7 @@ import {
 import { ModuleStatusBadge, PublishableBadge, audienceLabel } from "@/components/content/module-meta";
 import {
   GOV_LANGUAGES,
+  consumedAssetKeys,
   moduleCompletion,
   screenCompletion,
 } from "./coverage";
@@ -132,6 +134,100 @@ function EditableField({
   );
 }
 
+/** Uploads whose key matches no screen slot. They used to be invisible
+ * in a slot-driven workspace (the library still counts them), so they
+ * are surfaced here in plain words with an admin-only removal. */
+function UnmatchedUploads({
+  moduleCode,
+  blocks,
+  assets,
+  isAdmin,
+  onChanged,
+}: {
+  moduleCode: string;
+  blocks: ModuleScreenBlock[];
+  assets: ModuleDetail["assets"];
+  isAdmin: boolean;
+  onChanged: () => void;
+}) {
+  const keys = useMemo(() => consumedAssetKeys(blocks), [blocks]);
+  const unmatched = useMemo(
+    () => assets.filter((a) => !keys.has(a.asset_key)),
+    [assets, keys],
+  );
+  const [pending, setPending] = useState<ModuleDetail["assets"][number] | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (unmatched.length === 0) return null;
+
+  const remove = async () => {
+    if (pending === null) return;
+    setBusy(true);
+    try {
+      await deleteAsset(moduleCode, pending.id);
+      toast.success("Upload removed", {
+        description: "It no longer counts towards this module's assets.",
+      });
+      setPending(null);
+      onChanged();
+    } catch (cause) {
+      toast.error("The upload was not removed", {
+        description: cause instanceof Error ? cause.message : "The registry refused.",
+        duration: 8000,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section
+      aria-label="Uploads not shown on any screen"
+      className="mb-4 rounded-xl border border-warning/40 bg-warning-soft px-5 py-4"
+    >
+      <p className="text-xs font-semibold uppercase tracking-wide text-warning">
+        {unmatched.length} upload{unmatched.length === 1 ? "" : "s"} not shown on any screen
+      </p>
+      <p className="mt-1 text-xs leading-relaxed text-teal-dark">
+        These uploads are registered against this module but their key matches no screen
+        slot, so the tablet will never show them. Uploads made in place on a screen always
+        match. Admins can remove stray uploads here.
+      </p>
+      <ul className="mt-3 space-y-2">
+        {unmatched.map((asset) => (
+          <li
+            key={asset.id}
+            className="flex flex-wrap items-center gap-3 rounded-lg bg-white px-3 py-2"
+          >
+            <span className="font-mono text-xs text-teal-dark">{asset.asset_key}</span>
+            <Badge tone="gray">{asset.language === "sw" ? "Swahili" : "Samburu"}</Badge>
+            <span className="text-xs text-muted">{asset.file_uri.split("/").pop()}</span>
+            {isAdmin ? (
+              <button
+                type="button"
+                onClick={() => setPending(asset)}
+                className="ml-auto rounded-lg border border-warning bg-white px-3 py-1.5 text-xs font-medium text-warning transition-colors hover:bg-warning-soft"
+              >
+                Remove
+              </button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <ConfirmDialog
+        open={pending !== null}
+        title={pending === null ? "" : `Remove ${pending.asset_key}?`}
+        description="This deletes the upload from the registry. The deletion is audited. Screens are never affected: this upload matches no screen."
+        confirmLabel="Remove upload"
+        tone="danger"
+        busy={busy}
+        onConfirm={() => void remove()}
+        onCancel={() => setPending(null)}
+      />
+    </section>
+  );
+}
+
 function ContentReadyMeter({ blocks }: { blocks: ModuleScreenBlock[] }) {
   const meter = moduleCompletion(blocks, GOV_LANGUAGES);
   const pct = meter.total === 0 ? 100 : Math.round((meter.filled / meter.total) * 100);
@@ -158,11 +254,11 @@ function ContentReadyMeter({ blocks }: { blocks: ModuleScreenBlock[] }) {
         />
       </div>
       <p className="mt-1.5 text-xs text-muted">
-        {pct === 100
-          ? "Every screen has its required media in both languages."
-          : meter.total === 0
-            ? "This module runs from facilitation scripts; nothing to upload."
-            : `${meter.missingScreens} of ${blocks.length} screens still need uploads.`}
+        {meter.total === 0
+          ? "This module runs from facilitation scripts, nothing to upload."
+          : pct === 100
+            ? "Every screen has its required media in both languages."
+            : `${meter.missingScreens} of ${meter.uploadScreens} upload screens still need files.`}
       </p>
     </div>
   );
@@ -212,7 +308,7 @@ export function ModuleAuthoring({
         aria-label="Breadcrumb"
       >
         <Link href="/content" className="hover:text-teal">
-          Course content
+          Course library
         </Link>
         <span aria-hidden>/</span>
         <span>{audienceLabel(module.audience_track)}</span>
@@ -264,6 +360,14 @@ export function ModuleAuthoring({
         </div>
         <ContentReadyMeter blocks={blocks} />
       </header>
+
+      <UnmatchedUploads
+        moduleCode={module.module_code}
+        blocks={blocks}
+        assets={module.assets}
+        isAdmin={isAdmin}
+        onChanged={changed}
+      />
 
       <div className="flex flex-col gap-4 lg:flex-row">
         <ScreenRail

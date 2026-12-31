@@ -1758,6 +1758,17 @@ export const assetFileUrl = (assetId: string): string =>
 export const getAssetFileBlob = (assetId: string): Promise<Blob> =>
   fetchExportBlob(assetFileUrl(assetId));
 
+/** DELETE /admin/modules/{code}/assets/{id}. ADMIN only; removes one
+ * registered upload (e.g. an orphan whose key matches no screen slot).
+ * The server records the deletion in the audit log. */
+export const deleteAsset = (
+  moduleCode: string,
+  assetId: string,
+): Promise<DeleteResult> =>
+  apiDelete<DeleteResult>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/assets/${encodeURIComponent(assetId)}`,
+  );
+
 /* ------------------------------------------------------------- reports --- */
 
 /** Authed Excel export, fetches with Bearer and hands back a Blob. */

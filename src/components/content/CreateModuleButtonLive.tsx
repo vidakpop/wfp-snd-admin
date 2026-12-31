@@ -49,6 +49,12 @@ export function CreateModuleButtonLive() {
   const [order, setOrder] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The registry rows fetched once when the dialog opens; suggestions for
+  // every audience are computed from this snapshot synchronously, so
+  // switching audience can never race two fetches against each other.
+  const [registry, setRegistry] = useState<
+    { module_code: string; audience_track: string; module_order: number }[] | null
+  >(null);
 
   if (!canWrite) return null;
 
@@ -58,10 +64,11 @@ export function CreateModuleButtonLive() {
     setTitle("");
     setCode("");
     setOrder(null);
+    setRegistry(null);
     setOpen(true);
-    // Suggest the next code + sequence from the live registry.
     getModules()
       .then((rows) => {
+        setRegistry(rows);
         const next = suggest(rows, audience);
         if (!codeTouched) setCode(next.code);
         setOrder((prev) => prev ?? next.order);
@@ -72,13 +79,10 @@ export function CreateModuleButtonLive() {
   const pickAudience = (track: AudienceTrack) => {
     setAudience(track);
     setCodeTouched(false);
-    getModules()
-      .then((rows) => {
-        const next = suggest(rows, track);
-        setCode(next.code);
-        setOrder((prev) => prev ?? next.order);
-      })
-      .catch(() => undefined);
+    if (registry === null) return;
+    const next = suggest(registry, track);
+    setCode(next.code);
+    setOrder((prev) => prev ?? next.order);
   };
 
   const submit = async () => {

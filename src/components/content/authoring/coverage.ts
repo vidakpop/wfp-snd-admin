@@ -17,6 +17,35 @@ export function uploadSlots(block: ModuleScreenBlock): ScreenSlot[] {
   return block.slots.filter((s) => s.type !== "game_ref");
 }
 
+/** What kind of screen this is, in plain words for rail dots and panel
+ * headers: a screen that consumes uploads, a group-game screen whose
+ * deck is authored on the game page, or a facilitation-only screen that
+ * runs from the session script with no media at all. */
+export type ScreenKind = "uploads" | "game" | "facilitation";
+
+export function screenKind(block: ModuleScreenBlock): ScreenKind {
+  if (block.slots.some((s) => s.type === "game_ref")) return "game";
+  if (block.slots.length === 0) return "facilitation";
+  return "uploads";
+}
+
+/** The set of asset keys this module's screens actually consume
+ * (top-level slots and their children). Uploads whose key is not in
+ * this set match no screen and would otherwise be invisible in the
+ * workspace - they are surfaced as unmatched instead. */
+export function consumedAssetKeys(blocks: ModuleScreenBlock[]): Set<string> {
+  const keys = new Set<string>();
+  for (const block of blocks) {
+    for (const slot of block.slots) {
+      if (slot.expected_key !== null) keys.add(slot.expected_key);
+      for (const child of childSlots(slot)) {
+        if (child.expected_key !== null) keys.add(child.expected_key);
+      }
+    }
+  }
+  return keys;
+}
+
 /** The programme's narration languages. This set mirrors the backend's
  * closed upload literal (samburu | sw) and its seeded language
  * catalogue - the two must move together when a language is added. */
@@ -104,17 +133,28 @@ function slotLabel(slot: ScreenSlot): string {
 export function moduleCompletion(
   blocks: ModuleScreenBlock[],
   languages: GovLanguage[],
-): { filled: number; total: number; missingScreens: number } {
+): {
+  filled: number;
+  total: number;
+  /** How many of the module's screens consume uploads at all. */
+  uploadScreens: number;
+  /** Upload screens still missing at least one required file. */
+  missingScreens: number;
+} {
   let filled = 0;
   let total = 0;
+  let uploadScreens = 0;
   let missingScreens = 0;
   for (const block of blocks) {
     const c = screenCompletion(block, languages);
     filled += c.filled;
     total += c.total;
-    if (!c.complete) missingScreens += 1;
+    if (c.total > 0) {
+      uploadScreens += 1;
+      if (!c.complete) missingScreens += 1;
+    }
   }
-  return { filled, total, missingScreens };
+  return { filled, total, uploadScreens, missingScreens };
 }
 
 /** Destination copy: WHERE this upload lands, in plain words. */

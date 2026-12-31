@@ -37,15 +37,18 @@ async function PublishPageDemo({
   );
 }
 
-export default function PublishPage(props: Parameters<typeof PublishPageDemo>[0]) {
+export default async function PublishPage(props: {
+  searchParams: Promise<{ pkg?: string; module?: string }>;
+}) {
   if (!DEMO_MODE) {
+    const sp = await props.searchParams;
     return (
       <>
         <PageHeader
           title="Review, approve and publish"
           subtitle="A content release is a verified offline package with explicit audience, language and version. Only authorised publishers release content."
         />
-        <PublishBoardLive />
+        <PublishBoardLive focusModule={sp.module} />
       </>
     );
   }

@@ -11,15 +11,18 @@ import Link from "next/link";
 
 import type { ModuleStatus } from "@/lib/api";
 import type { ModuleScreenBlock } from "@/lib/api";
-import { screenCompletion, screenShortLabel, type GovLanguage } from "./coverage";
+import { screenKind, screenCompletion, screenShortLabel, type GovLanguage } from "./coverage";
 
 const DOT_COMPLETE = "bg-teal";
 const DOT_PARTIAL = "bg-amber";
 const DOT_EMPTY = "border border-amber";
+/** No-upload screens (facilitation or game) read as neutral, never
+ * as warning amber: they are complete by design. */
+const DOT_NEUTRAL = "border border-muted/60 bg-white";
 
 function completenessTone(block: ModuleScreenBlock, languages: GovLanguage[]) {
   const c = screenCompletion(block, languages);
-  if (c.total === 0) return "none";
+  if (c.total === 0) return "neutral";
   if (c.complete) return "complete";
   if (c.filled > 0) return "partial";
   return "empty";
@@ -70,15 +73,19 @@ export function ScreenRail({
                       ? DOT_COMPLETE
                       : tone === "partial"
                         ? DOT_PARTIAL
-                        : DOT_EMPTY
+                        : tone === "neutral"
+                          ? DOT_NEUTRAL
+                          : DOT_EMPTY
                   }`}
                   title={
                     tone === "complete"
                       ? "Every required upload is in place"
                       : tone === "partial"
                         ? "Some uploads are in place"
-                        : tone === "none"
-                          ? "Facilitation only, no uploads needed"
+                        : tone === "neutral"
+                          ? screenKind(block) === "game"
+                            ? "Group game, its deck is authored on the game page"
+                            : "Facilitation only, runs from the session script"
                           : "Required uploads are missing"
                   }
                 />
@@ -87,7 +94,11 @@ export function ScreenRail({
                     {isCard ? "Course map card" : `${screenShortLabel(block)}`}
                   </span>
                   <span className="block text-[11px] text-muted">
-                    {isCard ? "Shown before the session" : `Screen ${block.block_order} of the session`}
+                    {isCard
+                      ? "Shown before the session"
+                      : screenKind(block) === "game"
+                        ? `Group game, screen ${block.block_order} of the session`
+                        : `Screen ${block.block_order} of the session`}
                   </span>
                 </span>
                 <span className="text-[11px] tabular-nums text-muted">{index + 1}</span>
