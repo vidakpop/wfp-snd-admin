@@ -631,6 +631,19 @@ function GameDeckCard({
 
   const datalistId = `asset-keys-${game.id}`;
   const hasCards = deck.cards.length > 0;
+  // Save is honest about what it can send: cards without keys and
+  // choices without ids are dropped by cleanDeck, so the button refuses
+  // until the author names them instead of silently losing the row.
+  const keyless = canWrite
+    ? deck.cards.filter((c) => c.key.trim() === "").length
+    : 0;
+  const idlessChoices = canWrite
+    ? deck.cards.reduce(
+        (n, c) =>
+          n + (c.choices ?? []).filter((ch) => ch.option_id.trim() === "").length,
+        0,
+      )
+    : 0;
 
   const editCard = (index: number, fn: (card: DeckCard) => void) => {
     edit((d) => {
@@ -654,7 +667,21 @@ function GameDeckCard({
                 <Button variant="secondary" disabled={busy} onClick={() => void toggleActive()}>
                   {game.active ? "Pause" : "Activate"}
                 </Button>
-                <Button disabled={!dirty || busy} onClick={() => void save()}>
+                {keyless + idlessChoices > 0 ? (
+                  <span className="text-[11px] font-medium text-amber-dark">
+                    {keyless > 0
+                      ? `${keyless} card${keyless === 1 ? "" : "s"} still need${keyless === 1 ? "s" : ""} a key`
+                      : ""}
+                    {keyless > 0 && idlessChoices > 0 ? " · " : ""}
+                    {idlessChoices > 0
+                      ? `${idlessChoices} choice${idlessChoices === 1 ? "" : "s"} still need${idlessChoices === 1 ? "s" : ""} an id`
+                      : ""}
+                  </span>
+                ) : null}
+                <Button
+                  disabled={!dirty || busy || keyless + idlessChoices > 0}
+                  onClick={() => void save()}
+                >
                   {busy ? "Saving…" : dirty ? "Save deck" : "Saved"}
                 </Button>
                 <Button variant="ghost" onClick={() => setRemoveOpen(true)}>
@@ -798,7 +825,11 @@ function GameDeckCard({
                     disabled={!canWrite}
                     spellCheck={false}
                     aria-label={`Card ${i + 1} key`}
-                    className={`${inputCls} max-w-52 font-mono text-xs`}
+                    aria-required="true"
+                    placeholder="card_01"
+                    className={`${inputCls} max-w-52 font-mono text-xs ${
+                      canWrite && card.key.trim() === "" ? "border-amber" : ""
+                    }`}
                   />
                   <input
                     value={card.label ?? ""}
@@ -977,7 +1008,12 @@ function GameDeckCard({
                                 disabled={!canWrite}
                                 spellCheck={false}
                                 aria-label={`Choice ${ci + 1} id`}
-                                className={`${inputCls} max-w-44 font-mono text-xs`}
+                                aria-required="true"
+                                className={`${inputCls} max-w-44 font-mono text-xs ${
+                                  canWrite && choice.option_id.trim() === ""
+                                    ? "border-amber"
+                                    : ""
+                                }`}
                               />
                               {game.game_code === "G04" ? (
                                 <label className="flex items-center gap-1.5 text-[11px] text-muted">
