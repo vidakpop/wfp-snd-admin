@@ -28,6 +28,7 @@ export function FacilitatorEditButton({
     facilitator.status === "on_leave" ? "on_leave" : "active",
   );
   const [staffReference, setStaffReference] = useState("");
+  const [loginCode, setLoginCode] = useState("");
 
   const edit = useAdminMutation(
     () =>
@@ -43,6 +44,7 @@ export function FacilitatorEditButton({
         ...(staffReference.trim()
           ? { staff_reference: staffReference.trim() }
           : {}),
+        ...(loginCode.trim() ? { login_code: loginCode.trim() } : {}),
       }),
     {
       successMessage: `Facilitator ${facilitator.facilitator_code} updated.`,
@@ -125,6 +127,23 @@ export function FacilitatorEditButton({
               />
             </label>
           </div>
+          <label className="block text-xs font-medium text-muted-foreground">
+            Tablet login code (4–8 digits — leave empty to keep)
+            <input
+              value={loginCode}
+              onChange={(e) =>
+                setLoginCode(e.target.value.replace(/\D/g, "").slice(0, 8))
+              }
+              placeholder="Keep current"
+              inputMode="numeric"
+              spellCheck={false}
+              className={inputCls}
+            />
+            <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+              The code this facilitator types on the tablet keypad. Saving a
+              new code rotates it at the tablet's next roster pull.
+            </span>
+          </label>
           {edit.error ? (
             <p
               role="alert"

@@ -32,6 +32,7 @@ export function AddParticipantButton() {
   const [code, setCode] = useState("");
   const [groupCode, setGroupCode] = useState("");
   const [language, setLanguage] = useState<"samburu" | "sw">("samburu");
+  const [pin, setPin] = useState("");
   const [status, setStatus] = useState<"active" | "inactive">("active");
   const [cohorts, setCohorts] = useState<CohortListItem[]>([]);
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -55,6 +56,7 @@ export function AddParticipantButton() {
     setGroupCode("");
     setLanguage("samburu");
     setStatus("active");
+    setPin("");
     setFieldError(null);
     setError(null);
   };
@@ -70,6 +72,10 @@ export function AddParticipantButton() {
       setFieldError("Pick the cohort — it fixes the audience.");
       return;
     }
+    if (pin.trim() && !/^\d{4,8}$/.test(pin.trim())) {
+      setFieldError("Register PIN: 4–8 digits.");
+      return;
+    }
     setBusy(true);
     try {
       await createParticipant({
@@ -77,6 +83,7 @@ export function AddParticipantButton() {
         group_code: groupCode,
         preferred_language: language,
         status,
+        pin: pin.trim() || null,
       });
       window.dispatchEvent(new Event("wfp:roster-changed"));
       toast.success(`Participant ${code} added to cohort ${groupCode}.`);
@@ -147,6 +154,21 @@ export function AddParticipantButton() {
                 </option>
               ))}
             </select>
+          </label>
+          <label className="block text-xs font-medium text-muted-foreground">
+            Register PIN (optional, 4–8 digits)
+            <input
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
+              placeholder="Leave empty for no PIN"
+              inputMode="numeric"
+              spellCheck={false}
+              className={inputCls}
+            />
+            <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+              Shows beside the code on the tablet&apos;s attendance register.
+              PINs are provisioned here only — never through bulk imports.
+            </span>
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="block text-xs font-medium text-muted-foreground">
