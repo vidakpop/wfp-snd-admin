@@ -557,6 +557,9 @@ export interface ParticipantOut {
   active: boolean;
   ivr_opt_in: boolean;
   ivr_consent_at_utc: string | null;
+  /** OPTIONAL register PIN (walkthrough 04); null = not provisioned — the
+   * tablet register hides the PIN affordance for this participant. */
+  pin_display: string | null;
 }
 
 export interface CohortRef {
@@ -854,6 +857,9 @@ export interface CreateFacilitatorRequest {
   languages?: string;
   status?: "active" | "on_leave";
   device_id?: string | null;
+  /** Numeric tablet keypad code (4–8 digits). Null = not provisioned; the
+   * facilitator cannot log in on a tablet until one is set. */
+  login_code?: string | null;
 }
 
 export const createFacilitator = (
@@ -942,6 +948,10 @@ export interface CreateParticipantRequest {
   group_code: string;
   preferred_language?: "samburu" | "sw";
   status?: "active" | "inactive";
+  /** OPTIONAL register PIN (4–8 digits) — the §04 "provisioned separately"
+   * path: PINs never travel through bulk imports. Null = none; the tablet
+   * register hides the PIN affordance for this participant. */
+  pin?: string | null;
 }
 
 /** POST /admin/participants — create one coded participant (201; the
@@ -950,6 +960,18 @@ export const createParticipant = (
   body: CreateParticipantRequest,
 ): Promise<ParticipantOut> =>
   apiPost<ParticipantOut>("/admin/participants", body);
+
+/** PATCH /admin/participants/{participant_code}/pin — provision, rotate, or
+ * clear a participant's OPTIONAL register PIN (audited; the only path —
+ * bulk imports reject pin columns by design, §04). Null clears it. */
+export const patchParticipantPin = (
+  participantCode: string,
+  pin: string | null,
+): Promise<ParticipantOut> =>
+  apiPatch<ParticipantOut>(
+    `/admin/participants/${encodeURIComponent(participantCode)}/pin`,
+    { pin },
+  );
 
 /* ------------------------------------------- community edits + assignment -- */
 
@@ -1041,6 +1063,8 @@ export type FacilitatorPatch = Partial<{
   languages: string;
   status: "active" | "on_leave";
   staff_reference: string;
+  /** Provision / rotate the tablet keypad code (4–8 digits). */
+  login_code: string;
 }>;
 
 /** PATCH /admin/facilitators/{facilitator_code} — partial metadata edit;

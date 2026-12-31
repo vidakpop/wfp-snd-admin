@@ -25,6 +25,7 @@ import {
   type ParticipantDetail,
 } from "@/lib/api";
 import { getParticipantProfile, languageLabel } from "@/lib/demo/participants";
+import { ParticipantPinActions } from "@/components/participants/ParticipantPinActions";
 import { DemoRecordFallback } from "@/components/data/demo-fallback";
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
@@ -226,6 +227,11 @@ function ParticipantDetailLiveContent({ detail }: { detail: ParticipantDetail })
                 Consent can be withdrawn at any time and is never assumed from
                 registration.
               </p>
+              <div className="border-t border-border/70 pt-3" />
+              <ParticipantPinActions
+                participantCode={participant.participant_code}
+                pinDisplay={participant.pin_display ?? null}
+              />
             </div>
           </Card>
 
