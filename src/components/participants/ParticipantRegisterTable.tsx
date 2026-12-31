@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Participant register — filterable roster table with de-identified
+ * Participant register, filterable roster table with de-identified
  * CSV export, template download and a stage-single-participant dialog.
  * Interactive because filters/search/dialog state live here; the data
  * arrives as typed props from the server page.
@@ -150,7 +150,7 @@ export function ParticipantRegisterTable({
       <Card>
         <CardHeader
           title="Participant register"
-          description="Demo register — select a participant to open the profile and history. Export is authorised internal use; de-identified WFP metrics are exported separately."
+          description="Demo register, select a participant to open the profile and history. Export is authorised internal use; de-identified WFP metrics are exported separately."
           actions={
             <span className="text-xs text-muted">
               {filtered.length} shown · {all.length} registered
@@ -217,7 +217,7 @@ export function ParticipantRegisterTable({
           </div>
         )}
         <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
-          Codes only — names are never stored; phones are masked and restricted.
+          Codes only, names are never stored; phones are masked and restricted.
           Registration and PIN credentials are separate from IVR consent.
         </p>
       </Card>
@@ -237,7 +237,7 @@ export function ParticipantRegisterTable({
 }
 
 /* ------------------------------------------------------------------ */
-/* Add participant — staged record pending roster commit                */
+/* Add participant, staged record pending roster commit                */
 /* ------------------------------------------------------------------ */
 
 function AddParticipantDialog({
@@ -268,7 +268,7 @@ function AddParticipantDialog({
       return;
     }
     if (existingCodes.has(trimmed)) {
-      setError("This code already exists in the register — codes are unique stable identifiers.");
+      setError("This code already exists in the register, codes are unique stable identifiers.");
       return;
     }
     if (!selectedGroup) {
@@ -355,7 +355,7 @@ function AddParticipantDialog({
               Audience
               <input
                 readOnly
-                value={selectedGroup?.audience ?? "—"}
+                value={selectedGroup?.audience ?? "-"}
                 aria-label="Audience (derived from group)"
                 className={`mt-1 w-full ${fieldClass} bg-offwhite`}
               />
@@ -396,7 +396,7 @@ function AddParticipantDialog({
           </label>
           {error ? <p className="text-xs text-rose">{error}</p> : null}
           <p className="text-xs text-muted">
-            Demo: the staged record lives in this session only — PIN is not
+            Demo: the staged record lives in this session only. PIN is not
             issued here and no device sync is queued.
           </p>
           <div className="flex justify-end gap-2 border-t border-border/70 pt-4">

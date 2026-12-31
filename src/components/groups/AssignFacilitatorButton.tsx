@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Assign facilitator — live dialog (POST /admin/cohorts/{code}/facilitators).
+ * Assign facilitator, live dialog (POST /admin/cohorts/{code}/facilitators).
  * The server closes the previous current assignment (valid_to backfilled)
- * and keeps it in history — this dialog says so and warns when replacing.
+ * and keeps it in history, this dialog says so and warns when replacing.
  */
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -65,7 +65,7 @@ export function AssignFacilitatorButton({
         note: note.trim() || null,
       });
       toast.success(`${facilitatorCode} now leads ${groupCode}.`, {
-        description: "The previous facilitator moved to history — nothing is lost.",
+        description: "The previous facilitator moved to history, nothing is lost.",
       });
       setOpen(false);
       setFacilitatorCode("");
@@ -107,12 +107,12 @@ export function AssignFacilitatorButton({
             <div className="space-y-3">
               {currentName ? (
                 <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                  {currentName} is currently assigned — they move to history
+                  {currentName} is currently assigned, they move to history
                   with a valid-to of this assignment&apos;s start date.
                 </p>
               ) : (
                 <p className="text-sm leading-relaxed text-muted">
-                  The facilitator runs this group&#39;s sessions — their
+                  The facilitator runs this group&#39;s sessions, their
                   tablet pulls this group&#39;s participants.
                 </p>
               )}

@@ -1,5 +1,5 @@
 /**
- * Data layer contract — the portal renders from the FastAPI backend when
+ * Data layer contract, the portal renders from the FastAPI backend when
  * NEXT_PUBLIC_API_BASE_URL is set; otherwise it serves the deterministic
  * demo fixtures so the UI is fully reviewable before the backend ships.
  * Feature pages must import typed data from here, never invent shapes.
@@ -47,7 +47,7 @@ export const syncBand = (lastSyncDaysAgo: number): SyncBand =>
 
 /* ------------------------------------------------------------- errors ----- */
 
-/** Typed fetch failure — status 0 means the API was unreachable. */
+/** Typed fetch failure, status 0 means the API was unreachable. */
 export class ApiError extends Error {
   readonly status: number;
   /** Server `detail` field when the response carried one (e.g. 404 body). */
@@ -79,7 +79,7 @@ function redirectToSignIn(): void {
     // A hard navigation is deliberate here: an expired session must purge
     // every client cache and render the sign-in screen from scratch. This
     // module is a plain lib (no React event handler), so useRouter is not
-    // available — and a soft route change would keep stale authenticated
+    // available, and a soft route change would keep stale authenticated
     // UI in memory.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/sign-in");
@@ -99,7 +99,7 @@ async function readErrorDetail(res: Response): Promise<string | null> {
       return (body as { detail: string }).detail;
     }
   } catch {
-    // non-JSON body — ignore
+    // non-JSON body, ignore
   }
   return null;
 }
@@ -110,11 +110,11 @@ async function readErrorDetail(res: Response): Promise<string | null> {
  * Stale-while-revalidate cache for live GETs (navigation speed work).
  * Browser-only: entries are keyed by the full request path (query string
  * included, so per-filter fetches never share a key) and live in this
- * tab. A GET within TTL resolves from memory — instant repeat
+ * tab. A GET within TTL resolves from memory, instant repeat
  * navigation; a stale entry paints immediately while a background
  * request refreshes it and pokes subscribers via
  * subscribeApiRevalidation(). Every successful mutation clears the
- * whole cache (admin writes are low-frequency — correctness first),
+ * whole cache (admin writes are low-frequency, correctness first),
  * and mutations notify so mounted hooks re-read without a skeleton.
  */
 const GET_TTL_MS = 15_000;
@@ -124,7 +124,7 @@ const inflightGets = new Map<string, Promise<unknown>>();
 type RevalidationListener = () => void;
 const revalidationListeners = new Set<RevalidationListener>();
 
-/** Subscribe to cache refreshes — useLiveResource re-reads on poke. */
+/** Subscribe to cache refreshes, useLiveResource re-reads on poke. */
 export function subscribeApiRevalidation(
   listener: RevalidationListener,
 ): () => void {
@@ -134,7 +134,7 @@ export function subscribeApiRevalidation(
   };
 }
 
-/** Drop every cached GET — called after each successful mutation. */
+/** Drop every cached GET, called after each successful mutation. */
 export function invalidateApiCache(): void {
   responseCache.clear();
 }
@@ -149,7 +149,7 @@ function pokeRevalidation(): void {
  * Authed GET against the live API. Bearer token comes from getToken();
  * a 401 clears the token and redirects to /sign-in. All other failures
  * (unreachable host, 4xx/5xx) throw a typed ApiError for the caller's
- * error/retry state — pages then fall back to the demo registry.
+ * error/retry state, pages then fall back to the demo registry.
  *
  * Reads go through the stale-while-revalidate cache above: fresh
  * entries resolve from memory, stale entries paint immediately and
@@ -167,7 +167,7 @@ export function apiGet<T>(path: string): Promise<T> {
       void liveGet<T>(path)
         .then(pokeRevalidation)
         .catch(() => {
-          /* background refresh failed — keep the last good render */
+          /* background refresh failed, keep the last good render */
         });
       return Promise.resolve(cached.data as T);
     }
@@ -195,7 +195,7 @@ function liveGet<T>(path: string): Promise<T> {
   return request;
 }
 
-/** The raw authed fetch — token header, 401 handling, typed errors. */
+/** The raw authed fetch, token header, 401 handling, typed errors. */
 async function networkGet<T>(path: string): Promise<T> {
   const token = getToken();
   const headers: Record<string, string> = {
@@ -220,7 +220,7 @@ async function networkGet<T>(path: string): Promise<T> {
   if (res.status === 401) {
     clearToken();
     redirectToSignIn();
-    throw new ApiError("Session expired — redirecting to sign-in", 401);
+    throw new ApiError("Session expired, redirecting to sign-in", 401);
   }
 
   if (!res.ok) {
@@ -232,7 +232,7 @@ async function networkGet<T>(path: string): Promise<T> {
 }
 
 /**
- * Authed POST against the live API — the write twin of apiGet: same
+ * Authed POST against the live API, the write twin of apiGet: same
  * token header, same 401 handling (clear + redirect), same typed
  * ApiError surface for the caller's inline feedback.
  */
@@ -263,7 +263,7 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   if (res.status === 401) {
     clearToken();
     redirectToSignIn();
-    throw new ApiError("Session expired — redirecting to sign-in", 401);
+    throw new ApiError("Session expired, redirecting to sign-in", 401);
   }
 
   if (!res.ok) {
@@ -280,7 +280,7 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
 }
 
 /**
- * Authed PATCH against the live API — partial edits. Same contract as
+ * Authed PATCH against the live API, partial edits. Same contract as
  * apiGet/apiPost (token, 401 handling, typed ApiError).
  */
 export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
@@ -310,7 +310,7 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
   if (res.status === 401) {
     clearToken();
     redirectToSignIn();
-    throw new ApiError("Session expired — redirecting to sign-in", 401);
+    throw new ApiError("Session expired, redirecting to sign-in", 401);
   }
 
   if (!res.ok) {
@@ -325,10 +325,10 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
 }
 
 /**
- * Authed DELETE against the live API — the guarded-delete twin of
+ * Authed DELETE against the live API, the guarded-delete twin of
  * apiPost: same token header, same 401 handling (clear + redirect),
  * same typed ApiError surface. A 422 carries the server's interlink
- * guard detail verbatim (entity + counts + blocker codes — nothing
+ * guard detail verbatim (entity + counts + blocker codes, nothing
  * cascades), which callers surface to the admin instead of guessing.
  */
 export async function apiDelete<T>(path: string): Promise<T> {
@@ -356,7 +356,7 @@ export async function apiDelete<T>(path: string): Promise<T> {
   if (res.status === 401) {
     clearToken();
     redirectToSignIn();
-    throw new ApiError("Session expired — redirecting to sign-in", 401);
+    throw new ApiError("Session expired, redirecting to sign-in", 401);
   }
 
   if (!res.ok) {
@@ -392,7 +392,7 @@ export interface AdminLoginMfaChallenge {
 
 export type AdminLoginResult = AdminLoginSuccess | AdminLoginMfaChallenge;
 
-/** POST /auth/login — password login (MFA challenge returned when enabled). */
+/** POST /auth/login, password login (MFA challenge returned when enabled). */
 export async function authLogin(
   email: string,
   password: string,
@@ -419,7 +419,7 @@ export async function authLogin(
 }
 
 /* ------------------------------------------- live payload types ---------- */
-/* Mirrors of app/schemas/admin_programme.py — the read API's response
+/* Mirrors of app/schemas/admin_programme.py, the read API's response
  * models. Field mapping demo ↔ live is documented at each live view. */
 
 export interface DeviceBands {
@@ -551,19 +551,19 @@ export interface DeviceOut {
   revoked: boolean;
 }
 
-/** Coded participant — the wire stays minimal (§04 privacy). The
+/** Coded participant, the wire stays minimal (§04 privacy). The
  * RESTRICTED master-roster name is server-side only: it never reaches
  * the device roster manifest and never enters the WFP/M&E exports. */
 export interface ParticipantOut {
   participant_code: string;
   cohort_code: string;
-  /** Master-roster name (PRV-02) — null for coded-only rows. */
+  /** Master-roster name (PRV-02), null for coded-only rows. */
   display_name: string | null;
   preferred_language: string;
   active: boolean;
   ivr_opt_in: boolean;
   ivr_consent_at_utc: string | null;
-  /** OPTIONAL register PIN (walkthrough 04); null = not provisioned — the
+  /** OPTIONAL register PIN (walkthrough 04); null = not provisioned, the
    * tablet register hides the PIN affordance for this participant. */
   pin_display: string | null;
 }
@@ -592,7 +592,7 @@ export interface FacilitatorListItem {
   languages: string[];
   device_id: string | null;
   /** The tablet keypad code the facilitator types to sign in (walkthrough
-   * 03). null = not provisioned — they cannot sign in until the admin sets
+   * 03). null = not provisioned, they cannot sign in until the admin sets
    * one. Shown in the portal so staff can hand it over at training. */
   login_code: string | null;
   /** Derived from the facilitator's tablet (schema has no community column). */
@@ -650,7 +650,7 @@ export const getCommunityDetail = (
 export const getCohorts = (): Promise<CohortListItem[]> =>
   apiGet<CohortListItem[]>("/admin/cohorts");
 
-/** KPI-02 session roll-up for one group — honest zeros; the rate is
+/** KPI-02 session roll-up for one group, honest zeros; the rate is
  * null when the enrolled size is unknown (never a fake denominator). */
 export interface CohortSessionStats {
   sessions_total: number;
@@ -662,7 +662,7 @@ export interface CohortSessionStats {
   attendance_rate_pct: number | null;
 }
 
-/** GET /admin/cohorts/{code} — the delivery-spine hub read model. */
+/** GET /admin/cohorts/{code}, the delivery-spine hub read model. */
 export interface CohortDetail {
   cohort: CohortOut;
   community: CommunityRef | null;
@@ -675,7 +675,7 @@ export interface CohortDetail {
 export const getCohortDetail = (groupCode: string): Promise<CohortDetail> =>
   apiGet<CohortDetail>(`/admin/cohorts/${encodeURIComponent(groupCode)}`);
 
-/** One synced session (typed projection row) — the delivery read side. */
+/** One synced session (typed projection row), the delivery read side. */
 export interface SessionListItem {
   session_uuid: string;
   tablet_device_id: string | null;
@@ -728,7 +728,7 @@ export interface SessionQuery {
   offset: number;
 }
 
-/** GET /admin/sessions — delivery history, newest first. */
+/** GET /admin/sessions, delivery history, newest first. */
 export const getSessionsPage = (
   query: SessionQuery,
 ): Promise<SessionListItem[]> => {
@@ -753,7 +753,7 @@ export const getSessionDetail = (
 ): Promise<SessionDetail> =>
   apiGet<SessionDetail>(`/admin/sessions/${encodeURIComponent(sessionUuid)}`);
 
-/** PATCH /admin/participants/{code} — master-roster fields (name,
+/** PATCH /admin/participants/{code}, master-roster fields (name,
  * language, status). Explicit null clears the name (KDPA minimisation);
  * consent and PIN keep their own dedicated endpoints. */
 export const patchParticipant = (
@@ -769,7 +769,7 @@ export const patchParticipant = (
     input,
   );
 
-/** GET /admin/devices ignores limit params — always returns the full fleet. */
+/** GET /admin/devices ignores limit params, always returns the full fleet. */
 export const getDevices = (): Promise<DeviceOut[]> =>
   apiGet<DeviceOut[]>("/admin/devices");
 
@@ -799,7 +799,7 @@ export const getParticipantsPage = (
   return apiGet<ParticipantOut[]>(withQuery("/admin/participants", params));
 };
 
-/** PATCH /admin/participants/{code}/ivr-consent — ADMIN only, audited.
+/** PATCH /admin/participants/{code}/ivr-consent. ADMIN only, audited.
  * Recording stamps ivr_consent_at_utc; withdrawing clears it. */
 export const patchParticipantIvrConsent = (
   participantCode: string,
@@ -845,7 +845,7 @@ export interface AlertEventOut {
   created_at_utc: string;
 }
 
-/** Incident history — who acted on this alert, when, with what note. */
+/** Incident history, who acted on this alert, when, with what note. */
 export const getAlertEvents = (alertCode: string): Promise<AlertEventOut[]> =>
   apiGet<AlertEventOut[]>(
     `/admin/alerts/${encodeURIComponent(alertCode)}/events`,
@@ -871,7 +871,7 @@ export const resolveAlert = (
     resolutionNote ? { resolution_note: resolutionNote } : {},
   );
 
-/** Revoke a lost/stolen tablet — locks the app at its next server contact. */
+/** Revoke a lost/stolen tablet, locks the app at its next server contact. */
 export const revokeDevice = (deviceId: string): Promise<DeviceOut> =>
   apiPost<DeviceOut>(`/admin/devices/${encodeURIComponent(deviceId)}/revoke`);
 
@@ -882,7 +882,7 @@ export const restoreDevice = (deviceId: string): Promise<DeviceOut> =>
 /* ------------------------------------ staff accounts, audit, password ---- */
 
 /**
- * One staff account — GET /admin/staff row and POST /admin/staff response
+ * One staff account. GET /admin/staff row and POST /admin/staff response
  * (StaffOut). Password material is never part of this shape: creation
  * takes an initial password the server hashes immediately, and no
  * endpoint ever echoes one back.
@@ -896,22 +896,22 @@ export interface StaffAccount {
   created_at_utc: string;
 }
 
-/** POST /admin/staff body — ADMIN only (other roles get 403). */
+/** POST /admin/staff body. ADMIN only (other roles get 403). */
 export interface StaffCreateInput {
   email: string;
   role: "ADMIN" | "ME_READONLY";
-  /** Must satisfy passwordMeetsPolicy — the server re-validates (422). */
+  /** Must satisfy passwordMeetsPolicy, the server re-validates (422). */
   initial_password: string;
 }
 
-/** PATCH /admin/staff/{id} body — partial; self-edits are refused (422). */
+/** PATCH /admin/staff/{id} body, partial; self-edits are refused (422). */
 export interface StaffPatchInput {
   role?: "ADMIN" | "ME_READONLY";
   /** false suspends the account (login refused); true reactivates it. */
   is_active?: boolean;
 }
 
-/** One audit trail row — GET /admin/audit (newest first; both admin roles). */
+/** One audit trail row. GET /admin/audit (newest first; both admin roles). */
 export interface AuditEntry {
   id: string;
   occurred_at_utc: string;
@@ -923,22 +923,22 @@ export interface AuditEntry {
   detail: Record<string, unknown> | null;
 }
 
-/** GET /admin/staff — the staff roster (ADMIN role only; 403 otherwise). */
+/** GET /admin/staff, the staff roster (ADMIN role only; 403 otherwise). */
 export const getStaff = (): Promise<StaffAccount[]> =>
   apiGet<StaffAccount[]>("/admin/staff");
 
-/** POST /admin/staff — create a staff account (201; 409 duplicate email). */
+/** POST /admin/staff, create a staff account (201; 409 duplicate email). */
 export const createStaff = (input: StaffCreateInput): Promise<StaffAccount> =>
   apiPost<StaffAccount>("/admin/staff", input);
 
-/** PATCH /admin/staff/{id} — change a role and/or suspend/reactivate. */
+/** PATCH /admin/staff/{id}, change a role and/or suspend/reactivate. */
 export const patchStaff = (
   id: string,
   input: StaffPatchInput,
 ): Promise<StaffAccount> =>
   apiPatch<StaffAccount>(`/admin/staff/${encodeURIComponent(id)}`, input);
 
-/** GET /admin/audit — one page of the append-only trail, newest first. */
+/** GET /admin/audit, one page of the append-only trail, newest first. */
 export const getAuditLog = (
   limit = 50,
   offset = 0,
@@ -950,7 +950,7 @@ export const getAuditLog = (
     }),
   );
 
-/** POST /auth/me/password — the caller's own password (any admin role). */
+/** POST /auth/me/password, the caller's own password (any admin role). */
 export interface PasswordChangeResult {
   status: string;
 }
@@ -967,7 +967,7 @@ export const changePassword = (
 
 /**
  * Backend password policy (password_policy_error): at least 10 characters
- * with one uppercase letter, one lowercase letter and one digit — shared
+ * with one uppercase letter, one lowercase letter and one digit, shared
  * by the self-service change and the staff-create initial password. The
  * forms use this for their live checklist; the server still enforces it.
  */
@@ -989,7 +989,7 @@ export interface CreateFacilitatorRequest {
   languages?: string;
   status?: "active" | "on_leave";
   device_id?: string | null;
-  /** Numeric tablet keypad code (4–8 digits). Null = not provisioned; the
+  /** Numeric tablet keypad code (4-8 digits). Null = not provisioned; the
    * facilitator cannot log in on a tablet until one is set. */
   login_code?: string | null;
 }
@@ -1075,29 +1075,29 @@ export const assignFacilitator = (
   );
 
 export interface CreateParticipantRequest {
-  /** Opaque stable code — 3–48 chars, uppercase letters/digits/hyphens. */
+  /** Opaque stable code, 3-48 chars, uppercase letters/digits/hyphens. */
   participant_code: string;
-  /** Existing cohort (group_code) — it fixes the audience (§04). */
+  /** Existing cohort (group_code), it fixes the audience (§04). */
   group_code: string;
-  /** RESTRICTED master-roster name (PRV-02) — server-side only. */
+  /** RESTRICTED master-roster name (PRV-02), server-side only. */
   display_name?: string | null;
   preferred_language?: "samburu" | "sw";
   status?: "active" | "inactive";
-  /** OPTIONAL register PIN (4–8 digits) — the §04 "provisioned separately"
+  /** OPTIONAL register PIN (4-8 digits), the §04 "provisioned separately"
    * path: PINs never travel through bulk imports. Null = none; the tablet
    * register hides the PIN affordance for this participant. */
   pin?: string | null;
 }
 
-/** POST /admin/participants — create one coded participant (201; the
+/** POST /admin/participants, create one coded participant (201; the
  * cohort determines the audience, consent is recorded separately). */
 export const createParticipant = (
   body: CreateParticipantRequest,
 ): Promise<ParticipantOut> =>
   apiPost<ParticipantOut>("/admin/participants", body);
 
-/** PATCH /admin/participants/{participant_code}/pin — provision, rotate, or
- * clear a participant's OPTIONAL register PIN (audited; the only path —
+/** PATCH /admin/participants/{participant_code}/pin, provision, rotate, or
+ * clear a participant's OPTIONAL register PIN (audited; the only path -
  * bulk imports reject pin columns by design, §04). Null clears it. */
 export const patchParticipantPin = (
   participantCode: string,
@@ -1138,7 +1138,7 @@ export const assignDevice = (
     body,
   );
 
-/** Cohort metadata edit — only non-key, non-linked fields (the server
+/** Cohort metadata edit, only non-key, non-linked fields (the server
  * rejects an empty patch with 422 "No editable fields supplied"). */
 export type CohortPatch = Partial<{
   cohort_name: string;
@@ -1149,7 +1149,7 @@ export type CohortPatch = Partial<{
   active: boolean;
 }>;
 
-/** PATCH /admin/cohorts/{group_code} — partial cohort metadata edit;
+/** PATCH /admin/cohorts/{group_code}, partial cohort metadata edit;
  * group_code/audience/community are fixed and never move here. */
 export const patchCohort = (
   groupCode: string,
@@ -1166,7 +1166,7 @@ export interface DeleteResult {
   deleted: boolean;
 }
 
-/** DELETE /admin/communities/{community_code} — 422 names the blocking
+/** DELETE /admin/communities/{community_code}, 422 names the blocking
  * cohorts and assigned tablet devices verbatim; nothing cascades. */
 export const deleteCommunity = (
   communityCode: string,
@@ -1175,12 +1175,12 @@ export const deleteCommunity = (
     `/admin/communities/${encodeURIComponent(communityCode)}`,
   );
 
-/** DELETE /admin/cohorts/{group_code} — 422 while participants,
+/** DELETE /admin/cohorts/{group_code}, 422 while participants,
  * facilitator assignments or tablets still reference the cohort. */
 export const deleteCohort = (groupCode: string): Promise<DeleteResult> =>
   apiDelete<DeleteResult>(`/admin/cohorts/${encodeURIComponent(groupCode)}`);
 
-/** DELETE /admin/facilitators/{facilitator_code} — 422 while any
+/** DELETE /admin/facilitators/{facilitator_code}, 422 while any
  * assignment row (current or historical) references the facilitator. */
 export const deleteFacilitator = (
   facilitatorCode: string,
@@ -1189,7 +1189,7 @@ export const deleteFacilitator = (
     `/admin/facilitators/${encodeURIComponent(facilitatorCode)}`,
   );
 
-/** Facilitator metadata edit — only non-key, non-linked fields (the
+/** Facilitator metadata edit, only non-key, non-linked fields (the
  * server rejects an empty patch with 422 "No editable fields supplied";
  * facilitator_code and the device link never move here). */
 export type FacilitatorPatch = Partial<{
@@ -1198,11 +1198,11 @@ export type FacilitatorPatch = Partial<{
   languages: string;
   status: "active" | "on_leave";
   staff_reference: string;
-  /** Provision / rotate the tablet keypad code (4–8 digits). */
+  /** Provision / rotate the tablet keypad code (4-8 digits). */
   login_code: string;
 }>;
 
-/** PATCH /admin/facilitators/{facilitator_code} — partial metadata edit;
+/** PATCH /admin/facilitators/{facilitator_code}, partial metadata edit;
  * answers the roster item (FacilitatorListItem shape). */
 export const patchFacilitator = (
   facilitatorCode: string,
@@ -1213,7 +1213,7 @@ export const patchFacilitator = (
     body,
   );
 
-/** DELETE /admin/participants/{participant_code} — no other table
+/** DELETE /admin/participants/{participant_code}, no other table
  * references a participant, so this removes exactly that roster row. */
 export const deleteParticipant = (
   participantCode: string,
@@ -1245,7 +1245,7 @@ export const bulkFacilitators = (
 export const bulkParticipants = (csv: string): Promise<BulkImportResult> =>
   apiPost<BulkImportResult>("/admin/participants/bulk", { csv });
 
-/** POST /admin/communities/bulk — create-only community CSV import
+/** POST /admin/communities/bulk, create-only community CSV import
  * (per-row results; an existing code is a row error, never an overwrite). */
 export const bulkCommunities = (csv: string): Promise<BulkImportResult> =>
   apiPost<BulkImportResult>("/admin/communities/bulk", { csv });
@@ -1253,14 +1253,14 @@ export const bulkCommunities = (csv: string): Promise<BulkImportResult> =>
 /* ------------------------------------------------ content registry ------ */
 
 /*
- * Content registry admin API (WFP-EP-1 story 5) — mirrors of
+ * Content registry admin API (WFP-EP-1 story 5), mirrors of
  * wfp-snd-backend/app/schemas/admin_content.py. Reads (list/detail/
  * languages) are open to both admin roles; every write (patch/publish)
  * is ADMIN only and audited server-side (MODULE_UPDATED,
  * MODULE_PUBLISHED). Governance is server-enforced and surfaces here
  * only as typed errors: PATCHing MIL06 publishable=true and POSTing its
  * publish both answer 422 "MIL06 stays locked until programme sign-off"
- * — the portal shows that detail verbatim, it never re-implements the
+ *, the portal shows that detail verbatim, it never re-implements the
  * gate.
  */
 
@@ -1270,7 +1270,7 @@ export type AudienceTrack = "MIL" | "HUSBAND" | "PBW";
 /** Closed module lifecycle (registry Literal). */
 export type ModuleStatus = "draft" | "review" | "published" | "retired";
 
-/** GET /admin/modules row — one registry module + its asset rollup. */
+/** GET /admin/modules row, one registry module + its asset rollup. */
 export interface ModuleListItem {
   module_code: string;
   audience_track: AudienceTrack;
@@ -1283,7 +1283,7 @@ export interface ModuleListItem {
   languages: string[];
 }
 
-/** One registered module asset — an already-uploaded file pinned by sha256. */
+/** One registered module asset, an already-uploaded file pinned by sha256. */
 export interface ModuleAsset {
   id: string;
   module_code: string;
@@ -1297,7 +1297,7 @@ export interface ModuleAsset {
   updated_at_utc: string;
 }
 
-/** GET /admin/modules/{code} — module fields plus its assets. */
+/** GET /admin/modules/{code}, module fields plus its assets. */
 export interface ModuleDetail {
   module_code: string;
   audience_track: AudienceTrack;
@@ -1314,7 +1314,7 @@ export interface ModuleDetail {
 
 /** One language's live upload filling a slot (GET
  * /admin/modules/{code}/screens). Computed by the server on every read
- * against module_assets — coverage is never stored, so it can never go
+ * against module_assets, coverage is never stored, so it can never go
  * stale. */
 export interface SlotCoverage {
   language: string;
@@ -1324,7 +1324,7 @@ export interface SlotCoverage {
 }
 
 /** One slot a screen block consumes, in authoring order. Media slots
- * (audio/video) carry their LMS-style attachments as ordered children —
+ * (audio/video) carry their LMS-style attachments as ordered children -
  * a transcript (and for video, WebVTT captions) bound to that exact
  * media file, never free-floating. game_ref slots have expected_key
  * null: they are filled by deck authoring, not uploads. */
@@ -1348,9 +1348,9 @@ export interface ModuleScreenBlock {
   slots: ScreenSlot[];
 }
 
-/** GET /admin/modules/{code}/screens — the module's session-flow blocks
+/** GET /admin/modules/{code}/screens, the module's session-flow blocks
  * in order, each slot with live per-language upload coverage (both admin
- * roles). The canonical asset_key for a slot is its expected_key — an
+ * roles). The canonical asset_key for a slot is its expected_key, an
  * upload with that key fills that slot. */
 export const getModuleScreens = (
   moduleCode: string,
@@ -1359,7 +1359,7 @@ export const getModuleScreens = (
     `/admin/modules/${encodeURIComponent(moduleCode)}/screens`,
   );
 
-/** PATCH /admin/modules/{code} body — ADMIN only, partial (422 on the
+/** PATCH /admin/modules/{code} body. ADMIN only, partial (422 on the
  * MIL06 publishable gate and on per-audience module_order clashes). */
 export interface ModulePatchInput {
   title?: string;
@@ -1368,7 +1368,7 @@ export interface ModulePatchInput {
   publishable?: boolean;
 }
 
-/** POST /admin/modules/{code}/publish response — the minted package row. */
+/** POST /admin/modules/{code}/publish response, the minted package row. */
 export interface PublishResult {
   module_code: string;
   audience_track: AudienceTrack;
@@ -1378,7 +1378,7 @@ export interface PublishResult {
   asset_count: number;
 }
 
-/** GET /admin/languages row — the governed catalogue with live coverage.
+/** GET /admin/languages row, the governed catalogue with live coverage.
  * label/status/notes/updated_at_utc are catalogue fields; asset_count is
  * the real number of registered narration assets in that language. */
 export interface LanguageAssetCount {
@@ -1402,7 +1402,7 @@ export interface LanguagePatchInput {
   notes?: string;
 }
 
-/** GET /admin/modules — the registry list, optionally one audience track. */
+/** GET /admin/modules, the registry list, optionally one audience track. */
 export const getModules = (
   audience?: AudienceTrack,
 ): Promise<ModuleListItem[]> =>
@@ -1413,11 +1413,11 @@ export const getModules = (
     ),
   );
 
-/** GET /admin/modules/{code} — one module including its assets. */
+/** GET /admin/modules/{code}, one module including its assets. */
 export const getModule = (moduleCode: string): Promise<ModuleDetail> =>
   apiGet<ModuleDetail>(`/admin/modules/${encodeURIComponent(moduleCode)}`);
 
-/** PATCH /admin/modules/{code} — ADMIN only (422 carries the server's
+/** PATCH /admin/modules/{code}. ADMIN only (422 carries the server's
  * governance/validation detail verbatim, e.g. the MIL06 sign-off gate). */
 export const patchModule = (
   moduleCode: string,
@@ -1428,7 +1428,7 @@ export const patchModule = (
     input,
   );
 
-/** POST /admin/modules/{code}/publish — ADMIN only; preconditions
+/** POST /admin/modules/{code}/publish. ADMIN only; preconditions
  * (status "review" + publishable + ≥1 asset) enforced server-side with
  * honest 422s; on success mints a published content package. */
 export const publishModule = (moduleCode: string): Promise<PublishResult> =>
@@ -1455,7 +1455,7 @@ export interface GameDeck {
   cards: DeckCard[];
 }
 
-/** GET /admin/modules/{code}/games row — one mapped game activity. */
+/** GET /admin/modules/{code}/games row, one mapped game activity. */
 export interface ModuleGameOut {
   id: string;
   module_code: string;
@@ -1478,13 +1478,13 @@ export const GAME_LABELS: Record<GameCode, string> = {
   G05: "Family Promise",
 };
 
-/** GET /admin/modules/{code}/games — the module's mapped games, ordered. */
+/** GET /admin/modules/{code}/games, the module's mapped games, ordered. */
 export const getModuleGames = (moduleCode: string): Promise<ModuleGameOut[]> =>
   apiGet<ModuleGameOut[]>(
     `/admin/modules/${encodeURIComponent(moduleCode)}/games`,
   );
 
-/** POST /admin/modules/{code}/games — ADMIN only; 409 when the template
+/** POST /admin/modules/{code}/games. ADMIN only; 409 when the template
  * is already mapped (the server names the clash). */
 export const addModuleGame = (
   moduleCode: string,
@@ -1495,7 +1495,7 @@ export const addModuleGame = (
     input,
   );
 
-/** PATCH /admin/modules/{code}/games/{game_id} — ADMIN only. */
+/** PATCH /admin/modules/{code}/games/{game_id}. ADMIN only. */
 export const patchModuleGame = (
   moduleCode: string,
   gameId: string,
@@ -1506,7 +1506,7 @@ export const patchModuleGame = (
     input,
   );
 
-/** DELETE /admin/modules/{code}/games/{game_id} — ADMIN only; unmaps the
+/** DELETE /admin/modules/{code}/games/{game_id}. ADMIN only; unmaps the
  * game (assets stay in the registry). */
 export const deleteModuleGame = (
   moduleCode: string,
@@ -1516,22 +1516,22 @@ export const deleteModuleGame = (
     `/admin/modules/${encodeURIComponent(moduleCode)}/games/${encodeURIComponent(gameId)}`,
   );
 
-/** GET /admin/languages — the governed catalogue + per-language asset counts. */
+/** GET /admin/languages, the governed catalogue + per-language asset counts. */
 export const getLanguages = (): Promise<LanguageAssetCount[]> =>
   apiGet<LanguageAssetCount[]>("/admin/languages");
 
-/** POST /admin/languages — ADMIN only; 409 when the code already exists. */
+/** POST /admin/languages. ADMIN only; 409 when the code already exists. */
 export const addLanguage = (input: LanguageAddInput): Promise<LanguageAssetCount> =>
   apiPost<LanguageAssetCount>("/admin/languages", input);
 
-/** PATCH /admin/languages/{code} — ADMIN only. */
+/** PATCH /admin/languages/{code}. ADMIN only. */
 export const patchLanguage = (
   code: string,
   input: LanguagePatchInput,
 ): Promise<LanguageAssetCount> =>
   apiPatch<LanguageAssetCount>(`/admin/languages/${encodeURIComponent(code)}`, input);
 
-/** DELETE /admin/languages/{code} — ADMIN only; 422 names the blocker
+/** DELETE /admin/languages/{code}. ADMIN only; 422 names the blocker
  * when registered assets still reference the language. */
 export const deleteLanguage = (code: string): Promise<DeleteResult> =>
   apiDelete<DeleteResult>(`/admin/languages/${encodeURIComponent(code)}`);
@@ -1541,7 +1541,7 @@ export const deleteLanguage = (code: string): Promise<DeleteResult> =>
 /*
  * Offline help directory (backend admin_support.py): the official
  * service numbers the tablet surfaces for help and referrals. Phone is
- * stored in full — institutional contacts, not participant PII.
+ * stored in full, institutional contacts, not participant PII.
  */
 export interface SupportContactOut {
   contact_id: string;
@@ -1585,7 +1585,7 @@ export interface SupportContactPatchInput {
   status?: "active" | "inactive";
 }
 
-/** GET /admin/support-contacts — the help directory, display order. */
+/** GET /admin/support-contacts, the help directory, display order. */
 export const getSupportContacts = (
   scope?: "global" | "community",
   community?: string,
@@ -1602,14 +1602,14 @@ export const getSupportContacts = (
     ),
   );
 
-/** POST /admin/support-contacts — ADMIN only; 409 on duplicate id,
+/** POST /admin/support-contacts. ADMIN only; 409 on duplicate id,
  * 422 naming the unknown community. */
 export const addSupportContact = (
   input: SupportContactAddInput,
 ): Promise<SupportContactOut> =>
   apiPost<SupportContactOut>("/admin/support-contacts", input);
 
-/** PATCH /admin/support-contacts/{id} — ADMIN only; scope fixed at create. */
+/** PATCH /admin/support-contacts/{id}. ADMIN only; scope fixed at create. */
 export const patchSupportContact = (
   contactId: string,
   input: SupportContactPatchInput,
@@ -1619,7 +1619,7 @@ export const patchSupportContact = (
     input,
   );
 
-/** DELETE /admin/support-contacts/{id} — ADMIN only. */
+/** DELETE /admin/support-contacts/{id}. ADMIN only. */
 export const deleteSupportContact = (contactId: string): Promise<DeleteResult> =>
   apiDelete<DeleteResult>(
     `/admin/support-contacts/${encodeURIComponent(contactId)}`,
@@ -1628,18 +1628,18 @@ export const deleteSupportContact = (contactId: string): Promise<DeleteResult> =
 /* --------------------------------------- asset upload + media library --- */
 
 /*
- * Asset upload + library API (WFP-EP-1 "Asset upload UI") — mirrors of
+ * Asset upload + library API (WFP-EP-1 "Asset upload UI"), mirrors of
  * wfp-snd-backend app/schemas/admin_content.py and its streamed upload
  * endpoint. The library read (GET /admin/assets) is open to both admin
  * roles; the upload (POST /admin/modules/{code}/assets/upload, ADMIN
- * only — the server answers 403 for ME_READONLY, surfaced verbatim)
+ * only, the server answers 403 for ME_READONLY, surfaced verbatim)
  * streams the file to VPS disk and registers the row, computing sha256
  * and size on the fly. Upsert key is (module_code, asset_key,
  * language): 201 registers a new asset, 200 replaces it in place.
  */
 
 /** Closed asset kinds (registry Literal). The upload derives the kind
- * from the file's content-type when asset_type is omitted — anything it
+ * from the file's content-type when asset_type is omitted, anything it
  * cannot derive is an honest 422 (documents always pass asset_type
  * explicitly: a PDF's content-type is not a derive-able prefix). */
 export type AssetType = "audio" | "video" | "image" | "document";
@@ -1647,7 +1647,7 @@ export type AssetType = "audio" | "video" | "image" | "document";
 /** Closed narration languages (registry Literal). */
 export type AssetLanguage = "samburu" | "sw";
 
-/** GET /admin/assets row — the stored asset (AssetOut, mirrored above as
+/** GET /admin/assets row, the stored asset (AssetOut, mirrored above as
  * ModuleAsset) joined to its module, so the library renders the module
  * title/audience without a second round-trip. Newest first, limit 200. */
 export interface AssetListItem extends ModuleAsset {
@@ -1655,7 +1655,7 @@ export interface AssetListItem extends ModuleAsset {
   audience_track: AudienceTrack;
 }
 
-/** POST /admin/modules/{code}/assets/upload body — the file plus the
+/** POST /admin/modules/{code}/assets/upload body, the file plus the
  * upsert key. The server re-validates every field (422 with its own
  * detail) and caps the stream at ASSET_UPLOAD_MAX_BYTES (413). */
 export interface AssetUploadInput {
@@ -1667,7 +1667,7 @@ export interface AssetUploadInput {
   assetType?: AssetType;
 }
 
-/** The server's upload cap (asset_upload_max_bytes) — the form refuses
+/** The server's upload cap (asset_upload_max_bytes), the form refuses
  * larger files client-side with the same words the 413 detail carries. */
 export const ASSET_UPLOAD_MAX_BYTES = 200 * 1024 * 1024;
 
@@ -1675,10 +1675,10 @@ export const ASSET_UPLOAD_MAX_BYTES = 200 * 1024 * 1024;
 export const ASSET_KEY_PATTERN = /^[a-z0-9_]{1,64}$/;
 
 /**
- * Authed multipart POST — the upload twin of apiPost: same token header
+ * Authed multipart POST, the upload twin of apiPost: same token header
  * and 401 handling, but the body is FormData so the browser sets the
  * multipart boundary and the file streams. 201 (registered) and 200
- * (replaced) both return the stored asset — the backend's AssetOut
+ * (replaced) both return the stored asset, the backend's AssetOut
  * shape, mirrored as ModuleAsset.
  */
 export async function uploadAsset(
@@ -1716,7 +1716,7 @@ export async function uploadAsset(
   if (res.status === 401) {
     clearToken();
     redirectToSignIn();
-    throw new ApiError("Session expired — redirecting to sign-in", 401);
+    throw new ApiError("Session expired, redirecting to sign-in", 401);
   }
 
   if (!res.ok) {
@@ -1727,26 +1727,26 @@ export async function uploadAsset(
   return (await res.json()) as ModuleAsset;
 }
 
-/** GET /admin/assets — every registered asset across modules (both
+/** GET /admin/assets, every registered asset across modules (both
  * admin roles; newest first, limit 200). */
 export const getAssets = (): Promise<AssetListItem[]> =>
   apiGet<AssetListItem[]>("/admin/assets");
 
-/** GET /admin/assets/{id}/file path, relative to /api/v1 — the authed
+/** GET /admin/assets/{id}/file path, relative to /api/v1, the authed
  * fetch layer adds the base URL and Bearer header. A raw <img src> or
  * <audio src> cannot carry the Authorization header, so previews and
  * downloads fetch through getAssetFileBlob instead. */
 export const assetFileUrl = (assetId: string): string =>
   `/admin/assets/${encodeURIComponent(assetId)}/file`;
 
-/** GET /admin/assets/{id}/file — the stored bytes as a Blob (both admin
+/** GET /admin/assets/{id}/file, the stored bytes as a Blob (both admin
  * roles); callers mint an object URL for inline previews and downloads. */
 export const getAssetFileBlob = (assetId: string): Promise<Blob> =>
   fetchExportBlob(assetFileUrl(assetId));
 
 /* ------------------------------------------------------------- reports --- */
 
-/** Authed Excel export — fetches with Bearer and hands back a Blob. */
+/** Authed Excel export, fetches with Bearer and hands back a Blob. */
 async function fetchExportBlob(path: string): Promise<Blob> {
   const token = getToken();
   const headers: Record<string, string> = {
@@ -1765,7 +1765,7 @@ async function fetchExportBlob(path: string): Promise<Blob> {
   if (res.status === 401) {
     clearToken();
     redirectToSignIn();
-    throw new ApiError("Session expired — redirecting to sign-in", 401);
+    throw new ApiError("Session expired, redirecting to sign-in", 401);
   }
   if (!res.ok) {
     const detail = await readErrorDetail(res);
@@ -1783,7 +1783,7 @@ export const downloadMeComprehensiveWorkbook = (): Promise<Blob> =>
 /* ----------------------------------------------- roster entity exports --- */
 
 /**
- * Roster exports — one-sheet workbooks per entity (both admin roles may
+ * Roster exports, one-sheet workbooks per entity (both admin roles may
  * download). Participants are codes only: names, phone numbers and
  * msisdn_hash never leave the database in any export (§04/KDPA).
  */
@@ -1798,7 +1798,7 @@ export const downloadRosterExport = (
   entity: RosterExportEntity,
 ): Promise<Blob> => fetchExportBlob(`/admin/${entity}/export.xlsx`);
 
-/** Call-out roster for ONE group — the single RESTRICTED name-bearing
+/** Call-out roster for ONE group, the single RESTRICTED name-bearing
  * export (master roster, PRV-02); audited on download. */
 export const downloadGroupRoster = (groupCode: string): Promise<Blob> =>
   fetchExportBlob(
@@ -1814,7 +1814,7 @@ export const downloadGroupRoster = (groupCode: string): Promise<Blob> =>
  */
 export interface ParticipantRegisterResult {
   rows: ParticipantOut[];
-  /** False when the cap was hit — the true total is at least rows.length. */
+  /** False when the cap was hit, the true total is at least rows.length. */
   complete: boolean;
 }
 

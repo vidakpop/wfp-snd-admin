@@ -1,7 +1,7 @@
 /**
  * Read-aloud audio mapping (ticket WFP-41): per screen key, the attached
  * pre-recorded narration asset with its mandatory coverage flag, duration,
- * version and logged replays. Approved narration only — no online TTS.
+ * version and logged replays. Approved narration only, no online TTS.
  */
 import { Fragment } from "react";
 import { Badge, Card, CardHeader, EmptyState } from "@/components/ui";
@@ -29,8 +29,8 @@ export function ReadAloudMappingTable({
   return (
     <Card>
       <CardHeader
-        title={`Read-aloud audio mapping — ${languageName}`}
-        description="Approved pre-recorded narration attached per content/screen key — no online or on-device text-to-speech. Replays are counted from synced playback events."
+        title={`Read-aloud audio mapping, ${languageName}`}
+        description="Approved pre-recorded narration attached per content/screen key, no online or on-device text-to-speech. Replays are counted from synced playback events."
       />
       {rows.length === 0 || !hasAnyAsset ? (
         <EmptyState
@@ -76,7 +76,7 @@ export function ReadAloudMappingTable({
                         {asset ? (
                           <span className="font-mono text-xs text-teal-dark">{asset.file}</span>
                         ) : (
-                          <span className="text-sm text-muted">—</span>
+                          <span className="text-sm text-muted">-</span>
                         )}
                       </td>
                       <td className="table-cell">
@@ -85,14 +85,14 @@ export function ReadAloudMappingTable({
                             {formatDuration(asset.durationSec)}
                           </span>
                         ) : (
-                          <span className="text-sm text-muted">—</span>
+                          <span className="text-sm text-muted">-</span>
                         )}
                       </td>
                       <td className="table-cell">
                         {asset ? (
                           <span className="font-mono text-xs text-teal-dark">{asset.version}</span>
                         ) : (
-                          <span className="text-sm text-muted">—</span>
+                          <span className="text-sm text-muted">-</span>
                         )}
                       </td>
                       <td className="table-cell">
@@ -112,7 +112,7 @@ export function ReadAloudMappingTable({
                           </span>
                         ) : (
                           <span className="text-sm text-muted" title="No synced playback events yet">
-                            —
+                            -
                           </span>
                         )}
                       </td>

@@ -13,7 +13,7 @@ import { DEMO_MODE } from "@/lib/api";
 /**
  * Exceptions (brief §13 IVR exceptions): missing consent or audio, invalid
  * phone, provider failure, excessive retries, callback delay, duplicate
- * candidates and opt-out conflicts — hold dispatch and reconcile.
+ * candidates and opt-out conflicts, hold dispatch and reconcile.
  */
 async function ExceptionsPageDemo({
   params,

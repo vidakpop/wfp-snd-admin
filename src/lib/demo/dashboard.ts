@@ -1,5 +1,5 @@
 /**
- * Dashboard demo fixtures (WFP-35) — deterministic synthetic data.
+ * Dashboard demo fixtures (WFP-35), deterministic synthetic data.
  *
  * Every number here is illustrative demo data consistent with the Admin
  * Portal UI/UX walkthrough ("17/20 synced is an illustrative example, not
@@ -12,10 +12,10 @@
  * - One module fact = one group's delivery of one module inside the
  *   reporting period, with participant-distinct funnel counts. Household
  *   modules unlock monthly, so in a one-month window each household
- *   participant engages at most one module — module-level sums therefore
+ *   participant engages at most one module, module-level sums therefore
  *   line up with distinct active codes for the demo window.
  * - `week` is the week of the period the activity was received in
- *   (1: 28 Nov–4 Dec · 2: 5–11 Dec · 3: 12–18 Dec · 4: 19–28 Dec 2026).
+ *   (1: 28 Nov-4 Dec · 2: 5-11 Dec · 3: 12-18 Dec · 4: 19-28 Dec 2026).
  * - Counts are already de-duplicated server-side aggregates (the sync layer
  *   deduplicates by event_id); pending/unknown is modelled by absent rows,
  *   never by zeros.
@@ -53,7 +53,7 @@ export interface ModuleFact {
   deliveryMode: DeliveryMode;
   module: string;
   language: string;
-  /** Content version actually viewed (brief §07 — never recalculated). */
+  /** Content version actually viewed (brief §07, never recalculated). */
   contentVersion: string;
   facilitator: string;
   device: string;
@@ -111,7 +111,7 @@ export interface OpsItem {
   detail: string;
   stamp: string;
   href: string;
-  /** Scope dimensions — absent when the exception is not scoped to them. */
+  /** Scope dimensions, absent when the exception is not scoped to them. */
   community?: string;
   device?: string;
   facilitator?: string;
@@ -158,8 +158,8 @@ const AUDIENCE_LABELS: Record<AudienceCode, string> = {
 
 const PATHWAY_LABELS: Record<PathwayCode, string> = {
   "household-pbw": "Household self-guided (PBW)",
-  "group-mil": "Group — mothers-in-law",
-  "group-husband": "Group — husbands",
+  "group-mil": "Group, mothers-in-law",
+  "group-husband": "Group, husbands",
 };
 
 const LANGUAGE_LABELS: Record<string, string> = {
@@ -170,13 +170,13 @@ const LANGUAGE_LABELS: Record<string, string> = {
   en: "English (en)",
 };
 
-/* Filter catalogues derive from the registry — no invented ids (WFP-35 fix:
+/* Filter catalogues derive from the registry, no invented ids (WFP-35 fix:
  * options must match the ids used in the fact rows, e.g. FAC-001 not FAC-01). */
 const MODULES = [...range("MIL", 6), ...range("HUSB", 6), ...range("PBW", 12)];
 const FACILITATORS = [...FACILITATOR_IDS];
 const DEVICES_LIST = [...DEVICE_IDS];
 const CONTENT_VERSIONS = ["v1.0.0", "v1.1.0"];
-const DATE_RANGES = ["28 Nov – 28 Dec 2026", "Last 14 days", "Last 7 days"];
+const DATE_RANGES = ["28 Nov - 28 Dec 2026", "Last 14 days", "Last 7 days"];
 
 export type FilterKey =
   | "dateRange"
@@ -205,7 +205,7 @@ export const FILTER_OPTIONS: Record<FilterKey, string[]> = {
 /* ------------------------------------------------------------ module facts */
 
 /** Session counts per facilitator-guided group, derived from the analytics
- * GROUP_SESSIONS fixture (itself derived from facilitators.ts — the session
+ * GROUP_SESSIONS fixture (itself derived from facilitators.ts, the session
  * facts owner). Sums across group rows: 14 delivered of 25 planned. */
 const sessionCounts = new Map<string, { sessionsPlanned: number; sessionsDelivered: number }>();
 for (const row of GROUP_SESSIONS) {
@@ -223,10 +223,10 @@ const sessionFact = (groupId: string): { sessionsPlanned: number; sessionsDelive
  * reached 144/200" and "modules completed 112/144" KPIs). Group rows carry
  * the facilitator-guided funnel; their session counts derive from
  * GROUP_SESSIONS. firstTotal/firstCorrect across all rows sum to 1072/731
- * ≈ 68% — the "first-attempt accuracy" KPI.
+ * ≈ 68%, the "first-attempt accuracy" KPI.
  */
 const MODULE_FACTS: ModuleFact[] = [
-  // Household self-guided (PBW) — registry target modules per cohort
+  // Household self-guided (PBW), registry target modules per cohort
   {
     group: "GRP-SMBC-PBW-03", community: "Maralal Central", audience: "PBW",
     pathway: "household-pbw", deliveryMode: "self-guided", module: "PBW05",
@@ -263,7 +263,7 @@ const MODULE_FACTS: ModuleFact[] = [
     firstTotal: 10, firstCorrect: 7, activeMinutes: 72, replays: 2, skips: 1,
     sessionsPlanned: 0, sessionsDelivered: 0,
   },
-  // Facilitator-guided group pathways — sessions derive from GROUP_SESSIONS
+  // Facilitator-guided group pathways, sessions derive from GROUP_SESSIONS
   {
     group: "GRP-SMBC-MIL-01", community: "Maralal Central", audience: "MIL",
     pathway: "group-mil", deliveryMode: "facilitator-guided", module: "MIL04",
@@ -337,7 +337,7 @@ const NEVER_SYNCED_DAYS = 999;
 /** Device facts derive from the registry fleet (devices.ts owns device facts):
  * 20 devices = TAB-SMB-C-001…010 + TAB-SMB-H-001…010. lastSyncDaysAgo uses the
  * registry's daysSinceSync, so the "devices synced" KPI (≤ window) is a true
- * count: 17 of 20 — only TAB-SMB-C-010 (38d), TAB-SMB-H-009 (35d) and
+ * count: 17 of 20, only TAB-SMB-C-010 (38d), TAB-SMB-H-009 (35d) and
  * TAB-SMB-H-010 (never) fall outside the 30-day window. */
 function deriveDeviceFacts(): DeviceFact[] {
   return DEVICES.map((d) => {
@@ -354,7 +354,7 @@ function deriveDeviceFacts(): DeviceFact[] {
       audience,
       pathway,
       language: fac?.languages[0] ?? "samburu",
-      installedVersion: d.app_version ?? "—",
+      installedVersion: d.app_version ?? "-",
       lastSyncDaysAgo: daysSinceSync(d.last_successful_sync) ?? NEVER_SYNCED_DAYS,
     };
   });
@@ -365,7 +365,7 @@ const DEVICE_FACTS: DeviceFact[] = deriveDeviceFacts();
 /* --------------------------------------------------------------- IVR facts */
 
 /** Group-scoped IVR aggregates. eligible/answered are derived from the ivr
- * fixture's ATTEMPTS (latest dialled attempt per participant code — the same
+ * fixture's ATTEMPTS (latest dialled attempt per participant code, the same
  * merge ivr.ts computeKpis applies): MIL-01 17/13, SGTM-MIL-01 15/11,
  * ARCP-MIL-01 12/8, BARG-MIL-01 16/10 → 42 answered of 60 attempted. */
 const IVR_GROUP_SCOPES: { group: string; campaign: string; module: string; language: string; week: Week }[] = [
@@ -380,7 +380,7 @@ function groupMeta(groupId: string): { community: string; facilitator: string } 
   const g = groupById(groupId);
   return {
     community: g ? communityName(g.community_id) : "",
-    facilitator: g?.facilitator_id ?? "—",
+    facilitator: g?.facilitator_id ?? "-",
   };
 }
 
@@ -419,7 +419,7 @@ const IVR_FACTS: IvrFact[] = deriveIvrFacts();
 
 /**
  * The follow-up list is regenerated from the device fixtures (devices.ts owns
- * device facts — the old list invented a "TAB-SMB-C-009 42 days overdue" item
+ * device facts, the old list invented a "TAB-SMB-C-009 42 days overdue" item
  * that contradicted the devices feature, where C-009 synced 6 days ago).
  * Every sync/content item below states the registry's real sync ages; IVR
  * items reflect ivr.ts campaign states (paused IVR-MIL04-SAM-01, invalid
@@ -428,21 +428,21 @@ const IVR_FACTS: IvrFact[] = deriveIvrFacts();
 const OPS_ITEMS: OpsItem[] = [
   {
     id: "ops-sync-c010-overdue", category: "sync", severity: "critical",
-    title: "TAB-SMB-C-010 overdue for sync — 38 days",
+    title: "TAB-SMB-C-010 overdue for sync, 38 days",
     detail: "Hub spare (Maralal office) · last batch failed the server-side commit, retrying with backoff · last successful sync 20 Nov 2026 · 128 events queued locally",
     stamp: "38 days overdue", href: "/devices",
     community: "Maralal Central", device: "TAB-SMB-C-010", audience: "MIL",
   },
   {
     id: "ops-sync-c004-package", category: "sync", severity: "warning",
-    title: "TAB-SMB-C-004 sync lag — interrupted package download",
+    title: "TAB-SMB-C-004 sync lag, interrupted package download",
     detail: "Suguta Marmar · custodian FAC-004 (approved leave) · GRP-SGTM-PBW-01 support tablet · v1.1.0 package download interrupted 18 Dec · last successful sync 18 Dec 2026",
     stamp: "10 days since last sync", href: "/devices",
     community: "Suguta Marmar", device: "TAB-SMB-C-004", facilitator: "FAC-004", audience: "PBW",
   },
   {
     id: "ops-sync-h009-return", category: "sync", severity: "warning",
-    title: "TAB-SMB-H-009 rotation return overdue — 35 days",
+    title: "TAB-SMB-H-009 rotation return overdue, 35 days",
     detail: "Angata Nanyukie · GRP-ANGN-PBW-02 rotation tablet · offline since 23 Nov, battery critical at last report · arrange return check with FAC-006",
     stamp: "35 days since last sync", href: "/devices",
     community: "Angata Nanyukie", device: "TAB-SMB-H-009", facilitator: "FAC-006", audience: "PBW",
@@ -456,14 +456,14 @@ const OPS_ITEMS: OpsItem[] = [
   },
   {
     id: "ops-content-h004", category: "content", severity: "warning",
-    title: "Content package out of date — PBW05 on TAB-SMB-H-004",
+    title: "Content package out of date. PBW05 on TAB-SMB-H-004",
     detail: "Maralal Central · GRP-SMBC-PBW-03 rotation tablet · installed v1.1.0 · assigned v1.2.0 · activation pending next successful sync",
     stamp: "1 version behind", href: "/content",
     community: "Maralal Central", device: "TAB-SMB-H-004", facilitator: "FAC-001", module: "PBW05", audience: "PBW",
   },
   {
     id: "ops-content-h007", category: "content", severity: "warning",
-    title: "Content package out of date — PBW04 on TAB-SMB-H-007",
+    title: "Content package out of date. PBW04 on TAB-SMB-H-007",
     detail: "Suguta Marmar · GRP-SGTM-PBW-01 rotation tablet · installed v1.0.0 · assigned v1.2.0 · checksum verified on last sync, activation pending",
     stamp: "2 versions behind", href: "/content",
     community: "Suguta Marmar", device: "TAB-SMB-H-007", facilitator: "FAC-009", module: "PBW04", audience: "PBW",
@@ -477,21 +477,21 @@ const OPS_ITEMS: OpsItem[] = [
   },
   {
     id: "ops-ivr-retries", category: "ivr", severity: "warning",
-    title: "IVR retries due — 6 codes across live campaigns",
+    title: "IVR retries due, 6 codes across live campaigns",
     detail: "Retry window elapsed 28 Dec 2026 · includes GRP-SMBC-MIL-01-P03, held while campaign IVR-MIL04-SAM-01 is paused (consent still valid)",
     stamp: "6 retries due", href: "/ivr",
     audience: "MIL",
   },
   {
     id: "ops-ivr-callback", category: "ivr", severity: "info",
-    title: "Provider outcome unknown — 6 dispatches without callbacks",
+    title: "Provider outcome unknown, 6 dispatches without callbacks",
     detail: "Dispatches confirmed by provider, outcome callbacks missing · GRP-SMBC-MIL-01-P04/P07, GRP-ARCP-MIL-01-P04, GRP-SGTM-MIL-01-P09, GRP-BARG-MIL-01-P06 · reconciling with provider log",
     stamp: "Under review", href: "/ivr",
     audience: "MIL",
   },
   {
     id: "ops-imports-roster", category: "imports", severity: "warning",
-    title: "Roster import rejected — unknown group code",
+    title: "Roster import rejected, unknown group code",
     detail: "Batch IMP-2026-1227 · row 10: group code not in the cohort registry · 0 rows imported, awaiting corrected file",
     stamp: "Rejected 27 Dec 2026", href: "/participants",
   },
@@ -515,12 +515,12 @@ const latestSync = DEVICES.reduce((best, d) =>
 
 export const DASHBOARD_DEMO: DashboardDemoData = {
   period: {
-    label: "28 Nov – 28 Dec 2026",
+    label: "28 Nov - 28 Dec 2026",
     weekLabels: {
-      1: "W1 · 28 Nov–4 Dec",
-      2: "W2 · 5–11 Dec",
-      3: "W3 · 12–18 Dec",
-      4: "W4 · 19–28 Dec",
+      1: "W1 · 28 Nov-4 Dec",
+      2: "W2 · 5-11 Dec",
+      3: "W3 · 12-18 Dec",
+      4: "W4 · 19-28 Dec",
     },
   },
   asOf: "28 Dec 2026, 18:00",

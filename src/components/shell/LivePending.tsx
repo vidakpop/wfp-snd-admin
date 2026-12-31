@@ -44,7 +44,7 @@ export function LivePending({
   );
 }
 
-/** Convenience: renders children only in demo mode — the fixture body.
+/** Convenience: renders children only in demo mode, the fixture body.
  * Live mode renders the LivePending notice instead. */
 export function DemoOnly({
   children,

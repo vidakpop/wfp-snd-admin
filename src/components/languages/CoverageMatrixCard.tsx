@@ -1,5 +1,5 @@
 /**
- * Coverage matrix card — walkthrough frame 18 ("Samburu coverage matrix")
+ * Coverage matrix card, walkthrough frame 18 ("Samburu coverage matrix")
  * extended per ticket WFP-41 with a third tab: the screens × languages
  * matrix. View tabs are deep-linkable search params (server-rendered).
  */
@@ -37,7 +37,7 @@ export function CoverageMatrixCard({
   return (
     <Card className="mb-6">
       <CardHeader
-        title={`Coverage matrix — ${language.nameEnglish}`}
+        title={`Coverage matrix, ${language.nameEnglish}`}
         description={`Languages / ${language.nameEnglish} · ${moduleScopeLabel(params.module)} · every text and audio key is linked to a stable screen ID and content version (mil_pkg_v1.0.0).`}
         actions={
           <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Coverage views">
@@ -72,7 +72,7 @@ export function CoverageMatrixCard({
           emptyDescription={
             language.configured
               ? `All required text and read-aloud assets are approved for ${language.nameEnglish} in ${moduleScopeLabel(params.module).toLowerCase()}.`
-              : `${language.nameEnglish} is not configured — coverage shows "—" until the screen-key list is drafted.`
+              : `${language.nameEnglish} is not configured, coverage shows "-" until the screen-key list is drafted.`
           }
         />
       ) : (

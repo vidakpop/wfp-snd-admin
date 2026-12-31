@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * Participant IVR consent — LIVE body. Consent is voluntary and
+ * Participant IVR consent. LIVE body. Consent is voluntary and
  * separate from registration (§04): recording stamps
- * ivr_consent_at_utc, withdrawing clears the stamp — every change goes
+ * ivr_consent_at_utc, withdrawing clears the stamp, every change goes
  * through the audited endpoint (PARTICIPANT_IVR_CONSENT ledger row with
  * actor + note). Read-only roles see the current state and the audit
  * trail, never the write surfaces. The stored phone/PIN surfaces of
  * the demo walkthrough stay out of scope here until those backend
- * services exist — never fabricated.
+ * services exist, never fabricated.
  */
 import { useState } from "react";
 import { toast } from "sonner";
@@ -28,7 +28,7 @@ const inputCls =
   "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 function formatStamp(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   return new Date(iso).toLocaleString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -66,8 +66,8 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
       );
       setLastAction(
         optIn
-          ? `Recorded — stamped ${formatStamp(updated.ivr_consent_at_utc)}`
-          : "Withdrawn — consent stamp cleared",
+          ? `Recorded, stamped ${formatStamp(updated.ivr_consent_at_utc)}`
+          : "Withdrawn, consent stamp cleared",
       );
       setConfirm(null);
       setNote("");
@@ -107,7 +107,7 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
         </p>
         <p className="mt-1.5 text-sm text-teal-dark">
           Consent is voluntary and recorded separately from registration.
-          Every change is audited with the acting staff account and a note —
+          Every change is audited with the acting staff account and a note -
           the consent ledger is the record, not the tablet.
         </p>
       </Card>
@@ -115,7 +115,7 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
       <Card>
         <CardHeader
           title="Current consent state"
-          description="From the live participant record — never assumed, never fabricated."
+          description="From the live participant record, never assumed, never fabricated."
         />
         <div className="grid grid-cols-1 gap-4 px-5 py-4 sm:grid-cols-3">
           <div>
@@ -201,7 +201,7 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
         <Card className="mt-6">
           <EmptyState
             title="Read-only access"
-            description="Your role can view the consent record but not change it — consent changes are audited staff actions."
+            description="Your role can view the consent record but not change it, consent changes are audited staff actions."
           />
         </Card>
       )}
@@ -213,7 +213,7 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
             ? `Record IVR consent for ${participantCode}?`
             : `Withdraw IVR consent for ${participantCode}?`
         }
-        description="This cannot be undone silently — the change is written to the audit ledger with your account and timestamp."
+        description="This cannot be undone silently, the change is written to the audit ledger with your account and timestamp."
         confirmLabel={confirm === "record" ? "Record consent" : "Withdraw consent"}
         focusCancel
         busy={busy}

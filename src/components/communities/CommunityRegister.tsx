@@ -3,7 +3,7 @@
 /**
  * Community register (walkthrough "Communities and groups"): search by
  * community ID or name, filter by status and location, export the filtered
- * list, and archive — never delete — a community with confirmation.
+ * list, and archive, never delete, a community with confirmation.
  * Server pages derive the rows from src/lib/demo/communities.ts.
  */
 import Link from "next/link";
@@ -102,7 +102,7 @@ export function CommunityRegister({
       "Notes",
     ];
     const lines = [
-      `# WFP SND — community register (demo data) · data received through ${asOf}`,
+      `# WFP SND, community register (demo data) · data received through ${asOf}`,
       "# No personal names or phone numbers are included in this export.",
       header.map(csvCell).join(","),
       ...filtered.map((row) =>
@@ -119,8 +119,8 @@ export function CommunityRegister({
           String(row.deviceCount),
           String(row.devicesReceived),
           row.supportContact
-            ? `${row.supportContact.contact_id} — ${row.supportContact.role}`
-            : "—",
+            ? `${row.supportContact.contact_id}, ${row.supportContact.role}`
+            : "-",
           row.community.notes,
         ]
           .map(csvCell)
@@ -139,7 +139,7 @@ export function CommunityRegister({
     anchor.remove();
     URL.revokeObjectURL(url);
     setNotice(
-      `Exported ${filtered.length} communities to wfp-snd-communities-2026-12-28.csv — no personal contact data included.`,
+      `Exported ${filtered.length} communities to wfp-snd-communities-2026-12-28.csv, no personal contact data included.`,
     );
   };
 
@@ -148,7 +148,7 @@ export function CommunityRegister({
     const id = pendingArchive.community.community_id;
     setArchivedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setNotice(
-      `${id} archived — cohorts, device assignments and reporting history are preserved. The community can no longer receive new assignments.`,
+      `${id} archived, cohorts, device assignments and reporting history are preserved. The community can no longer receive new assignments.`,
     );
     setPendingArchive(null);
   };
@@ -183,7 +183,7 @@ export function CommunityRegister({
           <button
             type="button"
             onClick={exportList}
-            title="Export the filtered register as CSV — inherits the current filters"
+            title="Export the filtered register as CSV, inherits the current filters"
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-1.5 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
           >
             Export list
@@ -281,7 +281,7 @@ export function CommunityRegister({
                           </p>
                         </>
                       ) : (
-                        <span className="text-muted">—</span>
+                        <span className="text-muted">-</span>
                       )}
                     </td>
                     <td className={`table-cell tabular-nums ${syncTone}`}>
@@ -290,7 +290,7 @@ export function CommunityRegister({
                       >
                         {row.deviceCount > 0
                           ? `${row.devicesReceived} / ${row.deviceCount}`
-                          : "—"}
+                          : "-"}
                       </span>
                     </td>
                     <td className="table-cell">
@@ -314,7 +314,7 @@ export function CommunityRegister({
                           View
                         </Link>
                         {isArchived ? (
-                          <span className="text-xs text-muted" title="Archived — history preserved">
+                          <span className="text-xs text-muted" title="Archived, history preserved">
                             Archived{" "}
                             {community.archived_on
                               ? formatDate(community.archived_on)
@@ -368,7 +368,7 @@ export function CommunityRegister({
             </p>
             <p className="mt-2">
               Archiving preserves every cohort, assignment and synced metric.
-              Communities with programme history are never deleted — archived
+              Communities with programme history are never deleted, archived
               communities cannot receive new cohorts or device assignments.
             </p>
           </>

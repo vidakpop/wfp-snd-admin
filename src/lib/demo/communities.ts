@@ -1,5 +1,5 @@
 /**
- * Communities & groups — deterministic demo fixtures (admin brief §03).
+ * Communities & groups, deterministic demo fixtures (admin brief §03).
  *
  * Rules encoded here:
  * - Stable identifiers (community_id, group_id, device_id) never change when
@@ -9,10 +9,10 @@
  * - No exact household GPS coordinates are stored anywhere in this model.
  * - Zero real personal data: phones are masked as "+254 7XX XXX XXX",
  *   facilitators are referenced by staff code, participants only as counts.
- * - Unknown / pending values are null and render as "—" with a hint.
+ * - Unknown / pending values are null and render as "-" with a hint.
  *
  * P0 coherence: communities, cohorts, devices and facilitators are the
- * canonical entities defined in registry.ts — this file derives its views
+ * canonical entities defined in registry.ts, this file derives its views
  * from the registry and adds only communities-feature presentation (support
  * contacts, register/detail view models, history narrative).
  */
@@ -63,7 +63,7 @@ export interface DemoSupportContact {
   contact_id: string;
   role: string;
   scope: string;
-  phone_masked: string; // masked — never a real number
+  phone_masked: string; // masked, never a real number
   language_ids: string[];
   operating_hours: string;
   escalation_id: string | null;
@@ -71,7 +71,7 @@ export interface DemoSupportContact {
 }
 
 export interface DemoFacilitator {
-  facilitator_id: string; // staff reference — no personal names in demo data
+  facilitator_id: string; // staff reference, no personal names in demo data
   display_name: string;
   community_ids: string[]; // authorised communities
   language_ids: string[];
@@ -80,7 +80,7 @@ export interface DemoFacilitator {
 }
 
 export interface DemoCommunity {
-  community_id: string; // stable — never changes on rename
+  community_id: string; // stable, never changes on rename
   display_name: string;
   county: string;
   subcounty: string;
@@ -88,13 +88,13 @@ export interface DemoCommunity {
   status: CommunityStatus;
   default_language: string;
   support_contact_id: string;
-  notes: string; // operational notes only — no GPS, no personal data
+  notes: string; // operational notes only, no GPS, no personal data
   registered_on: string; // ISO date
   archived_on: string | null;
 }
 
 export interface DemoCohort {
-  group_id: string; // stable — never changes on rename
+  group_id: string; // stable, never changes on rename
   community_id: string;
   audience: Audience;
   delivery_mode: DeliveryMode;
@@ -117,7 +117,7 @@ export interface DemoDevice {
   app_version: string;
   content_version: string;
   roster_version: string;
-  last_sync: string | null; // ISO 8601 EAT — null = never received
+  last_sync: string | null; // ISO 8601 EAT, null = never received
   queue_status: QueueStatus;
   queue_note: string | null;
   location: string; // storage/meeting location for spares, no coordinates
@@ -166,7 +166,7 @@ export const PERIOD_START = "2026-12-21T00:00:00+03:00";
 export const AS_OF = "28 Dec 2026, 16:00 EAT";
 
 /** Planned deployment: 10 facilitator tablets + 10 household rotation tablets
- *  (admin brief deployment assumption — validated before procurement). */
+ *  (admin brief deployment assumption, validated before procurement). */
 export const FLEET_PLANNED: Readonly<Record<DeviceType, number>> = {
   facilitator: 10,
   "household-rotation": 10,
@@ -192,11 +192,11 @@ export const COHORTS: readonly DemoCohort[] = REGISTRY_GROUPS.map(
 
 /** Display notes for devices with a queue story (presentation only). */
 const QUEUE_NOTES: Record<string, string> = {
-  "TAB-SMB-C-003": "14 events queued after network outage — batch awaiting acknowledgement",
-  "TAB-SMB-C-004": "36 events queued; package download interrupted — retrying with backoff",
-  "TAB-SMB-C-010": "128 events queued; last batch failed the server commit — retry scheduled",
-  "TAB-SMB-H-006": "23 events queued — overdue for weekly sync cadence; facilitator notified",
-  "TAB-SMB-H-009": "64 events queued; battery critical at last report — rotation overdue",
+  "TAB-SMB-C-003": "14 events queued after network outage, batch awaiting acknowledgement",
+  "TAB-SMB-C-004": "36 events queued; package download interrupted, retrying with backoff",
+  "TAB-SMB-C-010": "128 events queued; last batch failed the server commit, retry scheduled",
+  "TAB-SMB-H-006": "23 events queued, overdue for weekly sync cadence; facilitator notified",
+  "TAB-SMB-H-009": "64 events queued; battery critical at last report, rotation overdue",
 };
 
 /** Canonical fleet derived from the registry (20 devices). */
@@ -212,11 +212,11 @@ export const DEVICES: readonly DemoDevice[] = REGISTRY_DEVICES.map(
       group_id: d.assignments[0]?.group_id ?? null,
       custodian_id: d.custodian_code,
       app_version: d.app_version ?? APP_VERSION,
-      content_version: d.content_installed ?? "—",
-      roster_version: d.roster_version ?? "—",
+      content_version: d.content_installed ?? "-",
+      roster_version: d.roster_version ?? "-",
       last_sync: d.last_successful_sync,
       queue_status: queueStatus,
-      queue_note: queue && queue > 0 ? QUEUE_NOTES[d.device_id] ?? `${queue} events queued — batch awaiting acknowledgement` : null,
+      queue_note: queue && queue > 0 ? QUEUE_NOTES[d.device_id] ?? `${queue} events queued, batch awaiting acknowledgement` : null,
       location: d.location,
     };
   },
@@ -242,10 +242,10 @@ export const SUPPORT_CONTACTS: readonly DemoSupportContact[] = [
   {
     contact_id: "SUP-000",
     role: "Programme officer · escalation",
-    scope: "Global — all communities",
+    scope: "Global, all communities",
     phone_masked: "+254 7XX XXX XXX",
     language_ids: ["en", "sw"],
-    operating_hours: "Mon–Fri 08:00–17:00 EAT",
+    operating_hours: "Mon-Fri 08:00-17:00 EAT",
     escalation_id: null,
     active: true,
   },
@@ -255,7 +255,7 @@ export const SUPPORT_CONTACTS: readonly DemoSupportContact[] = [
     scope: "Maralal Central",
     phone_masked: "+254 7XX XXX XXX",
     language_ids: ["samburu", "sw"],
-    operating_hours: "Mon–Sat 08:00–17:00 EAT",
+    operating_hours: "Mon-Sat 08:00-17:00 EAT",
     escalation_id: "SUP-000",
     active: true,
   },
@@ -265,7 +265,7 @@ export const SUPPORT_CONTACTS: readonly DemoSupportContact[] = [
     scope: "Suguta Marmar",
     phone_masked: "+254 7XX XXX XXX",
     language_ids: ["sw", "samburu"],
-    operating_hours: "Mon–Fri 08:00–16:00 EAT",
+    operating_hours: "Mon-Fri 08:00-16:00 EAT",
     escalation_id: "SUP-000",
     active: true,
   },
@@ -275,7 +275,7 @@ export const SUPPORT_CONTACTS: readonly DemoSupportContact[] = [
     scope: "Angata Nanyukie",
     phone_masked: "+254 7XX XXX XXX",
     language_ids: ["samburu"],
-    operating_hours: "Tue–Sat 09:00–17:00 EAT",
+    operating_hours: "Tue-Sat 09:00-17:00 EAT",
     escalation_id: "SUP-000",
     active: true,
   },
@@ -285,7 +285,7 @@ export const SUPPORT_CONTACTS: readonly DemoSupportContact[] = [
     scope: "Baragoi",
     phone_masked: "+254 7XX XXX XXX",
     language_ids: ["sw", "en", "samburu"],
-    operating_hours: "Mon–Fri 08:30–17:00 EAT",
+    operating_hours: "Mon-Fri 08:30-17:00 EAT",
     escalation_id: "SUP-000",
     active: true,
   },
@@ -295,7 +295,7 @@ export const SUPPORT_CONTACTS: readonly DemoSupportContact[] = [
     scope: "Archer's Post",
     phone_masked: "+254 7XX XXX XXX",
     language_ids: ["samburu", "sw"],
-    operating_hours: "Mon–Sat 08:00–18:00 EAT",
+    operating_hours: "Mon-Sat 08:00-18:00 EAT",
     escalation_id: "SUP-000",
     active: true,
   },
@@ -344,7 +344,7 @@ export const HISTORY: readonly DemoHistoryEntry[] = [
     community_id: "COM-SMBC",
     type: "cohort",
     summary:
-      "GRP-SMBC-PBW-01 archived after final module PBW12 — roster and event history retained; devices TAB-SMB-H-001…004 reassigned to GRP-SMBC-PBW-03.",
+      "GRP-SMBC-PBW-01 archived after final module PBW12, roster and event history retained; devices TAB-SMB-H-001…004 reassigned to GRP-SMBC-PBW-03.",
   },
   {
     date: "2026-09-08",
@@ -372,14 +372,14 @@ export const HISTORY: readonly DemoHistoryEntry[] = [
     community_id: "COM-SGTM",
     type: "device",
     summary:
-      "TAB-SMB-C-003 synced with 14 events still queued after a network outage — batch pending acknowledgement.",
+      "TAB-SMB-C-003 synced with 14 events still queued after a network outage, batch pending acknowledgement.",
   },
   {
     date: "2026-12-28",
     community_id: "COM-SGTM",
     type: "device",
     summary:
-      "TAB-SMB-H-006 overdue for the weekly sync cadence (last sync 6 Dec) — facilitator notified; treat data as incomplete, not missing.",
+      "TAB-SMB-H-006 overdue for the weekly sync cadence (last sync 6 Dec), facilitator notified; treat data as incomplete, not missing.",
   },
   {
     date: "2026-09-22",
@@ -407,7 +407,7 @@ export const HISTORY: readonly DemoHistoryEntry[] = [
     community_id: "COM-ANGN",
     type: "device",
     summary:
-      "TAB-SMB-H-009 last successful sync; a 6-event batch failed checksum — retry scheduled at next sync.",
+      "TAB-SMB-H-009 last successful sync; a 6-event batch failed checksum, retry scheduled at next sync.",
   },
   {
     date: "2026-10-27",
@@ -428,7 +428,7 @@ export const HISTORY: readonly DemoHistoryEntry[] = [
     community_id: "COM-BARG",
     type: "facilitator",
     summary:
-      "Cohort GRP-BARG-HUSB-01 added; FAC-007 leads both Baragoi cohorts per the approved multi-group rule — prior assignment retained.",
+      "Cohort GRP-BARG-HUSB-01 added; FAC-007 leads both Baragoi cohorts per the approved multi-group rule, prior assignment retained.",
   },
   {
     date: "2026-11-06",
@@ -449,14 +449,14 @@ export const HISTORY: readonly DemoHistoryEntry[] = [
     community_id: "COM-ARCP",
     type: "cohort",
     summary:
-      "Cohort GRP-ARCP-PBW-01 added (PBW · household self-guided) — household rotation tablets pending delivery.",
+      "Cohort GRP-ARCP-PBW-01 added (PBW · household self-guided), household rotation tablets pending delivery.",
   },
   {
     date: "2026-12-18",
     community_id: "COM-ARCP",
     type: "cohort",
     summary:
-      "GRP-ARCP-HUSB-01 drafted as planned cohort (start 11 Jan 2027) — facilitator to be confirmed before activation.",
+      "GRP-ARCP-HUSB-01 drafted as planned cohort (start 11 Jan 2027), facilitator to be confirmed before activation.",
   },
 ];
 
@@ -467,7 +467,7 @@ const MONTHS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ] as const;
 
-/** "2026-09-14" → "14 Sep 2026" (no Date parsing — deterministic). */
+/** "2026-09-14" → "14 Sep 2026" (no Date parsing, deterministic). */
 export const formatDate = (isoDate: string): string => {
   const [y, m, d] = isoDate.split("-").map((n) => Number.parseInt(n, 10));
   return `${d} ${MONTHS[m - 1]} ${y}`;
@@ -632,7 +632,7 @@ export const getCommunityDetail = (id: string): CommunityDetail | null => {
       if (!v.facilitator) {
         issues.push({
           cohortId: v.cohort.group_id,
-          issue: "No facilitator assigned — confirm before the start date.",
+          issue: "No facilitator assigned, confirm before the start date.",
         });
       }
       if (v.devices.length === 0) {
@@ -640,7 +640,7 @@ export const getCommunityDetail = (id: string): CommunityDetail | null => {
           cohortId: v.cohort.group_id,
           issue: `No devices allocated${
             v.cohort.delivery_mode === "self-guided"
-              ? " — household rotation tablets required"
+              ? ", household rotation tablets required"
               : ""
           }.`,
         });

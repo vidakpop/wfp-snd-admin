@@ -24,14 +24,14 @@ const RETRY_LABEL: Record<BatchRetryState, string> = {
  * Batch-level sync history (ticket WFP-40): confirmed server receipt per
  * batch, with the device-reported clock range it covered. Resends of an
  * unacknowledged batch arrive as duplicates and are deduplicated by
- * event_id — committed counts never double-count (brief §08).
+ * event_id, committed counts never double-count (brief §08).
  */
 export function SyncHistoryTable({ batches }: { batches: SyncBatch[] }) {
   if (batches.length === 0) {
     return (
       <EmptyState
         title="No batches received"
-        description="This tablet has never connected — there is no sync history yet."
+        description="This tablet has never connected, there is no sync history yet."
       />
     );
   }
@@ -67,7 +67,7 @@ export function SyncHistoryTable({ batches }: { batches: SyncBatch[] }) {
               <td className="table-cell tabular-nums">{batch.accepted}</td>
               <td
                 className="table-cell tabular-nums"
-                title="Same event_ids the server had already committed — deduplicated, not re-counted"
+                title="Same event_ids the server had already committed, deduplicated, not re-counted"
               >
                 {batch.duplicates}
               </td>
@@ -78,7 +78,7 @@ export function SyncHistoryTable({ batches }: { batches: SyncBatch[] }) {
                 {batch.quarantined}
               </td>
               <td className="table-cell font-mono text-xs">
-                {batch.error_codes.length > 0 ? batch.error_codes.join(", ") : "—"}
+                {batch.error_codes.length > 0 ? batch.error_codes.join(", ") : "-"}
               </td>
               <td className="table-cell text-xs">{RETRY_LABEL[batch.retry_state]}</td>
               <td className="table-cell">

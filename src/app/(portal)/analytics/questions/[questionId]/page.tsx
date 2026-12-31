@@ -7,7 +7,7 @@ import { LivePending } from "@/components/shell/LivePending";
 import { DEMO_MODE } from "@/lib/api";
 
 export const metadata: Metadata = {
-  title: "Question detail — WFP SND Admin",
+  title: "Question detail. WFP SND Admin",
 };
 
 async function QuestionDetailPageDemo({

@@ -7,7 +7,7 @@ import { LivePending } from "@/components/shell/LivePending";
 import { DEMO_MODE } from "@/lib/api";
 
 export const metadata: Metadata = {
-  title: "Participant activity timeline — WFP SND Admin",
+  title: "Participant activity timeline. WFP SND Admin",
 };
 
 async function ParticipantActivityDetailPageDemo({
@@ -39,7 +39,7 @@ async function ParticipantActivityDetailPageDemo({
         subtitle="Trace login, active duration, question attempts, media replays and explicit skips within a participant session."
         actions={
           <span
-            title="Export requires the analytics export endpoints — not yet exposed by the live API"
+            title="Export requires the analytics export endpoints, not yet exposed by the live API"
             className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal"
           >
             Export events

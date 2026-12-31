@@ -15,8 +15,8 @@ export type HistoryRow = ExportHistoryEntry & { reportTitle: string };
 
 /**
  * Export audit table: who exported what and when, file type, filters used and
- * status (walkthrough p. 32–33, admin brief §12 "log who exported what and
- * when"). Programme staff names only — participants never appear.
+ * status (walkthrough p. 32-33, admin brief §12 "log who exported what and
+ * when"). Programme staff names only, participants never appear.
  */
 export function DownloadHistoryTable({
   entries,

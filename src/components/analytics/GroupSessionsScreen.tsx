@@ -43,7 +43,7 @@ export function GroupSessionsScreen() {
     `Audience: ${audience}`,
     `Module: ${moduleId}`,
     `Status: ${status}`,
-    `Period: ${ANALYTICS_PERIOD.start} – ${ANALYTICS_PERIOD.end} (plan window)`,
+    `Period: ${ANALYTICS_PERIOD.start} - ${ANALYTICS_PERIOD.end} (plan window)`,
   ];
 
   return (
@@ -57,12 +57,12 @@ export function GroupSessionsScreen() {
         <ExportButton label="Export sessions" scope={scopeChips} />
       </FilterBar>
       <p className="mb-4 text-xs text-muted">
-        Session rows show session ID, group, module version, attendance and aggregated game results — never
+        Session rows show session ID, group, module version, attendance and aggregated game results, never
         individual quiz accuracy. Exports inherit all active filters.
       </p>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
         <FreshnessNote asOf={ANALYTICS_AS_OF} />
-        {SHOW_DEMO_NOTE ? <p className="text-xs text-muted">Synthetic demo fixtures — no real participant data.</p> : null}
+        {SHOW_DEMO_NOTE ? <p className="text-xs text-muted">Synthetic demo fixtures, no real participant data.</p> : null}
       </div>
 
       <Card className="mb-6">
@@ -76,7 +76,7 @@ export function GroupSessionsScreen() {
             value={`${fmt(totals.delivered)} / ${fmt(totals.planned)}`}
             lines={[
               "Completed / planned in the plan window, confirmed by received data",
-              `${totals.syncPending} field-reported awaiting sync — not counted undelivered · ${totals.upcoming} upcoming`,
+              `${totals.syncPending} field-reported awaiting sync, not counted undelivered · ${totals.upcoming} upcoming`,
             ]}
           />
           <MetricStat
@@ -85,7 +85,7 @@ export function GroupSessionsScreen() {
             denominator={`${fmt(totals.registered)} registered`}
             lines={[
               "Attendances recorded, not distinct people",
-              `Absent ${fmt(totals.absent)} · not recorded ${fmt(totals.notRecorded)} — present/registered shown separately from played turns`,
+              `Absent ${fmt(totals.absent)} · not recorded ${fmt(totals.notRecorded)}, present/registered shown separately from played turns`,
             ]}
           />
           <MetricStat
@@ -93,13 +93,13 @@ export function GroupSessionsScreen() {
             value={fmt(totals.gameTurns)}
             lines={[
               "Group-level pass-and-play turn count",
-              `Attributed to an identified participant code in ${fmt(totals.attributedTurns)} of ${fmt(totals.gameTurns)} turns — unknown player stays unknown`,
+              `Attributed to an identified participant code in ${fmt(totals.attributedTurns)} of ${fmt(totals.gameTurns)} turns, unknown player stays unknown`,
             ]}
           />
           <MetricStat
             label="Game reveals"
             value={fmt(totals.gameReveals)}
-            lines={["Unscored reveals — valid participation indicators, not scores"]}
+            lines={["Unscored reveals, valid participation indicators, not scores"]}
           />
           <MetricStat
             label="Scored game rounds"
@@ -134,7 +134,7 @@ export function GroupSessionsScreen() {
         {rows.length === 0 ? (
           <EmptyState
             title="No sessions in this scope"
-            description="No planned or received group sessions match the active filters (—)."
+            description="No planned or received group sessions match the active filters (-)."
           />
         ) : (
           <div className="max-w-full overflow-x-auto">
@@ -188,15 +188,15 @@ export function GroupSessionsScreen() {
                             </span>
                           </>
                         ) : (
-                          "—"
+                          "-"
                         )}
                       </td>
-                      <td className="table-cell text-right tabular-nums">{isDelivered ? fmt(s.gameTurns) : "—"}</td>
-                      <td className="table-cell text-right tabular-nums">{isDelivered ? fmt(s.gameReveals) : "—"}</td>
-                      <td className="table-cell text-right tabular-nums">{isDelivered ? fmt(s.discussionConfirms) : "—"}</td>
+                      <td className="table-cell text-right tabular-nums">{isDelivered ? fmt(s.gameTurns) : "-"}</td>
+                      <td className="table-cell text-right tabular-nums">{isDelivered ? fmt(s.gameReveals) : "-"}</td>
+                      <td className="table-cell text-right tabular-nums">{isDelivered ? fmt(s.discussionConfirms) : "-"}</td>
                       <td className="table-cell">
                         <Badge tone={s.checklistStatus === "complete" ? "mint" : s.checklistStatus === "partial" ? "amber" : "gray"}>
-                          {s.checklistCompleted > 0 ? `${s.checklistCompleted}/${s.checklistTotal}` : "—"} {s.checklistStatus}
+                          {s.checklistCompleted > 0 ? `${s.checklistCompleted}/${s.checklistTotal}` : "-"} {s.checklistStatus}
                         </Badge>
                       </td>
                       <td className="table-cell">
@@ -226,7 +226,7 @@ export function GroupSessionsScreen() {
           answers exist.
         </NoteCard>
         <NoteCard label="Pending sync">
-          Sessions reported complete in the field but not yet received stay pending — they are not marked
+          Sessions reported complete in the field but not yet received stay pending, they are not marked
           undelivered until data arrives or delivery is field-verified.
         </NoteCard>
       </div>

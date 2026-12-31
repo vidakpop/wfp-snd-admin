@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * Household custody & rotation — LIVE view (GET /admin/devices, filtered to
+ * Household custody & rotation. LIVE view (GET /admin/devices, filtered to
  * the HOUSEHOLD profile).
  *
  * Field mapping demo ↔ live (demo custody summary → DeviceOut):
  *   device.device_id   → tablet_device_id
  *   current_code       → custodian_code (current custody as last reported)
- *   since/recorded_via → NOT in the live API — columns omitted
+ *   since/recorded_via → NOT in the live API, columns omitted
  *   device.last_successful_sync → last_sync_at_utc (+ days_since_sync)
- *   rotation records / transfer workflow → NOT in the live API — honest
+ *   rotation records / transfer workflow → NOT in the live API, honest
  *   placeholders instead of demo rows.
  */
 import Link from "next/link";
@@ -51,7 +51,7 @@ export function CustodyLive() {
 
 /**
  * Fetch-failure fallback: the demo rotation register (registry-derived)
- * beneath the error panel — chip stays "Demo data".
+ * beneath the error panel, chip stays "Demo data".
  */
 function CustodyDemoFallback() {
   const summary = getCustodySummary();
@@ -77,14 +77,14 @@ function CustodyDemoFallback() {
           value={String(stats.exceptions)}
           denominator={String(stats.tablets)}
           tone="rose"
-          hint="Damage, charging or overdue return — follow-up owner assigned"
+          hint="Damage, charging or overdue return, follow-up owner assigned"
         />
       </div>
 
       <Card className="mb-6">
         <CardHeader
           title="Rotation log"
-          description="Demo registry fixtures — outgoing and incoming custodian codes, returned condition, charging confirmation and exception status."
+          description="Demo registry fixtures, outgoing and incoming custodian codes, returned condition, charging confirmation and exception status."
         />
         <RotationLogTable records={getRotationRecords()} />
       </Card>
@@ -92,7 +92,7 @@ function CustodyDemoFallback() {
       <Card>
         <CardHeader
           title="Current custody by tablet"
-          description="Last reported custody per tablet — demo registry fixtures."
+          description="Last reported custody per tablet, demo registry fixtures."
         />
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[760px] text-left">
@@ -114,7 +114,7 @@ function CustodyDemoFallback() {
                       {row.device.device_id}
                     </Link>
                   </td>
-                  <td className="table-cell">{row.current_code ?? "—"}</td>
+                  <td className="table-cell">{row.current_code ?? "-"}</td>
                   <td className="table-cell">
                     <SyncBandBadge band={deviceBand(row.device)} />
                   </td>
@@ -153,7 +153,7 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
           value={String(bands.stale + bands.never)}
           denominator={String(household.length)}
           tone="rose"
-          hint={`Includes ${bands.never} never connected — custody may be outdated`}
+          hint={`Includes ${bands.never} never connected, custody may be outdated`}
         />
       </div>
 
@@ -165,7 +165,7 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
       <Card className="mb-6">
         <CardHeader
           title="Current custody by tablet"
-          description="Last reported custody per tablet — transfers recorded on the tablet or in the facilitator register sync later. Never a live location."
+          description="Last reported custody per tablet, transfers recorded on the tablet or in the facilitator register sync later. Never a live location."
         />
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[820px] text-left">
@@ -211,8 +211,8 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
                       />
                       <span className="text-xs text-muted tabular-nums">
                         {device.last_sync_at_utc === null
-                          ? "—"
-                          : `${formatUtcDate(device.last_sync_at_utc)} · ${device.days_since_sync ?? "—"} d ago`}
+                          ? "-"
+                          : `${formatUtcDate(device.last_sync_at_utc)} · ${device.days_since_sync ?? "-"} d ago`}
                       </span>
                     </span>
                   </td>

@@ -30,7 +30,7 @@ import {
 } from "@/lib/demo/participants";
 
 /**
- * Participant profile and history — learning, attendance and consent
+ * Participant profile and history, learning, attendance and consent
  * records for one participant. Phone access is restricted and logged; PIN
  * values are never displayed. IVR consent is shown separately from
  * registration and PIN (admin brief §04, walkthrough screen 09).
@@ -155,10 +155,10 @@ function OverviewTab({
       <Card>
         <CardHeader
           title="Profile"
-          description="Names appear in this portal only — analysts never see names or phone numbers by default"
+          description="Names appear in this portal only, analysts never see names or phone numbers by default"
         />
         <dl className="grid grid-cols-1 gap-x-6 gap-y-3 px-5 py-4 sm:grid-cols-2">
-          <Field label="Participant code" value={p.code} hint="Stable ID — distinct from the numeric login PIN" />
+          <Field label="Participant code" value={p.code} hint="Stable ID, distinct from the numeric login PIN" />
           <Field label="Audience" value={p.audience} />
           <Field label="Group" value={p.groupId} />
           <Field label="Community" value={p.community} />
@@ -171,17 +171,17 @@ function OverviewTab({
           <Field label="Registered" value={p.registeredAt} hint="Via approved roster import" />
           <Field
             label="Household device"
-            value={p.pin.device ?? "—"}
+            value={p.pin.device ?? "-"}
             hint={
               p.pin.device
                 ? `Household rotation tablet · sync band: ${band} (last sync ${activityLabel(p.lastActivityDay)})`
-                : "No household tablet — facilitator device"
+                : "No household tablet, facilitator device"
             }
           />
           <Field
             label="Phone"
             value={p.phoneMasked ?? "No phone linked"}
-            hint={p.phoneMasked ? "Masked — restricted access; unmasking is logged" : "Learning continues without a phone"}
+            hint={p.phoneMasked ? "Masked, restricted access; unmasking is logged" : "Learning continues without a phone"}
           />
           <Field
             label="Numeric PIN"
@@ -210,12 +210,12 @@ function OverviewTab({
             <p className="text-xs text-muted">
               Scope: {p.consent.scope}
               {p.consent.queuedAttempts > 0
-                ? ` · Queued IVR attempts: ${p.consent.queuedAttempts} pending — reconciled against consent before dispatch`
+                ? ` · Queued IVR attempts: ${p.consent.queuedAttempts} pending, reconciled against consent before dispatch`
                 : " · No queued IVR attempts"}
             </p>
           ) : (
             <p className="text-xs text-muted">
-              No IVR consent on file — no phone follow-up is attempted. Learning
+              No IVR consent on file, no phone follow-up is attempted. Learning
               continues regardless of consent status.
             </p>
           )}
@@ -262,7 +262,7 @@ function HistoryTab({ modules }: { modules: ModuleProgress[] }) {
                 <td className="table-cell">{languageLabel(m.languageId)}</td>
                 <td className="table-cell whitespace-nowrap">
                   {m.lastActivity === null ? (
-                    <span className="text-muted">—</span>
+                    <span className="text-muted">-</span>
                   ) : (
                     <>
                       {m.lastActivity}
@@ -272,11 +272,11 @@ function HistoryTab({ modules }: { modules: ModuleProgress[] }) {
                     </>
                   )}
                 </td>
-                <td className="table-cell">{m.minutes === null ? "—" : `${m.minutes}m`}</td>
+                <td className="table-cell">{m.minutes === null ? "-" : `${m.minutes}m`}</td>
                 <td className="table-cell">
-                  {m.firstScore ? `${m.firstScore.num} / ${m.firstScore.den}` : "—"}
+                  {m.firstScore ? `${m.firstScore.num} / ${m.firstScore.den}` : "-"}
                 </td>
-                <td className="table-cell">{m.retries === null ? "—" : m.retries}</td>
+                <td className="table-cell">{m.retries === null ? "-" : m.retries}</td>
                 <td className="table-cell">
                   {m.status === "done" ? (
                     <Badge tone="mint">Done</Badge>
@@ -292,7 +292,7 @@ function HistoryTab({ modules }: { modules: ModuleProgress[] }) {
         </table>
       </div>
       <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
-        Received data only — offline tablets may hold unsynced records. Scores
+        Received data only, offline tablets may hold unsynced records. Scores
         are first-attempt results; retries are shown separately. Future modules
         are assigned in the pathway and show no data yet.
       </p>
@@ -309,7 +309,7 @@ function AttendanceTab({ attendance }: { attendance: AttendanceRecord[] }) {
     <Card>
       <CardHeader
         title="Group attendance"
-        description="Attendance is not individual comprehension — group history and household analytics are reported separately"
+        description="Attendance is not individual comprehension, group history and household analytics are reported separately"
       />
       <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[760px]">
@@ -330,7 +330,7 @@ function AttendanceTab({ attendance }: { attendance: AttendanceRecord[] }) {
                 <td className="table-cell whitespace-nowrap">{a.date}</td>
                 <td className="table-cell whitespace-nowrap">
                   {a.receivedAt === null ? (
-                    <span className="text-muted" title="Session sheet still on the facilitator tablet">—</span>
+                    <span className="text-muted" title="Session sheet still on the facilitator tablet">-</span>
                   ) : (
                     a.receivedAt
                   )}
@@ -346,7 +346,7 @@ function AttendanceTab({ attendance }: { attendance: AttendanceRecord[] }) {
                 </td>
                 <td className="table-cell">
                   {a.groupAttendance === null ? (
-                    <span className="text-muted" title="Awaiting tablet sync">— pending sync</span>
+                    <span className="text-muted" title="Awaiting tablet sync">- pending sync</span>
                   ) : (
                     `${a.groupAttendance.num} / ${a.groupAttendance.den} present`
                   )}
@@ -359,7 +359,7 @@ function AttendanceTab({ attendance }: { attendance: AttendanceRecord[] }) {
       </div>
       <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
         Recorded event time shown; the latest session sheet is still on the
-        facilitator tablet — received data only. Group attendance never appears
+        facilitator tablet, received data only. Group attendance never appears
         on game screens.
       </p>
     </Card>
@@ -367,7 +367,7 @@ function AttendanceTab({ attendance }: { attendance: AttendanceRecord[] }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* IVR consent (summary — management is on the consent page)            */
+/* IVR consent (summary, management is on the consent page)            */
 /* ------------------------------------------------------------------ */
 
 function ConsentTab({ p, consentHref }: { p: Participant; consentHref: string }) {
@@ -388,16 +388,16 @@ function ConsentTab({ p, consentHref }: { p: Participant; consentHref: string })
             ? `Scope: ${p.consent.scope}. `
             : ""}
           {p.consent.queuedAttempts > 0
-            ? `Queued IVR attempts: ${p.consent.queuedAttempts} pending — reconciled against consent before dispatch.`
+            ? `Queued IVR attempts: ${p.consent.queuedAttempts} pending, reconciled against consent before dispatch.`
             : "No queued IVR attempts."}
         </p>
         <p className="text-xs text-muted">
           Consent is voluntary: learning continues without a phone, and
-          withdrawal never interrupts learning — it only stops approved IVR
+          withdrawal never interrupts learning, it only stops approved IVR
           follow-up.
         </p>
         <p className="text-xs text-muted">
-          Restricted access — only authorised staff may view or modify the
+          Restricted access, only authorised staff may view or modify the
           phone link; every change is audited.
         </p>
       </div>

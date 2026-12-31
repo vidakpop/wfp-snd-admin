@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Bulk facilitator upload — wizard (walkthrough: "Bulk facilitator upload").
+ * Bulk facilitator upload, wizard (walkthrough: "Bulk facilitator upload").
  * Pattern: Template → Upload → Validate (preview) → Confirm → publish roster
  * for sync. This is a facilitator-feature-local component (same wizard pattern
  * as the participants upload; nothing is imported from that feature folder).
@@ -379,7 +379,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
               {(serverResult?.error_count ?? errorRows.length) > 0 ? (
                 <Badge tone="rose">
                   {serverResult?.error_count ?? errorRows.length} row
-                  {(serverResult?.error_count ?? errorRows.length) === 1 ? "" : "s"} rejected — not imported
+                  {(serverResult?.error_count ?? errorRows.length) === 1 ? "" : "s"} rejected, not imported
                 </Badge>
               ) : null}
               <Badge tone="amber">Login provisioning: pending code issue</Badge>
@@ -390,7 +390,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
                     .filter((r) => r.status === "created")
                     .map((r) => ({
                       key: r.code ?? String(r.row),
-                      code: r.code ?? "—",
+                      code: r.code ?? "-",
                       sub: `row ${r.row} · provisioning pending`,
                     }))
                 : validRows.map((r) => ({
@@ -420,7 +420,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
             <p className="text-xs text-muted">
               Import is not an active login until authorised account/code provisioning
               succeeds. Roster and permissions must reach only assigned tablets on
-              next successful sync — roster version ROST-2026-12-28-02 queued.
+              next successful sync, roster version ROST-2026-12-28-02 queued.
             </p>
             <div>
               <Button variant="ghost" onClick={reset}>
@@ -431,7 +431,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
         </Card>
       ) : (
         <>
-          {/* Step 1 — Template */}
+          {/* Step 1. Template */}
           {step === 1 ? (
             <Card>
               <CardHeader
@@ -463,7 +463,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
             </Card>
           ) : null}
 
-          {/* Step 2 — Upload */}
+          {/* Step 2. Upload */}
           {step === 2 ? (
             <Card>
               <CardHeader
@@ -493,7 +493,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
                 ) : null}
                 {fileLabel !== null && rows !== null ? (
                   <p className="rounded-lg bg-mint px-3 py-2 text-sm text-teal-dark">
-                    File received — <span className="font-medium">{fileLabel}</span>
+                    File received, <span className="font-medium">{fileLabel}</span>
                   </p>
                 ) : (
                   <p className="text-xs text-muted">
@@ -512,7 +512,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
             </Card>
           ) : null}
 
-          {/* Step 3 — Validate (preview) */}
+          {/* Step 3. Validate (preview) */}
           {step === 3 && results !== null ? (
             <Card className="overflow-hidden">
               <CardHeader
@@ -563,7 +563,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
                   •{" "}
                   {errorRows.length === 1 ? "1 error" : `${errorRows.length} errors`}.
                   {validRows.length === 0
-                    ? " No rows can be imported — resolve conflicts, then upload again."
+                    ? " No rows can be imported, resolve conflicts, then upload again."
                     : " Resolve conflicts before provisioning login credentials."}
                 </span>
               </p>
@@ -583,7 +583,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
             </Card>
           ) : null}
 
-          {/* Step 4 — Confirm & publish */}
+          {/* Step 4. Confirm & publish */}
           {step === 4 && results !== null ? (
             validRows.length === 0 ? (
               <Card>
@@ -601,7 +601,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
               <Card className="overflow-hidden">
                 <CardHeader
                   title="Confirm valid rows"
-                  description="No records are written before confirmation — a duplicate import must not create duplicates."
+                  description="No records are written before confirmation, a duplicate import must not create duplicates."
                 />
                 <div className="max-w-full overflow-x-auto">
                   <table className="w-full min-w-[980px] border-collapse text-left">
@@ -625,7 +625,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
                           <td className="table-cell">{r.row.community_id}</td>
                           <td className="table-cell">{r.row.group_id}</td>
                           <td className="table-cell">{r.row.languages.replace(/;/g, ", ")}</td>
-                          <td className="table-cell">{r.row.device_id === "" ? "—" : r.row.device_id}</td>
+                          <td className="table-cell">{r.row.device_id === "" ? "-" : r.row.device_id}</td>
                           <td className="table-cell text-xs">
                             {r.row.valid_from} → {r.row.valid_to === "" ? "open" : r.row.valid_to}
                           </td>
@@ -657,7 +657,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
                         return;
                       }
                       if (!csvText) {
-                        setCommitError("The original CSV text is unavailable — re-upload the file.");
+                        setCommitError("The original CSV text is unavailable, re-upload the file.");
                         return;
                       }
                       setCommitBusy(true);
@@ -676,7 +676,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
                       }
                     }}
                   >
-                    {commitBusy ? "Importing…" : "Confirm valid rows — create roster"}
+                    {commitBusy ? "Importing…" : "Confirm valid rows, create roster"}
                   </Button>
                 </div>
               </Card>

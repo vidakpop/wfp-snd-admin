@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Sonner toaster, brand-toned — the single toast surface for every admin
+ * Sonner toaster, brand-toned, the single toast surface for every admin
  * action (creates, edits, deletes, exports, imports). Mounted once in the
  * root layout; mutations fire toasts through useAdminMutation and the
  * dedicated action components. Brand: deep-green on light, mint accents,

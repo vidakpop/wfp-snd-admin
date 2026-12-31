@@ -1,7 +1,7 @@
 /**
  * Page-level loading skeletons (built on the vendored shadcn Skeleton).
- * Each mirrors a real page layout — stat card row, then table or detail
- * cards — so live loading never shifts layout once data lands.
+ * Each mirrors a real page layout, stat card row, then table or detail
+ * cards, so live loading never shifts layout once data lands.
  */
 import { Skeleton } from "@/components/ui/skeleton";
 

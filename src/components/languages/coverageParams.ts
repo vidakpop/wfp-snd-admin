@@ -1,5 +1,5 @@
 /**
- * URL parameter handling for /languages/coverage. Server-safe pure helpers —
+ * URL parameter handling for /languages/coverage. Server-safe pure helpers -
  * language, module scope and view are all deep-linkable search params, so
  * the whole coverage page renders server-side with zero client JS.
  */

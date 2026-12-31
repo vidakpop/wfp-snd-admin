@@ -72,7 +72,7 @@ export default async function CustodyPage({
   );
 }
 
-/** Demo registry content — served when no API base is configured. */
+/** Demo registry content, served when no API base is configured. */
 async function CustodyDemoBody({
   searchParams,
 }: {
@@ -120,7 +120,7 @@ async function CustodyDemoBody({
           value={String(stats.exceptions)}
           denominator={String(stats.tablets)}
           tone="rose"
-          hint="Damage, charging or overdue return — follow-up owner assigned"
+          hint="Damage, charging or overdue return, follow-up owner assigned"
         />
       </div>
 
@@ -157,7 +157,7 @@ async function CustodyDemoBody({
       <Card className="mb-6">
         <CardHeader
           title="Current custody by tablet"
-          description="Last reported custody per tablet — transfers recorded on the tablet or in the facilitator register sync later. Never a live location."
+          description="Last reported custody per tablet, transfers recorded on the tablet or in the facilitator register sync later. Never a live location."
         />
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[900px] text-left">
@@ -187,12 +187,12 @@ async function CustodyDemoBody({
                       </span>
                     ) : null}
                   </td>
-                  <td className="table-cell">{row.current_code ?? "—"}</td>
+                  <td className="table-cell">{row.current_code ?? "-"}</td>
                   <td className="table-cell tabular-nums">
-                    {row.since ? eatDateLabel(row.since) : "—"}
+                    {row.since ? eatDateLabel(row.since) : "-"}
                   </td>
                   <td className="table-cell text-xs text-muted">
-                    {row.recorded_via ? VIA_LABEL[row.recorded_via] : "—"}
+                    {row.recorded_via ? VIA_LABEL[row.recorded_via] : "-"}
                   </td>
                   <td className="table-cell">
                     {row.device.last_successful_sync ? (
@@ -207,7 +207,7 @@ async function CustodyDemoBody({
                     )}
                   </td>
                   <td className="table-cell tabular-nums">
-                    {row.next_planned ? eatDateLabel(row.next_planned.transferred_at) : "—"}
+                    {row.next_planned ? eatDateLabel(row.next_planned.transferred_at) : "-"}
                   </td>
                 </tr>
               ))}

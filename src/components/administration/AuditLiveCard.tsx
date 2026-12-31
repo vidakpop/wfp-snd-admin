@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Audit log — LIVE paginated trail (GET /admin/audit?limit&offset,
+ * Audit log. LIVE paginated trail (GET /admin/audit?limit&offset,
  * newest first; both admin roles may read it). One page is 25 rows with
  * Newer/Older pager buttons; the pager only uses what the server
- * returned (a short page means the trail's end — there is no total-count
+ * returned (a short page means the trail's end, there is no total-count
  * endpoint, so none is invented). Every value is rendered from the row:
  * humanized action labels with the raw code as fallback, the target, and
  * the detail object as readable "Key: value" pairs.
@@ -29,7 +29,7 @@ import { AUDIT_RETENTION_NOTE } from "@/lib/demo/administration";
 const PAGE_LIMIT = 25;
 
 /**
- * Humanized labels for the backend's stable action codes (open set —
+ * Humanized labels for the backend's stable action codes (open set -
  * codes are never renamed server-side). An unknown code falls back to
  * the raw code: never a guess, never a blank.
  */
@@ -89,7 +89,7 @@ function detailText(detail: AuditEntry["detail"]): string | null {
     .map(([key, value]) => {
       const shown =
         value === null || value === undefined
-          ? "—"
+          ? "-"
           : typeof value === "object"
             ? JSON.stringify(value)
             : String(value);
@@ -119,12 +119,12 @@ export function AuditLiveCard() {
     <Card>
       <CardHeader
         title="Audit log"
-        description="Append-only trail: sign-ins, password and staff changes, imports, exports and alert actions — newest first."
+        description="Append-only trail: sign-ins, password and staff changes, imports, exports and alert actions, newest first."
         actions={
           <span className="text-xs text-muted">
             {rows && rows.length > 0
-              ? `Rows ${offset + 1}–${offset + rows.length}`
-              : "—"}
+              ? `Rows ${offset + 1}-${offset + rows.length}`
+              : "-"}
           </span>
         }
       />
@@ -150,14 +150,14 @@ export function AuditLiveCard() {
           description={
             offset === 0
               ? "Sign-ins, password changes, staff changes and exports appear here as they happen."
-              : "The trail ends before this page — step back to newer events."
+              : "The trail ends before this page, step back to newer events."
           }
         />
       ) : (
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[900px] text-left">
             <caption className="sr-only">
-              Audit log: timestamp (EAT), actor, action, target and detail —
+              Audit log: timestamp (EAT), actor, action, target and detail -
               newest first
             </caption>
             <thead>

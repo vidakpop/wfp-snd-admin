@@ -1,5 +1,5 @@
 /**
- * Facilitator feature — deterministic demo fixtures (admin brief §03
+ * Facilitator feature, deterministic demo fixtures (admin brief §03
  * facilitator assignments, §04 facilitator uploads).
  *
  * Every record is synthetic: staff names are invented, contact numbers are
@@ -109,7 +109,7 @@ export interface FacilitatorDevice {
   app_version: string;
   roster_version: string;
   content_version: string;
-  /** Last reported local queue — the server cannot know the unsent queue of an offline tablet. */
+  /** Last reported local queue, the server cannot know the unsent queue of an offline tablet. */
   queue_reported: string;
 }
 
@@ -135,9 +135,9 @@ const ASSIGNED_SINCE: Record<string, string> = {
 
 const queueReport = (deviceId: string, queue: number | null): string =>
   deviceId === "TAB-SMB-C-010"
-    ? "In store — Maralal hub"
+    ? "In store. Maralal hub"
     : queue === null
-      ? "Not reported — device has never connected"
+      ? "Not reported, device has never connected"
       : queue === 0
         ? "0 pending events"
         : `${queue} pending events at last check-in`;
@@ -155,7 +155,7 @@ export const FACILITATOR_DEVICES: FacilitatorDevice[] = REGISTRY_DEVICES.filter(
     last_sync: d.last_successful_sync ?? "2026-11-28T10:00:00+03:00",
     app_version: d.app_version ?? "v1.0.0",
     roster_version: d.roster_version ?? "v3",
-    content_version: d.content_installed ?? "—",
+    content_version: d.content_installed ?? "-",
     queue_reported: queueReport(d.device_id, d.last_reported_queue),
   };
 });
@@ -198,7 +198,7 @@ export interface FacilitatorAssignment {
   replaced?: string;
 }
 
-/** §09 facilitator events → session roll-up. Pending shows "—", never zero. */
+/** §09 facilitator events → session roll-up. Pending shows "-", never zero. */
 export interface ChecklistItem {
   key: string;
   label: string;
@@ -220,7 +220,7 @@ export interface FacilitatorSession {
   received_at: string | null;
   attendance_present: number | null;
   attendance_expected: number | null;
-  /** Group records — never individual scores. */
+  /** Group records, never individual scores. */
   game_turns: number | null;
   game_reveals: number | null;
   participation_complete: boolean | null;
@@ -235,7 +235,7 @@ export interface LoginEvent {
   timestamp: string;
   device_id: string;
   result: "success" | "failed";
-  /** Failure reason code — diagnostic only, no credentials in payload. */
+  /** Failure reason code, diagnostic only, no credentials in payload. */
   reason?: string;
 }
 
@@ -345,7 +345,7 @@ function session(spec: SessionSpec): FacilitatorSession {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Roster — 9 facilitators with Samburu-appropriate assignment patterns        */
+/* Roster, 9 facilitators with Samburu-appropriate assignment patterns        */
 /* -------------------------------------------------------------------------- */
 
 export const FACILITATORS: Facilitator[] = [
@@ -387,17 +387,17 @@ export const FACILITATORS: Facilitator[] = [
       },
     ],
     sessions: [
-      session({ id: "SES-101", group: "GRP-SMBC-MIL-01", audience: "MIL", moduleId: "MIL01", moduleLabel: "MIL01 — Household food decisions", date: "2026-11-24", attendance: [18, 18], turns: 22, reveals: 20 }),
-      session({ id: "SES-102", group: "GRP-SMBC-MIL-01", audience: "MIL", moduleId: "MIL02", moduleLabel: "MIL02 — Complementary feeding", date: "2026-12-01", attendance: [17, 18], turns: 26, reveals: 24, jingle: "MIL02-JINGLE-SAM-v01" }),
-      session({ id: "SES-103", group: "GRP-SMBC-MIL-01", audience: "MIL", moduleId: "MIL03", moduleLabel: "MIL03 — Hygiene practices", date: "2026-12-08", attendance: [16, 18], turns: 24, reveals: 22 }),
-      session({ id: "SES-104", group: "GRP-SMBC-MIL-01", audience: "MIL", moduleId: "MIL04", moduleLabel: "MIL04 — Maternal nutrition", date: "2026-12-15", attendance: [18, 18], turns: 28, reveals: 25 }),
-      { ...session({ id: "SES-105", group: "GRP-SMBC-MIL-01", audience: "MIL", moduleId: "MIL05", moduleLabel: "MIL05 — Support networks", date: "2026-12-29", attendance: null, turns: null, status: "planned" }) },
+      session({ id: "SES-101", group: "GRP-SMBC-MIL-01", audience: "MIL", moduleId: "MIL01", moduleLabel: "MIL01. Household food decisions", date: "2026-11-24", attendance: [18, 18], turns: 22, reveals: 20 }),
+      session({ id: "SES-102", group: "GRP-SMBC-MIL-01", audience: "MIL", moduleId: "MIL02", moduleLabel: "MIL02. Complementary feeding", date: "2026-12-01", attendance: [17, 18], turns: 26, reveals: 24, jingle: "MIL02-JINGLE-SAM-v01" }),
+      session({ id: "SES-103", group: "GRP-SMBC-MIL-01", audience: "MIL", moduleId: "MIL03", moduleLabel: "MIL03. Hygiene practices", date: "2026-12-08", attendance: [16, 18], turns: 24, reveals: 22 }),
+      session({ id: "SES-104", group: "GRP-SMBC-MIL-01", audience: "MIL", moduleId: "MIL04", moduleLabel: "MIL04. Maternal nutrition", date: "2026-12-15", attendance: [18, 18], turns: 28, reveals: 25 }),
+      { ...session({ id: "SES-105", group: "GRP-SMBC-MIL-01", audience: "MIL", moduleId: "MIL05", moduleLabel: "MIL05. Support networks", date: "2026-12-29", attendance: null, turns: null, status: "planned" }) },
       /* GRP-SMBC-PBW-03 household-rotation check-ins (custodianship since 12 Oct).
-       * Attendance = [households visited, planned visits] — self-guided cohort,
+       * Attendance = [households visited, planned visits], self-guided cohort,
        * so these are rotation check-ins, not delivery sessions. */
-      session({ id: "SES-106", group: "GRP-SMBC-PBW-03", audience: "PBW", moduleId: "PBW01", moduleLabel: "PBW01 — rotation handover & check-in", date: "2026-10-24", attendance: [16, 20], turns: 18, reveals: 14 }),
-      session({ id: "SES-108", group: "GRP-SMBC-PBW-03", audience: "PBW", moduleId: "PBW02", moduleLabel: "PBW02 — rotation handover & check-in", date: "2026-11-21", attendance: [17, 20], turns: 16, reveals: 12 }),
-      session({ id: "SES-109", group: "GRP-SMBC-PBW-03", audience: "PBW", moduleId: "PBW03", moduleLabel: "PBW03 — rotation handover & check-in", date: "2026-12-15", attendance: [18, 20], turns: 14, reveals: 11 }),
+      session({ id: "SES-106", group: "GRP-SMBC-PBW-03", audience: "PBW", moduleId: "PBW01", moduleLabel: "PBW01, rotation handover & check-in", date: "2026-10-24", attendance: [16, 20], turns: 18, reveals: 14 }),
+      session({ id: "SES-108", group: "GRP-SMBC-PBW-03", audience: "PBW", moduleId: "PBW02", moduleLabel: "PBW02, rotation handover & check-in", date: "2026-11-21", attendance: [17, 20], turns: 16, reveals: 12 }),
+      session({ id: "SES-109", group: "GRP-SMBC-PBW-03", audience: "PBW", moduleId: "PBW03", moduleLabel: "PBW03, rotation handover & check-in", date: "2026-12-15", attendance: [18, 20], turns: 14, reveals: 11 }),
     ],
     login_history: [
       { timestamp: "2026-12-26T08:41:00+03:00", device_id: "TAB-SMB-C-001", result: "success" },
@@ -440,8 +440,8 @@ export const FACILITATORS: Facilitator[] = [
       },
     ],
     sessions: [
-      session({ id: "SES-111", group: "GRP-SMBC-HUSB-01", audience: "HUSBAND", moduleId: "HUSB01", moduleLabel: "HUSB01 — Shared decisions", date: "2026-12-02", attendance: [14, 16], turns: 18, reveals: 15, language: "samburu" }),
-      session({ id: "SES-112", group: "GRP-SMBC-HUSB-01", audience: "HUSBAND", moduleId: "HUSB02", moduleLabel: "HUSB02 — Nutrition in the home", date: "2026-12-16", attendance: [13, 16], turns: 16, reveals: 14, language: "samburu" }),
+      session({ id: "SES-111", group: "GRP-SMBC-HUSB-01", audience: "HUSBAND", moduleId: "HUSB01", moduleLabel: "HUSB01. Shared decisions", date: "2026-12-02", attendance: [14, 16], turns: 18, reveals: 15, language: "samburu" }),
+      session({ id: "SES-112", group: "GRP-SMBC-HUSB-01", audience: "HUSBAND", moduleId: "HUSB02", moduleLabel: "HUSB02. Nutrition in the home", date: "2026-12-16", attendance: [13, 16], turns: 16, reveals: 14, language: "samburu" }),
     ],
     login_history: [
       { timestamp: "2026-12-25T09:12:00+03:00", device_id: "TAB-SMB-C-002", result: "success" },
@@ -493,8 +493,8 @@ export const FACILITATORS: Facilitator[] = [
       },
     ],
     sessions: [
-      session({ id: "SES-121", group: "GRP-SGTM-MIL-01", audience: "MIL", moduleId: "MIL01", moduleLabel: "MIL01 — Household food decisions", date: "2026-12-22", attendance: [14, 16], turns: 24, reveals: 21, language: "samburu" }),
-            { ...session({ id: "SES-123", group: "GRP-SGTM-MIL-01", audience: "MIL", moduleId: "MIL02", moduleLabel: "MIL02 — Complementary feeding", date: "2026-12-30", attendance: null, turns: null, status: "planned" }) },
+      session({ id: "SES-121", group: "GRP-SGTM-MIL-01", audience: "MIL", moduleId: "MIL01", moduleLabel: "MIL01. Household food decisions", date: "2026-12-22", attendance: [14, 16], turns: 24, reveals: 21, language: "samburu" }),
+            { ...session({ id: "SES-123", group: "GRP-SGTM-MIL-01", audience: "MIL", moduleId: "MIL02", moduleLabel: "MIL02. Complementary feeding", date: "2026-12-30", attendance: null, turns: null, status: "planned" }) },
     ],
     login_history: [
       { timestamp: "2026-12-22T08:47:00+03:00", device_id: "TAB-SMB-C-003", result: "success" },
@@ -522,7 +522,7 @@ export const FACILITATORS: Facilitator[] = [
     last_login: "2026-11-18",
     logins_30d: 1,
     failed_logins_30d: 0,
-    note: "On approved leave until 31 Jan 2027 — group GRP-SGTM-PBW-01 covered by replacement FAC-009; device TAB-SMB-C-004 retained by FAC-004 (last sync 18 Dec; package download interrupted, retrying with backoff).",
+    note: "On approved leave until 31 Jan 2027, group GRP-SGTM-PBW-01 covered by replacement FAC-009; device TAB-SMB-C-004 retained by FAC-004 (last sync 18 Dec; package download interrupted, retrying with backoff).",
     assignments: [
       {
         assignment_id: "ASG-2026-012",
@@ -537,10 +537,10 @@ export const FACILITATORS: Facilitator[] = [
       },
     ],
     sessions: [
-      session({ id: "SES-131", group: "GRP-SGTM-PBW-01", audience: "PBW", moduleId: "PBW01", moduleLabel: "PBW01 — rotation handover & check-in", date: "2026-10-20", attendance: [12, 15], turns: 14, reveals: 12, language: "samburu" }),
+      session({ id: "SES-131", group: "GRP-SGTM-PBW-01", audience: "PBW", moduleId: "PBW01", moduleLabel: "PBW01, rotation handover & check-in", date: "2026-10-20", attendance: [12, 15], turns: 14, reveals: 12, language: "samburu" }),
       {
-        ...session({ id: "SES-132", group: "GRP-SGTM-PBW-01", audience: "PBW", moduleId: "PBW02", moduleLabel: "PBW02 — rotation handover & check-in", date: "2026-11-17", attendance: null, turns: null, status: "planned" }),
-        note: "Missed planned meeting — facilitator on approved leave. Confirmed missing once coverage confirmed; reschedule pending.",
+        ...session({ id: "SES-132", group: "GRP-SGTM-PBW-01", audience: "PBW", moduleId: "PBW02", moduleLabel: "PBW02, rotation handover & check-in", date: "2026-11-17", attendance: null, turns: null, status: "planned" }),
+        note: "Missed planned meeting, facilitator on approved leave. Confirmed missing once coverage confirmed; reschedule pending.",
       },
     ],
     login_history: [
@@ -582,8 +582,8 @@ export const FACILITATORS: Facilitator[] = [
       },
     ],
     sessions: [
-      session({ id: "SES-141", group: "GRP-ANGN-HUSB-01", audience: "HUSBAND", moduleId: "HUSB01", moduleLabel: "HUSB01 — Shared decisions", date: "2026-12-19", attendance: [13, 15], turns: 20, reveals: 18, language: "samburu" }),
-      { ...session({ id: "SES-142", group: "GRP-ANGN-HUSB-01", audience: "HUSBAND", moduleId: "HUSB02", moduleLabel: "HUSB02 — Nutrition in the home", date: "2026-12-30", attendance: null, turns: null, status: "planned" }) },
+      session({ id: "SES-141", group: "GRP-ANGN-HUSB-01", audience: "HUSBAND", moduleId: "HUSB01", moduleLabel: "HUSB01. Shared decisions", date: "2026-12-19", attendance: [13, 15], turns: 20, reveals: 18, language: "samburu" }),
+      { ...session({ id: "SES-142", group: "GRP-ANGN-HUSB-01", audience: "HUSBAND", moduleId: "HUSB02", moduleLabel: "HUSB02. Nutrition in the home", date: "2026-12-30", attendance: null, turns: null, status: "planned" }) },
     ],
     login_history: [
       { timestamp: "2026-12-26T08:33:00+03:00", device_id: "TAB-SMB-C-005", result: "success" },
@@ -624,10 +624,10 @@ export const FACILITATORS: Facilitator[] = [
       },
     ],
     sessions: [
-      session({ id: "SES-151", group: "GRP-ANGN-PBW-02", audience: "PBW", moduleId: "PBW01", moduleLabel: "PBW01 — rotation handover & check-in", date: "2026-11-25", attendance: [15, 16], turns: 16, reveals: 14, language: "samburu" }),
-      session({ id: "SES-152", group: "GRP-ANGN-PBW-02", audience: "PBW", moduleId: "PBW02", moduleLabel: "PBW02 — rotation handover & check-in", date: "2026-12-16", attendance: [13, 16], turns: 12, reveals: 11, language: "samburu" }),
-      { ...session({ id: "SES-153", group: "GRP-ANGN-PBW-02", audience: "PBW", moduleId: "PBW03", moduleLabel: "PBW03 — rotation handover & check-in", date: "2026-12-30", attendance: null, turns: null, status: "planned" }) },
-      { ...session({ id: "SES-154", group: "GRP-ANGN-PBW-02", audience: "PBW", moduleId: "PBW04", moduleLabel: "PBW04 — rotation handover & check-in", date: "2027-01-13", attendance: null, turns: null, status: "planned" }) },
+      session({ id: "SES-151", group: "GRP-ANGN-PBW-02", audience: "PBW", moduleId: "PBW01", moduleLabel: "PBW01, rotation handover & check-in", date: "2026-11-25", attendance: [15, 16], turns: 16, reveals: 14, language: "samburu" }),
+      session({ id: "SES-152", group: "GRP-ANGN-PBW-02", audience: "PBW", moduleId: "PBW02", moduleLabel: "PBW02, rotation handover & check-in", date: "2026-12-16", attendance: [13, 16], turns: 12, reveals: 11, language: "samburu" }),
+      { ...session({ id: "SES-153", group: "GRP-ANGN-PBW-02", audience: "PBW", moduleId: "PBW03", moduleLabel: "PBW03, rotation handover & check-in", date: "2026-12-30", attendance: null, turns: null, status: "planned" }) },
+      { ...session({ id: "SES-154", group: "GRP-ANGN-PBW-02", audience: "PBW", moduleId: "PBW04", moduleLabel: "PBW04, rotation handover & check-in", date: "2027-01-13", attendance: null, turns: null, status: "planned" }) },
     ],
     login_history: [
       { timestamp: "2026-12-20T08:52:00+03:00", device_id: "TAB-SMB-C-006", result: "success" },
@@ -672,18 +672,18 @@ export const FACILITATORS: Facilitator[] = [
         valid_from: "2026-11-02",
         valid_to: null,
         state: "current",
-        change_note: "Second Baragoi cohort received at activation — multiple groups per facilitator per approved rules.",
+        change_note: "Second Baragoi cohort received at activation, multiple groups per facilitator per approved rules.",
       },
     ],
     sessions: [
-      session({ id: "SES-167", group: "GRP-BARG-MIL-01", audience: "MIL", moduleId: "MIL01", moduleLabel: "MIL01 — Household food decisions", date: "2026-12-20", attendance: [17, 19], turns: 22, reveals: 11, language: "turkana" }),
-      { ...session({ id: "SES-168", group: "GRP-BARG-MIL-01", audience: "MIL", moduleId: "MIL02", moduleLabel: "MIL02 — Complementary feeding", date: "2027-01-06", attendance: null, turns: null, status: "planned" }) },
-      session({ id: "SES-161", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB01", moduleLabel: "HUSB01 — Shared decisions", date: "2026-11-27", attendance: [12, 14], turns: 14, reveals: 13, language: "samburu" }),
-      session({ id: "SES-162", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB02", moduleLabel: "HUSB02 — Nutrition in the home", date: "2026-12-11", attendance: [11, 14], turns: 12, reveals: 10, language: "samburu" }),
-      { ...session({ id: "SES-163", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB03", moduleLabel: "HUSB03 — Caring practices", date: "2026-12-31", attendance: null, turns: null, status: "planned" }) },
-      { ...session({ id: "SES-164", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB04", moduleLabel: "HUSB04 — Family planning support", date: "2027-01-14", attendance: null, turns: null, status: "planned" }) },
-      { ...session({ id: "SES-165", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB05", moduleLabel: "HUSB05 — Water and hygiene", date: "2027-01-28", attendance: null, turns: null, status: "planned" }) },
-      { ...session({ id: "SES-166", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB06", moduleLabel: "HUSB06 — Closing session", date: "2027-02-11", attendance: null, turns: null, status: "planned" }) },
+      session({ id: "SES-167", group: "GRP-BARG-MIL-01", audience: "MIL", moduleId: "MIL01", moduleLabel: "MIL01. Household food decisions", date: "2026-12-20", attendance: [17, 19], turns: 22, reveals: 11, language: "turkana" }),
+      { ...session({ id: "SES-168", group: "GRP-BARG-MIL-01", audience: "MIL", moduleId: "MIL02", moduleLabel: "MIL02. Complementary feeding", date: "2027-01-06", attendance: null, turns: null, status: "planned" }) },
+      session({ id: "SES-161", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB01", moduleLabel: "HUSB01. Shared decisions", date: "2026-11-27", attendance: [12, 14], turns: 14, reveals: 13, language: "samburu" }),
+      session({ id: "SES-162", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB02", moduleLabel: "HUSB02. Nutrition in the home", date: "2026-12-11", attendance: [11, 14], turns: 12, reveals: 10, language: "samburu" }),
+      { ...session({ id: "SES-163", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB03", moduleLabel: "HUSB03. Caring practices", date: "2026-12-31", attendance: null, turns: null, status: "planned" }) },
+      { ...session({ id: "SES-164", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB04", moduleLabel: "HUSB04. Family planning support", date: "2027-01-14", attendance: null, turns: null, status: "planned" }) },
+      { ...session({ id: "SES-165", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB05", moduleLabel: "HUSB05. Water and hygiene", date: "2027-01-28", attendance: null, turns: null, status: "planned" }) },
+      { ...session({ id: "SES-166", group: "GRP-BARG-HUSB-01", audience: "HUSBAND", moduleId: "HUSB06", moduleLabel: "HUSB06. Closing session", date: "2027-02-11", attendance: null, turns: null, status: "planned" }) },
     ],
     login_history: [
       { timestamp: "2026-12-14T08:55:00+03:00", device_id: "TAB-SMB-C-007", result: "success" },
@@ -693,7 +693,7 @@ export const FACILITATORS: Facilitator[] = [
       { timestamp: "2026-11-27T08:36:00+03:00", device_id: "TAB-SMB-C-007", result: "success" },
     ],
     audit: [
-      { timestamp: "2026-12-09T16:25:00+03:00", actor: "Sync service", action: "Failed logins flagged", reference: "ALR-2026-0742", detail: "Two invalid device code attempts in 30 days — diagnostic only; code reset offered via authorised workflow." },
+      { timestamp: "2026-12-09T16:25:00+03:00", actor: "Sync service", action: "Failed logins flagged", reference: "ALR-2026-0742", detail: "Two invalid device code attempts in 30 days, diagnostic only; code reset offered via authorised workflow." },
       { timestamp: "2026-11-02T09:10:00+03:00", actor: "Programme manager", action: "Assignment created", reference: "AUD-2026-0291", detail: "GRP-BARG-MIL-01 (MIL pathway) valid from 02 Nov 2026; FAC-007 leads both Baragoi cohorts per the approved multi-group rule." },
       { timestamp: "2026-05-04T09:00:00+03:00", actor: "Programme manager", action: "Assignment created", reference: "AUD-2026-0281", detail: "GRP-BARG-HUSB-01 (HUSBAND pathway) valid from 04 May 2026." },
       { timestamp: "2026-02-20T15:22:00+03:00", actor: "Programme manager", action: "Roster import", reference: "AUD-2026-0202", detail: "Facilitator FAC-007 imported from approved staff roster ROST-2026-02-20." },
@@ -736,12 +736,12 @@ export const FACILITATORS: Facilitator[] = [
       },
     ],
     sessions: [
-      session({ id: "SES-171", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL01", moduleLabel: "MIL01 — Household food decisions", date: "2026-12-05", attendance: [11, 13], turns: 22, reveals: 19, language: "samburu" }),
-      session({ id: "SES-172", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL02", moduleLabel: "MIL02 — Complementary feeding", date: "2026-12-12", attendance: [10, 13], turns: 25, reveals: 23, jingle: "MIL02-JINGLE-SAM-v01", language: "samburu" }),
-      session({ id: "SES-173", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL03", moduleLabel: "MIL03 — Hygiene practices", date: "2026-12-19", attendance: [13, 13], turns: 19, reveals: 17, language: "samburu" }),
-      { ...session({ id: "SES-174", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL04", moduleLabel: "MIL04 — Maternal nutrition", date: "2026-12-31", attendance: null, turns: null, status: "planned" }) },
-      { ...session({ id: "SES-175", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL05", moduleLabel: "MIL05 — Support networks", date: "2027-01-07", attendance: null, turns: null, status: "planned" }) },
-      { ...session({ id: "SES-176", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL06", moduleLabel: "MIL06 — Closing session", date: "2027-01-14", attendance: null, turns: null, status: "planned" }) },
+      session({ id: "SES-171", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL01", moduleLabel: "MIL01. Household food decisions", date: "2026-12-05", attendance: [11, 13], turns: 22, reveals: 19, language: "samburu" }),
+      session({ id: "SES-172", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL02", moduleLabel: "MIL02. Complementary feeding", date: "2026-12-12", attendance: [10, 13], turns: 25, reveals: 23, jingle: "MIL02-JINGLE-SAM-v01", language: "samburu" }),
+      session({ id: "SES-173", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL03", moduleLabel: "MIL03. Hygiene practices", date: "2026-12-19", attendance: [13, 13], turns: 19, reveals: 17, language: "samburu" }),
+      { ...session({ id: "SES-174", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL04", moduleLabel: "MIL04. Maternal nutrition", date: "2026-12-31", attendance: null, turns: null, status: "planned" }) },
+      { ...session({ id: "SES-175", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL05", moduleLabel: "MIL05. Support networks", date: "2027-01-07", attendance: null, turns: null, status: "planned" }) },
+      { ...session({ id: "SES-176", group: "GRP-ARCP-MIL-01", audience: "MIL", moduleId: "MIL06", moduleLabel: "MIL06. Closing session", date: "2027-01-14", attendance: null, turns: null, status: "planned" }) },
     ],
     login_history: [
       { timestamp: "2026-12-27T08:29:00+03:00", device_id: "TAB-SMB-C-008", result: "success" },
@@ -778,13 +778,13 @@ export const FACILITATORS: Facilitator[] = [
         valid_from: "2026-11-28",
         valid_to: null,
         state: "current",
-        change_note: "Replacement assignment covering FAC-004 during approved leave; overlap handover 28–30 Nov 2026.",
+        change_note: "Replacement assignment covering FAC-004 during approved leave; overlap handover 28-30 Nov 2026.",
         replaced: "FAC-004",
       },
     ],
     sessions: [
-      session({ id: "SES-181", group: "GRP-SGTM-PBW-01", audience: "PBW", moduleId: "PBW03", moduleLabel: "PBW03 — rotation handover & check-in", date: "2026-12-12", attendance: [14, 15], turns: 18, reveals: 16, language: "samburu" }),
-      { ...session({ id: "SES-182", group: "GRP-SGTM-PBW-01", audience: "PBW", moduleId: "PBW04", moduleLabel: "PBW04 — rotation handover & check-in", date: "2027-01-08", attendance: null, turns: null, status: "planned" }) },
+      session({ id: "SES-181", group: "GRP-SGTM-PBW-01", audience: "PBW", moduleId: "PBW03", moduleLabel: "PBW03, rotation handover & check-in", date: "2026-12-12", attendance: [14, 15], turns: 18, reveals: 16, language: "samburu" }),
+      { ...session({ id: "SES-182", group: "GRP-SGTM-PBW-01", audience: "PBW", moduleId: "PBW04", moduleLabel: "PBW04, rotation handover & check-in", date: "2027-01-08", attendance: null, turns: null, status: "planned" }) },
     ],
     login_history: [
       { timestamp: "2026-12-27T11:02:00+03:00", device_id: "TAB-SMB-C-009", result: "success" },
@@ -823,7 +823,7 @@ export interface RawStaffRow {
   valid_to: string;
 }
 
-/** demo_facilitators.xlsx — 4 rows: 3 valid new assignments, 1 unknown group. */
+/** demo_facilitators.xlsx, 4 rows: 3 valid new assignments, 1 unknown group. */
 export const DEMO_UPLOAD_FILE = { name: "demo_facilitators.xlsx", rowCount: 4 };
 
 export const DEMO_UPLOAD_ROWS: RawStaffRow[] = [
@@ -939,12 +939,12 @@ export function assignmentRange(validFrom: string, validTo: string | null): stri
 }
 
 /* -------------------------------------------------------------------------- */
-/* Data access — demo fixtures only.                                            */
+/* Data access, demo fixtures only.                                            */
 /*                                                                              */
 /* Live wiring lives in the client views (src/components/facilitators/           */
 /* *Live.tsx): it fetches /admin/facilitators with the authed apiGet (the       */
 /* old branch here called the unauthed, unprefixed path and miscast the         */
-/* FacilitatorListItem payload into this demo shape — removed rather than       */
+/* FacilitatorListItem payload into this demo shape, removed rather than       */
 /* left as a build-time trap for live-mode prerenders).                          */
 /* -------------------------------------------------------------------------- */
 

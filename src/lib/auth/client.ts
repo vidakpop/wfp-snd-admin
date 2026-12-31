@@ -1,5 +1,5 @@
 /**
- * Admin auth API client — the only module that talks to the FastAPI auth
+ * Admin auth API client, the only module that talks to the FastAPI auth
  * endpoints (contract 1.0.x, mounted at /api/v1/auth; authoritative shapes:
  * wfp-snd-backend app/schemas/admin_auth.py + app/api/v1/admin_auth.py).
  *
@@ -38,12 +38,12 @@ export type SessionUser = {
 export type AuthErrorKind =
   | "invalid-credentials" // POST /login 401
   | "account-locked" // POST /login 423 (+ Retry-After seconds)
-  | "invalid-mfa-code" // challenge/verify 401 — wrong TOTP code
-  | "mfa-challenge-invalid" // challenge 401 — bad/expired token, MFA not enrolled
+  | "invalid-mfa-code" // challenge/verify 401, wrong TOTP code
+  | "mfa-challenge-invalid" // challenge 401, bad/expired token, MFA not enrolled
   | "mfa-already-enabled" // enroll 409
-  | "no-mfa-enrollment" // verify 400 — no secret provisioned yet
-  | "invalid-session" // /me 401 — guard: clearToken + redirect
-  | "forbidden" // /me 403 — role not allowed in the portal
+  | "no-mfa-enrollment" // verify 400, no secret provisioned yet
+  | "invalid-session" // /me 401, guard: clearToken + redirect
+  | "forbidden" // /me 403, role not allowed in the portal
   | "bad-request" // 422 validation
   | "network" // fetch rejected / timed out
   | "server"; // 5xx or unexpected payload
@@ -112,7 +112,7 @@ async function authFetch(
       body: request.body !== undefined ? JSON.stringify(request.body) : undefined,
     });
   } catch {
-    // fetch rejects on network failure AND on our own timeout abort —
+    // fetch rejects on network failure AND on our own timeout abort -
     // both mean "the backend is not reachable right now".
     throw new AuthError("network", "Can’t reach the WFP SND server");
   } finally {
@@ -165,7 +165,7 @@ const FALLBACK_MESSAGES: Record<AuthErrorKind, string> = {
   "mfa-challenge-invalid": "Invalid challenge token",
   "mfa-already-enabled": "MFA is already enabled for this account",
   "no-mfa-enrollment": "No MFA enrollment in progress",
-  "invalid-session": "Session expired — sign in again",
+  "invalid-session": "Session expired, sign in again",
   forbidden: "This account isn’t allowed to use the admin portal",
   "bad-request": "The server rejected the request format",
   network: "Can’t reach the WFP SND server",
@@ -230,7 +230,7 @@ export async function login(
   email: string,
   password: string,
 ): Promise<LoginOutcome> {
-  // extra="forbid" server-side — never add fields to this body.
+  // extra="forbid" server-side, never add fields to this body.
   const res = await authFetch("/api/v1/auth/login", {
     method: "POST",
     body: { email, password },
@@ -334,7 +334,7 @@ export async function confirmMfaEnrollment(
   return { mfaEnabled: data?.["mfa_enabled"] === true };
 }
 
-/** POST /auth/logout — stateless JWT, nothing server-side to destroy.
+/** POST /auth/logout, stateless JWT, nothing server-side to destroy.
  * Best-effort by design: never rejects, safe to fire-and-forget. */
 export async function logout(): Promise<void> {
   try {

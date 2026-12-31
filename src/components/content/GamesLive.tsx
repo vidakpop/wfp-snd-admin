@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Game authoring — LIVE view. The admin-controlled one-to-one link from
- * curriculum modules to the five reusable game templates (G01–G05),
+ * Game authoring. LIVE view. The admin-controlled one-to-one link from
+ * curriculum modules to the five reusable game templates (G01-G05),
  * with the deck authored here: spoken instruction, classification
  * buckets and cards that reference the module's uploaded assets per
  * language. One module at a time (?module=MIL01 URL-synced); read-only
@@ -90,9 +90,9 @@ export function GamesLive() {
   const [games, setGames] = useState<ModuleGameOut[] | null>(null);
 
   // Module selection: seeded from the URL (?module=…), mirrored back via
-  // replace — a filtered authoring view is a shareable link. The picker
+  // replace, a filtered authoring view is a shareable link. The picker
   // lists audiences in the programme's build order (MIL → HUSBAND → PBW),
-  // so the default module is MIL01, the Phase 1A showcase track — not
+  // so the default module is MIL01, the Phase 1A showcase track, not
   // whatever alphabetical order the registry happens to return.
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("module");
@@ -178,7 +178,7 @@ export function GamesLive() {
           title="No games mapped to this module"
           description={
             canWrite
-              ? "Map one of the five reusable templates — the deck (spoken instruction, categories, cards) is authored next."
+              ? "Map one of the five reusable templates, the deck (spoken instruction, categories, cards) is authored next."
               : "An admin maps the reusable game templates and authors their decks."
           }
         />
@@ -196,7 +196,7 @@ export function GamesLive() {
         </div>
       )}
       <p className="text-xs text-muted">
-        Cards reference the module&apos;s uploaded assets per language — upload media on
+        Cards reference the module&apos;s uploaded assets per language, upload media on
         the{" "}
         <Link href={`/content/${moduleCode}`} className="text-teal underline">
           module&apos;s asset page
@@ -207,7 +207,7 @@ export function GamesLive() {
   );
 }
 
-/** The "map a template" action — only templates not already mapped. */
+/** The "map a template" action, only templates not already mapped. */
 function AddGameMenu({
   moduleCode,
   taken,
@@ -235,7 +235,7 @@ function AddGameMenu({
         active: true,
       });
       toast.success(`${gameCode} (${GAME_LABELS[gameCode]}) mapped to ${moduleCode}.`, {
-        description: "Author the deck now — add cards that reference uploaded assets.",
+        description: "Author the deck now, add cards that reference uploaded assets.",
       });
       setOpen(false);
       onAdded();
@@ -275,7 +275,7 @@ function AddGameMenu({
       <ConfirmDialog
         open={open}
         title={`Map ${gameCode} to ${moduleCode}?`}
-        description={`${GAME_LABELS[gameCode]} joins this module's session flow. The deck starts empty — cards and spoken prompts are authored next, so nothing reaches tablets until you publish the module.`}
+        description={`${GAME_LABELS[gameCode]} joins this module's session flow. The deck starts empty, cards and spoken prompts are authored next, so nothing reaches tablets until you publish the module.`}
         confirmLabel="Map game"
         busy={busy}
         onConfirm={() => void submit()}
@@ -416,8 +416,8 @@ function GameDeckCard({
             <p className="text-sm font-medium text-teal-dark">No cards yet</p>
             <p className="mt-1 text-xs text-muted">
               {canWrite
-                ? "Add the first card — key, label and the assets it shows and speaks."
-                : "An admin authors the cards — key, label and the assets each shows and speaks."}
+                ? "Add the first card, key, label and the assets it shows and speaks."
+                : "An admin authors the cards, key, label and the assets each shows and speaks."}
             </p>
           </div>
         ) : (

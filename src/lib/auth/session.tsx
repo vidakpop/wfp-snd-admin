@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Session context — the portal's single source of "who is signed in".
+ * Session context, the portal's single source of "who is signed in".
  * Populated by the auth gate from GET /auth/me; consumed by the shell
  * (staff chip, Live/Demo indicator, MFA enrollment entry, sign-out).
  *

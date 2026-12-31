@@ -7,7 +7,7 @@ export function ScopeBadge({ scope }: { scope: ReportScope }) {
   return scope === "wfp" ? (
     <Badge tone="mint">WFP-facing aggregate</Badge>
   ) : (
-    <Badge tone="amber">Internal — restricted</Badge>
+    <Badge tone="amber">Internal, restricted</Badge>
   );
 }
 

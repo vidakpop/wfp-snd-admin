@@ -61,7 +61,7 @@ export default function CommunitiesPage() {
   );
 }
 
-/** Demo registry content — served when no API base is configured. */
+/** Demo registry content, served when no API base is configured. */
 function CommunitiesDemoContent() {
   const rows = getRegisterRows();
   const stats = getRegisterStats();
@@ -92,7 +92,7 @@ function CommunitiesDemoContent() {
           label="Sync coverage"
           value={String(stats.devicesReceived)}
           denominator={String(stats.devicesAssigned)}
-          hint="Assigned devices received 21–28 Dec · pending is not zero"
+          hint="Assigned devices received 21-28 Dec · pending is not zero"
         />
       </div>
       <CommunityRegister

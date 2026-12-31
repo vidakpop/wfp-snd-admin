@@ -2,7 +2,7 @@
  * Per-language coverage review table (walkthrough frame 18): one row per
  * stable screen/message key with the English master, translation workflow
  * status, read-aloud state and per-key release gate. Rows are grouped by
- * module (MIL01–06 / shared UI).
+ * module (MIL01-06 / shared UI).
  */
 import { EmptyState } from "@/components/ui";
 import {

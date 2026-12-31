@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Profile tab switcher — the only interactive piece of the profile page.
+ * Profile tab switcher, the only interactive piece of the profile page.
  * Tab content is rendered on the server and passed in as ReactNode.
  */
 import { useState, type ReactNode } from "react";

@@ -8,7 +8,7 @@ import { ConsentActions } from "@/components/participants/ConsentActions";
 import { AS_OF, getParticipantProfile } from "@/lib/demo/participants";
 
 /**
- * Participant IVR consent and PIN management — separates voluntary phone
+ * Participant IVR consent and PIN management, separates voluntary phone
  * linkage and consent from registration and login credentials (walkthrough
  * screen 10). Restricted to authorised programme staff.
  */
@@ -35,7 +35,7 @@ export default async function ParticipantConsentPage({
         />
         <PageHeader
           title="Participant IVR consent"
-          subtitle="Voluntary consent recorded separately from registration — every change is audited with the acting staff account."
+          subtitle="Voluntary consent recorded separately from registration, every change is audited with the acting staff account."
           actions={
             <LinkButton href={`/participants/${code}`}>Back to profile</LinkButton>
           }
@@ -81,7 +81,7 @@ export default async function ParticipantConsentPage({
         <p className="mt-1.5 text-sm text-teal-dark">
           Masked phone shown by default. Only authorised staff may modify the
           phone link or provision and reset credentials. Consent changes must
-          be auditable and reconciled with queued IVR attempts — PIN values and
+          be auditable and reconciled with queued IVR attempts. PIN values and
           phone numbers are never exported to analytics.
         </p>
       </Card>

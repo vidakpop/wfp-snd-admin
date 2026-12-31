@@ -1,14 +1,14 @@
 /**
  * Live-value formatting helpers. Live payloads are sparse (null = the
- * backend has no value) and every missing value renders as "—" — never
+ * backend has no value) and every missing value renders as "-", never
  * a fabricated or zero stand-in. Timestamps are UTC (that is what the
  * API returns); formatting is locale-independent so SSR output matches
  * hydration exactly.
  */
 
-/** "—" for any missing value — the single rule for sparse live fields. */
+/** "-" for any missing value, the single rule for sparse live fields. */
 export function orDash(value: string | number | null | undefined): string {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "-";
   return String(value);
 }
 
@@ -29,7 +29,7 @@ function parseIso(
 
 /** "2026-12-27T05:42:00Z" → "27 Dec 2026". */
 export function formatUtcDate(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const parts = parseIso(iso);
   if (!parts) return iso;
   return `${Number(parts.day)} ${MONTHS[Number(parts.month) - 1]} ${parts.year}`;
@@ -37,7 +37,7 @@ export function formatUtcDate(iso: string | null): string {
 
 /** "2026-12-27T05:42:00Z" → "27 Dec 2026, 05:42 UTC"; date-only → date. */
 export function formatUtcDateTime(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const parts = parseIso(iso);
   if (!parts) return iso;
   const date = formatUtcDate(iso);
@@ -45,14 +45,14 @@ export function formatUtcDateTime(iso: string | null): string {
 }
 
 /**
- * "2026-12-27T05:42:00Z" → "27 Dec 2026, 08:42 EAT" — East Africa Time,
+ * "2026-12-27T05:42:00Z" → "27 Dec 2026, 08:42 EAT". East Africa Time,
  * the project's operating zone (administration page: audit timestamps and
  * activity stamps are shown as the staff on the ground read them). EAT is
  * a fixed UTC+3 offset with no daylight saving, so the conversion is pure
- * date arithmetic — deterministic across server and client, no locale.
+ * date arithmetic, deterministic across server and client, no locale.
  */
 export function formatEatDateTime(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const utc = new Date(iso);
   if (Number.isNaN(utc.getTime())) return iso;
   const eat = new Date(utc.getTime() + 3 * 60 * 60 * 1000);

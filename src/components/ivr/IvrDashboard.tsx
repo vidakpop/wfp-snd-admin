@@ -63,7 +63,7 @@ function statusOptionToStatus(option: string): CampaignStatus | "All statuses" {
   }
 }
 
-/** KPI card list from a merged snapshot; draft-only scopes show "—". */
+/** KPI card list from a merged snapshot; draft-only scopes show "-". */
 function kpiCards(k: IvrKpis): {
   label: string;
   value: string;
@@ -73,24 +73,24 @@ function kpiCards(k: IvrKpis): {
 }[] {
   if (!k.hasData) {
     const placeholder = {
-      value: "—",
+      value: "-",
       denominator: undefined,
     };
     return [
-      { label: "Eligible", ...placeholder, tone: "teal", hint: "Draft campaign — no eligibility evaluation or dispatch." },
-      { label: "Queued", ...placeholder, tone: "sky", hint: "Draft campaign — nothing reaches the provider queue." },
-      { label: "Attempted", ...placeholder, tone: "teal", hint: "Draft campaign — no dialled codes." },
+      { label: "Eligible", ...placeholder, tone: "teal", hint: "Draft campaign, no eligibility evaluation or dispatch." },
+      { label: "Queued", ...placeholder, tone: "sky", hint: "Draft campaign, nothing reaches the provider queue." },
+      { label: "Attempted", ...placeholder, tone: "teal", hint: "Draft campaign, no dialled codes." },
       { label: "Answered", ...placeholder, tone: "teal", hint: "Provider connection signal unavailable (no dispatch)." },
       { label: "Completed", ...placeholder, tone: "teal", hint: "Listen-duration signal unavailable (no dispatch)." },
       { label: "Failed", ...placeholder, tone: "rose", hint: "Provider failure signal unavailable (no dispatch)." },
       { label: "Opted out", ...placeholder, tone: "amber", hint: "No withdrawal records in scope." },
       { label: "Retries due", ...placeholder, tone: "amber", hint: "No retry schedule in scope." },
-      { label: "Unknown", ...placeholder, tone: "sky", hint: "No provider callbacks in scope — unknown is not failed." },
+      { label: "Unknown", ...placeholder, tone: "sky", hint: "No provider callbacks in scope, unknown is not failed." },
     ];
   }
   const attemptedHint =
     k.withdrawnAttempted > 0
-      ? `Unique dialled codes — includes ${k.withdrawnAttempted} code(s) attempted before withdrawal.`
+      ? `Unique dialled codes, includes ${k.withdrawnAttempted} code(s) attempted before withdrawal.`
       : "Unique dialled codes; queued at the provider is not dialled.";
   return [
     {
@@ -98,14 +98,14 @@ function kpiCards(k: IvrKpis): {
       value: String(k.eligible),
       denominator: String(k.milestoneSynced),
       tone: "teal",
-      hint: `Consented participants at dispatch evaluation. ${k.noConsent} without a consent record (offline captures appear only after sync), ${k.optedOut} withdrawn — none callable.`,
+      hint: `Consented participants at dispatch evaluation. ${k.noConsent} without a consent record (offline captures appear only after sync), ${k.optedOut} withdrawn, none callable.`,
     },
     {
       label: "Queued",
       value: String(k.queued),
       denominator: String(k.eligible),
       tone: "sky",
-      hint: "Provider queue snapshot — queued is separate from actually dialled.",
+      hint: "Provider queue snapshot, queued is separate from actually dialled.",
     },
     {
       label: "Attempted",
@@ -126,14 +126,14 @@ function kpiCards(k: IvrKpis): {
       value: String(k.completed),
       denominator: String(k.answered),
       tone: "teal",
-      hint: `Listened ≥ ${LISTEN_THRESHOLD_SEC}s of the ${MESSAGE_DURATION_SEC}s message — duration is a provider signal, reported where available.`,
+      hint: `Listened ≥ ${LISTEN_THRESHOLD_SEC}s of the ${MESSAGE_DURATION_SEC}s message, duration is a provider signal, reported where available.`,
     },
     {
       label: "Failed",
       value: String(k.failed),
       denominator: String(k.attempted),
       tone: "rose",
-      hint: "Max retries reached, invalid number or provider error — see failure reasons in attempt history.",
+      hint: "Max retries reached, invalid number or provider error, see failure reasons in attempt history.",
     },
     {
       label: "Opted out",
@@ -154,7 +154,7 @@ function kpiCards(k: IvrKpis): {
       value: String(k.unknownCallbacks),
       denominator: String(k.attempted),
       tone: "sky",
-      hint: "Missing provider callbacks — unknown is not failed; reconcile with the provider.",
+      hint: "Missing provider callbacks, unknown is not failed; reconcile with the provider.",
     },
   ];
 }
@@ -227,11 +227,11 @@ export function IvrDashboard({
         </span>
       </FilterBar>
 
-      {/* KPI cards — every value shows numerator/denominator (brief §11) */}
+      {/* KPI cards, every value shows numerator/denominator (brief §11) */}
       <Card>
         <CardHeader
           title="Delivery & reach"
-          description="Provider outcomes are distinct from tablet events; unknown status is not failed. Unique participant codes are counted across the selected campaigns — a draft-only selection shows no evaluated data."
+          description="Provider outcomes are distinct from tablet events; unknown status is not failed. Unique participant codes are counted across the selected campaigns, a draft-only selection shows no evaluated data."
         />
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((c) => (
@@ -292,7 +292,7 @@ export function IvrDashboard({
                     <td className="table-cell">{c.languageName}</td>
                     <td className="table-cell">{c.triggerRule}</td>
                     <td className="table-cell whitespace-nowrap">
-                      {c.contactWindowStart}–{c.contactWindowEnd}
+                      {c.contactWindowStart}-{c.contactWindowEnd}
                       <span className="block text-xs text-muted">
                         {c.activeDays.join(", ")}
                       </span>
@@ -301,13 +301,13 @@ export function IvrDashboard({
                       Max {c.retryMax} · {c.retryIntervalHours}h apart
                     </td>
                     <td className="table-cell text-right">
-                      {draft ? "—" : `${k?.eligible} / ${k?.milestoneSynced}`}
+                      {draft ? "-" : `${k?.eligible} / ${k?.milestoneSynced}`}
                     </td>
                     <td className="table-cell text-right">
-                      {draft ? "—" : `${k?.attempted} / ${k?.eligible}`}
+                      {draft ? "-" : `${k?.attempted} / ${k?.eligible}`}
                     </td>
                     <td className="table-cell text-right">
-                      {draft ? "—" : `${k?.answered} / ${k?.attempted}`}
+                      {draft ? "-" : `${k?.answered} / ${k?.attempted}`}
                     </td>
                     <td className="table-cell">
                       <Badge tone={STATUS_META[c.status].tone}>
@@ -335,16 +335,16 @@ export function IvrDashboard({
           Operational follow-up
         </p>
         <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-amber">
-          {kpis.hasData ? kpis.retriesDue : "—"} retries due
+          {kpis.hasData ? kpis.retriesDue : "-"} retries due
         </span>
         <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-amber">
-          {kpis.hasData ? kpis.unknownCallbacks : "—"} unknown callbacks
+          {kpis.hasData ? kpis.unknownCallbacks : "-"} unknown callbacks
         </span>
         <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-amber">
-          {kpis.hasData ? kpis.noConsent : "—"} consent records to verify
+          {kpis.hasData ? kpis.noConsent : "-"} consent records to verify
         </span>
         <span className="text-xs text-amber">
-          Review consent before dispatch — hold on conflicts; withdrawal stops
+          Review consent before dispatch, hold on conflicts; withdrawal stops
           future calls.
         </span>
       </div>
@@ -363,7 +363,7 @@ export function IvrDashboard({
           </li>
           <li>
             Provider outcomes are distinct from tablet events. Dispatches
-            without an outcome callback appear as Unknown — unknown is not
+            without an outcome callback appear as Unknown, unknown is not
             failed, and queued is not dialled.
           </li>
           <li>

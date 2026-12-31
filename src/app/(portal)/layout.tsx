@@ -11,7 +11,7 @@ import { PortalAuthGate } from "@/lib/auth/portal-auth-gate";
  * context) renders the section.
  *
  * Rendered per-request (SSR): the portal is an authenticated, data-driven
- * internal tool — its pages read params/searchParams and will query the
+ * internal tool, its pages read params/searchParams and will query the
  * FastAPI backend per user, so static prerendering is the wrong model.
  * The gate itself is necessarily client-side: the JWT lives in
  * localStorage (token.ts), which a server render can never see.

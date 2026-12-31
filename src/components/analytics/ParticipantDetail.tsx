@@ -65,11 +65,11 @@ function SessionTimeline({ session }: { session: ParticipantSession }) {
               <tr key={`${e.time}-${e.kind}-${i}`} className="table-row">
                 <td className="table-cell tabular-nums">{e.time}</td>
                 <td className="table-cell font-medium">{EVENT_LABEL[e.kind]}</td>
-                <td className="table-cell text-muted">{e.item ?? "—"}</td>
-                <td className="table-cell text-right tabular-nums">{e.playOrAttempt === null ? "—" : fmt(e.playOrAttempt)}</td>
+                <td className="table-cell text-muted">{e.item ?? "-"}</td>
+                <td className="table-cell text-right tabular-nums">{e.playOrAttempt === null ? "-" : fmt(e.playOrAttempt)}</td>
                 <td className="table-cell text-right tabular-nums">{fmtActiveSeconds(e.activeSeconds)}</td>
                 <td className="table-cell">
-                  {e.result ? <Badge tone={RESULT_TONE[e.result]}>{e.result}</Badge> : <span className="text-muted">—</span>}
+                  {e.result ? <Badge tone={RESULT_TONE[e.result]}>{e.result}</Badge> : <span className="text-muted">-</span>}
                 </td>
               </tr>
             ))}
@@ -81,7 +81,7 @@ function SessionTimeline({ session }: { session: ParticipantSession }) {
 }
 
 /**
- * User-level activity and attempt history — trace login, active duration,
+ * User-level activity and attempt history, trace login, active duration,
  * question attempts, media replays and explicit skips within received
  * participant sessions. Pseudonymous only: no names, PINs or phones (§12).
  */
@@ -114,7 +114,7 @@ export function ParticipantDetail({ code }: { code: string }) {
         <Badge tone="gray">{totals.community}</Badge>
         <Badge tone="gray">PBW · household self-guided</Badge>
         <Badge tone="sky">{languageLabel(totals.languageId)}</Badge>
-        <Badge tone="sky">Pseudonymous — no name, PIN or phone</Badge>
+        <Badge tone="sky">Pseudonymous, no name, PIN or phone</Badge>
       </div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
         <FreshnessNote asOf={ANALYTICS_AS_OF} />
@@ -144,7 +144,7 @@ export function ParticipantDetail({ code }: { code: string }) {
             value={`${fmt(totals.activeMinutes)} min`}
             lines={[
               `Foreground engagement intervals, ${IDLE_CUTOFF_SECONDS} s idle cutoff`,
-              `Wall-clock ${fmt(totals.wallMinutes)} min shown separately — not counted as learning time`,
+              `Wall-clock ${fmt(totals.wallMinutes)} min shown separately, not counted as learning time`,
             ]}
           />
           <MetricStat
@@ -166,13 +166,13 @@ export function ParticipantDetail({ code }: { code: string }) {
             label="Timeouts without response"
             value={fmt(totals.timeouts)}
             tone="amber"
-            lines={["Exited or timed out — reported separately from explicit skips"]}
+            lines={["Exited or timed out, reported separately from explicit skips"]}
           />
         </div>
       </Card>
 
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-        Activity timelines — {totals.loginDates.length} received session{totals.loginDates.length === 1 ? "" : "s"}
+        Activity timelines, {totals.loginDates.length} received session{totals.loginDates.length === 1 ? "" : "s"}
       </h2>
       {sessionsNewestFirst.map((s) => (
         <SessionTimeline key={s.sessionId} session={s} />
@@ -180,7 +180,7 @@ export function ParticipantDetail({ code }: { code: string }) {
 
       <div className="grid gap-3 md:grid-cols-3">
         <NoteCard label="Identifiers">
-          Only the pseudonymous participant code and session ID are available to the analyst — no name, PIN or
+          Only the pseudonymous participant code and session ID are available to the analyst, no name, PIN or
           phone. Registration and PIN linking are separate from learning analytics.
         </NoteCard>
         <NoteCard label="Timing">

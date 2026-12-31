@@ -5,7 +5,7 @@ import { DEMO_MODE } from "@/lib/api";
 export const metadata = { title: "Group" };
 
 /**
- * Group detail route — the delivery-spine hub. Live mode renders the
+ * Group detail route, the delivery-spine hub. Live mode renders the
  * cohort read model (facts + roster + facilitators + sessions +
  * devices). The demo registry keys groups by a different id shape than
  * the live API codes, so demo mode routes group detail through the

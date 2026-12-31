@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Group write dialogs — shared by the groups list rows and the group
+ * Group write dialogs, shared by the groups list rows and the group
  * detail hub. Metadata editing is a partial PATCH (CohortPatchRequest:
- * name, dates, module, schedule, roster size, status — group_code,
+ * name, dates, module, schedule, roster size, status, group_code,
  * audience and community are fixed keys and never move). Deleting is the
  * guarded hard delete: a 422 names the blockers verbatim (participants,
  * assignments, tablets) and nothing cascades.
@@ -44,7 +44,7 @@ const FIELD_LABEL: Record<string, string> = {
   active: "Status",
 };
 
-/** Partial metadata edit — only changed fields are sent (the server
+/** Partial metadata edit, only changed fields are sent (the server
  * rejects an empty patch with 422 "No editable fields supplied").
  * Mounted only while open, so a cancelled edit never leaks. */
 export function GroupMetadataDialog({
@@ -111,7 +111,7 @@ export function GroupMetadataDialog({
         <div className="space-y-3">
           <p className="text-sm leading-relaxed text-muted">
             Schedule and status only. The group code, pathway and community
-            anchor the participants and tablets linked to this group — they
+            anchor the participants and tablets linked to this group, they
             never change here.
           </p>
           <label className={labelCls}>
@@ -177,7 +177,7 @@ export function GroupMetadataDialog({
   );
 }
 
-/** Guarded delete — the 422 guard detail renders verbatim. */
+/** Guarded delete, the 422 guard detail renders verbatim. */
 export function GroupDeleteDialog({
   cohort,
   onClose,
@@ -217,7 +217,7 @@ export function GroupDeleteDialog({
           <p className="text-sm leading-relaxed text-muted">
             This permanently removes <strong>{cohort.cohort_name}</strong>.
             The server refuses while participants, facilitator assignments
-            or tablets still reference the group — it will list them below
+            or tablets still reference the group, it will list them below
             if so. Prefer unticking Active group in Edit when a group has
             finished its cycle; delete is for groups created by mistake.
           </p>

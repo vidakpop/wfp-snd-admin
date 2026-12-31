@@ -9,7 +9,7 @@ import {
 } from "@/lib/demo/participants";
 
 /**
- * Bulk participant upload — validate an approved CSV/XLSX roster, preview it,
+ * Bulk participant upload, validate an approved CSV/XLSX roster, preview it,
  * and commit transactionally after an explicit dry-run confirmation
  * (walkthrough screen 08, admin brief §04 import workflow).
  */

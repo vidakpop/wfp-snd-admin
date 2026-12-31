@@ -12,7 +12,7 @@ import { LivePending } from "@/components/shell/LivePending";
 import { DEMO_MODE } from "@/lib/api";
 
 /**
- * Campaign overview — configuration page (design p26, brief §11): audio
+ * Campaign overview, configuration page (design p26, brief §11): audio
  * selection, trigger rule, language, schedule + contact window, retry
  * interval/max, opt-out handling, and the test & approval gates. No
  * dispatch without consent: the precondition is explicit.

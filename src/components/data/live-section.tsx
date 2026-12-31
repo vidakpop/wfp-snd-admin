@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * LiveSection — renders a page's three designed states from a
+ * LiveSection, renders a page's three designed states from a
  * useLiveResource and guarantees the honest data-source chip:
  *
  *   demo      → demo registry content + "Demo data" chip
  *   loading   → skeleton + "Connecting…" chip
  *   live      → live content + "Live data" chip (teal)
  *   error     → ErrorPanel (Retry) + demo registry beneath + "Demo data"
- *              chip with the failed-fetch note — never a blank page, and
+ *              chip with the failed-fetch note, never a blank page, and
  *              never live+demo rows in one table.
  *   404       → NotFoundPanel instead of a demo fallback: the code simply
  *              does not exist in the live API.
@@ -92,7 +92,7 @@ export function LiveSection<T>({
         <div className="mb-3 flex justify-end">
           <DataSourceChip
             source="demo"
-            note="live fetch failed — showing demo fixtures"
+            note="live fetch failed, showing demo fixtures"
           />
         </div>
         <ErrorPanel
@@ -105,7 +105,7 @@ export function LiveSection<T>({
     );
   }
 
-  // Demo mode (no API base configured) — and the settled fallback.
+  // Demo mode (no API base configured), and the settled fallback.
   return (
     <>
       <div className="mb-3 flex justify-end">

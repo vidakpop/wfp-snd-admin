@@ -3,7 +3,7 @@
 /**
  * "Create module" action (walkthrough, Course library). Opens a demo dialog
  * with the §06 module configuration fields. Demo only: submissions show a
- * confirmation note — records persist once the FastAPI backend is connected.
+ * confirmation note, records persist once the FastAPI backend is connected.
  */
 import { useState } from "react";
 import { Badge, Button } from "@/components/ui";
@@ -67,7 +67,7 @@ export function CreateModuleButton() {
                   {pathway.name}.
                 </p>
                 <p className="mt-1 text-xs text-muted">
-                  Demo — the record saves when the content backend is connected.
+                  Demo, the record saves when the content backend is connected.
                   New modules start from the standard screen sequence.
                 </p>
                 <div className="mt-4">

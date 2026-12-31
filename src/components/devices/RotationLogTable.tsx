@@ -45,7 +45,7 @@ const VIA_LABEL: Record<RotationRecord["recorded_via"], string> = {
  * Custody & rotation register (ticket WFP-40, brief §03): every transfer of
  * a shared household tablet between coded custodians, with returned
  * condition, charging confirmation and exception status. No live location
- * is implied — rows arrive from the tablet or the facilitator register.
+ * is implied, rows arrive from the tablet or the facilitator register.
  */
 export function RotationLogTable({ records }: { records: RotationRecord[] }) {
   return (
@@ -78,7 +78,7 @@ export function RotationLogTable({ records }: { records: RotationRecord[] }) {
                   {record.device_id}
                 </Link>
               </td>
-              <td className="table-cell">{record.outgoing_code ?? "—"}</td>
+              <td className="table-cell">{record.outgoing_code ?? "-"}</td>
               <td className="table-cell">{record.incoming_code}</td>
               <td className="table-cell">
                 <Badge tone={CONDITION_TONE[record.condition]}>
@@ -87,7 +87,7 @@ export function RotationLogTable({ records }: { records: RotationRecord[] }) {
               </td>
               <td className="table-cell text-xs">
                 {record.charging_confirmed === null ? (
-                  <span className="text-muted">—</span>
+                  <span className="text-muted">-</span>
                 ) : record.charging_confirmed ? (
                   <Badge tone="mint">Confirmed</Badge>
                 ) : (
@@ -100,7 +100,7 @@ export function RotationLogTable({ records }: { records: RotationRecord[] }) {
                   <p className="mt-1 max-w-xs text-xs text-muted">{record.exception_note}</p>
                 ) : null}
               </td>
-              <td className="table-cell">{record.follow_up_owner ?? "—"}</td>
+              <td className="table-cell">{record.follow_up_owner ?? "-"}</td>
             </tr>
           ))}
         </tbody>

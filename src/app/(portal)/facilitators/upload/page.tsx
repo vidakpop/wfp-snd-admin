@@ -13,7 +13,7 @@ import {
   fetchFacilitators,
 } from "@/lib/demo/facilitators";
 
-export const metadata = { title: "Bulk facilitator upload — WFP SND admin" };
+export const metadata = { title: "Bulk facilitator upload. WFP SND admin" };
 
 export default async function FacilitatorUploadPage() {
   const facilitators = await fetchFacilitators();

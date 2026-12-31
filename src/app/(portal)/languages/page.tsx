@@ -3,7 +3,7 @@
  * approved language options with coverage, approval status and per-group
  * preference. Server-rendered from the typed demo fixtures.
  *
- * Live mode: the governed catalogue (GET /admin/languages) — the
+ * Live mode: the governed catalogue (GET /admin/languages), the
  * approved languages with live per-language asset coverage, plus
  * ADMIN-only add/edit/retire/delete on this page.
  */
@@ -33,7 +33,7 @@ function LanguagesPageDemo() {
         actions={
           <HintedButton
             variant="primary"
-            title="Demo build — add-language form opens here (stable ID, locale, native label)"
+            title="Demo build, add-language form opens here (stable ID, locale, native label)"
           >
             Add language
           </HintedButton>

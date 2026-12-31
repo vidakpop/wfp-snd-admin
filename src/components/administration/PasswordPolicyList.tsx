@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Live password-policy checklist — the backend's one policy (mirrored by
+ * Live password-policy checklist, the backend's one policy (mirrored by
  * passwordMeetsPolicy in the data layer), shared by the self-service
  * change form and the staff-create initial password. Requirements light
  * up as they are met; the server re-validates on submit either way.
@@ -46,7 +46,7 @@ export function PasswordPolicyList({ password }: { password: string }) {
                   : "text-muted-foreground"
               }
             >
-              <span className="sr-only">{met ? "Met — " : "Not yet — "}</span>
+              <span className="sr-only">{met ? "Met, " : "Not yet, "}</span>
               {requirement.label}
             </span>
           </li>

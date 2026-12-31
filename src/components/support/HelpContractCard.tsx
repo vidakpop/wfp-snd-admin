@@ -2,14 +2,14 @@ import { Card, CardHeader } from "@/components/ui";
 
 /**
  * Tablet help button contract + governance notes (design walkthrough,
- * "Support contacts and escalation" developer notes). Static content —
+ * "Support contacts and escalation" developer notes). Static content -
  * no interactivity, so this stays a Server Component.
  */
 
 const NOTES = [
   {
     label: "Cached on tablets",
-    text: "Number, role and operating hours are cached locally on the tablet at the last approved roster/config sync — the help screen opens with no internet.",
+    text: "Number, role and operating hours are cached locally on the tablet at the last approved roster/config sync, the help screen opens with no internet.",
   },
   {
     label: "No implied calling",

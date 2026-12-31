@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Register PIN provisioning — the §04 "provisioned separately" path.
+ * Register PIN provisioning, the §04 "provisioned separately" path.
  * Bulk imports reject pin columns by design; this audited per-participant
  * action is the ONLY way a PIN lands on a participant. Provisioning,
  * rotating and clearing all go through PATCH /admin/participants/{code}/pin.
@@ -46,7 +46,7 @@ export function ParticipantPinActions({
   const provision = async () => {
     setError(null);
     if (!/^\d{4,8}$/.test(pin.trim())) {
-      setError("The PIN is 4–8 digits.");
+      setError("The PIN is 4-8 digits.");
       return;
     }
     setBusy(true);
@@ -72,7 +72,7 @@ export function ParticipantPinActions({
             <span className="font-mono">{pinDisplay}</span>
           ) : (
             <span className="text-muted">
-              not provisioned — the tablet register hides the PIN for this
+              not provisioned, the tablet register hides the PIN for this
               participant
             </span>
           )}
@@ -88,7 +88,7 @@ export function ParticipantPinActions({
         ) : null}
       </div>
       <label className="block text-xs font-medium text-muted-foreground">
-        {pinDisplay ? "Rotate the PIN (4–8 digits)" : "Provision a PIN (4–8 digits)"}
+        {pinDisplay ? "Rotate the PIN (4-8 digits)" : "Provision a PIN (4-8 digits)"}
         <input
           value={pin}
           onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
@@ -99,7 +99,7 @@ export function ParticipantPinActions({
         />
         <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
           The PIN shows beside the participant&apos;s code on the tablet&apos;s
-          attendance register. PINs are provisioned here only — never imported.
+          attendance register. PINs are provisioned here only, never imported.
         </span>
       </label>
       <div className="flex items-center justify-end gap-2">

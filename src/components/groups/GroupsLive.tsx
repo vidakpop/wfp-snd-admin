@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Groups — LIVE list view (GET /admin/cohorts).
+ * Groups. LIVE list view (GET /admin/cohorts).
  *
  * The group (cohort) is the unit of delivery: every session runs with a
  * group, the register is a group's roll, facilitators and tablets are
  * assigned to groups. This page gives them a first-class home with full
- * CRUD: create (Add group), edit metadata, guarded delete — plus links
+ * CRUD: create (Add group), edit metadata, guarded delete, plus links
  * to every referenced entity.
  */
 import Link from "next/link";
@@ -92,7 +92,7 @@ function GroupsTable({
                     {c.community_name ?? c.community_code}
                   </Link>
                 ) : (
-                  <span className="text-muted">—</span>
+                  <span className="text-muted">-</span>
                 )}
               </td>
               <td className="table-cell">
@@ -108,8 +108,8 @@ function GroupsTable({
                 )}
               </td>
               <td className="table-cell">{c.participant_count}</td>
-              <td className="table-cell">{c.target_module ?? "—"}</td>
-              <td className="table-cell text-muted">{c.meeting_schedule ?? "—"}</td>
+              <td className="table-cell">{c.target_module ?? "-"}</td>
+              <td className="table-cell text-muted">{c.meeting_schedule ?? "-"}</td>
               <td className="table-cell">
                 {c.active ? (
                   <Badge tone="mint">Active</Badge>
@@ -283,7 +283,7 @@ export function GroupsLive() {
       renderDemo={() => (
         <EmptyState
           title="Demo group register unavailable"
-          description="Live fetch failed — retry above. Demo-mode groups are listed on the groups page only in demo mode."
+          description="Live fetch failed, retry above. Demo-mode groups are listed on the groups page only in demo mode."
         />
       )}
     />

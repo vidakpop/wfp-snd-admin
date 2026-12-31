@@ -1,5 +1,5 @@
 /**
- * Status chip primitives for the Languages feature. Kept server-safe —
+ * Status chip primitives for the Languages feature. Kept server-safe -
  * every chip is a plain span (no interactivity), built on the shared Badge.
  */
 import { Badge, type BadgeTone } from "@/components/ui";
@@ -18,7 +18,7 @@ export function TextStatusChip({
   status: TextStatus | null;
   configured?: boolean;
 }) {
-  if (status === null) return <Badge tone="gray">— no text</Badge>;
+  if (status === null) return <Badge tone="gray">- no text</Badge>;
   if (status === "approved") return <Badge tone="mint">Approved</Badge>;
   if (status === "review") return <Badge tone="amber">In review</Badge>;
   if (status === "translated") return <Badge tone="sky">Translated</Badge>;
@@ -36,7 +36,7 @@ export function AudioStatusChip({
   if (status === "approved") return <Badge tone="mint">Approved</Badge>;
   if (status === "review") return <Badge tone="amber">In review</Badge>;
   if (status === "uploaded") return <Badge tone="sky">Uploaded</Badge>;
-  if (status === "not_required") return <Badge tone="gray">— optional</Badge>;
+  if (status === "not_required") return <Badge tone="gray">- optional</Badge>;
   return configured ? <Badge tone="rose">Missing</Badge> : <Badge tone="gray">Not started</Badge>;
 }
 
@@ -78,7 +78,7 @@ export function ReleaseBadge({ summary }: { summary: LanguageCoverageSummary }) 
   return <Badge tone="rose">Block release</Badge>;
 }
 
-/** Numerator/denominator with a percent chip; "—" when the language is not configured. */
+/** Numerator/denominator with a percent chip; "-" when the language is not configured. */
 export function CoverageCount({
   done,
   total,
@@ -93,7 +93,7 @@ export function CoverageCount({
   if (!configured) {
     return (
       <span className="block">
-        <span className="text-sm font-medium text-muted">— / {total}</span>
+        <span className="text-sm font-medium text-muted">- / {total}</span>
         <span className="block text-xs text-muted">not configured</span>
       </span>
     );

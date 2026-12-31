@@ -18,7 +18,7 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
-        /* WFP SND status chips — quiet tinted surfaces (tokens in globals.css) */
+        /* WFP SND status chips, quiet tinted surfaces (tokens in globals.css) */
         neutral: "border-border bg-background text-muted-foreground",
         warning: "bg-warning-soft text-warning",
         info: "bg-info-soft text-info",

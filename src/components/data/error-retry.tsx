@@ -3,11 +3,11 @@
 /**
  * Error and not-found panels for live-wired pages.
  *
- * ErrorPanel: a live fetch failed (unreachable host, 5xx…) — the page keeps
+ * ErrorPanel: a live fetch failed (unreachable host, 5xx…), the page keeps
  * rendering the demo registry beneath this banner so the screen is never a
  * blank hole, and Retry re-attempts the live endpoint.
  *
- * NotFoundPanel: the live API answered 404 for a real code — shown instead
+ * NotFoundPanel: the live API answered 404 for a real code, shown instead
  * of any demo fallback, because the code genuinely does not exist.
  */
 import Link from "next/link";
@@ -31,12 +31,12 @@ export function ErrorPanel({
     >
       <div className="max-w-3xl">
         <p className="text-sm font-semibold text-teal-dark">
-          {label} could not be loaded — showing demo data below
+          {label} could not be loaded, showing demo data below
         </p>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           {error.isUnreachable
-            ? `Could not reach the server — ${error.message}.`
-            : `The request failed — ${error.message}${
+            ? `Could not reach the server, ${error.message}.`
+            : `The request failed, ${error.message}${
                 error.detail ? `: ${error.detail}` : ""
               }.`}{" "}
           Everything below is demo data, not live programme records. Retry

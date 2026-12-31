@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Community record actions — edit, archive/restore, add cohort,
+ * Community record actions, edit, archive/restore, add cohort,
  * assign device. Live forms against the deployed write API.
  * On success, `onRefresh` reloads the community resource and every
  * action announces itself through a toast (the inline status line
@@ -41,7 +41,7 @@ export function CommunityActions({
   const [deviceOpen, setDeviceOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  /** Write surfaces are hidden for read-only roles — the backend would
+  /** Write surfaces are hidden for read-only roles, the backend would
    * refuse the action anyway. */
   const canWrite = useCanWrite();
   if (!canWrite) return null;
@@ -232,7 +232,7 @@ function EditDialog({
     <ConfirmDialog
       open={open}
       title={`Edit ${community.display_name}`}
-      description="The community code is fixed — cohorts, participants and tablets reference it. Leave a field as-is to keep its current value."
+      description="The community code is fixed, cohorts, participants and tablets reference it. Leave a field as-is to keep its current value."
       confirmLabel="Save changes"
       busy={busy}
       confirmDisabled={!displayName.trim()}
@@ -297,7 +297,7 @@ function EditDialog({
                 {wardsForSubcounty(subcounty).map((w) => (
                   <option key={w} value={w}>{w}</option>
                 ))}
-                <option value={OTHER_WARD}>Other — type it in</option>
+                <option value={OTHER_WARD}>Other, type it in</option>
               </select>
             )}
           </label>
@@ -372,7 +372,7 @@ function CohortDialog({
     <ConfirmDialog
       open={open}
       title={`Add cohort to ${communityCode}`}
-      description="A stable group code — permanent once created. Facilitator assignment can follow from the cohort record."
+      description="A stable group code, permanent once created. Facilitator assignment can follow from the cohort record."
       confirmLabel="Create cohort"
       busy={busy}
       onConfirm={() => void submit()}
@@ -398,7 +398,7 @@ function CohortDialog({
         </label>
       </div>
       <p className="text-xs text-muted">
-        Participants are added on the group page once it exists — the group&#39;s
+        Participants are added on the group page once it exists, the group&#39;s
         size is the number of people on its roster.
       </p>
     </ConfirmDialog>

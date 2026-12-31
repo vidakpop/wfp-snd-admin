@@ -13,8 +13,8 @@ export function AssetCoverageCard({ breakdown }: { breakdown: LanguageAssetBreak
   return (
     <Card>
       <CardHeader
-        title={`Language asset coverage — ${language.nameEnglish}`}
-        description={`Illustrative counts for the MIL pathway (MIL01–06). ${language.note}`}
+        title={`Language asset coverage, ${language.nameEnglish}`}
+        description={`Illustrative counts for the MIL pathway (MIL01-06). ${language.note}`}
       />
       <ul className="divide-y divide-border/70">
         {breakdown.rows.map((row) => (

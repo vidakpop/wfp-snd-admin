@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Review, approve and publish (WFP-43) — walkthrough screen "Review, approve
+ * Review, approve and publish (WFP-43), walkthrough screen "Review, approve
  * and publish" + admin brief §07. A content release is a verified offline
  * package with explicit audience, language and version. Four stages (Draft →
  * Validate → Approve → Release), §07 release checklist, manifest, separated
@@ -113,7 +113,7 @@ export function PublishWorkflow({
       <Card className="mb-4 px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-teal-dark">
-            Release package {pkg.version} — {moduleRecord?.title ?? pkg.moduleId}
+            Release package {pkg.version}, {moduleRecord?.title ?? pkg.moduleId}
           </p>
           <div className="flex items-center gap-2">
             <Badge tone={override.published ? "teal" : blocked ? "rose" : stage >= 3 ? "amber" : "gray"}>
@@ -227,7 +227,7 @@ export function PublishWorkflow({
             </dl>
             <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
               Package installs atomically only after complete download and
-              verification — no partial activation.
+              verification, no partial activation.
             </p>
           </Card>
 
@@ -284,7 +284,7 @@ export function PublishWorkflow({
             </ul>
             <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
               Historical question/answer analytics reference the exact content
-              version viewed — old results are never recalculated against a new
+              version viewed, old results are never recalculated against a new
               answer key.
             </p>
           </Card>
@@ -355,7 +355,7 @@ export function PublishWorkflow({
                     setOverride({
                       reviewer: { name: "RV-02", role: "Reviewer (MSC)", at: "28 Dec 2026, 14:30 EAT" },
                     });
-                    setNote("Reviewer RV-02 assigned — sign-off is recorded with timestamps (demo).");
+                    setNote("Reviewer RV-02 assigned, sign-off is recorded with timestamps (demo).");
                   }}
                 >
                   Assign reviewer
@@ -365,7 +365,7 @@ export function PublishWorkflow({
                   onClick={() => {
                     setOverride({ published: true, stage: 4 });
                     setNote(
-                      `Package ${pkg.id} released — versioned manifest created and assigned to eligible groups (demo).`,
+                      `Package ${pkg.id} released, versioned manifest created and assigned to eligible groups (demo).`,
                     );
                   }}
                 >
@@ -374,11 +374,11 @@ export function PublishWorkflow({
               </div>
               <p className="text-xs text-muted">
                 {override.published
-                  ? "Released — tablets receive the manifest on the next sync."
+                  ? "Released, tablets receive the manifest on the next sync."
                   : blocked
                     ? pkg.blockedReason
                     : canPublish
-                      ? "All checklist items done and reviewer assigned — publish when ready."
+                      ? "All checklist items done and reviewer assigned, publish when ready."
                       : "Publishing requires every checklist item done and an assigned reviewer."}
               </p>
               {pkg.notes.map((n) => (
@@ -393,7 +393,7 @@ export function PublishWorkflow({
             <CardHeader title="Rollback" description="Keep last good release; no partial activation." />
             <div className="px-5 py-4">
               <p className="text-sm text-teal-dark">
-                {pkg.rollbackTarget ?? "No previous release — first package for this module."}
+                {pkg.rollbackTarget ?? "No previous release, first package for this module."}
               </p>
               <p className="mt-2 text-xs text-muted">
                 Old versions remain reportable. A withdrawn package targets
@@ -404,7 +404,7 @@ export function PublishWorkflow({
         </div>
       </div>
 
-      {/* Distribution — §07 stage 6/7 */}
+      {/* Distribution, §07 stage 6/7 */}
       {override.published ? (
         <Card className="mt-6">
           <CardHeader
@@ -417,7 +417,7 @@ export function PublishWorkflow({
                 Assigned groups
               </p>
               <p className="mt-2 font-mono text-sm text-teal-dark">
-                {pkg.assignedGroups.length > 0 ? pkg.assignedGroups.join(", ") : "— none assigned yet"}
+                {pkg.assignedGroups.length > 0 ? pkg.assignedGroups.join(", ") : "- none assigned yet"}
               </p>
             </div>
             <div>
@@ -428,7 +428,7 @@ export function PublishWorkflow({
                 0 / 20 assigned devices
               </p>
               <p className="text-xs text-muted">
-                — until devices sync; bytes remaining reported per device.
+               , until devices sync; bytes remaining reported per device.
               </p>
             </div>
             <div>

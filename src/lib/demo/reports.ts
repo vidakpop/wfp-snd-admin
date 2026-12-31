@@ -1,9 +1,9 @@
 /**
- * Demo fixtures — Reports & exports (admin brief §12, walkthrough pp. 32–33).
+ * Demo fixtures. Reports & exports (admin brief §12, walkthrough pp. 32-33).
  * Deterministic synthetic data only.
  *
  * Privacy rules baked into every fixture:
- * - Participants appear as pseudonymous codes only — no phone, PIN or name.
+ * - Participants appear as pseudonymous codes only, no phone, PIN or name.
  * - Staff names (Davis N., Diana W.) are programme staff, which is allowed.
  * - IVR export carries no contact numbers; answered calls are delivery proxies.
  * - WFP-facing previews demonstrate small-cell suppression (cells with fewer
@@ -19,7 +19,7 @@ export const DEVICES_RECEIVED = "17 / 20";
 export const DEVICES_PENDING = "TAB-SMB-C-010, TAB-SMB-H-009, TAB-SMB-H-010";
 export const SNAPSHOT_VERSION = "v1";
 export const SNAPSHOT_ID = "SNAP-2026-12-28-1600";
-export const REPORT_PERIOD = "28 Nov – 28 Dec 2026";
+export const REPORT_PERIOD = "28 Nov - 28 Dec 2026";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -33,7 +33,7 @@ export interface PreviewColumn {
   label: string;
 }
 
-/** Display-ready cell values ("17 / 20", "68%", "—", "n<5"). */
+/** Display-ready cell values ("17 / 20", "68%", "-", "n<5"). */
 export type PreviewRow = Record<string, string>;
 
 export interface PreviewSheet {
@@ -56,7 +56,7 @@ export interface ReportDef {
   id: string;
   title: string;
   scope: ReportScope;
-  /** Chip label, e.g. "WFP-facing aggregate" / "Internal — restricted". */
+  /** Chip label, e.g. "WFP-facing aggregate" / "Internal, restricted". */
   scopeLabel: string;
   description: string;
   /** Preview of selected export columns, one table per sheet. */
@@ -109,7 +109,7 @@ const PBW_FILTERS: ReportFilterSummary = {
   period: `${REPORT_PERIOD} (event date)`,
   community: "All communities",
   audience: "PBW",
-  module: "PBW01–PBW12",
+  module: "PBW01-PBW12",
   language: "All languages",
   version: "v1.0.0",
 };
@@ -118,7 +118,7 @@ const IVR_CAMPAIGN_FILTERS: ReportFilterSummary = {
   period: `${REPORT_PERIOD} (event date)`,
   community: "All communities",
   audience: "MIL",
-  module: "MIL01–MIL02",
+  module: "MIL01-MIL02",
   language: "samburu, sw",
   version: "v1.0.0",
 };
@@ -167,7 +167,7 @@ export const REPORTS: ReportDef[] = [
             metric: "Group sessions delivered",
             value: "14",
             denominator: "25 planned",
-            definition: "Session checklist — all facilitator-guided groups (analytics GROUP_SESSIONS)",
+            definition: "Session checklist, all facilitator-guided groups (analytics GROUP_SESSIONS)",
           },
           {
             metric: "IVR connected",
@@ -183,8 +183,8 @@ export const REPORTS: ReportDef[] = [
           },
           {
             metric: "Report limitations",
-            value: "—",
-            denominator: "—",
+            value: "-",
+            denominator: "-",
             definition:
               "3 devices pending sync; totals provisional until late events arrive",
           },
@@ -207,8 +207,8 @@ export const REPORTS: ReportDef[] = [
     ],
     filters: ALL_COMMUNITIES,
     notes: [
-      "Every metric shows its denominator; pending or unknown values are shown as “—”, never zero.",
-      "WFP receives reviewed aggregate reports through agreed channels — no dashboard access.",
+      "Every metric shows its denominator; pending or unknown values are shown as “-”, never zero.",
+      "WFP receives reviewed aggregate reports through agreed channels, no dashboard access.",
     ],
     fileNameXlsx: "WFP-SND_executive-summary_2026-12-28_v1.xlsx",
     fileNameCsv: "WFP-SND_executive-summary_2026-12-28_v1.csv",
@@ -285,7 +285,7 @@ export const REPORTS: ReportDef[] = [
             reached: "70",
             started: "66",
             completed: "51",
-            attendance: "—",
+            attendance: "-",
             sync: "4 / 4 devices",
             completeness: "Complete",
           },
@@ -298,9 +298,9 @@ export const REPORTS: ReportDef[] = [
             reached: "36",
             started: "32",
             completed: "25",
-            attendance: "—",
+            attendance: "-",
             sync: "1 / 3 devices",
-            completeness: "Partial — 2 devices pending",
+            completeness: "Partial, 2 devices pending",
           },
           {
             community: "Archer's Post",
@@ -311,16 +311,16 @@ export const REPORTS: ReportDef[] = [
             reached: "9",
             started: "n<5",
             completed: "n<5",
-            attendance: "—",
-            sync: "0 household devices — shares facilitator tablet",
-            completeness: "Partial — household tablets pending delivery",
+            attendance: "-",
+            sync: "0 household devices, shares facilitator tablet",
+            completeness: "Partial, household tablets pending delivery",
           },
         ],
       },
     ],
     filters: ALL_COMMUNITIES,
     notes: [
-      "Attendance is recorded for facilitator-guided sessions only; self-guided cohorts show “—”.",
+      "Attendance is recorded for facilitator-guided sessions only; self-guided cohorts show “-”.",
       "Archer's Post PBW cells are masked (n<5) in the WFP-facing export per the approved small-cell suppression policy.",
     ],
     fileNameXlsx: "WFP-SND_community-cohort_2026-12-28_v1.xlsx",
@@ -330,7 +330,7 @@ export const REPORTS: ReportDef[] = [
     id: "participant-usage",
     title: "Participant usage",
     scope: "internal",
-    scopeLabel: "Internal — restricted",
+    scopeLabel: "Internal, restricted",
     description:
       "Pseudonymous code, cohort, pathway, login dates, modules started/completed, active duration, counts of answers/replays/skips and checkpoint status. No phone, PIN or name in any export.",
     sheets: [
@@ -397,42 +397,42 @@ export const REPORTS: ReportDef[] = [
             code: "GRP-SMBC-MIL-01-P05",
             group: "GRP-SMBC-MIL-01",
             pathway: "MIL group",
-            firstLogin: "—",
-            lastLogin: "—",
-            started: "—",
-            completed: "—",
-            activeTime: "—",
-            answers: "—",
-            replays: "—",
-            skips: "—",
+            firstLogin: "-",
+            lastLogin: "-",
+            started: "-",
+            completed: "-",
+            activeTime: "-",
+            answers: "-",
+            replays: "-",
+            skips: "-",
             checkpoint: "Attendance-based cohort",
           },
           {
             code: "GRP-SMBC-HUSB-01-P02",
             group: "GRP-SMBC-HUSB-01",
             pathway: "HUSBAND group",
-            firstLogin: "—",
-            lastLogin: "—",
-            started: "—",
-            completed: "—",
-            activeTime: "—",
-            answers: "—",
-            replays: "—",
-            skips: "—",
+            firstLogin: "-",
+            lastLogin: "-",
+            started: "-",
+            completed: "-",
+            activeTime: "-",
+            answers: "-",
+            replays: "-",
+            skips: "-",
             checkpoint: "Attendance-based cohort",
           },
           {
             code: "GRP-ARCP-PBW-01-P04",
             group: "GRP-ARCP-PBW-01",
             pathway: "PBW home",
-            firstLogin: "—",
-            lastLogin: "—",
-            started: "—",
-            completed: "—",
-            activeTime: "—",
-            answers: "—",
-            replays: "—",
-            skips: "—",
+            firstLogin: "-",
+            lastLogin: "-",
+            started: "-",
+            completed: "-",
+            activeTime: "-",
+            answers: "-",
+            replays: "-",
+            skips: "-",
             checkpoint: "Awaiting tablet delivery",
           },
         ],
@@ -440,9 +440,9 @@ export const REPORTS: ReportDef[] = [
     ],
     filters: PBW_FILTERS,
     notes: [
-      "Restricted: pseudonymous codes only — phone, PIN and name columns do not exist in this export.",
-      "Group-session cohorts (MIL, HUSBAND) attribute activity to the facilitator and group; attendance establishes presence, not individual quiz achievement — individual columns show “—”.",
-      "GRP-ARCP-PBW-01-P04 has no received activity yet — the Archer's Post cohort shares the facilitator tablet (TAB-SMB-C-008) while household tablets are pending delivery; values are pending, not zero.",
+      "Restricted: pseudonymous codes only, phone, PIN and name columns do not exist in this export.",
+      "Group-session cohorts (MIL, HUSBAND) attribute activity to the facilitator and group; attendance establishes presence, not individual quiz achievement, individual columns show “-”.",
+      "GRP-ARCP-PBW-01-P04 has no received activity yet, the Archer's Post cohort shares the facilitator tablet (TAB-SMB-C-008) while household tablets are pending delivery; values are pending, not zero.",
     ],
     fileNameXlsx: "WFP-SND_participant-usage_2026-12-28_v1.xlsx",
     fileNameCsv: "WFP-SND_participant-usage_2026-12-28_v1.csv",
@@ -451,7 +451,7 @@ export const REPORTS: ReportDef[] = [
     id: "question-level",
     title: "Question-level detail",
     scope: "internal",
-    scopeLabel: "Internal — restricted",
+    scopeLabel: "Internal, restricted",
     description:
       "Pseudonymous actor/session, module/screen/question IDs, version, language, attempt index, correctness, active response time and skip status; no answer key or private identifiers unless explicitly authorised.",
     sheets: [
@@ -480,7 +480,7 @@ export const REPORTS: ReportDef[] = [
             attempt: "1",
             result: "Incorrect",
             activeTime: "15 s",
-            skip: "—",
+            skip: "-",
           },
           {
             actor: "GRP-SMBC-PBW-03-P01",
@@ -492,7 +492,7 @@ export const REPORTS: ReportDef[] = [
             attempt: "2",
             result: "Correct",
             activeTime: "9 s",
-            skip: "—",
+            skip: "-",
           },
           {
             actor: "GRP-SMBC-PBW-03-P02",
@@ -504,7 +504,7 @@ export const REPORTS: ReportDef[] = [
             attempt: "1",
             result: "Correct",
             activeTime: "10 s",
-            skip: "—",
+            skip: "-",
           },
           {
             actor: "GRP-SMBC-PBW-03-P02",
@@ -514,8 +514,8 @@ export const REPORTS: ReportDef[] = [
             version: "v1.0.0",
             language: "samburu",
             attempt: "1",
-            result: "—",
-            activeTime: "—",
+            result: "-",
+            activeTime: "-",
             skip: "Skipped (explicit)",
           },
           {
@@ -528,7 +528,7 @@ export const REPORTS: ReportDef[] = [
             attempt: "1",
             result: "Unscored (game reveal)",
             activeTime: "6 s",
-            skip: "—",
+            skip: "-",
           },
           {
             actor: "GRP-SMBC-PBW-03-P03",
@@ -540,7 +540,7 @@ export const REPORTS: ReportDef[] = [
             attempt: "3",
             result: "Correct",
             activeTime: "7 s",
-            skip: "—",
+            skip: "-",
           },
         ],
       },
@@ -549,7 +549,7 @@ export const REPORTS: ReportDef[] = [
     notes: [
       "Historical answers reference the exact content version actually viewed; results are never recalculated against a new answer key.",
       "Game reveals are unscored and never counted as correct responses; explicit skips and unanswered timeouts are tracked separately.",
-      "Active time excludes background and idle periods; “—” means no signal received, not zero.",
+      "Active time excludes background and idle periods; “-” means no signal received, not zero.",
     ],
     fileNameXlsx: "WFP-SND_question-level_2026-12-28_v1.xlsx",
     fileNameCsv: "WFP-SND_question-level_2026-12-28_v1.csv",
@@ -746,7 +746,7 @@ export const REPORTS: ReportDef[] = [
     filters: IVR_CAMPAIGN_FILTERS,
     notes: [
       "No contact numbers appear in any export; consent and withdrawal are evaluated at dispatch time.",
-      "A shared mobile phone may be answered by another household member — answered or listened calls are delivery proxies, not verified individual comprehension.",
+      "A shared mobile phone may be answered by another household member, answered or listened calls are delivery proxies, not verified individual comprehension.",
       "The paused campaign IVR-MIL04-SAM-01 is excluded from this export; its held retry and pending consent records appear in the alerts queue.",
     ],
     fileNameXlsx: "WFP-SND_ivr-report_2026-12-28_v1.xlsx",
@@ -786,7 +786,7 @@ export const REPORTS: ReportDef[] = [
           {
             metric: "Quarantined event IDs",
             value: "2",
-            notes: "Conflicting payload for the same event_id — under investigation",
+            notes: "Conflicting payload for the same event_id, under investigation",
           },
           {
             metric: "Excluded records",
@@ -867,7 +867,7 @@ export function getReport(id: string): ReportDef | undefined {
 /* Download / export history (audit trail)                             */
 /* ------------------------------------------------------------------ */
 
-/** Newest first. Programme staff only — participants never appear here. */
+/** Newest first. Programme staff only, participants never appear here. */
 export const EXPORT_HISTORY: ExportHistoryEntry[] = [
   {
     id: "REP-005",
@@ -907,7 +907,7 @@ export const EXPORT_HISTORY: ExportHistoryEntry[] = [
     exportedAt: "14 Dec 2026, 09:40 EAT",
     cutOff: "14 Dec 2026, 16:00 EAT",
     snapshotVersion: SNAPSHOT_VERSION,
-    filtersUsed: "MIL · MIL01–MIL02 · samburu, sw",
+    filtersUsed: "MIL · MIL01-MIL02 · samburu, sw",
     purpose: "IVR provider reconciliation",
     status: "Delivered",
     file: "WFP-SND_ivr-report_2026-12-14_v1.csv",
@@ -924,7 +924,7 @@ export const EXPORT_HISTORY: ExportHistoryEntry[] = [
     filtersUsed: "PBW · all modules · pseudonymous codes only",
     purpose: "Internal programme review",
     status: "Internal only",
-    statusNote: "Not for WFP delivery — restricted detail",
+    statusNote: "Not for WFP delivery, restricted detail",
     file: "WFP-SND_participant-usage_2026-12-11_v1.xlsx",
   },
   {
@@ -967,9 +967,9 @@ export const COMMUNITY_OPTIONS = [
 ] as const;
 
 export const PERIOD_OPTIONS = [
-  "28 Nov – 28 Dec 2026",
-  "1 – 28 Dec 2026",
-  "22 – 28 Dec 2026",
+  "28 Nov - 28 Dec 2026",
+  "1 - 28 Dec 2026",
+  "22 - 28 Dec 2026",
 ] as const;
 
 export const FORMAT_OPTIONS = [

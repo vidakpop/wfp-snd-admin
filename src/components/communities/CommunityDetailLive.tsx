@@ -1,20 +1,20 @@
 "use client";
 
 /**
- * Community detail — LIVE view (GET /admin/communities/{community_code}).
+ * Community detail. LIVE view (GET /admin/communities/{community_code}).
  *
  * Field mapping demo ↔ live (demo CommunityDetail → CommunityDetail payload):
  *   community.community_id → community.community_code
  *   community.status       → community.active
- *   cohortViews            → cohorts (CohortOut[] — assignments included)
+ *   cohortViews            → cohorts (CohortOut[], assignments included)
  *   facilitators           → derived: distinct current-assignment
  *                            facilitator codes in cohorts[].assignments
  *   devices                → devices (DeviceOut[])
  *   receivedInPeriod       → computed: devices with days_since_sync ≤ 30
  *                            (days_since_sync null = never synced)
- *   support contact        → NOT in the live API — omitted
+ *   support contact        → NOT in the live API, omitted
  *   cohort/device write actions → CommunityActions (edit, archive,
- *                            add cohort, assign device) — live writes
+ *                            add cohort, assign device), live writes
  */
 import Link from "next/link";
 import { Badge, Card, CardHeader, PageHeader, StatCard } from "@/components/ui";
@@ -197,7 +197,7 @@ function CommunityDetailLiveContent({
                     </td>
                     <td className="table-cell tabular-nums">{cohort.participant_count}</td>
                     <td className="table-cell tabular-nums">
-                      {cohort.start_date ? formatUtcDate(cohort.start_date) : "—"}
+                      {cohort.start_date ? formatUtcDate(cohort.start_date) : "-"}
                     </td>
                     <td className="table-cell tabular-nums">
                       {orDash(cohort.target_module)}
@@ -221,7 +221,7 @@ function CommunityDetailLiveContent({
                           </span>
                         ))
                       ) : (
-                        <span className="text-muted">—</span>
+                        <span className="text-muted">-</span>
                       )}
                     </td>
                     <td className="table-cell">
@@ -250,7 +250,7 @@ function CommunityDetailLiveContent({
       <Card className="mb-6">
         <CardHeader
           title="Devices"
-          description="Tablets linked to this community — last reported versions, queue and sync band (UTC)."
+          description="Tablets linked to this community, last reported versions, queue and sync band (UTC)."
         />
         {devices.length > 0 ? (
           <LiveDevicesTable devices={sortDevicesBySeverity(devices)} />
@@ -273,7 +273,7 @@ function CommunityDetailLiveContent({
       <EntityDangerZone
         entityLabel="Community"
         code={community.community_code}
-        consequence={`This permanently removes ${community.display_name} (${community.community_code}) from the register. Cohorts or tablet devices still referencing it will block the delete with their codes — nothing is cascaded.`}
+        consequence={`This permanently removes ${community.display_name} (${community.community_code}) from the register. Cohorts or tablet devices still referencing it will block the delete with their codes, nothing is cascaded.`}
         action={() => deleteCommunity(community.community_code)}
         listHref="/communities"
       />

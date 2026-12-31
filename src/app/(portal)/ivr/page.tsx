@@ -18,8 +18,8 @@ import { DEMO_MODE } from "@/lib/api";
 
 /**
  * IVR tracking dashboard (design p25, brief §11): consented follow-up calls,
- * reach and delivery exceptions — after tablet activity has successfully
- * synced. Draft campaigns show "—" (no eligibility evaluation), never zero.
+ * reach and delivery exceptions, after tablet activity has successfully
+ * synced. Draft campaigns show "-" (no eligibility evaluation), never zero.
  */
 function IvrPageDemo() {
   const campaigns = CAMPAIGNS.map((c) => ({
@@ -66,7 +66,7 @@ function IvrPageDemo() {
           <span className="font-medium text-teal-dark">
             {fmtDateTime(PROVIDER_AS_OF)}
           </span>{" "}
-          (EAT) — dispatches without an outcome callback appear as Unknown.
+          (EAT), dispatches without an outcome callback appear as Unknown.
           Internal staff only; participant contact details are never exposed.
         </p>
       </div>

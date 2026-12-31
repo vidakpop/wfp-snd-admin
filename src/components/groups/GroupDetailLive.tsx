@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Group detail — LIVE hub (GET /admin/cohorts/{code}).
+ * Group detail. LIVE hub (GET /admin/cohorts/{code}).
  *
  * The group is the delivery spine: this one page ties together the group
  * facts, its community, the facilitator assignment with full handover
@@ -68,7 +68,7 @@ function ProfileRow({
 }
 
 function minutesLabel(seconds: number | null): string {
-  if (seconds === null || seconds === 0) return "—";
+  if (seconds === null || seconds === 0) return "-";
   return `${Math.round(seconds / 60)} min`;
 }
 
@@ -160,13 +160,13 @@ function GroupDetailContent({
           label="Attendance rate"
           value={
             stats.attendance_rate_pct === null
-              ? "—"
+              ? "-"
               : `${stats.attendance_rate_pct}%`
           }
         />
         <StatCard
           label="Last session"
-          value={stats.last_session_date_local ?? "—"}
+          value={stats.last_session_date_local ?? "-"}
         />
       </div>
 
@@ -188,7 +188,7 @@ function GroupDetailContent({
             {participants.length === 0 ? (
               <EmptyState
                 title="Roll-call-only group"
-                description="No participants yet — add the first one here or import the roster from the Participants page."
+                description="No participants yet, add the first one here or import the roster from the Participants page."
               />
             ) : (
               <div className="overflow-x-auto">
@@ -231,12 +231,12 @@ function GroupDetailContent({
           <Card>
             <CardHeader
               title="Recent sessions"
-              description="Synced delivery history — newest first; present counts come from the register roll-call."
+              description="Synced delivery history, newest first; present counts come from the register roll-call."
             />
             {sessions.length === 0 ? (
               <EmptyState
                 title="No sessions synced yet"
-                description="Sessions appear here after a tablet's first sync window (Wi-Fi or cellular, typically every 14–30 days in the field)."
+                description="Sessions appear here after a tablet's first sync window (Wi-Fi or cellular, typically every 14-30 days in the field)."
               />
             ) : (
               <div className="overflow-x-auto">
@@ -255,8 +255,8 @@ function GroupDetailContent({
                   <tbody>
                     {sessions.map((s) => (
                       <tr key={s.session_uuid} className="table-row">
-                        <td className="table-cell">{s.session_date_local ?? "—"}</td>
-                        <td className="table-cell">{s.module_id ?? "—"}</td>
+                        <td className="table-cell">{s.session_date_local ?? "-"}</td>
+                        <td className="table-cell">{s.module_id ?? "-"}</td>
                         <td className="table-cell">
                           {s.facilitator_code ? (
                             <Link
@@ -266,14 +266,14 @@ function GroupDetailContent({
                               {s.facilitator_code}
                             </Link>
                           ) : (
-                            "—"
+                            "-"
                           )}
                         </td>
                         <td className="table-cell">
                           {minutesLabel(s.active_duration_sec)}
                         </td>
                         <td className="table-cell">
-                          {s.attendees_registered_count ?? "—"}
+                          {s.attendees_registered_count ?? "-"}
                           {s.attendees_guest_count
                             ? ` +${s.attendees_guest_count} guests`
                             : ""}
@@ -283,7 +283,7 @@ function GroupDetailContent({
                           <Badge
                             tone={STATUS_TONE[s.completion_status ?? ""] ?? "gray"}
                           >
-                            {(s.completion_status ?? "—").replace("_", " ")}
+                            {(s.completion_status ?? "-").replace("_", " ")}
                           </Badge>
                         </td>
                       </tr>
@@ -319,7 +319,7 @@ function GroupDetailContent({
                     {community.display_name}
                   </Link>
                 ) : (
-                  "—"
+                  "-"
                 )}
               </ProfileRow>
               <ProfileRow label="Status">
@@ -330,13 +330,13 @@ function GroupDetailContent({
                 )}
               </ProfileRow>
               <ProfileRow label="Start date">
-                {cohort.start_date ?? "—"}
+                {cohort.start_date ?? "-"}
               </ProfileRow>
               <ProfileRow label="Next module">
-                {cohort.target_module ?? "—"}
+                {cohort.target_module ?? "-"}
               </ProfileRow>
               <ProfileRow label="Meets">
-                {cohort.meeting_schedule ?? "—"}
+                {cohort.meeting_schedule ?? "-"}
               </ProfileRow>
               <ProfileRow label="Roster size">{cohort.roster_size}</ProfileRow>
             </dl>
@@ -404,7 +404,7 @@ function GroupDetailContent({
           <Card>
             <CardHeader
               title="Tablets pulling this roster"
-              description="Devices pinned to the group or hosting a currently-assigned facilitator — the manifest scope."
+              description="Devices pinned to the group or hosting a currently-assigned facilitator, the manifest scope."
             />
             {devices.length === 0 ? (
               <EmptyState
@@ -560,7 +560,7 @@ export function GroupDetailLive({ groupCode }: { groupCode: string }) {
       renderDemo={() => (
         <EmptyState
           title="Demo group detail unavailable"
-          description="Live fetch failed — retry above. Demo-mode group detail is served through the community pages."
+          description="Live fetch failed, retry above. Demo-mode group detail is served through the community pages."
         />
       )}
     />

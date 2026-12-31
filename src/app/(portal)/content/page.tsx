@@ -1,12 +1,12 @@
 /**
- * Course library (WFP-43) — walkthrough screen "Course library".
+ * Course library (WFP-43), walkthrough screen "Course library".
  * Organise modules by audience and delivery mode, keeping facilitator
  * sessions distinct from PBW household learning. Pathway tabs are URL-driven
  * (?pathway=) so the page stays a Server Component; module rows open the
  * screen sequence / asset editor.
  *
  * Live mode: the page is the same Server-Component gate, but the body is
- * the registry course library (GET /admin/modules[?audience_track=]) —
+ * the registry course library (GET /admin/modules[?audience_track=]) -
  * audience tabs URL-driven (?audience=) exactly like the demo tabs.
  */
 import Link from "next/link";
@@ -45,7 +45,7 @@ function PathwayTabs({ current }: { current: Pathway }) {
             className={`${TAB_BASE} ${active ? TAB_ACTIVE : TAB_IDLE}`}
           >
             {p.tab}
-            <span className="ml-1.5 text-xs text-muted">{count > 0 ? count : "—"}</span>
+            <span className="ml-1.5 text-xs text-muted">{count > 0 ? count : "-"}</span>
           </Link>
         );
       })}
@@ -175,7 +175,7 @@ async function CourseLibraryPageDemo({
       />
       <p className="-mt-3 mb-5 text-xs text-muted">
         Catalogue as of <span className="font-medium text-teal-dark">{CONTENT_AS_OF}</span> ·
-        demo fixtures — production content arrives only via approved, signed manifests
+        demo fixtures, production content arrives only via approved, signed manifests
       </p>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -193,12 +193,12 @@ async function CourseLibraryPageDemo({
         <div className="xl:col-span-2">
           <Card>
             <CardHeader
-              title={`${pathway.name} — ${summary}`}
+              title={`${pathway.name}, ${summary}`}
               description={pathway.availabilityRule}
             />
             {modules.length === 0 ? (
               <EmptyState
-                title="PBW facilitated sessions — list requires programme approval"
+                title="PBW facilitated sessions, list requires programme approval"
                 description={
                   pathway.approvalNote ??
                   "No modules are authored for this pathway yet."
@@ -213,7 +213,7 @@ async function CourseLibraryPageDemo({
           </Card>
         </div>
 
-        {/* Right column — walkthrough info cards */}
+        {/* Right column, walkthrough info cards */}
         <div className="space-y-4">
           <Card className="px-5 py-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted">
@@ -247,7 +247,7 @@ async function CourseLibraryPageDemo({
               Select a module to open screen sequence and asset editor.
             </p>
             <p className="mt-2 text-xs text-muted">
-              Build content from templates — not an unrestricted page builder.
+              Build content from templates, not an unrestricted page builder.
             </p>
           </Card>
           <Card className="px-5 py-4">

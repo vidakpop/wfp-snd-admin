@@ -1,5 +1,5 @@
 /**
- * Demo fixtures — Support contacts & escalation (ticket WFP-42, admin brief §05).
+ * Demo fixtures. Support contacts & escalation (ticket WFP-42, admin brief §05).
  *
  * Deterministic synthetic data for the tablet help directory and the admin
  * support queue until the FastAPI backend is connected (see src/lib/api.ts).
@@ -15,7 +15,7 @@ export interface SupportCommunity {
   name: string;
 }
 
-/** Demo community roster — Samburu County (admin brief §03). */
+/** Demo community roster. Samburu County (admin brief §03). */
 /** Communities derive from the canonical registry (no redefined records). */
 export const SUPPORT_COMMUNITIES: readonly SupportCommunity[] = COMMUNITIES.map((c) => ({
   community_id: c.community_id,
@@ -23,7 +23,7 @@ export const SUPPORT_COMMUNITIES: readonly SupportCommunity[] = COMMUNITIES.map(
 }));
 
 /** Demo group roster with community and audience (admin brief §03). */
-/** Help-directory scope sample — group ids, communities and audiences derive
+/** Help-directory scope sample, group ids, communities and audiences derive
  * from the canonical registry (no redefined group records). */
 export const SUPPORT_GROUPS: readonly {
   group_id: string;
@@ -46,7 +46,7 @@ export const SUPPORT_LANGUAGES: readonly string[] = [
   "maasai",
 ];
 
-/** Synthetic staff references — incident owners (no real names, ever). */
+/** Synthetic staff references, incident owners (no real names, ever). */
 export const INCIDENT_OWNERS: readonly string[] = [
   "OPS-01 · Field operations",
   "OPS-02 · Community liaison",
@@ -93,7 +93,7 @@ export interface SupportContact {
 }
 
 /**
- * Demo help directory — 6 contacts across programme-wide, community and
+ * Demo help directory, 6 contacts across programme-wide, community and
  * group scopes, mirroring the walkthrough table (Field support / Technical
  * lead, masked phones, operating hours, active status).
  */
@@ -107,7 +107,7 @@ export const SUPPORT_CONTACTS: readonly SupportContact[] = [
     phone_masked: "+254 7XX XXX XXX",
     msisdn_hash: "sha256:sup-001",
     languages: ["en", "sw"],
-    operating_hours: "Mon–Fri 08:00–17:00",
+    operating_hours: "Mon-Fri 08:00-17:00",
     active_from: "2026-09-01",
     active_to: null,
     escalation_phone_masked: null,
@@ -123,7 +123,7 @@ export const SUPPORT_CONTACTS: readonly SupportContact[] = [
     phone_masked: "+254 7XX XXX XXX",
     msisdn_hash: "sha256:sup-002",
     languages: ["sw", "samburu"],
-    operating_hours: "Mon–Sat 08:00–17:00",
+    operating_hours: "Mon-Sat 08:00-17:00",
     active_from: "2026-09-01",
     active_to: null,
     escalation_phone_masked: "+254 7XX XXX XXX",
@@ -139,7 +139,7 @@ export const SUPPORT_CONTACTS: readonly SupportContact[] = [
     phone_masked: "+254 7XX XXX XXX",
     msisdn_hash: "sha256:sup-003",
     languages: ["samburu", "sw"],
-    operating_hours: "Mon–Sat 08:00–17:00",
+    operating_hours: "Mon-Sat 08:00-17:00",
     active_from: "2026-09-15",
     active_to: null,
     escalation_phone_masked: "+254 7XX XXX XXX",
@@ -155,7 +155,7 @@ export const SUPPORT_CONTACTS: readonly SupportContact[] = [
     phone_masked: "+254 7XX XXX XXX",
     msisdn_hash: "sha256:sup-004",
     languages: ["samburu", "turkana", "sw"],
-    operating_hours: "Mon–Sat 08:00–17:00",
+    operating_hours: "Mon-Sat 08:00-17:00",
     active_from: "2026-10-01",
     active_to: null,
     escalation_phone_masked: "+254 7XX XXX XXX",
@@ -171,7 +171,7 @@ export const SUPPORT_CONTACTS: readonly SupportContact[] = [
     phone_masked: "+254 7XX XXX XXX",
     msisdn_hash: "sha256:sup-005",
     languages: ["sw", "samburu"],
-    operating_hours: "Mon–Fri 09:00–16:00",
+    operating_hours: "Mon-Fri 09:00-16:00",
     active_from: "2026-10-15",
     active_to: null,
     escalation_phone_masked: "+254 7XX XXX XXX",
@@ -187,7 +187,7 @@ export const SUPPORT_CONTACTS: readonly SupportContact[] = [
     phone_masked: "+254 7XX XXX XXX",
     msisdn_hash: "sha256:sup-006",
     languages: ["samburu", "turkana"],
-    operating_hours: "Mon–Fri 08:00–17:00",
+    operating_hours: "Mon-Fri 08:00-17:00",
     active_from: "2026-09-01",
     active_to: "2026-11-30",
     escalation_phone_masked: "+254 7XX XXX XXX",
@@ -239,7 +239,7 @@ export interface SupportIncident {
   reference_id: string;
   community_id: string;
   issue_type: IncidentIssueType;
-  /** Short operational summary — no personal narratives (admin brief §05). */
+  /** Short operational summary, no personal narratives (admin brief §05). */
   summary: string;
   severity: IncidentSeverity;
   /** Staff reference; null = unassigned. */
@@ -253,7 +253,7 @@ export interface SupportIncident {
   resolution: string | null;
 }
 
-/** Demo support queue — 5 incidents linked to facilitator tablets (registry fleet). */
+/** Demo support queue, 5 incidents linked to facilitator tablets (registry fleet). */
 export const SUPPORT_INCIDENTS: readonly SupportIncident[] = [
   {
     ticket_id: "INC-2026-007",
@@ -270,7 +270,7 @@ export const SUPPORT_INCIDENTS: readonly SupportIncident[] = [
     acknowledged_at: "2026-12-05T09:40+03:00",
     resolved_at: "2026-12-09T14:20+03:00",
     resolution:
-      "Charging cable and adapter swapped from the hub spare kit (TAB-SMB-C-010); the tablet itself tested healthy and stayed with custodian FAC-001 — no device swap needed. Faulty cable collected at the Maralal office.",
+      "Charging cable and adapter swapped from the hub spare kit (TAB-SMB-C-010); the tablet itself tested healthy and stayed with custodian FAC-001, no device swap needed. Faulty cable collected at the Maralal office.",
   },
   {
     ticket_id: "INC-2026-014",
@@ -383,9 +383,9 @@ export function scopeLabel(contact: SupportContact): string {
   if (contact.scope_type === "global") return "Programme-wide";
   if (contact.scope_type === "group") {
     const community = supportCommunityName(contact.community_id);
-    return community ? `${contact.group_id} · ${community}` : (contact.group_id ?? "—");
+    return community ? `${contact.group_id} · ${community}` : (contact.group_id ?? "-");
   }
-  return supportCommunityName(contact.community_id) ?? "—";
+  return supportCommunityName(contact.community_id) ?? "-";
 }
 
 /** Next free contact ID after the existing set (SUP-007, SUP-008, …). */
@@ -399,7 +399,7 @@ export function nextContactId(existing: readonly SupportContact[]): string {
 
 /**
  * Demo-mode phone handling: whatever the operator enters, the portal stores
- * and displays the masked form only — full numbers are never persisted,
+ * and displays the masked form only, full numbers are never persisted,
  * displayed or exported. Returns null for empty input.
  */
 export function maskPhoneInput(raw: string): string | null {

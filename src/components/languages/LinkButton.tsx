@@ -1,5 +1,5 @@
 /**
- * Link styled as the shared Button — for navigation actions (the ui.tsx
+ * Link styled as the shared Button, for navigation actions (the ui.tsx
  * Button has no href support). Visual classes mirror Button variants.
  */
 import Link from "next/link";

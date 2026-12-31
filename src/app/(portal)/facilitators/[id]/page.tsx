@@ -59,7 +59,7 @@ export default async function FacilitatorProfilePage({
         subtitle="Inspect assigned cohorts and device, attendance, session checklist and game participation without inferring individual scores."
         actions={
           <span
-            title="Demo build — profile editing ships with the roster service; assignment and device changes follow the audited workflow."
+            title="Demo build, profile editing ships with the roster service; assignment and device changes follow the audited workflow."
           >
             <Button variant="secondary" disabled>
               Edit profile

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Module editor (WFP-43) — walkthrough screen "Module editor and screen
+ * Module editor (WFP-43), walkthrough screen "Module editor and screen
  * sequence". Ordered screen list built from the real tablet engine block
  * types with drag-free reorder buttons (up/down), per-screen text by
  * language, facilitator instructions, asset slots, optional/required flag,
@@ -57,15 +57,15 @@ function computeValidationFlags(screens: Screen[], languages: LanguageCode[]): s
     const pos = String(i + 1).padStart(2, "0");
     for (const sl of s.assetSlots) {
       if (sl.required && sl.assetId === null) {
-        flags.push(`Screen ${pos} · ${s.title} — ${sl.label} not attached`);
+        flags.push(`Screen ${pos} · ${s.title}, ${sl.label} not attached`);
       }
     }
     for (const lang of languages) {
       const state = effectiveTranslationState(s, lang);
       if (state === "missing") {
-        flags.push(`Screen ${pos} · ${s.title} — ${LANGUAGE_LABELS[lang]} text missing`);
+        flags.push(`Screen ${pos} · ${s.title}, ${LANGUAGE_LABELS[lang]} text missing`);
       } else if (state === "pending") {
-        flags.push(`Screen ${pos} · ${s.title} — ${LANGUAGE_LABELS[lang]} translation pending linguistic review`);
+        flags.push(`Screen ${pos} · ${s.title}, ${LANGUAGE_LABELS[lang]} translation pending linguistic review`);
       }
     }
   });
@@ -179,7 +179,7 @@ export function ModuleEditor({
         <div className="mb-4 flex items-start gap-3 rounded-xl border border-border bg-rose-soft px-4 py-3">
           <LockIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose" />
           <p className="text-sm text-rose">
-            Locked pending clinical sign-off — <strong>publishable: false</strong>.
+            Locked pending clinical sign-off, <strong>publishable: false</strong>.
             Editing is disabled until the draft-merge defects and the Naserian vs
             Nkoitoi mother-name conflict are resolved and clinical sign-off is
             obtained (content gate, Hub 06).
@@ -214,19 +214,19 @@ export function ModuleEditor({
             <div className="mb-4 rounded-xl border border-border bg-mint-soft px-4 py-3">
               <p className="text-sm font-medium text-teal-dark">
                 <CheckIcon className="mr-1.5 inline h-4 w-4 text-teal" />
-                Draft saved — {module.draftVersion ?? module.version} · 28 Dec 2026,
+                Draft saved, {module.draftVersion ?? module.version} · 28 Dec 2026,
                 14:30 EAT (demo)
               </p>
               <p className="mt-0.5 text-xs text-muted">
                 {draftSaved.flags === 0
-                  ? "No validation flags — the module is ready for review."
+                  ? "No validation flags, the module is ready for review."
                   : `${draftSaved.flags} validation flag${draftSaved.flags === 1 ? "" : "s"} recorded with the draft (see Validation).`}
               </p>
             </div>
           ) : null}
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Column 1 — ordered screen list */}
+            {/* Column 1, ordered screen list */}
             <div className="lg:col-span-3">
               <Card>
                 <CardHeader title="Screen order" description={`${screens.length} screens`} />
@@ -304,7 +304,7 @@ export function ModuleEditor({
               </Card>
             </div>
 
-            {/* Column 2 — per-screen editor */}
+            {/* Column 2, per-screen editor */}
             <div className="lg:col-span-5">
               {selected ? (
                 <Card>
@@ -329,7 +329,7 @@ export function ModuleEditor({
                         >
                           {SCREEN_TYPE_ORDER.map((t) => (
                             <option key={t} value={t}>
-                              {SCREEN_TYPE_META[t].label} — {SCREEN_TYPE_META[t].blurb}
+                              {SCREEN_TYPE_META[t].label}, {SCREEN_TYPE_META[t].blurb}
                             </option>
                           ))}
                         </select>
@@ -388,7 +388,7 @@ export function ModuleEditor({
                                 <Badge tone={meta.tone}>{meta.label}</Badge>
                               </div>
                               <textarea
-                                aria-label={`Screen text — ${LANGUAGE_LABELS[lang]}`}
+                                aria-label={`Screen text, ${LANGUAGE_LABELS[lang]}`}
                                 className={inputClass}
                                 rows={2}
                                 value={selected.text[lang] ?? ""}
@@ -439,7 +439,7 @@ export function ModuleEditor({
                                   {attached ? (
                                     isGame ? (
                                       <p className="truncate font-mono text-[11px] text-teal">
-                                        {game ? `${game.id} — ${game.name}` : sl.assetId}
+                                        {game ? `${game.id}, ${game.name}` : sl.assetId}
                                       </p>
                                     ) : (
                                       <p className="truncate font-mono text-[11px] text-teal">
@@ -460,7 +460,7 @@ export function ModuleEditor({
                                     </Link>
                                   ) : (
                                     <select
-                                      aria-label={`${sl.label} — attach asset`}
+                                      aria-label={`${sl.label}, attach asset`}
                                       className="rounded-lg border border-border bg-white px-2 py-1.5 text-xs text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary disabled:bg-offwhite"
                                       value={sl.assetId ?? ""}
                                       disabled={locked}
@@ -468,7 +468,7 @@ export function ModuleEditor({
                                         updateSlotAsset(i, e.target.value === "" ? null : e.target.value)
                                       }
                                     >
-                                      <option value="">— not attached —</option>
+                                      <option value="">- not attached -</option>
                                       {assets
                                         .filter((a) => a.kind === sl.kind)
                                         .map((a) => (
@@ -540,7 +540,7 @@ export function ModuleEditor({
                       </Button>
                       {locked ? (
                         <span className="text-xs text-muted">
-                          Read-only — module locked by content gate
+                          Read-only, module locked by content gate
                         </span>
                       ) : null}
                     </div>
@@ -556,7 +556,7 @@ export function ModuleEditor({
               )}
             </div>
 
-            {/* Column 3 — preview + validation */}
+            {/* Column 3, preview + validation */}
             <div className="space-y-4 lg:col-span-4">
               <Card className="px-5 py-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -588,7 +588,7 @@ export function ModuleEditor({
                     title={selected.title}
                     text={
                       selected.text[previewLang] ??
-                      `[${LANGUAGE_LABELS[previewLang]} text missing — read-aloud unavailable]`
+                      `[${LANGUAGE_LABELS[previewLang]} text missing, read-aloud unavailable]`
                     }
                     translationState={effectiveTranslationState(selected, previewLang)}
                     mediaHint={
@@ -605,7 +605,7 @@ export function ModuleEditor({
                   />
                 ) : null}
                 <p className="mt-3 text-xs text-muted">
-                  Render actual tablet view with the selected language and version —
+                  Render actual tablet view with the selected language and version -
                   the preview always reflects the draft, never the published release.
                 </p>
               </Card>
@@ -709,7 +709,7 @@ export function ModuleEditor({
                           ) : null}
                         </td>
                         <td className="table-cell">{ASSET_KIND_LABELS[a.kind]}</td>
-                        <td className="table-cell">{a.language ?? "—"}</td>
+                        <td className="table-cell">{a.language ?? "-"}</td>
                         <td className="table-cell font-mono text-xs">{a.version}</td>
                         <td className="table-cell">{a.size}</td>
                         <td className="table-cell">
@@ -732,7 +732,7 @@ export function ModuleEditor({
         <Card>
           <CardHeader
             title={`${module.id} release history`}
-            description="Immutable releases — old versions remain reportable."
+            description="Immutable releases, old versions remain reportable."
             actions={
               <Link
                 href="/content/publish"
@@ -745,7 +745,7 @@ export function ModuleEditor({
           {history.length === 0 ? (
             <EmptyState
               title="No release history yet"
-              description="This module is still in draft — releases appear here once a package is validated and published."
+              description="This module is still in draft, releases appear here once a package is validated and published."
             />
           ) : (
             <ul className="divide-y divide-border/70">

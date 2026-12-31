@@ -1,5 +1,5 @@
 /**
- * Release policy side card — surfaced from the walkthrough developer notes
+ * Release policy side card, surfaced from the walkthrough developer notes
  * and admin brief §05 so the operating rules are visible next to the data.
  */
 import { Card, CardHeader } from "@/components/ui";
@@ -7,7 +7,7 @@ import { Card, CardHeader } from "@/components/ui";
 const RULES = [
   "Stable language IDs: display labels and locales can change without rewriting history.",
   "Only approved language versions can be included in releases.",
-  "Read-aloud uses approved pre-recorded narration attached per screen key — no online or on-device text-to-speech dependency.",
+  "Read-aloud uses approved pre-recorded narration attached per screen key, no online or on-device text-to-speech dependency.",
   "Explicitly approved fallback only: an English fallback is flagged, never silent, and missing audio blocks publishing.",
 ];
 

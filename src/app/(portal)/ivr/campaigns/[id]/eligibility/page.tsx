@@ -32,7 +32,7 @@ async function EligibilityPageDemo({
       <Card>
         <CardHeader
           title="Offline eligibility rules"
-          description="Evaluated only after event + consent sync — never on presumed activity."
+          description="Evaluated only after event + consent sync, never on presumed activity."
         />
         <ul className="list-disc space-y-1.5 px-5 py-4 pl-9 text-xs leading-relaxed text-muted">
           <li>
@@ -48,7 +48,7 @@ async function EligibilityPageDemo({
           </li>
           <li>
             Withdrawals stop future calls and remove the record from the
-            queue; pending withdrawals sync promptly. No learning penalty —
+            queue; pending withdrawals sync promptly. No learning penalty -
             participants learn without providing a phone.
           </li>
           <li>
@@ -61,7 +61,7 @@ async function EligibilityPageDemo({
       <Card>
         <CardHeader
           title="Eligible records"
-          description="Synced milestone records for this campaign, with consent evaluation at dispatch. Codes only — never names; numbers stay masked."
+          description="Synced milestone records for this campaign, with consent evaluation at dispatch. Codes only, never names; numbers stay masked."
         />
         <EligibilityTable campaign={campaign} records={records} />
       </Card>

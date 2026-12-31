@@ -1,15 +1,15 @@
 /**
- * Demo content fixtures — Course content (WFP-43).
+ * Demo content fixtures. Course content (WFP-43).
  *
  * Deterministic synthetic fixtures for the course library, module editor,
  * media library, game authoring and release pages. Module titles come from
  * the programme curriculum ("06 Curriculum & Content Gates": 6 MIL + 6
  * HUSBAND + 12 PBW, 2212 script series for MIL). Screen copy is short
- * illustrative English for portal review only — production tablet text,
+ * illustrative English for portal review only, production tablet text,
  * translations and media come exclusively from approved OLM manifests
  * (Decision log #14: English master scripts; approved Samburu VO is the
  * source of truth). Samburu fields therefore carry provenance labels such
- * as "[Samburu — approved copy, OLM master script]" rather than invented
+ * as "[Samburu, approved copy, OLM master script]" rather than invented
  * curriculum text (spec rule 0.1: engineering never authors curriculum).
  *
  * No real personal data: staff are synthetic role codes (ED-01, RV-02,
@@ -58,31 +58,31 @@ export const PATHWAYS: Pathway[] = [
   {
     id: "PW-MIL",
     tab: "MIL",
-    name: "Mothers-in-law — facilitator sessions",
+    name: "Mothers-in-law, facilitator sessions",
     audience: "MIL",
     deliveryMode: "facilitator-guided",
     moduleOrder: ["MIL01", "MIL02", "MIL03", "MIL04", "MIL05", "MIL06"],
     availabilityRule:
-      "Open module list — facilitators may run any module in a gathering; modules are not locked for facilitators.",
+      "Open module list, facilitators may run any module in a gathering; modules are not locked for facilitators.",
     languages: ["EN", "SAQ"],
     status: "published",
   },
   {
     id: "PW-HUSB",
     tab: "Husbands",
-    name: "Husbands — facilitator sessions",
+    name: "Husbands, facilitator sessions",
     audience: "HUSBAND",
     deliveryMode: "facilitator-guided",
     moduleOrder: ["HUSB01", "HUSB02", "HUSB03", "HUSB04", "HUSB05", "HUSB06"],
     availabilityRule:
-      "Open module list — facilitators may run any module in a gathering; modules are not locked for facilitators.",
+      "Open module list, facilitators may run any module in a gathering; modules are not locked for facilitators.",
     languages: ["EN", "SAQ"],
     status: "draft",
   },
   {
     id: "PW-PBW-HOME",
     tab: "PBW household",
-    name: "PBW household — self-guided",
+    name: "PBW household, self-guided",
     audience: "PBW",
     deliveryMode: "self-guided",
     moduleOrder: [
@@ -100,7 +100,7 @@ export const PATHWAYS: Pathway[] = [
       "PBW12",
     ],
     availabilityRule:
-      "Monthly unlock — module N unlocks in month N on the household rotation tablet; PBW12 is conditional.",
+      "Monthly unlock, module N unlocks in month N on the household rotation tablet; PBW12 is conditional.",
     languages: ["EN", "SAQ"],
     status: "draft",
   },
@@ -125,7 +125,7 @@ export function getPathway(id: string): Pathway | undefined {
 }
 
 /* ------------------------------------------------------------------ */
-/* Screens — real tablet engine block types (WFP-43)                    */
+/* Screens, real tablet engine block types (WFP-43)                    */
 /* ------------------------------------------------------------------ */
 
 export type ScreenType =
@@ -179,14 +179,14 @@ export const ASSET_KIND_LABELS: Record<AssetKind, string> = {
 export interface ScreenAssetSlot {
   kind: AssetKind;
   label: string;
-  /** Asset file id (see CONTENT_ASSETS) — null when not attached. */
+  /** Asset file id (see CONTENT_ASSETS), null when not attached. */
   assetId: string | null;
   required: boolean;
 }
 
 export interface Screen {
   id: string;
-  /** Stable content key — strings and read-aloud audio attach to this key. */
+  /** Stable content key, strings and read-aloud audio attach to this key. */
   key: string;
   type: ScreenType;
   title: string;
@@ -200,7 +200,7 @@ export interface Screen {
 }
 
 /* ------------------------------------------------------------------ */
-/* Assets — versioned media library (admin brief §06/§07)               */
+/* Assets, versioned media library (admin brief §06/§07)               */
 /* ------------------------------------------------------------------ */
 
 export type AssetState = "ready" | "in_review" | "placeholder";
@@ -223,7 +223,7 @@ export interface AssetRecord {
   note?: string;
 }
 
-/** Illustrative upload budgets — final limits are set after target-tablet testing. */
+/** Illustrative upload budgets, final limits are set after target-tablet testing. */
 export const ASSET_BUDGETS: Record<
   AssetKind,
   { limit: string; bytes: number; extensions: string[]; mime: string[] }
@@ -247,39 +247,39 @@ export const ASSET_BUDGETS: Record<
 };
 
 export const CONTENT_ASSETS: AssetRecord[] = [
-  /* MIL01 — flagship module, full asset set (walkthrough naming) */
+  /* MIL01, flagship module, full asset set (walkthrough naming) */
   { id: "story_scene_01_saq.mp4", moduleId: "MIL01", file: "story_scene_01_saq.mp4", kind: "video", language: "SAQ", mime: "video/mp4", version: "v1.0.0", size: "8.4 MB", duration: "4:12", checksum: "9f3c81d2…7a41", rights: "cleared", state: "ready", note: "Naanyu's vision montage (chapterable)" },
   { id: "mil01_welcome_saq.mp3", moduleId: "MIL01", file: "mil01_welcome_saq.mp3", kind: "audio", language: "SAQ", mime: "audio/mpeg", version: "v1.0.0", size: "0.3 MB", duration: "0:36", checksum: "c2e70b4f…d913", rights: "cleared", state: "ready", note: "Welcome read-aloud" },
   { id: "rules_readout.mp3", moduleId: "MIL01", file: "rules_readout.mp3", kind: "audio", language: "SAQ", mime: "audio/mpeg", version: "v1.0.0", size: "0.2 MB", duration: "0:48", checksum: "5a91c3d0…08e7", rights: "cleared", state: "ready", note: "House rules read-aloud" },
   { id: "story_prompt_saq.mp3", moduleId: "MIL01", file: "story_prompt_saq.mp3", kind: "audio", language: "SAQ", mime: "audio/mpeg", version: "v1.0.0", size: "0.1 MB", duration: "0:22", checksum: "e44d7f21…bc65", rights: "cleared", state: "ready", note: "Story screen read-aloud prompt" },
-  { id: "mil01_story_captions_en.vtt", moduleId: "MIL01", file: "mil01_story_captions_en.vtt", kind: "captions", language: "EN", mime: "text/vtt", version: "v1.0.0", size: "2 KB", duration: "—", checksum: "b1086ac2…41df", rights: "cleared", state: "ready", note: "Story captions (English master)" },
-  { id: "support_card.jpg", moduleId: "MIL01", file: "support_card.jpg", kind: "image", language: null, mime: "image/jpeg", version: "v1.0.0", size: "0.1 MB", duration: "—", checksum: "77c9a1e3…9f2b", rights: "cleared", state: "ready", note: "Discussion support card" },
+  { id: "mil01_story_captions_en.vtt", moduleId: "MIL01", file: "mil01_story_captions_en.vtt", kind: "captions", language: "EN", mime: "text/vtt", version: "v1.0.0", size: "2 KB", duration: "-", checksum: "b1086ac2…41df", rights: "cleared", state: "ready", note: "Story captions (English master)" },
+  { id: "support_card.jpg", moduleId: "MIL01", file: "support_card.jpg", kind: "image", language: null, mime: "image/jpeg", version: "v1.0.0", size: "0.1 MB", duration: "-", checksum: "77c9a1e3…9f2b", rights: "cleared", state: "ready", note: "Discussion support card" },
   { id: "mil01_close_saq.mp3", moduleId: "MIL01", file: "mil01_close_saq.mp3", kind: "audio", language: "SAQ", mime: "audio/mpeg", version: "v1.0.0", size: "0.2 MB", duration: "0:33", checksum: "3f0b9d54…6c8a", rights: "cleared", state: "ready", note: "Closing read-aloud" },
-  { id: "MIL01-JINGLE-SAM-v01.wav", moduleId: "MIL01", file: "MIL01-JINGLE-SAM-v01.wav", kind: "jingle", language: "SAQ", mime: "audio/wav", version: "v1.0.0", size: "0.3 MB", duration: "0:38", checksum: "d1c6f8a0…53b7", rights: "cleared", state: "ready", note: "Closing jingle — IVR-ready derivative pending provider spec" },
-  { id: "family_support.jpg", moduleId: "MIL01", file: "family_support.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v1.0.0", size: "0.1 MB", duration: "—", checksum: "a90e2c77…1d64", rights: "cleared", state: "ready", note: "Flip card front — card 1" },
-  { id: "support_reveal_saq.mp3", moduleId: "MIL01", file: "support_reveal_saq.mp3", kind: "game", language: "SAQ", mime: "audio/mpeg", version: "v1.0.0", size: "0.2 MB", duration: "0:41", checksum: "6b58e0d1…a3f9", rights: "cleared", state: "ready", note: "Flip card back audio — card 1" },
-  { id: "mil01_chores_card.jpg", moduleId: "MIL01", file: "mil01_chores_card.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v1.0.0", size: "—", duration: "—", checksum: "—", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER — OLM production pending] Flip card front — card 2" },
-  { id: "mil01_checkup_card.jpg", moduleId: "MIL01", file: "mil01_checkup_card.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v1.0.0", size: "—", duration: "—", checksum: "—", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER — OLM production pending] Flip card front — card 3" },
-  { id: "mil01_foods_card.jpg", moduleId: "MIL01", file: "mil01_foods_card.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v1.0.0", size: "—", duration: "—", checksum: "—", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER — OLM production pending] Flip card front — card 4" },
+  { id: "MIL01-JINGLE-SAM-v01.wav", moduleId: "MIL01", file: "MIL01-JINGLE-SAM-v01.wav", kind: "jingle", language: "SAQ", mime: "audio/wav", version: "v1.0.0", size: "0.3 MB", duration: "0:38", checksum: "d1c6f8a0…53b7", rights: "cleared", state: "ready", note: "Closing jingle. IVR-ready derivative pending provider spec" },
+  { id: "family_support.jpg", moduleId: "MIL01", file: "family_support.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v1.0.0", size: "0.1 MB", duration: "-", checksum: "a90e2c77…1d64", rights: "cleared", state: "ready", note: "Flip card front, card 1" },
+  { id: "support_reveal_saq.mp3", moduleId: "MIL01", file: "support_reveal_saq.mp3", kind: "game", language: "SAQ", mime: "audio/mpeg", version: "v1.0.0", size: "0.2 MB", duration: "0:41", checksum: "6b58e0d1…a3f9", rights: "cleared", state: "ready", note: "Flip card back audio, card 1" },
+  { id: "mil01_chores_card.jpg", moduleId: "MIL01", file: "mil01_chores_card.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v1.0.0", size: "-", duration: "-", checksum: "-", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER. OLM production pending] Flip card front, card 2" },
+  { id: "mil01_checkup_card.jpg", moduleId: "MIL01", file: "mil01_checkup_card.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v1.0.0", size: "-", duration: "-", checksum: "-", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER. OLM production pending] Flip card front, card 3" },
+  { id: "mil01_foods_card.jpg", moduleId: "MIL01", file: "mil01_foods_card.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v1.0.0", size: "-", duration: "-", checksum: "-", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER. OLM production pending] Flip card front, card 4" },
   /* MIL02 */
   { id: "mil02_story_saq.mp4", moduleId: "MIL02", file: "mil02_story_saq.mp4", kind: "video", language: "SAQ", mime: "video/mp4", version: "v1.0.0", size: "7.1 MB", duration: "3:54", checksum: "2d84c1f6…e0b9", rights: "cleared", state: "ready", note: "Go/Grow/Glow foods story" },
-  { id: "MIL02-JINGLE-SAM-v01.wav", moduleId: "MIL02", file: "MIL02-JINGLE-SAM-v01.wav", kind: "jingle", language: "SAQ", mime: "audio/wav", version: "v1.0.0", size: "0.9 MB", duration: "0:52", checksum: "7e3a9b0c…4c21", rights: "cleared", state: "ready", note: "Go/Grow/Glow jingle — IVR derivative approved" },
+  { id: "MIL02-JINGLE-SAM-v01.wav", moduleId: "MIL02", file: "MIL02-JINGLE-SAM-v01.wav", kind: "jingle", language: "SAQ", mime: "audio/wav", version: "v1.0.0", size: "0.9 MB", duration: "0:52", checksum: "7e3a9b0c…4c21", rights: "cleared", state: "ready", note: "Go/Grow/Glow jingle. IVR derivative approved" },
   /* MIL03 */
-  { id: "mil03_story_saq.mp4", moduleId: "MIL03", file: "mil03_story_saq.mp4", kind: "video", language: "SAQ", mime: "video/mp4", version: "v1.0.0", size: "6.8 MB", duration: "3:47", checksum: "f60a3e21…b7c4", rights: "cleared", state: "ready", note: "Water, goats and firewood — one continuous story" },
-  { id: "MIL03-JINGLE-SAM-v01.wav", moduleId: "MIL03", file: "MIL03-JINGLE-SAM-v01.wav", kind: "jingle", language: "SAQ", mime: "audio/wav", version: "v1.0.0", size: "0.7 MB", duration: "0:44", checksum: "91d4b7e8…2f60", rights: "cleared", state: "ready", note: "Share the work, lend a hand — jingle" },
+  { id: "mil03_story_saq.mp4", moduleId: "MIL03", file: "mil03_story_saq.mp4", kind: "video", language: "SAQ", mime: "video/mp4", version: "v1.0.0", size: "6.8 MB", duration: "3:47", checksum: "f60a3e21…b7c4", rights: "cleared", state: "ready", note: "Water, goats and firewood, one continuous story" },
+  { id: "MIL03-JINGLE-SAM-v01.wav", moduleId: "MIL03", file: "MIL03-JINGLE-SAM-v01.wav", kind: "jingle", language: "SAQ", mime: "audio/wav", version: "v1.0.0", size: "0.7 MB", duration: "0:44", checksum: "91d4b7e8…2f60", rights: "cleared", state: "ready", note: "Share the work, lend a hand, jingle" },
   /* MIL04 */
-  { id: "MIL04-JINGLE-SAM-v01.wav", moduleId: "MIL04", file: "MIL04-JINGLE-SAM-v01.wav", kind: "jingle", language: "SAQ", mime: "audio/wav", version: "v0.3.0", size: "0.8 MB", duration: "0:47", checksum: "0c5f92ab…78d3", rights: "pending", rightsNote: "IVR-ready derivative approval outstanding", state: "in_review", note: "Check-up jingle — blocks REL-MIL04-110 until rights + IVR approval" },
+  { id: "MIL04-JINGLE-SAM-v01.wav", moduleId: "MIL04", file: "MIL04-JINGLE-SAM-v01.wav", kind: "jingle", language: "SAQ", mime: "audio/wav", version: "v0.3.0", size: "0.8 MB", duration: "0:47", checksum: "0c5f92ab…78d3", rights: "pending", rightsNote: "IVR-ready derivative approval outstanding", state: "in_review", note: "Check-up jingle, blocks REL-MIL04-110 until rights + IVR approval" },
   /* MIL05 */
-  { id: "mil05_story_saq.mp4", moduleId: "MIL05", file: "mil05_story_saq.mp4", kind: "video", language: "SAQ", mime: "video/mp4", version: "v1.0.0", size: "7.6 MB", duration: "4:03", checksum: "48b1d9e7…0a2c", rights: "cleared", state: "ready", note: "8–10 month care plan + handwashing scenes" },
+  { id: "mil05_story_saq.mp4", moduleId: "MIL05", file: "mil05_story_saq.mp4", kind: "video", language: "SAQ", mime: "video/mp4", version: "v1.0.0", size: "7.6 MB", duration: "4:03", checksum: "48b1d9e7…0a2c", rights: "cleared", state: "ready", note: "8-10 month care plan + handwashing scenes" },
   /* HUSB placeholders (Phase 1B authoring) */
-  { id: "husb01_mpesa_scene.mp4", moduleId: "HUSB01", file: "husb01_mpesa_scene.mp4", kind: "video", language: "SAQ", mime: "video/mp4", version: "v0.1.0", size: "—", duration: "—", checksum: "—", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER — OLM production pending] M-PESA scam scene" },
-  { id: "husb02_myth_cards.jpg", moduleId: "HUSB02", file: "husb02_myth_cards.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v0.1.0", size: "—", duration: "—", checksum: "—", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER — OLM production pending] Myth-or-fact cards" },
+  { id: "husb01_mpesa_scene.mp4", moduleId: "HUSB01", file: "husb01_mpesa_scene.mp4", kind: "video", language: "SAQ", mime: "video/mp4", version: "v0.1.0", size: "-", duration: "-", checksum: "-", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER. OLM production pending] M-PESA scam scene" },
+  { id: "husb02_myth_cards.jpg", moduleId: "HUSB02", file: "husb02_myth_cards.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v0.1.0", size: "-", duration: "-", checksum: "-", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER. OLM production pending] Myth-or-fact cards" },
   /* PBW placeholders (Phase 2 authoring) */
-  { id: "pbw01_tablet_care.jpg", moduleId: "PBW01", file: "pbw01_tablet_care.jpg", kind: "image", language: null, mime: "image/jpeg", version: "v0.1.0", size: "—", duration: "—", checksum: "—", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER — OLM production pending] Tablet care card" },
-  { id: "pbw03_sandbox.jpg", moduleId: "PBW03", file: "pbw03_sandbox.jpg", kind: "image", language: null, mime: "image/jpeg", version: "v0.1.0", size: "—", duration: "—", checksum: "—", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER — sandbox dummies only, never real PINs]" },
-  { id: "pbw05_vendor_sim.jpg", moduleId: "PBW05", file: "pbw05_vendor_sim.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v0.1.0", size: "—", duration: "—", checksum: "—", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER — OLM production pending] Market vendor sim cards" },
-  { id: "pbw08_garden_tour.mp4", moduleId: "PBW08", file: "pbw08_garden_tour.mp4", kind: "video", language: "SAQ", mime: "video/mp4", version: "v0.1.0", size: "—", duration: "—", checksum: "—", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER — OLM production pending] Kitchen garden tour" },
-  { id: "pbw10_meal_cards.jpg", moduleId: "PBW10", file: "pbw10_meal_cards.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v0.1.0", size: "—", duration: "—", checksum: "—", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER — MC/RP village variants]" },
+  { id: "pbw01_tablet_care.jpg", moduleId: "PBW01", file: "pbw01_tablet_care.jpg", kind: "image", language: null, mime: "image/jpeg", version: "v0.1.0", size: "-", duration: "-", checksum: "-", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER. OLM production pending] Tablet care card" },
+  { id: "pbw03_sandbox.jpg", moduleId: "PBW03", file: "pbw03_sandbox.jpg", kind: "image", language: null, mime: "image/jpeg", version: "v0.1.0", size: "-", duration: "-", checksum: "-", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER, sandbox dummies only, never real PINs]" },
+  { id: "pbw05_vendor_sim.jpg", moduleId: "PBW05", file: "pbw05_vendor_sim.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v0.1.0", size: "-", duration: "-", checksum: "-", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER. OLM production pending] Market vendor sim cards" },
+  { id: "pbw08_garden_tour.mp4", moduleId: "PBW08", file: "pbw08_garden_tour.mp4", kind: "video", language: "SAQ", mime: "video/mp4", version: "v0.1.0", size: "-", duration: "-", checksum: "-", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER. OLM production pending] Kitchen garden tour" },
+  { id: "pbw10_meal_cards.jpg", moduleId: "PBW10", file: "pbw10_meal_cards.jpg", kind: "game", language: null, mime: "image/jpeg", version: "v0.1.0", size: "-", duration: "-", checksum: "-", rights: "pending", state: "placeholder", note: "[ASSET PLACEHOLDER. MC/RP village variants]" },
 ];
 
 export const ASSET_INDEX: Record<string, AssetRecord> = Object.fromEntries(
@@ -291,7 +291,7 @@ export function assetsForModule(moduleId: string): AssetRecord[] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Games — pass-and-play authoring (admin brief §06)                    */
+/* Games, pass-and-play authoring (admin brief §06)                    */
 /* ------------------------------------------------------------------ */
 
 export type GameType = "flip_card" | "picture_choice" | "sorting";
@@ -350,7 +350,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
         frontImageState: "placeholder",
         spokenPrompt: "Who can share the daily chores this week?",
         promptAudio: null,
-        revealText: "Everyone can lend a hand — children, husbands and elders too.",
+        revealText: "Everyone can lend a hand, children, husbands and elders too.",
         revealAudio: null,
       },
       {
@@ -380,7 +380,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
     type: "sorting",
     scored: false,
     variantNote:
-      "Scripted 1-by-1 food classification (G03) — facilitator-led; reveals are discussion, never counted as correct responses.",
+      "Scripted 1-by-1 food classification (G03), facilitator-led; reveals are discussion, never counted as correct responses.",
     cards: [
       {
         id: "mil02_card_01",
@@ -395,7 +395,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
         id: "mil02_card_02",
         frontImage: "mil02_story_saq.mp4",
         frontImageState: "placeholder",
-        spokenPrompt: "Where does the egg belong — and what have you heard about it?",
+        spokenPrompt: "Where does the egg belong, and what have you heard about it?",
         promptAudio: null,
         revealText: "Eggs help children grow; the egg-yolk taboo is discussed respectfully.",
         revealAudio: null,
@@ -406,7 +406,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
         frontImageState: "placeholder",
         spokenPrompt: "Which foods give quick energy for the day?",
         promptAudio: null,
-        revealText: "Go foods power the day — pair them with Grow and Glow foods.",
+        revealText: "Go foods power the day, pair them with Grow and Glow foods.",
         revealAudio: null,
       },
     ],
@@ -445,7 +445,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
     type: "picture_choice",
     scored: false,
     variantNote:
-      "Practical planning only — zero hardcoded ANC schedules or dosages (content gate).",
+      "Practical planning only, zero hardcoded ANC schedules or dosages (content gate).",
     cards: [
       {
         id: "mil04_card_01",
@@ -473,7 +473,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
     name: "Care-plan cards",
     type: "flip_card",
     scored: false,
-    variantNote: "Age-filtered 8–10 month care-plan cards (G04).",
+    variantNote: "Age-filtered 8-10 month care-plan cards (G04).",
     cards: [
       {
         id: "mil05_card_01",
@@ -481,7 +481,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
         frontImageState: "placeholder",
         spokenPrompt: "What does a young child need this month?",
         promptAudio: null,
-        revealText: "Play, talk, feed and watch — care changes with the child's age.",
+        revealText: "Play, talk, feed and watch, care changes with the child's age.",
         revealAudio: null,
       },
       {
@@ -490,7 +490,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
         frontImageState: "placeholder",
         spokenPrompt: "When do we wash hands with soap?",
         promptAudio: null,
-        revealText: "Before feeding and after care — soap and water every time.",
+        revealText: "Before feeding and after care, soap and water every time.",
         revealAudio: null,
       },
     ],
@@ -511,12 +511,12 @@ export const GAME_ACTIVITIES: GameActivity[] = [
         spokenPrompt: "Eating a lot in pregnancy makes the baby too big to deliver.",
         promptAudio: null,
         revealText:
-          "A healthy baby grows from good care, not overeating — deliveries are safest with a skilled attendant.",
+          "A healthy baby grows from good care, not overeating, deliveries are safest with a skilled attendant.",
         revealAudio: null,
         correctChoice: "Myth",
         feedbackCorrect:
-          "Myth — good care grows a healthy baby; plan the delivery with a skilled attendant.",
-        feedbackIncorrect: "Let's listen again — discuss what really keeps mother and baby safe.",
+          "Myth, good care grows a healthy baby; plan the delivery with a skilled attendant.",
+        feedbackIncorrect: "Let's listen again, discuss what really keeps mother and baby safe.",
       },
       {
         id: "husb02_card_02",
@@ -524,11 +524,11 @@ export const GAME_ACTIVITIES: GameActivity[] = [
         frontImageState: "placeholder",
         spokenPrompt: "A big baby means the mother ate too much.",
         promptAudio: null,
-        revealText: "Baby size follows health and care, not blame — husbands support, they do not judge.",
+        revealText: "Baby size follows health and care, not blame, husbands support, they do not judge.",
         revealAudio: null,
         correctChoice: "Myth",
-        feedbackCorrect: "Myth — size reflects care and health, never the mother's fault.",
-        feedbackIncorrect: "Listen once more — the group discusses where this idea comes from.",
+        feedbackCorrect: "Myth, size reflects care and health, never the mother's fault.",
+        feedbackIncorrect: "Listen once more, the group discusses where this idea comes from.",
       },
     ],
   },
@@ -538,7 +538,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
     name: "At the market",
     type: "picture_choice",
     scored: false,
-    variantNote: "Market vendor simulation — sandbox dummies only, never real money or PINs.",
+    variantNote: "Market vendor simulation, sandbox dummies only, never real money or PINs.",
     cards: [
       {
         id: "pbw05_card_01",
@@ -566,7 +566,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
     name: "Build a balanced meal",
     type: "picture_choice",
     scored: false,
-    variantNote: "MC/RP village variants — market vocabulary adapts per community.",
+    variantNote: "MC/RP village variants, market vocabulary adapts per community.",
     cards: [
       {
         id: "pbw10_card_01",
@@ -574,7 +574,7 @@ export const GAME_ACTIVITIES: GameActivity[] = [
         frontImageState: "placeholder",
         spokenPrompt: "Choose foods to build today's balanced meal.",
         promptAudio: null,
-        revealText: "Mix Go, Grow and Glow foods — build the plate you can afford.",
+        revealText: "Mix Go, Grow and Glow foods, build the plate you can afford.",
         revealAudio: null,
       },
       {
@@ -598,8 +598,8 @@ export function gamesForModule(moduleId: string): GameActivity[] {
 /* Screen builders                                                      */
 /* ------------------------------------------------------------------ */
 
-const saqApproved = "[Samburu — approved copy, OLM master script]";
-const saqPending = "[Samburu — translation pending linguistic review]";
+const saqApproved = "[Samburu, approved copy, OLM master script]";
+const saqPending = "[Samburu, translation pending linguistic review]";
 const accessibilityDefault =
   "Read-aloud speaker on every text element; large type; high contrast.";
 
@@ -768,7 +768,7 @@ function groupModuleSpecs(opts: {
       saq: d.saq,
       saqState: d.state,
       facilitator:
-        "Ask each question aloud, tap to hear it read out, and let the group respond — there are no correct or incorrect answers.",
+        "Ask each question aloud, tap to hear it read out, and let the group respond, there are no correct or incorrect answers.",
       navigation: "Facilitator marks the discussion complete.",
       slots: [slot("audio", "Prompt audio", opts.discussAudio, true)],
     },
@@ -780,7 +780,7 @@ function groupModuleSpecs(opts: {
       saq: g.saq,
       saqState: g.state,
       facilitator:
-        "Pass the tablet around — every reveal is its own turn; the game persists until you advance it.",
+        "Pass the tablet around, every reveal is its own turn; the game persists until you advance it.",
       navigation: "Repeat turns allowed; only facilitator Participation complete advances.",
       slots: [slot("game", "Game activity", opts.gameId, true)],
     },
@@ -832,7 +832,7 @@ function homeModuleSpecs(opts: {
       type: "welcome",
       title: "Welcome",
       required: true,
-      en: "Month " + opts.month + ". Take your time — the tablet will read everything aloud.",
+      en: "Month " + opts.month + ". Take your time, the tablet will read everything aloud.",
       saq,
       saqState: "pending",
       facilitator: "Self-guided: no facilitator present; read-aloud carries the session.",
@@ -871,7 +871,7 @@ function homeModuleSpecs(opts: {
       en: opts.discussEn,
       saq,
       saqState: "pending",
-      facilitator: "Household discussion — unscored, no right or wrong answers.",
+      facilitator: "Household discussion, unscored, no right or wrong answers.",
       navigation: "Continue when ready.",
       slots: [slot("audio", "Prompt audio", null, true)],
     },
@@ -881,7 +881,7 @@ function homeModuleSpecs(opts: {
       type: "game",
       title: opts.gameTitle,
       required: true,
-      en: opts.gameEn ?? "Try it yourself — you can replay as many times as you like.",
+      en: opts.gameEn ?? "Try it yourself, you can replay as many times as you like.",
       saq,
       saqState: "pending",
       facilitator: "Practice game; retries are unlimited and never scored against you.",
@@ -909,7 +909,7 @@ function homeModuleSpecs(opts: {
       saq,
       saqState: "pending",
       facilitator: "Closing promise; no jingle on home modules unless assigned.",
-      navigation: "Module complete — return the tablet on the agreed day.",
+      navigation: "Module complete, return the tablet on the agreed day.",
       slots: [slot("audio", "Read-aloud audio", null, true)],
     },
   );
@@ -927,7 +927,7 @@ interface HusbSeed {
 
 const HUSB_SEEDS: HusbSeed[] = [
   { id: "HUSB01", sequence: 1, title: "M-PESA, PINs and Scam Safety", gameId: null, notes: ["husb_mpesa scene series"] },
-  { id: "HUSB02", sequence: 2, title: "The Big-Baby Myth", gameId: "husb02_myth_sort", notes: ["myth_sort — scored myth/fact with discussion feedback"] },
+  { id: "HUSB02", sequence: 2, title: "The Big-Baby Myth", gameId: "husb02_myth_sort", notes: ["myth_sort, scored myth/fact with discussion feedback"] },
   { id: "HUSB03", sequence: 3, title: "A Nutritious Basket for KES 300", gameId: null, notes: [] },
   { id: "HUSB04", sequence: 4, title: "Planning the ANC Visit Together", gameId: null, notes: ["Zero hardcoded ANC schedules or dosages"] },
   { id: "HUSB05", sequence: 5, title: "Comparing Two Loans Wisely", gameId: null, notes: [] },
@@ -945,7 +945,7 @@ interface PbwSeed {
 const PBW_SEEDS: PbwSeed[] = [
   { id: "PBW01", title: "Our Vision & Caring for the Tablet", game: null },
   { id: "PBW02", title: "Registering with M-PESA", game: null },
-  { id: "PBW03", title: "Your Phone Is Your Bank", game: null, note: "Sandbox dummies only — never real PINs" },
+  { id: "PBW03", title: "Your Phone Is Your Bank", game: null, note: "Sandbox dummies only, never real PINs" },
   { id: "PBW04", title: "Shopping Well with KES 300", game: null },
   { id: "PBW05", title: "At the Market: Working with Vendors", game: "pbw05_vendor_sim" },
   { id: "PBW06", title: "Saving a Little at a Time", game: null },
@@ -967,10 +967,10 @@ const HUSB_MODULES: Module[] = HUSB_SEEDS.map(
     draftVersion: null,
     status: "draft",
     languages: ["EN", "SAQ"],
-    availability: "All husband groups — open list (facilitator choice)",
+    availability: "All husband groups, open list (facilitator choice)",
     prerequisites:
       m.sequence === 1 ? [] : ["HUSB" + String(m.sequence - 1).padStart(2, "0")],
-    objectives: ["Authoring in progress — objectives pending OLM script"],
+    objectives: ["Authoring in progress, objectives pending OLM script"],
     jingleId: null,
     flags: m.flags,
     notes: m.notes,
@@ -1019,12 +1019,12 @@ const PBW_MODULES: Module[] = PBW_SEEDS.map((m, idx): Module => {
     status: "draft",
     languages: ["EN", "SAQ"],
     availability: m.conditional
-      ? "Unlocks with month " + String(month).padStart(2, "0") + " — conditional, pending WFP/SND confirmation (suggestion to omit)"
+      ? "Unlocks with month " + String(month).padStart(2, "0") + ", conditional, pending WFP/SND confirmation (suggestion to omit)"
       : "Unlocks with month " + String(month).padStart(2, "0") + " on the household rotation tablet",
     prerequisites: month === 1 ? [] : ["PBW" + String(month - 1).padStart(2, "0")],
-    objectives: ["Authoring in progress — objectives pending OLM script"],
+    objectives: ["Authoring in progress, objectives pending OLM script"],
     jingleId: null,
-    flags: m.conditional ? ["Conditional — suggested to omit"] : undefined,
+    flags: m.conditional ? ["Conditional, suggested to omit"] : undefined,
     notes: m.note ? [m.note] : undefined,
     screens: buildScreens(
       m.id,
@@ -1036,7 +1036,7 @@ const PBW_MODULES: Module[] = PBW_SEEDS.map((m, idx): Module => {
         discussEn: "Talk about it with whoever is at home.",
         gameId: game ? game.id : null,
         gameTitle: game ? game.name : null,
-        gameEn: game ? "Practice as many times as you like — nothing is scored." : undefined,
+        gameEn: game ? "Practice as many times as you like, nothing is scored." : undefined,
         reflectEn: "Think about one change for this month.",
         closeEn: "One small promise for this month.",
       }),
@@ -1045,7 +1045,7 @@ const PBW_MODULES: Module[] = PBW_SEEDS.map((m, idx): Module => {
 });
 
 export const ALL_MODULES: Module[] = [
-  /* ---------------- MIL — facilitator-guided (Phase 1A) ------------ */
+  /* ---------------- MIL, facilitator-guided (Phase 1A) ------------ */
   {
     id: "MIL01",
     pathwayId: "PW-MIL",
@@ -1055,7 +1055,7 @@ export const ALL_MODULES: Module[] = [
     draftVersion: "v1.1.0",
     status: "published",
     languages: ["EN", "SAQ"],
-    availability: "All MIL groups — open list (facilitator choice)",
+    availability: "All MIL groups, open list (facilitator choice)",
     prerequisites: [],
     objectives: [
       "Set a shared vision for a happy, healthy family",
@@ -1125,7 +1125,7 @@ export const ALL_MODULES: Module[] = [
         saq: saqPending,
         saqState: "pending",
         facilitator:
-          "Ask each question aloud, tap to hear it read out, and let the group respond — there are no correct or incorrect answers.",
+          "Ask each question aloud, tap to hear it read out, and let the group respond, there are no correct or incorrect answers.",
         navigation: "Facilitator marks the discussion complete.",
         slots: [slot("audio", "Prompt audio", null, true)],
       },
@@ -1137,7 +1137,7 @@ export const ALL_MODULES: Module[] = [
         saq: saqApproved,
         saqState: "approved",
         facilitator:
-          "Pass the tablet around — every reveal is its own turn; the game persists until you advance it.",
+          "Pass the tablet around, every reveal is its own turn; the game persists until you advance it.",
         navigation: "Repeat turns allowed; only facilitator Participation complete advances.",
         slots: [slot("game", "Game activity", "mil01_family_flip", true)],
       },
@@ -1177,7 +1177,7 @@ export const ALL_MODULES: Module[] = [
     draftVersion: null,
     status: "published",
     languages: ["EN", "SAQ"],
-    availability: "All MIL groups — open list (facilitator choice)",
+    availability: "All MIL groups, open list (facilitator choice)",
     prerequisites: ["MIL01"],
     objectives: [
       "Go / Grow / Glow food groups",
@@ -1195,7 +1195,7 @@ export const ALL_MODULES: Module[] = [
         discussEn: "Which Go, Grow and Glow foods do we already have at home?",
         gameId: "mil02_food_sort",
         gameTitle: "Pass-and-play: Go / Grow / Glow sort",
-        gameEn: "One food at a time — the group sorts each card together.",
+        gameEn: "One food at a time, the group sorts each card together.",
         reflectEn: "Which food will you add to the family pot this week?",
         closeEn: "Make your promise, and we will meet again for module three.",
         jingleId: "MIL02-JINGLE-SAM-v01.wav",
@@ -1216,7 +1216,7 @@ export const ALL_MODULES: Module[] = [
     draftVersion: null,
     status: "published",
     languages: ["EN", "SAQ"],
-    availability: "All MIL groups — open list (facilitator choice)",
+    availability: "All MIL groups, open list (facilitator choice)",
     prerequisites: ["MIL02"],
     objectives: [
       "See the daily load: water, goats, firewood",
@@ -1229,7 +1229,7 @@ export const ALL_MODULES: Module[] = [
       groupModuleSpecs({
         storyTitle: "Story: a day of water, goats and firewood",
         storyEn:
-          "One continuous story follows Naanyu's day — and what changes when Lesuuda lends a hand.",
+          "One continuous story follows Naanyu's day, and what changes when Lesuuda lends a hand.",
         videoAsset: "mil03_story_saq.mp4",
         discussTitle: "Guided discussion: who does what at home",
         discussEn: "Who carries the water, tends the goats and collects firewood in your home?",
@@ -1256,7 +1256,7 @@ export const ALL_MODULES: Module[] = [
     draftVersion: "v1.1.0",
     status: "published",
     languages: ["EN", "SAQ"],
-    availability: "All MIL groups — open list (facilitator choice)",
+    availability: "All MIL groups, open list (facilitator choice)",
     prerequisites: ["MIL03"],
     objectives: [
       "ANC / PNC chaperone planning",
@@ -1265,7 +1265,7 @@ export const ALL_MODULES: Module[] = [
     ],
     jingleId: "MIL04-JINGLE-SAM-v01.wav",
     notes: [
-      "Guardrail: zero hardcoded ANC schedules or dosages — planning is practical only",
+      "Guardrail: zero hardcoded ANC schedules or dosages, planning is practical only",
       "Draft v1.1.0 held: jingle / IVR approval outstanding (see Review & publish)",
     ],
     screens: buildScreens(
@@ -1276,10 +1276,10 @@ export const ALL_MODULES: Module[] = [
           "Lesuuda walks Naanyu to the health centre and meets Siria, the community health promoter.",
         videoAsset: null,
         discussTitle: "Guided discussion: planning the next visit",
-        discussEn: "What does the mother need for her next check-up — and who goes along?",
+        discussEn: "What does the mother need for her next check-up, and who goes along?",
         gameId: "mil04_plan_visit",
         gameTitle: "Pass-and-play: Plan the visit",
-        gameEn: "Choose what helps the visit happen — company, a plan, a chaperone.",
+        gameEn: "Choose what helps the visit happen, company, a plan, a chaperone.",
         reflectEn: "Who in your family can go along to the next visit?",
         closeEn: "Make your promise, and we will meet again for module five.",
         jingleId: "MIL04-JINGLE-SAM-v01.wav",
@@ -1300,10 +1300,10 @@ export const ALL_MODULES: Module[] = [
     draftVersion: null,
     status: "published",
     languages: ["EN", "SAQ"],
-    availability: "All MIL groups — open list (facilitator choice)",
+    availability: "All MIL groups, open list (facilitator choice)",
     prerequisites: ["MIL04"],
     objectives: [
-      "8–10 month care plan",
+      "8-10 month care plan",
       "Handwashing before feeding",
       "Age-filtered care-plan cards (G04)",
     ],
@@ -1312,10 +1312,10 @@ export const ALL_MODULES: Module[] = [
       "MIL05",
       groupModuleSpecs({
         storyTitle: "Story: Lenkume at eight months",
-        storyEn: "Lenkume is eight months old — play, talk, feed and watch: care changes with age.",
+        storyEn: "Lenkume is eight months old, play, talk, feed and watch: care changes with age.",
         videoAsset: "mil05_story_saq.mp4",
         discussTitle: "Guided discussion: care that fits the age",
-        discussEn: "What does your grandchild need this month — and what changed since last month?",
+        discussEn: "What does your grandchild need this month, and what changed since last month?",
         gameId: "mil05_careplan",
         gameTitle: "Pass-and-play: Care-plan cards",
         gameEn: "Flip a card: match the care to the child's age.",
@@ -1339,9 +1339,9 @@ export const ALL_MODULES: Module[] = [
     draftVersion: null,
     status: "locked",
     statusNote:
-      "Locked pending clinical sign-off — publishable: false. Draft-merge defects (double openings, two CHP dialogue drafts) and the Naserian vs Nkoitoi mother-name conflict are unresolved.",
+      "Locked pending clinical sign-off, publishable: false. Draft-merge defects (double openings, two CHP dialogue drafts) and the Naserian vs Nkoitoi mother-name conflict are unresolved.",
     languages: ["EN", "SAQ"],
-    availability: "Not assignable — content gate (clinical sign-off pending)",
+    availability: "Not assignable, content gate (clinical sign-off pending)",
     prerequisites: ["MIL05"],
     objectives: [
       "Danger signs in young children",
@@ -1349,7 +1349,7 @@ export const ALL_MODULES: Module[] = [
       "CHP dialogue (draft pending clinical review)",
     ],
     jingleId: null,
-    flags: ["Content gate — publishable: false"],
+    flags: ["Content gate, publishable: false"],
     notes: [
       'Renders on device as "Locked pending clinical sign-off"',
       "Open conflict: Naserian vs Nkoitoi mother-name (see Hub 10 Open Questions)",
@@ -1358,7 +1358,7 @@ export const ALL_MODULES: Module[] = [
       "MIL06",
       groupModuleSpecs({
         storyTitle: "Story: when Lenkume falls ill",
-        storyEn: "Lenkume is hot and will not eat — the family must decide when and where to seek care.",
+        storyEn: "Lenkume is hot and will not eat, the family must decide when and where to seek care.",
         videoAsset: null,
         discussTitle: "Guided discussion: danger signs",
         discussEn: "Which signs mean a child must be taken to care the same day?",
@@ -1366,7 +1366,7 @@ export const ALL_MODULES: Module[] = [
         gameTitle: "Pass-and-play (pending clinical review)",
         gameEn: "Game screen held until clinical sign-off.",
         reflectEn: "Where is the nearest place you would go for care?",
-        closeEn: "Module held for clinical review — no promises are recorded yet.",
+        closeEn: "Module held for clinical review, no promises are recorded yet.",
         jingleId: null,
         saqPending: ["story", "discuss", "game", "reflect", "promise_close"],
         welcomeAudio: null,
@@ -1393,7 +1393,7 @@ export function modulesForPathway(pathwayId: string): Module[] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Releases — review, approve and publish (admin brief §07)             */
+/* Releases, review, approve and publish (admin brief §07)             */
 /* ------------------------------------------------------------------ */
 
 export interface ChecklistItemState {
@@ -1444,7 +1444,7 @@ export const RELEASE_PACKAGES: ReleasePackage[] = [
     },
     author: { name: "ED-01", role: "Content editor (OLM)", at: "22 Dec 2026, 10:12 EAT" },
     reviewer: null,
-    publisher: { name: "PM-01", role: "Programme manager — designated publisher" },
+    publisher: { name: "PM-01", role: "Programme manager, designated publisher" },
     checklist: [
       { id: "order", label: "Screen order and required steps", state: "done" },
       { id: "text", label: "Approved text and read-aloud for selected language", state: "done" },
@@ -1459,7 +1459,7 @@ export const RELEASE_PACKAGES: ReleasePackage[] = [
       },
     ],
     blockedReason: null,
-    rollbackTarget: "v1.0.0 — last good release (installed on 20 / 20 assigned devices at last sync)",
+    rollbackTarget: "v1.0.0, last good release (installed on 20 / 20 assigned devices at last sync)",
     notes: [
       "January refresh: jingle cue timing and discussion prompts for MIL01.",
       "Historical analytics keep referencing v1.0.0 for sessions already delivered.",
@@ -1481,7 +1481,7 @@ export const RELEASE_PACKAGES: ReleasePackage[] = [
     },
     author: { name: "ED-01", role: "Content editor (OLM)", at: "23 Dec 2026, 16:40 EAT" },
     reviewer: { name: "RV-02", role: "Reviewer (MSC)", at: "26 Dec 2026, 09:05 EAT" },
-    publisher: { name: "PM-01", role: "Programme manager — designated publisher" },
+    publisher: { name: "PM-01", role: "Programme manager, designated publisher" },
     checklist: [
       { id: "order", label: "Screen order and required steps", state: "done" },
       { id: "text", label: "Approved text and read-aloud for selected language", state: "done" },
@@ -1496,7 +1496,7 @@ export const RELEASE_PACKAGES: ReleasePackage[] = [
       { id: "preview", label: "Tablet offline preview completed", state: "done" },
     ],
     blockedReason: "Publishing blocked: jingle / IVR approval outstanding.",
-    rollbackTarget: "v1.0.0 — last good release (installed on 20 / 20 assigned devices at last sync)",
+    rollbackTarget: "v1.0.0, last good release (installed on 20 / 20 assigned devices at last sync)",
     notes: ["Reviewer sign-off recorded for screens and media; jingle/IVR item blocks release."],
   },
   {
@@ -1511,11 +1511,11 @@ export const RELEASE_PACKAGES: ReleasePackage[] = [
       assets: 1,
       sha256: "31d0c8ab…77e2",
       minAppVersion: "1.4.0",
-      size: "— (placeholder assets)",
+      size: "- (placeholder assets)",
     },
     author: { name: "ED-01", role: "Content editor (OLM)", at: "27 Dec 2026, 11:26 EAT" },
     reviewer: null,
-    publisher: { name: "PM-01", role: "Programme manager — designated publisher" },
+    publisher: { name: "PM-01", role: "Programme manager, designated publisher" },
     checklist: [
       { id: "order", label: "Screen order and required steps", state: "todo" },
       { id: "text", label: "Approved text and read-aloud for selected language", state: "todo" },
@@ -1523,7 +1523,7 @@ export const RELEASE_PACKAGES: ReleasePackage[] = [
         id: "media",
         label: "Video and game media verified",
         state: "todo",
-        note: "Assets are labeled placeholders — OLM production pending.",
+        note: "Assets are labeled placeholders. OLM production pending.",
       },
       { id: "scoring", label: "Correct scoring/retry settings reviewed", state: "todo" },
       { id: "jingle", label: "Jingle and IVR association approved", state: "todo" },
@@ -1531,7 +1531,7 @@ export const RELEASE_PACKAGES: ReleasePackage[] = [
     ],
     blockedReason: null,
     rollbackTarget: null,
-    notes: ["First husband module — built on the same engine, zero re-coding."],
+    notes: ["First husband module, built on the same engine, zero re-coding."],
   },
   {
     id: "REL-PBW01-090",
@@ -1545,11 +1545,11 @@ export const RELEASE_PACKAGES: ReleasePackage[] = [
       assets: 1,
       sha256: "62f4e190…b3c8",
       minAppVersion: "1.5.0",
-      size: "— (placeholder assets)",
+      size: "- (placeholder assets)",
     },
     author: { name: "ED-01", role: "Content editor (OLM)", at: "27 Dec 2026, 15:58 EAT" },
     reviewer: null,
-    publisher: { name: "PM-01", role: "Programme manager — designated publisher" },
+    publisher: { name: "PM-01", role: "Programme manager, designated publisher" },
     checklist: [
       { id: "order", label: "Screen order and required steps", state: "done" },
       {
@@ -1590,14 +1590,14 @@ const RELEASE_HISTORY: Record<string, ModuleReleaseEvent[]> = {
       at: "18 Dec 2026, 12:04 EAT",
       actor: "PM-01 (publisher)",
       state: "released",
-      note: "Pilot release — GRP-SMBC-MIL-01 and GRP-SGTM-MIL-01.",
+      note: "Pilot release. GRP-SMBC-MIL-01 and GRP-SGTM-MIL-01.",
     },
     {
       version: "v1.1.0",
       at: "22 Dec 2026, 10:12 EAT",
       actor: "ED-01 (content editor)",
       state: "in review",
-      note: "January refresh — jingle cue timing, discussion prompts. In validation.",
+      note: "January refresh, jingle cue timing, discussion prompts. In validation.",
     },
   ],
   MIL02: [
@@ -1615,7 +1615,7 @@ const RELEASE_HISTORY: Record<string, ModuleReleaseEvent[]> = {
       at: "18 Dec 2026, 12:47 EAT",
       actor: "PM-01 (publisher)",
       state: "released",
-      note: "Pilot release — one continuous story.",
+      note: "Pilot release, one continuous story.",
     },
   ],
   MIL04: [
@@ -1631,7 +1631,7 @@ const RELEASE_HISTORY: Record<string, ModuleReleaseEvent[]> = {
       at: "23 Dec 2026, 16:40 EAT",
       actor: "ED-01 (content editor)",
       state: "in review",
-      note: "Reviewer signed off except jingle / IVR association — publishing blocked.",
+      note: "Reviewer signed off except jingle / IVR association, publishing blocked.",
     },
   ],
   MIL05: [
@@ -1640,7 +1640,7 @@ const RELEASE_HISTORY: Record<string, ModuleReleaseEvent[]> = {
       at: "18 Dec 2026, 13:15 EAT",
       actor: "PM-01 (publisher)",
       state: "released",
-      note: "Pilot release — 8–10 month care plan.",
+      note: "Pilot release, 8-10 month care plan.",
     },
   ],
   MIL06: [
@@ -1649,7 +1649,7 @@ const RELEASE_HISTORY: Record<string, ModuleReleaseEvent[]> = {
       at: "20 Dec 2026, 09:22 EAT",
       actor: "ED-01 (content editor)",
       state: "locked",
-      note: "Locked pending clinical sign-off — publishable: false (content gate).",
+      note: "Locked pending clinical sign-off, publishable: false (content gate).",
     },
   ],
   HUSB01: [
@@ -1658,7 +1658,7 @@ const RELEASE_HISTORY: Record<string, ModuleReleaseEvent[]> = {
       at: "27 Dec 2026, 11:26 EAT",
       actor: "ED-01 (content editor)",
       state: "draft",
-      note: "First authoring draft — placeholder assets.",
+      note: "First authoring draft, placeholder assets.",
     },
   ],
   PBW01: [
@@ -1667,7 +1667,7 @@ const RELEASE_HISTORY: Record<string, ModuleReleaseEvent[]> = {
       at: "27 Dec 2026, 15:58 EAT",
       actor: "ED-01 (content editor)",
       state: "draft",
-      note: "Month-1 draft — Samburu translations pending linguistic review.",
+      note: "Month-1 draft. Samburu translations pending linguistic review.",
     },
   ],
 };

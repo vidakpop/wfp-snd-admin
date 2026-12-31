@@ -1,10 +1,10 @@
 /**
- * Media library route (WFP-43) — /content/assets. Walkthrough screen
+ * Media library route (WFP-43), /content/assets. Walkthrough screen
  * "Media upload and asset library": versioned videos, read-aloud clips,
  * images, jingles, captions and game assets for offline packages.
  *
  * Live mode (WFP-EP-1 "Asset upload UI"): the body is the content
- * registry's asset library — the ADMIN-only upload card (POST
+ * registry's asset library, the ADMIN-only upload card (POST
  * /admin/modules/{code}/assets/upload) and the registered-asset table
  * (GET /admin/assets, both roles). ?module= deep-links from a module's
  * detail page and prefills the upload's module select.
@@ -57,7 +57,7 @@ async function AssetsPageDemo({
             </p>
             <p className="mt-2 text-sm leading-relaxed text-teal-dark">
               Store optimised local playback formats; no external streaming
-              dependencies. Illustrative sizes — limits set after target-tablet
+              dependencies. Illustrative sizes, limits set after target-tablet
               testing.
             </p>
           </div>
@@ -85,7 +85,7 @@ export default async function AssetsPage(
       typeof sp.module === "string" && sp.module.length > 0
         ? sp.module
         : null;
-    // Canonical slot key deep-linked from a module's session screen —
+    // Canonical slot key deep-linked from a module's session screen -
     // the upload form prefills it (grammar-checked client-side too).
     const initialKey =
       typeof sp.key === "string" && sp.key.length > 0 ? sp.key : null;
@@ -93,7 +93,7 @@ export default async function AssetsPage(
       <>
         <PageHeader
           title="Media library"
-          subtitle="Upload audio, video, image and document assets against curriculum modules — Samburu and Swahili versions, integrity-pinned by SHA-256 in the content registry."
+          subtitle="Upload audio, video, image and document assets against curriculum modules. Samburu and Swahili versions, integrity-pinned by SHA-256 in the content registry."
         />
         <AssetsLive initialModule={initialModule} initialKey={initialKey} />
       </>

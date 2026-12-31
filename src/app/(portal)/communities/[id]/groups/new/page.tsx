@@ -32,7 +32,7 @@ export default async function NewCohortPage({ params }: NewCohortPageProps) {
         ]}
       />
       <PageHeader
-        title={`Add cohort — ${community.display_name}`}
+        title={`Add cohort, ${community.display_name}`}
         subtitle="A cohort has a stable group ID, audience, delivery pathway and date range. Draft cohorts are not active until their required fields and assignments are valid."
       />
       <CohortForm

@@ -9,7 +9,7 @@ import { COMMUNITIES, GROUPS } from "@/lib/demo/registry";
 export const metadata = { title: "Groups" };
 
 /**
- * Groups — first-class delivery roster. The group (cohort) is the unit
+ * Groups, first-class delivery roster. The group (cohort) is the unit
  * of delivery: sessions run with a group, the register is a group's
  * roll, facilitators and tablets are assigned to groups. This list page
  * replaces the old "cohort rows buried inside community pages" pattern.
@@ -19,7 +19,7 @@ export default function GroupsPage() {
     <>
       <PageHeader
         title="Groups"
-        subtitle="Every delivery cohort across communities — pathway, custodian, roster and meeting schedule."
+        subtitle="Every delivery cohort across communities, pathway, custodian, roster and meeting schedule."
         actions={
           DEMO_MODE ? null : (
             <ExportXlsxButton
@@ -36,7 +36,7 @@ export default function GroupsPage() {
   );
 }
 
-/** Demo registry content — served when no API base is configured. */
+/** Demo registry content, served when no API base is configured. */
 function GroupsDemoContent() {
   const communityName = new Map(
     COMMUNITIES.map((c) => [c.community_id, c.display_name]),
@@ -101,7 +101,7 @@ function GroupsDemoContent() {
                     <Badge tone="amber">Unassigned</Badge>
                   )}
                 </td>
-                <td className="px-4 py-3 tabular-nums">{g.roster_size ?? "—"}</td>
+                <td className="px-4 py-3 tabular-nums">{g.roster_size ?? "-"}</td>
                 <td className="px-4 py-3">
                   {g.status === "active" ? (
                     <Badge tone="mint">Active</Badge>
@@ -116,7 +116,7 @@ function GroupsDemoContent() {
       </div>
 
       <p className="mt-4 text-sm text-muted">
-        Demo registry values —{" "}
+        Demo registry values -{" "}
         <Link href="/communities" className="text-teal hover:underline">
           communities &amp; groups
         </Link>{" "}

@@ -30,7 +30,7 @@ export function DeviceFilters() {
   const urlQuery = searchParams.get("q") ?? "";
   const [query, setQuery] = useState(urlQuery);
 
-  // Re-sync the input when the URL changes (reset link, shared links) —
+  // Re-sync the input when the URL changes (reset link, shared links) -
   // state adjusted during render, per the React docs, no effect needed.
   const [renderedUrlQuery, setRenderedUrlQuery] = useState(urlQuery);
   if (renderedUrlQuery !== urlQuery) {

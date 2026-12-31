@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Call-out roster — the printable register a facilitator reads roll call
+ * Call-out roster, the printable register a facilitator reads roll call
  * from (MOH-513 household-register pattern: identity block, present
  * boxes, signature column, guest lines). RESTRICTED: it is the one
- * artifact that carries master-roster names (PRV-02) — the on-screen
+ * artifact that carries master-roster names (PRV-02), the on-screen
  * portal and every other export stay codes-only.
  */
 import Link from "next/link";
@@ -55,14 +55,14 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
           </p>
         </div>
         <p className="rounded border-2 border-rose-600 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-rose-600">
-          Restricted — contains names
+          Restricted, contains names
         </p>
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-3">
         <p>
           <span className="text-muted">Community: </span>
-          {community?.display_name ?? "—"}
+          {community?.display_name ?? "-"}
         </p>
         <p>
           <span className="text-muted">Pathway: </span>
@@ -76,11 +76,11 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
         </p>
         <p>
           <span className="text-muted">Meets: </span>
-          {cohort.meeting_schedule ?? "—"}
+          {cohort.meeting_schedule ?? "-"}
         </p>
         <p>
           <span className="text-muted">Next module: </span>
-          {cohort.target_module ?? "—"}
+          {cohort.target_module ?? "-"}
         </p>
         <p>
           <span className="text-muted">Roster size: </span>
@@ -108,7 +108,7 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
           {participants.length === 0 ? (
             <tr>
               <td colSpan={5} className="py-6 text-center text-muted">
-                Roll-call-only group — record attendance as group counts.
+                Roll-call-only group, record attendance as group counts.
               </td>
             </tr>
           ) : (
@@ -117,14 +117,14 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
                 <td className="py-2.5 pr-2 tabular-nums text-muted">{i + 1}</td>
                 <td className="py-2.5 pr-3">
                   <span className="font-medium">
-                    {p.display_name ?? "— no name recorded"}
+                    {p.display_name ?? "- no name recorded"}
                   </span>
                   <span className="block font-mono text-[11px] text-muted">
                     {p.participant_code}
                   </span>
                 </td>
                 <td className="py-2.5 pr-3 font-mono text-xs">
-                  {p.pin_display ?? "—"}
+                  {p.pin_display ?? "-"}
                 </td>
                 <td className="py-2.5 pr-3 text-center text-lg leading-none">☐</td>
                 <td className="py-2.5" />
@@ -175,7 +175,7 @@ export function GroupRosterLive({ groupCode }: { groupCode: string }) {
       URL.revokeObjectURL(url);
       toast.success("Call-out roster downloaded");
     } catch {
-      toast.error("Roster download failed — try again");
+      toast.error("Roster download failed, try again");
     } finally {
       setBusy(false);
     }
@@ -222,7 +222,7 @@ export function GroupRosterLive({ groupCode }: { groupCode: string }) {
       )}
       renderDemo={() => (
         <p className="text-sm text-muted">
-          The call-out roster needs the live API — demo mode serves the group
+          The call-out roster needs the live API, demo mode serves the group
           register through the community pages.
         </p>
       )}

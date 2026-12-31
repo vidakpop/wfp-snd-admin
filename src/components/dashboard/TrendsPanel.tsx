@@ -1,5 +1,5 @@
 /**
- * Trends — weekly completions (sparkline-style divs) plus a per-module table
+ * Trends, weekly completions (sparkline-style divs) plus a per-module table
  * of completion, active time, replay/skip and first-attempt accuracy. No
  * chart libraries; bars are plain divs and every value stays readable as text.
  */
@@ -27,7 +27,7 @@ export function TrendsPanel({
         {weekly.map((week) => (
           <div key={week.week} className="min-w-0 flex-1">
             <p className="text-xs font-semibold tabular-nums text-foreground">
-              {week.completed === null ? "—" : week.completed}
+              {week.completed === null ? "-" : week.completed}
             </p>
             <div className="mt-1 h-16 rounded-md bg-secondary/60">
               {week.completed === null ? (
@@ -50,7 +50,7 @@ export function TrendsPanel({
       {trends.length === 0 ? (
         <EmptyState
           title="No module activity for the current filters"
-          description="Nothing has been received for this slice yet — pending sync or outside the selected scope."
+          description="Nothing has been received for this slice yet, pending sync or outside the selected scope."
         />
       ) : (
         <div className="mt-5 overflow-x-auto">
@@ -76,7 +76,7 @@ export function TrendsPanel({
                   <td className="table-cell">
                     <div className="flex items-center gap-2">
                       <span className="w-16 shrink-0 font-medium tabular-nums">
-                        {trend.started === 0 ? "—" : `${trend.completed} / ${trend.started}`}
+                        {trend.started === 0 ? "-" : `${trend.completed} / ${trend.started}`}
                       </span>
                       <div
                         className="h-1.5 w-24 rounded-full bg-secondary"
@@ -97,7 +97,7 @@ export function TrendsPanel({
                   <td className="table-cell">
                     <div className="flex items-center gap-2">
                       <span className="w-10 shrink-0 font-medium tabular-nums">
-                        {trend.accuracyPct === null ? "—" : `${trend.accuracyPct}%`}
+                        {trend.accuracyPct === null ? "-" : `${trend.accuracyPct}%`}
                       </span>
                       <div
                         className="h-1.5 w-20 rounded-full bg-secondary"

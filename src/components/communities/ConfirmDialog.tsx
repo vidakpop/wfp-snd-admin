@@ -6,7 +6,7 @@
  * on open, Tab is trapped between the two actions, Escape cancels, and
  * a backdrop mousedown cancels. Server guard errors (e.g. the 422
  * interlink detail naming what still references the row) render inside
- * `body` verbatim — callers pass a wrap-friendly alert node.
+ * `body` verbatim, callers pass a wrap-friendly alert node.
  */
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
@@ -28,7 +28,7 @@ export function ConfirmDialog({
   title: string;
   body: ReactNode;
   confirmLabel: string;
-  /** True while the confirmed action is in flight — both buttons
+  /** True while the confirmed action is in flight, both buttons
    * disable so a double-click can never fire the action twice. */
   busy?: boolean;
   /** Destructive confirms focus CANCEL on open (a stray Enter must never

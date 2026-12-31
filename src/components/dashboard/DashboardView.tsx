@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Dashboard overview client view — filter state lives here; every panel is
+ * Dashboard overview client view, filter state lives here; every panel is
  * recomputed from the demo fixtures client-side (WFP-35). KPI cards drill
  * through to their owning section per the walkthrough developer notes.
  */

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Demo-registry record card — the fetch-failure fallback for detail pages.
+ * Demo-registry record card, the fetch-failure fallback for detail pages.
  * When a live detail fetch fails, the page still shows the demo registry's
  * record for the same code (honest chip: "Demo data"), never a blank hole
  * and never fabricated live values. Returns null when the demo registry
@@ -31,7 +31,7 @@ export function DemoRecordFallback({
     <Card className="mx-auto max-w-2xl">
       <CardHeader
         title={`Demo registry record · ${title} ${code}`}
-        description="The live fetch failed, so the deterministic demo registry record for this code is shown instead — it is not live programme data."
+        description="The live fetch failed, so the deterministic demo registry record for this code is shown instead, it is not live programme data."
       />
       <dl className="divide-y divide-border/70">
         {rows.map((row) => (

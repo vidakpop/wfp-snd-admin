@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * Row actions — the compact per-row menu on roster list tables:
+ * Row actions, the compact per-row menu on roster list tables:
  * "View details" and a guarded "Delete". Roster deletes never cascade:
  * the backend answers 422 naming the blockers, which surfaces verbatim
  * in the confirm dialog and the toast (via useAdminMutation). A
- * successful delete refreshes the list automatically — apiDelete
+ * successful delete refreshes the list automatically, apiDelete
  * clears the GET cache and pokes every live resource.
  */
 import Link from "next/link";
@@ -30,7 +30,7 @@ export function RowActionsMenu({
   consequence,
   action,
 }: {
-  /** "Community" / "Facilitator" / "Participant" — used in labels. */
+  /** "Community" / "Facilitator" / "Participant", used in labels. */
   entityLabel: string;
   code: string;
   /** Detail page for "View details". */

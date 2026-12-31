@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Facilitator profile — LIVE view (GET /admin/facilitators/{facilitator_code}).
+ * Facilitator profile. LIVE view (GET /admin/facilitators/{facilitator_code}).
  *
  * Field mapping demo ↔ live (demo Facilitator → FacilitatorDetail):
  *   facilitator_id     → facilitator.facilitator_code
@@ -11,9 +11,9 @@
  *   community_id       → facilitator.community_code/_name (derived from the
  *                        facilitator's tablet server-side)
  *   device             → device (DeviceOut; band + versions straight from it)
- *   assignments        → assignments (AssignmentOut — history kept, §03)
+ *   assignments        → assignments (AssignmentOut, history kept, §03)
  *   sessions / login_history / audit / masked contact → NOT in the live
- *                        API — honest placeholders instead of demo rows.
+ *                        API, honest placeholders instead of demo rows.
  */
 import Link from "next/link";
 import { Badge, Card, CardHeader, PageHeader, StatCard } from "@/components/ui";
@@ -83,8 +83,8 @@ function FacilitatorDemoRecord({ code }: { code: string }) {
         { label: "Status", value: facilitator.status },
         { label: "Community", value: `${communityName(facilitator.community_id)} (${facilitator.community_id})` },
         { label: "Languages", value: facilitator.languages.join(", ") },
-        { label: "Tablet", value: facilitator.device ? facilitator.device.device_id : "—" },
-        { label: "Current groups", value: facilitator.assignments.filter((a) => a.state === "current").map((a) => a.group_id).join(", ") || "—" },
+        { label: "Tablet", value: facilitator.device ? facilitator.device.device_id : "-" },
+        { label: "Current groups", value: facilitator.assignments.filter((a) => a.state === "current").map((a) => a.group_id).join(", ") || "-" },
       ]}
     />
   );
@@ -121,7 +121,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
 
       <PageHeader
         title={facilitator.display_name}
-        subtitle={`${facilitator.facilitator_code} · staff record, cohort assignments and device ownership — codes and roles only.`}
+        subtitle={`${facilitator.facilitator_code} · staff record, cohort assignments and device ownership, codes and roles only.`}
         actions={
           <span className="flex flex-wrap items-center gap-2">
             <Badge tone={STATUS_TONE[facilitator.status] ?? "gray"}>
@@ -147,16 +147,16 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
         <StatCard
           label="Languages"
           value={String(facilitator.languages.length)}
-          hint={facilitator.languages.map((l) => titleCase(l)).join(", ") || "—"}
+          hint={facilitator.languages.map((l) => titleCase(l)).join(", ") || "-"}
         />
         <StatCard
           label="Tablet"
-          value={device ? device.tablet_device_id : "—"}
+          value={device ? device.tablet_device_id : "-"}
           hint={device ? `${device.asset_tag ?? "no asset tag"} · ${device.community_name ?? "no community"}` : "No device assigned"}
         />
         <StatCard
           label="Last tablet sync"
-          value={device ? formatUtcDate(device.last_sync_at_utc) : "—"}
+          value={device ? formatUtcDate(device.last_sync_at_utc) : "-"}
           tone={
             device && (device.last_sync_at_utc === null || device.sync_band === "stale")
               ? "rose"
@@ -166,7 +166,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
             device
               ? device.last_sync_at_utc === null
                 ? "Never connected"
-                : `${device.days_since_sync ?? "—"} days ago · band ${device.sync_band}`
+                : `${device.days_since_sync ?? "-"} days ago · band ${device.sync_band}`
               : "No device to report"
           }
         />
@@ -177,7 +177,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
           <Card>
             <CardHeader
               title="Assignment history"
-              description="Facilitator assignments per cohort with validity window — replacements and transfers are kept, never overwritten."
+              description="Facilitator assignments per cohort with validity window, replacements and transfers are kept, never overwritten."
             />
             <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[720px] text-left">
@@ -210,7 +210,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
                         {formatUtcDate(assignment.valid_from)}
                       </td>
                       <td className="table-cell tabular-nums">
-                        {assignment.valid_to ? formatUtcDate(assignment.valid_to) : "—"}
+                        {assignment.valid_to ? formatUtcDate(assignment.valid_to) : "-"}
                       </td>
                       <td className="table-cell">
                         {assignment.is_current ? (
@@ -260,7 +260,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
                 </Badge>
               </ProfileRow>
               <ProfileRow label="Languages">
-                {facilitator.languages.map((l) => titleCase(l)).join(", ") || "—"}
+                {facilitator.languages.map((l) => titleCase(l)).join(", ") || "-"}
               </ProfileRow>
               <ProfileRow label="Tablet sign-in code">
                 {facilitator.login_code ? (
@@ -272,7 +272,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
                   </span>
                 ) : (
                   <span className="text-muted">
-                    Not provisioned — they cannot sign in on a tablet until one
+                    Not provisioned, they cannot sign in on a tablet until one
                     is set (Edit facilitator)
                   </span>
                 )}
@@ -286,7 +286,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
                     {facilitator.community_name}
                   </Link>
                 ) : (
-                  "—"
+                  "-"
                 )}
               </ProfileRow>
             </dl>
@@ -348,7 +348,7 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
       <EntityDangerZone
         entityLabel="Facilitator"
         code={facilitator.facilitator_code}
-        consequence={`This permanently removes ${facilitator.display_name} (${facilitator.facilitator_code}) from the staff roster. Any assignment record — current or historical — will block the delete and list the cohort codes; the preserved replacement and transfer history (§03) is never destroyed.`}
+        consequence={`This permanently removes ${facilitator.display_name} (${facilitator.facilitator_code}) from the staff roster. Any assignment record, current or historical, will block the delete and list the cohort codes; the preserved replacement and transfer history (§03) is never destroyed.`}
         action={() => deleteFacilitator(facilitator.facilitator_code)}
         listHref="/facilitators"
       />

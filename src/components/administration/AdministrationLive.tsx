@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Administration — LIVE body (FastAPI /admin/staff + /admin/audit). The
+ * Administration. LIVE body (FastAPI /admin/staff + /admin/audit). The
  * stat cards, the security posture and the staff table are computed from
  * what the server returned; the audit card pages the real trail; the
  * settings section leads with the signed-in account's own security card
@@ -9,19 +9,19 @@
  *
  * No demo fallback, ever: administration data is security-sensitive, so a
  * failed section shows an honest load error with Retry, and the backend's
- * 403 for non-admin roles on the staff roster shows an access note —
+ * 403 for non-admin roles on the staff roster shows an access note -
  * fabricated staff or audit rows in a live deployment are the exact bug
  * this story fixes.
  *
  * Field mapping demo ↔ live (demo StaffAccount → StaffAccount):
- *   name            → not in the live API — email is the identity
+ *   name            → not in the live API, email is the identity
  *   role (7 names) → role (ADMIN | ME_READONLY, labelled via roleLabel)
  *   mfa Enforced/  → mfa_enabled (Enabled / Not set up)
  *     Enrollment
  *     pending
  *   status Active/ → status active | suspended
  *     Revoked
- *   lastLogin      → not in the live API — dropped (audit trail covers
+ *   lastLogin      → not in the live API, dropped (audit trail covers
  *                    sign-ins); created_at_utc is the new "created" column
  */
 import {
@@ -51,7 +51,7 @@ import {
 } from "@/lib/api";
 import { useSession } from "@/lib/auth/session";
 
-/** In-page section anchors — same pill styling as the demo body. */
+/** In-page section anchors, same pill styling as the demo body. */
 const SECTIONS = [
   { href: "#posture", label: "Security posture" },
   { href: "#staff", label: "Staff accounts" },
@@ -60,7 +60,7 @@ const SECTIONS = [
 ];
 
 /** Server-enforced lockout policy (admin auth contract: 5 consecutive
- * failures lock the account for 15 minutes) — policy text, not data. */
+ * failures lock the account for 15 minutes), policy text, not data. */
 const LOCKOUT_NOTE =
   "Five consecutive failed sign-ins lock an account for 15 minutes.";
 
@@ -72,10 +72,10 @@ export function AdministrationLive() {
   const staffLive = staff.phase === "live";
   const latestLive = latest.phase === "live";
   const loading = staff.phase === "loading" || latest.phase === "loading";
-  // The backend refuses the roster read to non-admin roles with 403 — an
+  // The backend refuses the roster read to non-admin roles with 403, an
   // expected answer for M&E read-only, not a failure: the staff section
   // shows its access note and the roster-dependent stats honestly stay
-  // "—" (never zeros, never demo rows).
+  // "-" (never zeros, never demo rows).
   const rosterForbidden =
     staff.phase === "error" && staff.error?.status === 403;
   const rosterFailed = staff.phase === "error" && !rosterForbidden;
@@ -127,25 +127,25 @@ export function AdministrationLive() {
         <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Staff accounts"
-            value={active === null ? "—" : String(active)}
+            value={active === null ? "-" : String(active)}
             denominator={team !== null ? String(team.length) : undefined}
             hint={
               team !== null
-                ? "Named accounts only — no shared logins"
+                ? "Named accounts only, no shared logins"
                 : rosterForbidden
-                  ? "Admin accounts can read the staff roster — your role cannot"
-                  : "The staff roster could not be loaded — Retry sits in the staff section"
+                  ? "Admin accounts can read the staff roster, your role cannot"
+                  : "The staff roster could not be loaded. Retry sits in the staff section"
             }
           />
           <StatCard
             label="MFA enrolled"
-            value={mfaEnrolled === null ? "—" : String(mfaEnrolled)}
+            value={mfaEnrolled === null ? "-" : String(mfaEnrolled)}
             denominator={team !== null ? String(team.length) : undefined}
             hint="Accounts without multi-factor cannot export data"
           />
           <StatCard
             label="Suspended"
-            value={suspended === null ? "—" : String(suspended)}
+            value={suspended === null ? "-" : String(suspended)}
             tone={suspended ? "amber" : "teal"}
             hint="Suspended accounts are refused at sign-in"
           />
@@ -154,12 +154,12 @@ export function AdministrationLive() {
             value={
               latestEntry
                 ? formatEatDateTime(latestEntry.occurred_at_utc)
-                : "—"
+                : "-"
             }
             tone="sky"
             hint={
               latestEntry
-                ? "Newest audit event — sign-ins, changes and exports land here as they happen"
+                ? "Newest audit event, sign-ins, changes and exports land here as they happen"
                 : latestLive
                   ? "No audit events recorded yet"
                   : "The audit trail could not be loaded"
@@ -204,7 +204,7 @@ export function AdministrationLive() {
               }
               value={
                 team === null
-                  ? "—"
+                  ? "-"
                   : `${mfaEnrolled} of ${team.length} accounts`
               }
             />
@@ -216,7 +216,7 @@ export function AdministrationLive() {
                   ? latestEntry
                     ? "Active"
                     : "No events yet"
-                  : "—"
+                  : "-"
               }
             />
             <PostureRow
@@ -257,7 +257,7 @@ export function AdministrationLive() {
           <Card>
             <CardHeader
               title="Staff accounts"
-              description="Named accounts only — no shared logins."
+              description="Named accounts only, no shared logins."
             />
             <EmptyState
               title="Staff accounts are visible to administrators only"
@@ -303,7 +303,7 @@ export function AdministrationLive() {
   );
 }
 
-/** One posture fact — label plus a badge carrying the honest value. */
+/** One posture fact, label plus a badge carrying the honest value. */
 function PostureRow({
   label,
   value,

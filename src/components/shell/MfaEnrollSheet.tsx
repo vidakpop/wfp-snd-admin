@@ -8,7 +8,7 @@
  * deps): the otpauth:// URI is offered as a copyable payload and the secret
  * is shown for manual entry in any authenticator app.
  *
- * The enrollment secret lives only in this sheet's state — never in
+ * The enrollment secret lives only in this sheet's state, never in
  * localStorage, never in the session context.
  */
 
@@ -82,7 +82,7 @@ export function MfaEnrollSheet({
     if (pending) return;
     const token = getToken();
     if (!token) {
-      setError({ message: "Your session expired — sign in again." });
+      setError({ message: "Your session expired, sign in again." });
       return;
     }
     setPending(true);
@@ -108,7 +108,7 @@ export function MfaEnrollSheet({
     }
     const token = getToken();
     if (!token) {
-      setError({ message: "Your session expired — sign in again." });
+      setError({ message: "Your session expired, sign in again." });
       return;
     }
     setPending(true);
@@ -158,12 +158,12 @@ export function MfaEnrollSheet({
                 <KeyRound className="size-5" />
               </span>
               <p className="text-sm leading-relaxed text-foreground">
-                Any TOTP authenticator works — Google Authenticator, Authy,
+                Any TOTP authenticator works. Google Authenticator, Authy,
                 1Password, Bitwarden. We’ll generate a secret for your
                 account; you confirm one live code to switch the factor on.
               </p>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                You can finish later by cancelling — nothing changes until a
+                You can finish later by cancelling, nothing changes until a
                 code is verified.
               </p>
             </div>
@@ -205,7 +205,7 @@ export function MfaEnrollSheet({
                 />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                The secret is stored but nothing is enforced yet — it only
+                The secret is stored but nothing is enforced yet, it only
                 activates once a code verifies.
               </p>
             </div>
@@ -255,7 +255,7 @@ export function MfaEnrollSheet({
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 From the next sign-in you’ll verify a 6-digit code after your
-                password. Keep your authenticator available — losing it needs
+                password. Keep your authenticator available, losing it needs
                 an operator-driven recovery.
               </p>
             </div>
@@ -300,7 +300,7 @@ export function MfaEnrollSheet({
                 Back
               </ButtonPrimitive>
               <ButtonPrimitive onClick={() => reset("code")}>
-                I’ve added it — continue
+                I’ve added it, continue
               </ButtonPrimitive>
             </div>
           ) : null}
@@ -355,7 +355,7 @@ function enrollmentError(
     case "invalid-mfa-code":
       return {
         message:
-          "That code didn’t match. Codes rotate every 30 seconds — enter the current one.",
+          "That code didn’t match. Codes rotate every 30 seconds, enter the current one.",
         retry,
       };
     case "mfa-already-enabled":
@@ -365,12 +365,12 @@ function enrollmentError(
       };
     case "no-mfa-enrollment":
       return {
-        message: "No secret is provisioned yet — generate one first.",
+        message: "No secret is provisioned yet, generate one first.",
         back,
       };
     case "invalid-session":
     case "forbidden":
-      return { message: "Your session expired — sign in again." };
+      return { message: "Your session expired, sign in again." };
     default:
       return { message: error.message, retry };
   }

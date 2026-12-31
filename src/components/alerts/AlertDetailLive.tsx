@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Alert detail — LIVE view (GET /admin/alerts/{alert_code}).
+ * Alert detail. LIVE view (GET /admin/alerts/{alert_code}).
  *
  * Field mapping demo ↔ live (demo Alert → AlertOut): see AlertsLive.
  * Acknowledge/resolve actions and the incident-history feed come from the
@@ -240,7 +240,7 @@ function AlertDetailLiveContent({
             <CardHeader title="Recommended action" />
             <div className="px-5 py-4">
               <p className="rounded-lg border border-border bg-mint-soft px-4 py-3 text-sm leading-relaxed text-teal-dark">
-                {alert.recommended_action ?? "—"}
+                {alert.recommended_action ?? "-"}
               </p>
             </div>
           </Card>
@@ -248,7 +248,7 @@ function AlertDetailLiveContent({
           <Card>
             <CardHeader
               title="Affected entity"
-              description="Codes only — participants by code, phones masked; IVR consent tracked separately from registration."
+              description="Codes only, participants by code, phones masked; IVR consent tracked separately from registration."
             />
             <div className="max-w-full overflow-x-auto">
               <table className="w-full min-w-[540px] border-collapse text-left">
@@ -292,7 +292,7 @@ function AlertDetailLiveContent({
             <div className="px-5 py-4">
               {events.length === 0 ? (
                 <p className="text-sm text-muted">
-                  No actions recorded yet — this incident has not been
+                  No actions recorded yet, this incident has not been
                   acknowledged or resolved.
                 </p>
               ) : (
@@ -355,7 +355,7 @@ function AlertDetailLiveContent({
                 </Link>
               </p>
               <p className="text-xs text-muted">
-                Support contacts are internal — staff only. Participant codes
+                Support contacts are internal, staff only. Participant codes
                 and masked phone numbers stay as shown; no names in tickets.
               </p>
             </div>

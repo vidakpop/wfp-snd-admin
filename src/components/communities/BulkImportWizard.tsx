@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * Bulk community import — three-step wizard over the live bulk endpoint
+ * Bulk community import, three-step wizard over the live bulk endpoint
  * (POST /admin/communities/bulk): Template → Upload & preview → Result.
  *
  * Contract (mirrors wfp-snd-backend/app/api/v1/admin_bulk.py):
  * - Header contract: community_id and display_name are required; ward
  *   and active are optional (active defaults to true when absent).
  * - Create-only: an existing community code is a per-row error, never a
- *   silent overwrite — communities anchor cohorts and devices.
+ *   silent overwrite, communities anchor cohorts and devices.
  * - One row never blocks the file: every row comes back as
  *   created/error with the server's own reason, rendered verbatim here.
  * The server is the single source of truth for row validity; the client
@@ -32,12 +32,12 @@ import {
   type BulkRowResult,
 } from "@/lib/api";
 
-/** _COMM_REQUIRED in admin_bulk.py — the header the server enforces. */
+/** _COMM_REQUIRED in admin_bulk.py, the header the server enforces. */
 const REQUIRED_COLUMNS = ["community_id", "display_name"] as const;
 const TEMPLATE_HEADER = ["community_id", "display_name", "ward", "active"];
 
 interface ParsedRow {
-  /** Spreadsheet line number (header is row 1, data starts at 2) — the
+  /** Spreadsheet line number (header is row 1, data starts at 2), the
    * server reports row numbers against the same file. */
   row: number;
   community_id: string;
@@ -138,7 +138,7 @@ export function BulkImportWizard() {
     setFileName(file.name);
     if (!file.name.toLowerCase().endsWith(".csv")) {
       setParseError(
-        "Only CSV files are imported — save the workbook as CSV and re-upload.",
+        "Only CSV files are imported, save the workbook as CSV and re-upload.",
       );
       return;
     }
@@ -151,7 +151,7 @@ export function BulkImportWizard() {
     const parsed = toTemplateRows(grid);
     if (parsed.missing.length > 0) {
       setParseError(
-        `Template mismatch — missing required column(s): ${parsed.missing.join(", ")}. Download the template and use its column headers.`,
+        `Template mismatch, missing required column(s): ${parsed.missing.join(", ")}. Download the template and use its column headers.`,
       );
       return;
     }
@@ -216,7 +216,7 @@ export function BulkImportWizard() {
       <Card>
         <CardHeader
           title="Template"
-          description="Required community code and display name; ward and active are optional. Codes are permanent — 3–32 uppercase letters, digits or hyphens."
+          description="Required community code and display name; ward and active are optional. Codes are permanent, 3-32 uppercase letters, digits or hyphens."
           actions={
             <Button variant="primary" onClick={downloadTemplate}>
               Download template
@@ -225,20 +225,20 @@ export function BulkImportWizard() {
         />
         <div className="grid gap-x-6 gap-y-3 px-5 py-4 text-sm text-teal-dark sm:grid-cols-2">
           <p>
-            <span className="font-semibold">community_id</span> — required.
+            <span className="font-semibold">community_id</span>, required.
             Permanent unique code, e.g. COM-TESTCRUD-01. An existing code
             is a row error, never an overwrite.
           </p>
           <p>
-            <span className="font-semibold">display_name</span> — required.
+            <span className="font-semibold">display_name</span>, required.
             The community&apos;s display name.
           </p>
           <p>
-            <span className="font-semibold">ward</span> — optional. Ward
+            <span className="font-semibold">ward</span>, optional. Ward
             name, kept on the community record.
           </p>
           <p>
-            <span className="font-semibold">active</span> — optional.
+            <span className="font-semibold">active</span>, optional.
             true/false (default true when the column is empty or absent).
           </p>
         </div>
@@ -273,7 +273,7 @@ export function BulkImportWizard() {
         <Card>
           <CardHeader
             title="Preview"
-            description={`${rows.length} row${rows.length === 1 ? "" : "s"} parsed — every row is imported independently; failures are reported per row, never silently skipped.`}
+            description={`${rows.length} row${rows.length === 1 ? "" : "s"} parsed, every row is imported independently; failures are reported per row, never silently skipped.`}
           />
           <div className="max-w-full overflow-x-auto">
             <table className="w-full min-w-[720px] text-left">
@@ -294,10 +294,10 @@ export function BulkImportWizard() {
                   <tr key={r.row} className="table-row">
                     <td className="table-cell tabular-nums text-muted">{r.row}</td>
                     <td className="table-cell font-mono text-xs font-semibold">
-                      {r.community_id || "—"}
+                      {r.community_id || "-"}
                     </td>
-                    <td className="table-cell">{r.display_name || "—"}</td>
-                    <td className="table-cell">{r.ward || "—"}</td>
+                    <td className="table-cell">{r.display_name || "-"}</td>
+                    <td className="table-cell">{r.ward || "-"}</td>
                     <td className="table-cell">{r.active || "true (default)"}</td>
                   </tr>
                 ))}
@@ -327,7 +327,7 @@ export function BulkImportWizard() {
   );
 }
 
-/** Per-row server results — created and not-imported, with the
+/** Per-row server results, created and not-imported, with the
  * server's own reason, verbatim. */
 function ResultCard({
   result,
@@ -343,7 +343,7 @@ function ResultCard({
     <Card>
       <CardHeader
         title="Import result"
-        description="Every row was processed independently — nothing was silently skipped; failures show the reason the server gave."
+        description="Every row was processed independently, nothing was silently skipped; failures show the reason the server gave."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="mint">
@@ -386,7 +386,7 @@ function ResultCard({
         <p className="mt-4 text-xs text-muted">
           {created.length} of {result.rows.length} row
           {result.rows.length === 1 ? "" : "s"} created. Communities anchor
-          cohorts and devices — re-importing a created code is refused as
+          cohorts and devices, re-importing a created code is refused as
           a duplicate, never an overwrite.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">

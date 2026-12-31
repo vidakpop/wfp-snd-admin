@@ -1,9 +1,9 @@
 /**
- * Languages & support — typed demo fixtures (ticket WFP-41, admin brief §05).
+ * Languages & support, typed demo fixtures (ticket WFP-41, admin brief §05).
  *
  * Deterministic synthetic data only; no real personal data. Screen/message
  * keys mirror the tablet engine block model (welcome, house_rules, story,
- * game, promise_close blocks of MIL01–06 — see
+ * game, promise_close blocks of MIL01-06, see
  * wfp-snd-mulitplatform contracts/content-manifest.schema.json), so the
  * coverage matrix maps exactly onto what tablets render. Language list per
  * the Dec 29 meeting decision: English, Swahili, Samburu, Turkana, Maasai.
@@ -89,7 +89,7 @@ export type ReleaseGateState = "cleared" | "review" | "blocked" | "not_started";
 /* ---------- Languages (Dec 29 meeting decision) ---------- */
 
 export interface LanguageRecord {
-  /** Stable identifier — never reused, independent of display labels. */
+  /** Stable identifier, never reused, independent of display labels. */
   language_id: string;
   /** Tablet engine language key (content-manifest `language`). */
   code: string;
@@ -103,7 +103,7 @@ export interface LanguageRecord {
   stage: WorkflowStage;
   /** Explicitly approved fallback language (admin brief §05), null for the master. */
   fallbackCode: string | null;
-  /** false → coverage intentionally not tracked yet; the UI shows "—", never zero. */
+  /** false → coverage intentionally not tracked yet; the UI shows "-", never zero. */
   configured: boolean;
   /** Group IDs that list this language as their preferred language. */
   preferredByGroups: string[];
@@ -155,7 +155,7 @@ export const LANGUAGES: readonly LanguageRecord[] = [
     configured: true,
     preferredByGroups: ["GRP-SMBC-MIL-01", "GRP-SMBC-HUSB-01"],
     videoNarration: { approved: 8, total: 10 },
-    note: "Primary delivery language for Samburu County cohorts; MIL05–06 audio sign-off pending.",
+    note: "Primary delivery language for Samburu County cohorts; MIL05-06 audio sign-off pending.",
   },
   {
     language_id: "LANG-TUR",
@@ -170,7 +170,7 @@ export const LANGUAGES: readonly LanguageRecord[] = [
     configured: true,
     preferredByGroups: [],
     videoNarration: { approved: 2, total: 10 },
-    note: "Dec 29 meeting addition; translation in progress, MIL01–03 first.",
+    note: "Dec 29 meeting addition; translation in progress, MIL01-03 first.",
   },
   {
     language_id: "LANG-MAS",
@@ -185,7 +185,7 @@ export const LANGUAGES: readonly LanguageRecord[] = [
     configured: false,
     preferredByGroups: [],
     videoNarration: null,
-    note: "Dec 29 meeting addition; not configured — awaiting screen-key list and translators.",
+    note: "Dec 29 meeting addition; not configured, awaiting screen-key list and translators.",
   },
 ];
 
@@ -240,7 +240,7 @@ interface KeyTemplate {
   replaysBase: number;
 }
 
-/** Per-module keys — one row per module in the coverage matrix. */
+/** Per-module keys, one row per module in the coverage matrix. */
 const MODULE_KEYS: readonly KeyTemplate[] = [
   { key: "module.welcome.text", label: "Welcome remarks", block: "b1", screenType: "welcome", textRequired: true, audioRequired: true, commonAsset: true, stem: "WELCOME", durationSec: 38, replaysBase: 18 },
   { key: "module.rules.text", label: "House rules", block: "b2", screenType: "house_rules", textRequired: true, audioRequired: true, commonAsset: true, stem: "RULES", durationSec: 72, replaysBase: 9 },
@@ -345,7 +345,7 @@ interface LanguageCoverageSpec {
   audio: AudioStatus;
   /**
    * Key-level overrides, addressed either by message key (package-common
-   * assets, e.g. "module.welcome.text" — applies to every module row) or by
+   * assets, e.g. "module.welcome.text", applies to every module row) or by
    * `${moduleId}:${key}` for module-specific keys.
    */
   keys?: Record<string, CoverageOverrides>;

@@ -3,7 +3,7 @@
 /**
  * Community detail tabs (walkthrough "Community detail"): Overview (community
  * record, device allocation, needs-attention), Groups (cohort drill-in) and
- * History (assignment changes — history is retained when people or devices
+ * History (assignment changes, history is retained when people or devices
  * move, admin brief §03).
  */
 import Link from "next/link";
@@ -37,7 +37,7 @@ const DEVICE_TYPE_LABEL = {
 const QUEUE_LABEL = {
   empty: "Empty",
   pending: "Pending",
-  failed: "Failed — retry due",
+  failed: "Failed, retry due",
 } as const;
 
 const HISTORY_TYPE_LABEL = {
@@ -113,7 +113,7 @@ export function CommunityDetailTabs({
       {community.status === "archived" ? (
         <p className="mb-4 rounded-lg border border-border bg-offwhite px-4 py-2.5 text-xs text-muted">
           Archived {community.archived_on ? formatDate(community.archived_on) : ""}
-          {" "}— historical cohorts, assignments and metrics are preserved. No
+          {" "}- historical cohorts, assignments and metrics are preserved. No
           new cohorts or device assignments.
         </p>
       ) : null}
@@ -129,7 +129,7 @@ export function CommunityDetailTabs({
             <Card>
               <CardHeader
                 title="Community record"
-                description="Stable community_id — the code never changes when the display name or assignments change. No exact household GPS coordinates are stored."
+                description="Stable community_id, the code never changes when the display name or assignments change. No exact household GPS coordinates are stored."
               />
               <dl className="grid grid-cols-1 gap-x-8 gap-y-4 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Fact label="Community ID">
@@ -167,7 +167,7 @@ export function CommunityDetailTabs({
                       ) : null}
                     </span>
                   ) : (
-                    "—"
+                    "-"
                   )}
                 </Fact>
                 <div className="sm:col-span-2 lg:col-span-3">
@@ -215,7 +215,7 @@ export function CommunityDetailTabs({
                             {DEVICE_TYPE_LABEL[device.tablet_type]}
                           </td>
                           <td className="table-cell font-mono text-xs">
-                            {device.group_id ?? "—"}
+                            {device.group_id ?? "-"}
                             {cohort ? (
                               <span className="ml-2 font-sans text-xs text-muted">
                                 {AUDIENCE_LABEL[cohort.cohort.audience]} ·{" "}
@@ -224,7 +224,7 @@ export function CommunityDetailTabs({
                             ) : null}
                           </td>
                           <td className="table-cell font-mono text-xs">
-                            {device.custodian_id ?? "—"}
+                            {device.custodian_id ?? "-"}
                           </td>
                           <td className="table-cell text-xs">
                             {device.last_sync ? (
@@ -253,7 +253,7 @@ export function CommunityDetailTabs({
               </div>
               <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
                 {detail.devices.length} assigned devices · an offline device
-                may hold unsynced records — missing sync does not mean no
+                may hold unsynced records, missing sync does not mean no
                 learning.
               </p>
             </Card>

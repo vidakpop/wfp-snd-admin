@@ -10,7 +10,7 @@ const STATUS_TONE: Record<SyncedEvent["status"], "mint" | "amber" | "rose"> = {
 /**
  * Event-level drill-down (ticket WFP-40): each row separates the
  * device-reported client timestamp from the confirmed server receipt
- * (received_at). Negative lag means the device clock runs ahead — the
+ * (received_at). Negative lag means the device clock runs ahead, the
  * server stores both timestamps and never rewrites history (brief §08).
  */
 export function EventReceiptTable({ events }: { events: SyncedEvent[] }) {
@@ -46,14 +46,14 @@ export function EventReceiptTable({ events }: { events: SyncedEvent[] }) {
               <tr key={event.event_id} className="table-row">
                 <td className="table-cell font-mono text-xs">{event.event_id}</td>
                 <td className="table-cell">{event.event_type}</td>
-                <td className="table-cell tabular-nums">{event.module_id ?? "—"}</td>
+                <td className="table-cell tabular-nums">{event.module_id ?? "-"}</td>
                 <td className="table-cell tabular-nums">{eatDateTimeLabel(event.client_timestamp)}</td>
                 <td className="table-cell tabular-nums">{eatDateTimeLabel(event.received_at)}</td>
                 <td
                   className="table-cell tabular-nums"
                   title={
                     lag.startsWith("−")
-                      ? "Negative lag: the device clock runs ahead of the server — drift is handled, both timestamps are stored"
+                      ? "Negative lag: the device clock runs ahead of the server, drift is handled, both timestamps are stored"
                       : "Server receipt minus device client timestamp"
                   }
                 >
@@ -64,7 +64,7 @@ export function EventReceiptTable({ events }: { events: SyncedEvent[] }) {
                 <td className="table-cell">
                   <Badge tone={STATUS_TONE[event.status]}>{event.status}</Badge>
                 </td>
-                <td className="table-cell text-xs text-muted">{event.note ?? "—"}</td>
+                <td className="table-cell text-xs text-muted">{event.note ?? "-"}</td>
               </tr>
             );
           })}

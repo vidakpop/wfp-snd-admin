@@ -3,7 +3,7 @@ import type { PreviewSheet } from "@/lib/demo/reports";
 
 /**
  * Read-only preview of the selected export columns for one sheet. Dense admin
- * table (table-head / table-row / table-cell); "—" cells mean no signal
+ * table (table-head / table-row / table-cell); "-" cells mean no signal
  * received, never zero.
  */
 export function PreviewSheetTable({ sheet }: { sheet: PreviewSheet }) {
@@ -11,7 +11,7 @@ export function PreviewSheetTable({ sheet }: { sheet: PreviewSheet }) {
     <Card>
       <CardHeader
         title={sheet.name}
-        description={`Selected columns — preview of ${sheet.rows.length} sample rows`}
+        description={`Selected columns, preview of ${sheet.rows.length} sample rows`}
       />
       <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[680px] border-collapse">
@@ -31,7 +31,7 @@ export function PreviewSheetTable({ sheet }: { sheet: PreviewSheet }) {
               <tr key={i} className="table-row">
                 {sheet.columns.map((col) => (
                   <td key={col.key} className="table-cell whitespace-nowrap">
-                    {row[col.key] ?? "—"}
+                    {row[col.key] ?? "-"}
                   </td>
                 ))}
               </tr>

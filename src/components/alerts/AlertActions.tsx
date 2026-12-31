@@ -61,7 +61,7 @@ export function AlertActions({
       at: new Date().toISOString(),
       actor: ACTOR,
       action: "resolved",
-      note: "Closed from the portal — outcome and evidence recorded in the resolution note.",
+      note: "Closed from the portal, outcome and evidence recorded in the resolution note.",
     });
     setEntries(next);
     setStatus("resolved");
@@ -105,12 +105,12 @@ export function AlertActions({
         </Button>
         {locked ? (
           <p className="text-xs text-muted">
-            Resolved — the demo locks further actions; the audit trail keeps
+            Resolved, the demo locks further actions; the audit trail keeps
             the recorded evidence.
           </p>
         ) : (
           <p className="text-xs text-muted">
-            Demo data — actions apply in this browser session only.
+            Demo data, actions apply in this browser session only.
           </p>
         )}
       </div>

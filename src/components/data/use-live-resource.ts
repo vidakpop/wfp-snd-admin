@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Live-resource hook — the single state machine every wired page uses.
+ * Live-resource hook, the single state machine every wired page uses.
  *
  *  demo     no NEXT_PUBLIC_API_BASE_URL is configured: the page serves the
  *           deterministic demo registry (src/lib/demo/registry.ts) and says
  *           so honestly via the data-source chip.
- *  loading  live fetch in flight (initial mount, retry or reload) — pages
+ *  loading  live fetch in flight (initial mount, retry or reload), pages
  *           show skeletons.
  *  live     data arrived from the FastAPI backend.
  *  error    fetch failed: the page shows the error + Retry banner and the
@@ -80,7 +80,7 @@ export function useLiveResource<T>(
         const apiError = toApiError(cause);
         if (apiError.isUnauthorized) {
           // apiGet already cleared the token and started the /sign-in
-          // redirect — hold the skeleton until the browser navigates.
+          // redirect, hold the skeleton until the browser navigates.
           return;
         }
         setError(apiError);
@@ -100,7 +100,7 @@ export function useLiveResource<T>(
   }, []);
 
   // Cache pokes (background revalidation, post-mutation invalidation):
-  // re-read without a skeleton flash — fresh entries resolve from
+  // re-read without a skeleton flash, fresh entries resolve from
   // memory, cleared ones go to the network. A failed re-read keeps the
   // last good render; apiGet's 401 handling owns the redirect case.
   const sync = useCallback(() => {

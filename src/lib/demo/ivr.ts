@@ -1,5 +1,5 @@
 /**
- * IVR demo fixtures — deterministic synthetic data for the IVR tracking
+ * IVR demo fixtures, deterministic synthetic data for the IVR tracking
  * feature (admin brief §11). Mirrors what the FastAPI backend will serve
  * once connected; feature pages render from here in demo mode.
  *
@@ -21,15 +21,15 @@
 /* Constants                                                          */
 /* ------------------------------------------------------------------ */
 
-/** Server data received through (EAT) — data pages show this as-of stamp. */
+/** Server data received through (EAT), data pages show this as-of stamp. */
 import { communityName, groupById } from "./registry";
 
 export const DEMO_AS_OF = "2026-12-28T14:30:00+03:00";
-/** Provider callback reconciliation cut-off (EAT) — provider signals lag. */
+/** Provider callback reconciliation cut-off (EAT), provider signals lag. */
 export const PROVIDER_AS_OF = "2026-12-28T09:00:00+03:00";
 /** Approved listen threshold: a call counts as completed at ≥ 30 sec. */
 export const LISTEN_THRESHOLD_SEC = 30;
-/** Approved jingle/message length (sec) — threshold is documented against it. */
+/** Approved jingle/message length (sec), threshold is documented against it. */
 export const MESSAGE_DURATION_SEC = 45;
 /** Approved retry policy ceiling (brief §11: retry interval/max retries). */
 export const MAX_RETRIES_ALLOWED = 2;
@@ -205,7 +205,7 @@ export interface IvrKpis {
   unknownCallbacks: number;
   withdrawnAttempted: number;
   attemptRows: number;
-  /** False when no evaluated records exist (draft campaign) → show "—". */
+  /** False when no evaluated records exist (draft campaign) → show "-". */
   hasData: boolean;
 }
 
@@ -251,7 +251,7 @@ export const OPT_OUT_POLICIES: OptOutPolicy[] = [
   {
     id: "keypress-or-register",
     label:
-      "Keypress 9 during call or register withdrawal — both stop future calls immediately",
+      "Keypress 9 during call or register withdrawal, both stop future calls immediately",
   },
   {
     id: "keypress-only",
@@ -266,17 +266,17 @@ export const OPT_OUT_POLICIES: OptOutPolicy[] = [
 export const PATHWAYS: { id: IvrAudience; label: string; modules: string[] }[] = [
   {
     id: "MIL",
-    label: "MIL — mothers-in-law (facilitator-guided)",
+    label: "MIL, mothers-in-law (facilitator-guided)",
     modules: ["MIL01", "MIL02", "MIL03", "MIL04", "MIL05", "MIL06"],
   },
   {
     id: "HUSBAND",
-    label: "HUSBAND — husbands (facilitator-guided)",
+    label: "HUSBAND, husbands (facilitator-guided)",
     modules: ["HUSB01", "HUSB02", "HUSB03", "HUSB04", "HUSB05", "HUSB06"],
   },
   {
     id: "PBW",
-    label: "PBW — pregnant & breastfeeding women",
+    label: "PBW, pregnant & breastfeeding women",
     modules: [
       "PBW01", "PBW02", "PBW03", "PBW04", "PBW05", "PBW06",
       "PBW07", "PBW08", "PBW09", "PBW10", "PBW11", "PBW12",
@@ -340,7 +340,7 @@ export const AUDIO_ASSETS: AudioAsset[] = [
     ivrReady: false,
     approved: false,
     approvedAt: null,
-    note: "Pending linguistic review — cannot be selected until approved",
+    note: "Pending linguistic review, cannot be selected until approved",
   },
 ];
 
@@ -411,7 +411,7 @@ export const CAMPAIGNS: IvrCampaign[] = [
     createdAt: "2026-12-14T10:00:00+03:00",
     updatedAt: "2026-12-19T12:00:00+03:00",
     summary:
-      "Testing — pilot dispatch to an approved subset (7 records). Full dispatch pending approval.",
+      "Testing, pilot dispatch to an approved subset (7 records). Full dispatch pending approval.",
     gates: {
       audioTest: {
         done: true,
@@ -471,7 +471,7 @@ export const CAMPAIGNS: IvrCampaign[] = [
         paused: true,
         pausedAt: "2026-12-26T09:15:00+03:00",
         reason:
-          "Provider callback delays under review — dispatch paused; retries held; consent respected",
+          "Provider callback delays under review, dispatch paused; retries held; consent respected",
       },
     },
   },
@@ -495,7 +495,7 @@ export const CAMPAIGNS: IvrCampaign[] = [
     createdAt: "2026-12-21T15:00:00+03:00",
     updatedAt: "2026-12-27T10:30:00+03:00",
     summary:
-      "Draft — configuration under review. No eligibility evaluation and no dispatch.",
+      "Draft, configuration under review. No eligibility evaluation and no dispatch.",
     gates: {
       audioTest: { done: false, testedAt: null, testedBy: null, result: null },
       review: { done: false, reviewedAt: null, reviewedBy: null },
@@ -612,10 +612,10 @@ export const ELIGIBILITY: EligibilityRecord[] = [
       consent: "withdrawn" as ConsentState, hash: "h:2c6d94f1",
       consentedAt: "2026-11-24T10:00:00+03:00", consentSource: "Registration flow",
       withdrawnAt: "2026-12-20T16:21:00+03:00", withdrawalChannel: "Call keypress (9)",
-      consentNote: "Opted out during the 20 Dec call — future calls stopped; learning continues unaffected",
+      consentNote: "Opted out during the 20 Dec call, future calls stopped; learning continues unaffected",
     },
-    { code: "GRP-SMBC-MIL-01-P17", ...G1, syncedAt: "2026-12-02T18:12:00+03:00", device: DEV_MIL01, sessionRef: "SES-102", consent: "consented" as ConsentState, hash: "h:9f2c41ab", consentedAt: "2026-12-01T09:15:00+03:00", consentSource: "Registration flow", consentNote: "Shares a household phone with GRP-SMBC-MIL-01-P05 (matching hash) — flagged, not rejected" },
-    { code: "GRP-SMBC-MIL-01-P18", ...G1, syncedAt: "2026-12-02T18:12:00+03:00", device: DEV_MIL01, sessionRef: "SES-102", consent: "none" as ConsentState, hash: "", consentNote: "Declined at registration — not callable; learning continues without a phone" },
+    { code: "GRP-SMBC-MIL-01-P17", ...G1, syncedAt: "2026-12-02T18:12:00+03:00", device: DEV_MIL01, sessionRef: "SES-102", consent: "consented" as ConsentState, hash: "h:9f2c41ab", consentedAt: "2026-12-01T09:15:00+03:00", consentSource: "Registration flow", consentNote: "Shares a household phone with GRP-SMBC-MIL-01-P05 (matching hash), flagged, not rejected" },
+    { code: "GRP-SMBC-MIL-01-P18", ...G1, syncedAt: "2026-12-02T18:12:00+03:00", device: DEV_MIL01, sessionRef: "SES-102", consent: "none" as ConsentState, hash: "", consentNote: "Declined at registration, not callable; learning continues without a phone" },
   ].map(c1Elig),
 
   /* ---- IVR-MIL02-SW-01 (testing, Kiswahili pilot) · GRP-ARCP-MIL-01 ----
@@ -634,12 +634,12 @@ export const ELIGIBILITY: EligibilityRecord[] = [
     { code: "GRP-ARCP-MIL-01-P10", ...G5, syncedAt: "2026-12-13T17:20:00+03:00", device: DEV_ARCP, sessionRef: "SES-172", consent: "consented" as ConsentState, hash: "h:49f1d3b6", consentedAt: "2026-12-10T10:20:00+03:00", consentSource: "Registration flow" },
     { code: "GRP-ARCP-MIL-01-P11", ...G5, syncedAt: "2026-12-13T17:20:00+03:00", device: DEV_ARCP, sessionRef: "SES-172", consent: "consented" as ConsentState, hash: "h:a57e0c94", consentedAt: "2026-12-10T10:25:00+03:00", consentSource: "Registration flow" },
     { code: "GRP-ARCP-MIL-01-P12", ...G5, syncedAt: "2026-12-13T17:20:00+03:00", device: DEV_ARCP, sessionRef: "SES-172", consent: "consented" as ConsentState, hash: "h:93b760c1", consentedAt: "2026-12-11T16:30:00+03:00", consentSource: "Registration flow" },
-    { code: "GRP-ARCP-MIL-01-P13", ...G5, syncedAt: "2026-12-13T17:20:00+03:00", device: DEV_ARCP, sessionRef: "SES-172", consent: "none" as ConsentState, hash: "", consentNote: "Facilitator reports consent captured offline 13 Dec — awaiting tablet sync; not eligible until the consent record syncs" },
+    { code: "GRP-ARCP-MIL-01-P13", ...G5, syncedAt: "2026-12-13T17:20:00+03:00", device: DEV_ARCP, sessionRef: "SES-172", consent: "none" as ConsentState, hash: "", consentNote: "Facilitator reports consent captured offline 13 Dec, awaiting tablet sync; not eligible until the consent record syncs" },
   ].map(c2Elig),
 
   /* ---- IVR-MIL04-SAM-01 (paused, Samburu) · GRP-SMBC-MIL-01 ----
    * Milestone: SES-104 (MIL04, 15 Dec, FAC-001) synced from TAB-SMB-C-001.
-   * Same group as IVR-MIL02-SAM-01 — participants progressed MIL02 → MIL04,
+   * Same group as IVR-MIL02-SAM-01, participants progressed MIL02 → MIL04,
    * so codes and phone hashes are consistent across both campaigns. */
   ...[
     { code: "GRP-SMBC-MIL-01-P01", ...G1, syncedAt: "2026-12-16T18:05:00+03:00", device: DEV_MIL01, sessionRef: "SES-104", consent: "consented" as ConsentState, hash: "h:7c2f9a41", consentedAt: "2026-11-15T10:20:00+03:00", consentSource: "Registration flow" },
@@ -674,10 +674,10 @@ export const ELIGIBILITY: EligibilityRecord[] = [
       consent: "withdrawn" as ConsentState, hash: "h:8d47c1e2",
       consentedAt: "2026-12-16T09:50:00+03:00", consentSource: "Registration flow",
       withdrawnAt: "2026-12-27T11:02:00+03:00", withdrawalChannel: "Facilitator register",
-      consentNote: "Withdrawal synced 27 Dec — removed from every campaign queue; the 23 Dec call was dispatched under a valid consent record",
+      consentNote: "Withdrawal synced 27 Dec, removed from every campaign queue; the 23 Dec call was dispatched under a valid consent record",
     },
     { code: "GRP-SGTM-MIL-01-P15", ...G4, syncedAt: "2026-12-23T18:10:00+03:00", device: DEV_SGTM, sessionRef: "SES-121", consent: "consented" as ConsentState, hash: "h:27d9e6f4", consentedAt: "2026-12-18T14:20:00+03:00", consentSource: "Registration flow" },
-    { code: "GRP-SGTM-MIL-01-P16", ...G4, syncedAt: "2026-12-23T18:10:00+03:00", device: DEV_SGTM, sessionRef: "SES-121", consent: "none" as ConsentState, hash: "", consentNote: "Facilitator reports consent captured offline 23 Dec — no consent record on the server yet; verify after next tablet sync" },
+    { code: "GRP-SGTM-MIL-01-P16", ...G4, syncedAt: "2026-12-23T18:10:00+03:00", device: DEV_SGTM, sessionRef: "SES-121", consent: "none" as ConsentState, hash: "", consentNote: "Facilitator reports consent captured offline 23 Dec, no consent record on the server yet; verify after next tablet sync" },
     { code: "GRP-BARG-MIL-01-P01", ...G6, syncedAt: "2026-12-22T18:15:00+03:00", device: DEV_BARG, sessionRef: "SES-167", consent: "consented" as ConsentState, hash: "h:4d80c3a9", consentedAt: "2026-11-30T09:10:00+03:00", consentSource: "Registration flow" },
     { code: "GRP-BARG-MIL-01-P02", ...G6, syncedAt: "2026-12-22T18:15:00+03:00", device: DEV_BARG, sessionRef: "SES-167", consent: "consented" as ConsentState, hash: "h:b2f65e0d", consentedAt: "2026-11-30T09:15:00+03:00", consentSource: "Registration flow" },
     { code: "GRP-BARG-MIL-01-P03", ...G6, syncedAt: "2026-12-22T18:15:00+03:00", device: DEV_BARG, sessionRef: "SES-167", consent: "consented" as ConsentState, hash: "h:71c8d24f", consentedAt: "2026-12-01T10:40:00+03:00", consentSource: "Registration flow" },
@@ -698,14 +698,14 @@ export const ELIGIBILITY: EligibilityRecord[] = [
       consent: "withdrawn" as ConsentState, hash: "h:a5c80d3f",
       consentedAt: "2026-12-15T09:30:00+03:00", consentSource: "Registration flow",
       withdrawnAt: "2026-12-27T11:02:00+03:00", withdrawalChannel: "Facilitator register",
-      consentNote: "Withdrawal synced 27 Dec — the 25 Dec call was dispatched under a valid consent record; the scheduled retry was cancelled before send",
+      consentNote: "Withdrawal synced 27 Dec, the 25 Dec call was dispatched under a valid consent record; the scheduled retry was cancelled before send",
     },
-    { code: "GRP-BARG-MIL-01-P17", ...G6, syncedAt: "2026-12-22T18:15:00+03:00", device: DEV_BARG, sessionRef: "SES-167", consent: "none" as ConsentState, hash: "", consentNote: "Declined at registration — not callable" },
+    { code: "GRP-BARG-MIL-01-P17", ...G6, syncedAt: "2026-12-22T18:15:00+03:00", device: DEV_BARG, sessionRef: "SES-167", consent: "none" as ConsentState, hash: "", consentNote: "Declined at registration, not callable" },
   ].map(c5Elig),
 ];
 
 /* Campaign IVR-MIL04-TUR-01 is a draft: no eligibility evaluation, no
- * attempts, no dispatch — its dashboard row intentionally shows "—". */
+ * attempts, no dispatch, its dashboard row intentionally shows "-". */
 
 /* ------------------------------------------------------------------ */
 /* Attempt fixtures                                                    */
@@ -761,94 +761,94 @@ const c5Att = attFor("IVR-MIL01-SAM-01", "MIL01-JINGLE-SAM-v01");
  * IVR-MIL04-SAM-01 (paused) re-dials 8 codes that also appear in
  * IVR-MIL02-SAM-01; the merged view keeps the highest attempt per code. */
 export const ATTEMPTS: IvrAttempt[] = [
-  /* ---- IVR-MIL02-SAM-01 (approved, Samburu) · GRP-SMBC-MIL-01 — 17 dialled / 13 answered ---- */
+  /* ---- IVR-MIL02-SAM-01 (approved, Samburu) · GRP-SMBC-MIL-01, 17 dialled / 13 answered ---- */
   c1Att({ code: "GRP-SMBC-MIL-01-P01", ordinal: 1, scheduledAt: "2026-12-18T16:00:00+03:00", sentAt: "2026-12-18T16:01:00+03:00", connectedAt: "2026-12-18T16:01:00+03:00", endedAt: "2026-12-18T16:02:00+03:00", status: "connected", duration: 41, keypress: "confirm" }),
   c1Att({ code: "GRP-SMBC-MIL-01-P02", ordinal: 1, scheduledAt: "2026-12-18T16:00:00+03:00", sentAt: "2026-12-18T16:04:00+03:00", endedAt: "2026-12-18T16:05:00+03:00", status: "no-answer", failure: "No answer" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P02", ordinal: 2, scheduledAt: "2026-12-19T16:00:00+03:00", sentAt: "2026-12-19T16:03:00+03:00", connectedAt: "2026-12-19T16:03:00+03:00", endedAt: "2026-12-19T16:04:00+03:00", status: "connected", duration: 37, keypress: "confirm", note: "Retry success — confirmed on second attempt" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P03", ordinal: 1, scheduledAt: "2026-12-18T16:00:00+03:00", sentAt: "2026-12-18T16:12:00+03:00", connectedAt: "2026-12-18T16:12:00+03:00", endedAt: "2026-12-18T16:13:00+03:00", status: "connected", duration: 12, keypress: "none", note: "Listened below threshold — hung up early" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P04", ordinal: 1, scheduledAt: "2026-12-21T16:00:00+03:00", sentAt: "2026-12-21T16:10:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing — reconcile" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P02", ordinal: 2, scheduledAt: "2026-12-19T16:00:00+03:00", sentAt: "2026-12-19T16:03:00+03:00", connectedAt: "2026-12-19T16:03:00+03:00", endedAt: "2026-12-19T16:04:00+03:00", status: "connected", duration: 37, keypress: "confirm", note: "Retry success, confirmed on second attempt" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P03", ordinal: 1, scheduledAt: "2026-12-18T16:00:00+03:00", sentAt: "2026-12-18T16:12:00+03:00", connectedAt: "2026-12-18T16:12:00+03:00", endedAt: "2026-12-18T16:13:00+03:00", status: "connected", duration: 12, keypress: "none", note: "Listened below threshold, hung up early" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P04", ordinal: 1, scheduledAt: "2026-12-21T16:00:00+03:00", sentAt: "2026-12-21T16:10:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing, reconcile" }),
   c1Att({ code: "GRP-SMBC-MIL-01-P05", ordinal: 1, scheduledAt: "2026-12-19T16:00:00+03:00", sentAt: "2026-12-19T16:02:00+03:00", connectedAt: "2026-12-19T16:02:00+03:00", endedAt: "2026-12-19T16:03:00+03:00", status: "connected", duration: 38, keypress: "confirm" }),
   c1Att({ code: "GRP-SMBC-MIL-01-P06", ordinal: 1, scheduledAt: "2026-12-19T16:00:00+03:00", sentAt: "2026-12-19T16:07:00+03:00", endedAt: "2026-12-19T16:08:00+03:00", status: "busy", failure: "Line busy" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P06", ordinal: 2, scheduledAt: "2026-12-20T16:00:00+03:00", sentAt: "2026-12-20T16:05:00+03:00", connectedAt: "2026-12-20T16:05:00+03:00", endedAt: "2026-12-20T16:06:00+03:00", status: "connected", duration: 35, keypress: "confirm", note: "Retry success — confirmed on second attempt" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P06", ordinal: 2, scheduledAt: "2026-12-20T16:00:00+03:00", sentAt: "2026-12-20T16:05:00+03:00", connectedAt: "2026-12-20T16:05:00+03:00", endedAt: "2026-12-20T16:06:00+03:00", status: "connected", duration: 35, keypress: "confirm", note: "Retry success, confirmed on second attempt" }),
   c1Att({ code: "GRP-SMBC-MIL-01-P07", ordinal: 1, scheduledAt: "2026-12-20T16:00:00+03:00", sentAt: "2026-12-20T16:03:00+03:00", connectedAt: "2026-12-20T16:03:00+03:00", endedAt: "2026-12-20T16:04:00+03:00", status: "connected", duration: 45, keypress: "replay", note: "Full message plus replay request" }),
   c1Att({ code: "GRP-SMBC-MIL-01-P08", ordinal: 1, scheduledAt: "2026-12-20T16:00:00+03:00", sentAt: "2026-12-20T16:08:00+03:00", connectedAt: "2026-12-20T16:08:00+03:00", endedAt: "2026-12-20T16:09:00+03:00", status: "connected", duration: 33, keypress: "confirm" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P09", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:02:00+03:00", endedAt: "2026-12-22T16:02:00+03:00", status: "invalid-number", failure: "Number flagged unreachable by provider — reconcile contact record", note: "Hold dispatch for this record until the contact is reconciled" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P09", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:02:00+03:00", endedAt: "2026-12-22T16:02:00+03:00", status: "invalid-number", failure: "Number flagged unreachable by provider, reconcile contact record", note: "Hold dispatch for this record until the contact is reconciled" }),
   c1Att({ code: "GRP-SMBC-MIL-01-P10", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:15:00+03:00", connectedAt: "2026-12-22T16:15:00+03:00", endedAt: "2026-12-22T16:16:00+03:00", status: "connected", duration: 44, keypress: "confirm" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P11", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:21:00+03:00", connectedAt: "2026-12-22T16:21:00+03:00", endedAt: "2026-12-22T16:21:00+03:00", status: "connected", duration: 9, keypress: "none", note: "Listened below threshold — hung up early" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P12", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:06:00+03:00", connectedAt: "2026-12-23T16:06:00+03:00", endedAt: "2026-12-23T16:07:00+03:00", status: "connected", duration: 30, keypress: "confirm", note: "Listened exactly to the completion threshold — counted as listened" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P11", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:21:00+03:00", connectedAt: "2026-12-22T16:21:00+03:00", endedAt: "2026-12-22T16:21:00+03:00", status: "connected", duration: 9, keypress: "none", note: "Listened below threshold, hung up early" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P12", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:06:00+03:00", connectedAt: "2026-12-23T16:06:00+03:00", endedAt: "2026-12-23T16:07:00+03:00", status: "connected", duration: 30, keypress: "confirm", note: "Listened exactly to the completion threshold, counted as listened" }),
   c1Att({ code: "GRP-SMBC-MIL-01-P13", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:12:00+03:00", endedAt: "2026-12-23T16:13:00+03:00", status: "no-answer", failure: "No answer" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P13", ordinal: 2, scheduledAt: "2026-12-24T16:00:00+03:00", status: "queued", note: "Retry accepted by provider queue — queued is not dialled" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P13", ordinal: 2, scheduledAt: "2026-12-24T16:00:00+03:00", status: "queued", note: "Retry accepted by provider queue, queued is not dialled" }),
   c1Att({ code: "GRP-SMBC-MIL-01-P14", ordinal: 1, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:02:00+03:00", connectedAt: "2026-12-24T16:02:00+03:00", endedAt: "2026-12-24T16:03:00+03:00", status: "connected", duration: 31, keypress: "confirm" }),
   c1Att({ code: "GRP-SMBC-MIL-01-P15", ordinal: 1, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:10:00+03:00", endedAt: "2026-12-24T16:11:00+03:00", status: "no-answer", failure: "No answer" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P15", ordinal: 2, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:05:00+03:00", endedAt: "2026-12-25T16:06:00+03:00", status: "no-answer", failure: "No answer after 2 attempts — max retries reached" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P16", ordinal: 1, scheduledAt: "2026-12-20T16:00:00+03:00", sentAt: "2026-12-20T16:20:00+03:00", connectedAt: "2026-12-20T16:20:00+03:00", endedAt: "2026-12-20T16:21:00+03:00", status: "connected", duration: 40, keypress: "opt-out", note: "Opted out via keypress 9 on this call — withdrawal recorded; future calls stopped" }),
-  c1Att({ code: "GRP-SMBC-MIL-01-P17", ordinal: 1, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:11:00+03:00", connectedAt: "2026-12-25T16:11:00+03:00", endedAt: "2026-12-25T16:12:00+03:00", status: "connected", duration: 36, keypress: "confirm", note: "Shares a household phone with GRP-SMBC-MIL-01-P05 — answered both calls" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P15", ordinal: 2, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:05:00+03:00", endedAt: "2026-12-25T16:06:00+03:00", status: "no-answer", failure: "No answer after 2 attempts, max retries reached" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P16", ordinal: 1, scheduledAt: "2026-12-20T16:00:00+03:00", sentAt: "2026-12-20T16:20:00+03:00", connectedAt: "2026-12-20T16:20:00+03:00", endedAt: "2026-12-20T16:21:00+03:00", status: "connected", duration: 40, keypress: "opt-out", note: "Opted out via keypress 9 on this call, withdrawal recorded; future calls stopped" }),
+  c1Att({ code: "GRP-SMBC-MIL-01-P17", ordinal: 1, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:11:00+03:00", connectedAt: "2026-12-25T16:11:00+03:00", endedAt: "2026-12-25T16:12:00+03:00", status: "connected", duration: 36, keypress: "confirm", note: "Shares a household phone with GRP-SMBC-MIL-01-P05, answered both calls" }),
 
-  /* ---- IVR-MIL02-SW-01 (testing, Kiswahili pilot) · GRP-ARCP-MIL-01 — 12 dialled / 8 answered ---- */
+  /* ---- IVR-MIL02-SW-01 (testing, Kiswahili pilot) · GRP-ARCP-MIL-01, 12 dialled / 8 answered ---- */
   c2Att({ code: "GRP-ARCP-MIL-01-P01", ordinal: 1, scheduledAt: "2026-12-17T16:00:00+03:00", sentAt: "2026-12-17T16:01:00+03:00", connectedAt: "2026-12-17T16:01:00+03:00", endedAt: "2026-12-17T16:02:00+03:00", status: "connected", duration: 39, keypress: "confirm" }),
-  c2Att({ code: "GRP-ARCP-MIL-01-P02", ordinal: 1, scheduledAt: "2026-12-17T16:00:00+03:00", sentAt: "2026-12-17T16:07:00+03:00", connectedAt: "2026-12-17T16:07:00+03:00", endedAt: "2026-12-17T16:08:00+03:00", status: "connected", duration: 14, keypress: "none", note: "Listened below threshold — hung up early" }),
+  c2Att({ code: "GRP-ARCP-MIL-01-P02", ordinal: 1, scheduledAt: "2026-12-17T16:00:00+03:00", sentAt: "2026-12-17T16:07:00+03:00", connectedAt: "2026-12-17T16:07:00+03:00", endedAt: "2026-12-17T16:08:00+03:00", status: "connected", duration: 14, keypress: "none", note: "Listened below threshold, hung up early" }),
   c2Att({ code: "GRP-ARCP-MIL-01-P03", ordinal: 1, scheduledAt: "2026-12-17T16:00:00+03:00", sentAt: "2026-12-17T16:13:00+03:00", endedAt: "2026-12-17T16:14:00+03:00", status: "no-answer", failure: "No answer" }),
-  c2Att({ code: "GRP-ARCP-MIL-01-P03", ordinal: 2, scheduledAt: "2026-12-18T16:00:00+03:00", sentAt: "2026-12-18T16:09:00+03:00", endedAt: "2026-12-18T16:10:00+03:00", status: "no-answer", failure: "No answer after 2 attempts — max retries reached" }),
-  c2Att({ code: "GRP-ARCP-MIL-01-P04", ordinal: 1, scheduledAt: "2026-12-18T16:00:00+03:00", sentAt: "2026-12-18T16:15:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing — reconcile" }),
+  c2Att({ code: "GRP-ARCP-MIL-01-P03", ordinal: 2, scheduledAt: "2026-12-18T16:00:00+03:00", sentAt: "2026-12-18T16:09:00+03:00", endedAt: "2026-12-18T16:10:00+03:00", status: "no-answer", failure: "No answer after 2 attempts, max retries reached" }),
+  c2Att({ code: "GRP-ARCP-MIL-01-P04", ordinal: 1, scheduledAt: "2026-12-18T16:00:00+03:00", sentAt: "2026-12-18T16:15:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing, reconcile" }),
   c2Att({ code: "GRP-ARCP-MIL-01-P05", ordinal: 1, scheduledAt: "2026-12-19T16:00:00+03:00", sentAt: "2026-12-19T16:02:00+03:00", connectedAt: "2026-12-19T16:02:00+03:00", endedAt: "2026-12-19T16:03:00+03:00", status: "connected", duration: 33, keypress: "confirm" }),
   c2Att({ code: "GRP-ARCP-MIL-01-P06", ordinal: 1, scheduledAt: "2026-12-19T16:00:00+03:00", sentAt: "2026-12-19T16:08:00+03:00", connectedAt: "2026-12-19T16:08:00+03:00", endedAt: "2026-12-19T16:09:00+03:00", status: "connected", duration: 41, keypress: "confirm" }),
-  c2Att({ code: "GRP-ARCP-MIL-01-P07", ordinal: 1, scheduledAt: "2026-12-20T16:00:00+03:00", sentAt: "2026-12-20T16:03:00+03:00", endedAt: "2026-12-20T16:03:00+03:00", status: "invalid-number", failure: "Number flagged unreachable by provider — reconcile contact record", note: "Hold dispatch for this record until the contact is reconciled" }),
+  c2Att({ code: "GRP-ARCP-MIL-01-P07", ordinal: 1, scheduledAt: "2026-12-20T16:00:00+03:00", sentAt: "2026-12-20T16:03:00+03:00", endedAt: "2026-12-20T16:03:00+03:00", status: "invalid-number", failure: "Number flagged unreachable by provider, reconcile contact record", note: "Hold dispatch for this record until the contact is reconciled" }),
   c2Att({ code: "GRP-ARCP-MIL-01-P08", ordinal: 1, scheduledAt: "2026-12-21T16:00:00+03:00", sentAt: "2026-12-21T16:01:00+03:00", connectedAt: "2026-12-21T16:01:00+03:00", endedAt: "2026-12-21T16:02:00+03:00", status: "connected", duration: 30, keypress: "confirm" }),
   c2Att({ code: "GRP-ARCP-MIL-01-P09", ordinal: 1, scheduledAt: "2026-12-21T16:00:00+03:00", sentAt: "2026-12-21T16:07:00+03:00", connectedAt: "2026-12-21T16:07:00+03:00", endedAt: "2026-12-21T16:08:00+03:00", status: "connected", duration: 35, keypress: "confirm" }),
   c2Att({ code: "GRP-ARCP-MIL-01-P10", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:12:00+03:00", endedAt: "2026-12-22T16:13:00+03:00", status: "no-answer", failure: "No answer" }),
   c2Att({ code: "GRP-ARCP-MIL-01-P11", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:18:00+03:00", connectedAt: "2026-12-22T16:18:00+03:00", endedAt: "2026-12-22T16:19:00+03:00", status: "connected", duration: 44, keypress: "confirm" }),
   c2Att({ code: "GRP-ARCP-MIL-01-P12", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:04:00+03:00", endedAt: "2026-12-23T16:04:00+03:00", status: "busy", failure: "Line busy" }),
-  c2Att({ code: "GRP-ARCP-MIL-01-P12", ordinal: 2, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:06:00+03:00", connectedAt: "2026-12-24T16:06:00+03:00", endedAt: "2026-12-24T16:07:00+03:00", status: "connected", duration: 28, keypress: "confirm", note: "Retry success — confirmed on second attempt" }),
+  c2Att({ code: "GRP-ARCP-MIL-01-P12", ordinal: 2, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:06:00+03:00", connectedAt: "2026-12-24T16:06:00+03:00", endedAt: "2026-12-24T16:07:00+03:00", status: "connected", duration: 28, keypress: "confirm", note: "Retry success, confirmed on second attempt" }),
 
-  /* ---- IVR-MIL04-SAM-01 (paused, Samburu) · GRP-SMBC-MIL-01 — 8 dialled; codes ⊆ IVR-MIL02-SAM-01 ---- */
+  /* ---- IVR-MIL04-SAM-01 (paused, Samburu) · GRP-SMBC-MIL-01, 8 dialled; codes ⊆ IVR-MIL02-SAM-01 ---- */
   c3Att({ code: "GRP-SMBC-MIL-01-P01", ordinal: 1, scheduledAt: "2026-12-17T16:00:00+03:00", sentAt: "2026-12-17T16:02:00+03:00", connectedAt: "2026-12-17T16:02:00+03:00", endedAt: "2026-12-17T16:03:00+03:00", status: "connected", duration: 42, keypress: "confirm" }),
-  c3Att({ code: "GRP-SMBC-MIL-01-P02", ordinal: 1, scheduledAt: "2026-12-17T16:00:00+03:00", sentAt: "2026-12-17T16:09:00+03:00", connectedAt: "2026-12-17T16:09:00+03:00", endedAt: "2026-12-17T16:10:00+03:00", status: "connected", duration: 18, keypress: "none", note: "Listened below threshold — hung up early" }),
+  c3Att({ code: "GRP-SMBC-MIL-01-P02", ordinal: 1, scheduledAt: "2026-12-17T16:00:00+03:00", sentAt: "2026-12-17T16:09:00+03:00", connectedAt: "2026-12-17T16:09:00+03:00", endedAt: "2026-12-17T16:10:00+03:00", status: "connected", duration: 18, keypress: "none", note: "Listened below threshold, hung up early" }),
   c3Att({ code: "GRP-SMBC-MIL-01-P03", ordinal: 1, scheduledAt: "2026-12-18T16:00:00+03:00", sentAt: "2026-12-18T16:11:00+03:00", endedAt: "2026-12-18T16:12:00+03:00", status: "no-answer", failure: "No answer" }),
-  c3Att({ code: "GRP-SMBC-MIL-01-P03", ordinal: 2, scheduledAt: "2026-12-19T16:00:00+03:00", status: "queued", note: "Retry held at provider — campaign paused 19 Dec; consent still valid" }),
-  c3Att({ code: "GRP-SMBC-MIL-01-P04", ordinal: 1, scheduledAt: "2026-12-19T16:00:00+03:00", sentAt: "2026-12-19T16:14:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing — reconcile" }),
+  c3Att({ code: "GRP-SMBC-MIL-01-P03", ordinal: 2, scheduledAt: "2026-12-19T16:00:00+03:00", status: "queued", note: "Retry held at provider, campaign paused 19 Dec; consent still valid" }),
+  c3Att({ code: "GRP-SMBC-MIL-01-P04", ordinal: 1, scheduledAt: "2026-12-19T16:00:00+03:00", sentAt: "2026-12-19T16:14:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing, reconcile" }),
   c3Att({ code: "GRP-SMBC-MIL-01-P05", ordinal: 1, scheduledAt: "2026-12-20T16:00:00+03:00", sentAt: "2026-12-20T16:09:00+03:00", connectedAt: "2026-12-20T16:09:00+03:00", endedAt: "2026-12-20T16:10:00+03:00", status: "connected", duration: 36, keypress: "confirm" }),
   c3Att({ code: "GRP-SMBC-MIL-01-P06", ordinal: 1, scheduledAt: "2026-12-20T16:00:00+03:00", sentAt: "2026-12-20T16:16:00+03:00", endedAt: "2026-12-20T16:16:00+03:00", status: "busy", failure: "Line busy" }),
-  c3Att({ code: "GRP-SMBC-MIL-01-P06", ordinal: 2, scheduledAt: "2026-12-21T16:00:00+03:00", sentAt: "2026-12-21T16:10:00+03:00", endedAt: "2026-12-21T16:11:00+03:00", status: "no-answer", failure: "No answer after 2 attempts — max retries reached" }),
-  c3Att({ code: "GRP-SMBC-MIL-01-P07", ordinal: 1, scheduledAt: "2026-12-21T16:00:00+03:00", sentAt: "2026-12-21T16:15:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing — reconcile" }),
+  c3Att({ code: "GRP-SMBC-MIL-01-P06", ordinal: 2, scheduledAt: "2026-12-21T16:00:00+03:00", sentAt: "2026-12-21T16:10:00+03:00", endedAt: "2026-12-21T16:11:00+03:00", status: "no-answer", failure: "No answer after 2 attempts, max retries reached" }),
+  c3Att({ code: "GRP-SMBC-MIL-01-P07", ordinal: 1, scheduledAt: "2026-12-21T16:00:00+03:00", sentAt: "2026-12-21T16:15:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing, reconcile" }),
   c3Att({ code: "GRP-SMBC-MIL-01-P08", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:07:00+03:00", connectedAt: "2026-12-22T16:07:00+03:00", endedAt: "2026-12-22T16:08:00+03:00", status: "connected", duration: 40, keypress: "replay", note: "Full message plus replay request" }),
 
-  /* ---- IVR-MIL01-SAM-01 (approved, Samburu) · GRP-SGTM-MIL-01 — 15 dialled / 11 answered ---- */
+  /* ---- IVR-MIL01-SAM-01 (approved, Samburu) · GRP-SGTM-MIL-01, 15 dialled / 11 answered ---- */
   c5Att({ code: "GRP-SGTM-MIL-01-P01", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:01:00+03:00", connectedAt: "2026-12-23T16:01:00+03:00", endedAt: "2026-12-23T16:02:00+03:00", status: "connected", duration: 43, keypress: "confirm" }),
-  c5Att({ code: "GRP-SGTM-MIL-01-P02", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:06:00+03:00", connectedAt: "2026-12-23T16:06:00+03:00", endedAt: "2026-12-23T16:07:00+03:00", status: "connected", duration: 22, keypress: "none", note: "Listened below threshold — hung up early" }),
+  c5Att({ code: "GRP-SGTM-MIL-01-P02", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:06:00+03:00", connectedAt: "2026-12-23T16:06:00+03:00", endedAt: "2026-12-23T16:07:00+03:00", status: "connected", duration: 22, keypress: "none", note: "Listened below threshold, hung up early" }),
   c5Att({ code: "GRP-SGTM-MIL-01-P03", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:12:00+03:00", endedAt: "2026-12-23T16:13:00+03:00", status: "no-answer", failure: "No answer" }),
   c5Att({ code: "GRP-SGTM-MIL-01-P04", ordinal: 1, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:02:00+03:00", connectedAt: "2026-12-24T16:02:00+03:00", endedAt: "2026-12-24T16:03:00+03:00", status: "connected", duration: 34, keypress: "confirm" }),
   c5Att({ code: "GRP-SGTM-MIL-01-P05", ordinal: 1, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:08:00+03:00", connectedAt: "2026-12-24T16:08:00+03:00", endedAt: "2026-12-24T16:09:00+03:00", status: "connected", duration: 29, keypress: "confirm" }),
-  c5Att({ code: "GRP-SGTM-MIL-01-P06", ordinal: 1, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:14:00+03:00", endedAt: "2026-12-24T16:14:00+03:00", status: "invalid-number", failure: "Number flagged unreachable by provider — reconcile contact record", note: "Hold dispatch for this record until the contact is reconciled" }),
+  c5Att({ code: "GRP-SGTM-MIL-01-P06", ordinal: 1, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:14:00+03:00", endedAt: "2026-12-24T16:14:00+03:00", status: "invalid-number", failure: "Number flagged unreachable by provider, reconcile contact record", note: "Hold dispatch for this record until the contact is reconciled" }),
   c5Att({ code: "GRP-SGTM-MIL-01-P07", ordinal: 1, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:03:00+03:00", connectedAt: "2026-12-25T16:03:00+03:00", endedAt: "2026-12-25T16:04:00+03:00", status: "connected", duration: 38, keypress: "confirm" }),
   c5Att({ code: "GRP-SGTM-MIL-01-P08", ordinal: 1, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:09:00+03:00", connectedAt: "2026-12-25T16:09:00+03:00", endedAt: "2026-12-25T16:10:00+03:00", status: "connected", duration: 45, keypress: "replay", note: "Full message plus replay request" }),
-  c5Att({ code: "GRP-SGTM-MIL-01-P09", ordinal: 1, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:16:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing — reconcile" }),
+  c5Att({ code: "GRP-SGTM-MIL-01-P09", ordinal: 1, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:16:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing, reconcile" }),
   c5Att({ code: "GRP-SGTM-MIL-01-P10", ordinal: 1, scheduledAt: "2026-12-26T16:00:00+03:00", sentAt: "2026-12-26T16:02:00+03:00", connectedAt: "2026-12-26T16:02:00+03:00", endedAt: "2026-12-26T16:03:00+03:00", status: "connected", duration: 31, keypress: "confirm" }),
   c5Att({ code: "GRP-SGTM-MIL-01-P11", ordinal: 1, scheduledAt: "2026-12-26T16:00:00+03:00", sentAt: "2026-12-26T16:07:00+03:00", connectedAt: "2026-12-26T16:07:00+03:00", endedAt: "2026-12-26T16:08:00+03:00", status: "connected", duration: 27, keypress: "confirm" }),
   c5Att({ code: "GRP-SGTM-MIL-01-P12", ordinal: 1, scheduledAt: "2026-12-26T16:00:00+03:00", sentAt: "2026-12-26T16:13:00+03:00", connectedAt: "2026-12-26T16:13:00+03:00", endedAt: "2026-12-26T16:14:00+03:00", status: "connected", duration: 39, keypress: "confirm" }),
   c5Att({ code: "GRP-SGTM-MIL-01-P13", ordinal: 1, scheduledAt: "2026-12-27T16:00:00+03:00", sentAt: "2026-12-27T16:01:00+03:00", endedAt: "2026-12-27T16:01:00+03:00", status: "busy", failure: "Line busy" }),
-  c5Att({ code: "GRP-SGTM-MIL-01-P13", ordinal: 2, scheduledAt: "2026-12-28T16:00:00+03:00", sentAt: "2026-12-28T16:05:00+03:00", endedAt: "2026-12-28T16:06:00+03:00", status: "no-answer", failure: "No answer after 2 attempts — max retries reached" }),
-  c5Att({ code: "GRP-SGTM-MIL-01-P14", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:18:00+03:00", connectedAt: "2026-12-23T16:18:00+03:00", endedAt: "2026-12-23T16:19:00+03:00", status: "connected", duration: 41, keypress: "confirm", note: "Consent was valid at dispatch; withdrawal synced 27 Dec — removed from every queue afterwards" }),
+  c5Att({ code: "GRP-SGTM-MIL-01-P13", ordinal: 2, scheduledAt: "2026-12-28T16:00:00+03:00", sentAt: "2026-12-28T16:05:00+03:00", endedAt: "2026-12-28T16:06:00+03:00", status: "no-answer", failure: "No answer after 2 attempts, max retries reached" }),
+  c5Att({ code: "GRP-SGTM-MIL-01-P14", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:18:00+03:00", connectedAt: "2026-12-23T16:18:00+03:00", endedAt: "2026-12-23T16:19:00+03:00", status: "connected", duration: 41, keypress: "confirm", note: "Consent was valid at dispatch; withdrawal synced 27 Dec, removed from every queue afterwards" }),
   c5Att({ code: "GRP-SGTM-MIL-01-P15", ordinal: 1, scheduledAt: "2026-12-27T16:00:00+03:00", sentAt: "2026-12-27T16:10:00+03:00", connectedAt: "2026-12-27T16:10:00+03:00", endedAt: "2026-12-27T16:11:00+03:00", status: "connected", duration: 35, keypress: "confirm" }),
 
-  /* ---- IVR-MIL01-SAM-01 (approved, Samburu) · GRP-BARG-MIL-01 — 16 dialled / 10 answered ---- */
+  /* ---- IVR-MIL01-SAM-01 (approved, Samburu) · GRP-BARG-MIL-01, 16 dialled / 10 answered ---- */
   c5Att({ code: "GRP-BARG-MIL-01-P01", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:01:00+03:00", connectedAt: "2026-12-22T16:01:00+03:00", endedAt: "2026-12-22T16:02:00+03:00", status: "connected", duration: 40, keypress: "confirm" }),
   c5Att({ code: "GRP-BARG-MIL-01-P02", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:06:00+03:00", connectedAt: "2026-12-22T16:06:00+03:00", endedAt: "2026-12-22T16:07:00+03:00", status: "connected", duration: 26, keypress: "confirm" }),
   c5Att({ code: "GRP-BARG-MIL-01-P03", ordinal: 1, scheduledAt: "2026-12-22T16:00:00+03:00", sentAt: "2026-12-22T16:12:00+03:00", endedAt: "2026-12-22T16:13:00+03:00", status: "no-answer", failure: "No answer" }),
   c5Att({ code: "GRP-BARG-MIL-01-P04", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:03:00+03:00", connectedAt: "2026-12-23T16:03:00+03:00", endedAt: "2026-12-23T16:04:00+03:00", status: "connected", duration: 32, keypress: "confirm" }),
   c5Att({ code: "GRP-BARG-MIL-01-P05", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:09:00+03:00", connectedAt: "2026-12-23T16:09:00+03:00", endedAt: "2026-12-23T16:10:00+03:00", status: "connected", duration: 44, keypress: "confirm" }),
-  c5Att({ code: "GRP-BARG-MIL-01-P06", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:15:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing — reconcile" }),
+  c5Att({ code: "GRP-BARG-MIL-01-P06", ordinal: 1, scheduledAt: "2026-12-23T16:00:00+03:00", sentAt: "2026-12-23T16:15:00+03:00", status: "unknown", note: "Dispatch confirmed by provider; outcome callback missing, reconcile" }),
   c5Att({ code: "GRP-BARG-MIL-01-P07", ordinal: 1, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:04:00+03:00", connectedAt: "2026-12-24T16:04:00+03:00", endedAt: "2026-12-24T16:05:00+03:00", status: "connected", duration: 37, keypress: "confirm" }),
-  c5Att({ code: "GRP-BARG-MIL-01-P08", ordinal: 1, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:10:00+03:00", connectedAt: "2026-12-24T16:10:00+03:00", endedAt: "2026-12-24T16:11:00+03:00", status: "connected", duration: 30, keypress: "confirm", note: "Listened exactly to the completion threshold — counted as listened" }),
+  c5Att({ code: "GRP-BARG-MIL-01-P08", ordinal: 1, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:10:00+03:00", connectedAt: "2026-12-24T16:10:00+03:00", endedAt: "2026-12-24T16:11:00+03:00", status: "connected", duration: 30, keypress: "confirm", note: "Listened exactly to the completion threshold, counted as listened" }),
   c5Att({ code: "GRP-BARG-MIL-01-P09", ordinal: 1, scheduledAt: "2026-12-24T16:00:00+03:00", sentAt: "2026-12-24T16:16:00+03:00", connectedAt: "2026-12-24T16:16:00+03:00", endedAt: "2026-12-24T16:17:00+03:00", status: "connected", duration: 33, keypress: "confirm" }),
   c5Att({ code: "GRP-BARG-MIL-01-P10", ordinal: 1, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:02:00+03:00", endedAt: "2026-12-25T16:03:00+03:00", status: "no-answer", failure: "No answer" }),
-  c5Att({ code: "GRP-BARG-MIL-01-P10", ordinal: 2, scheduledAt: "2026-12-26T16:00:00+03:00", sentAt: "2026-12-26T16:08:00+03:00", endedAt: "2026-12-26T16:09:00+03:00", status: "no-answer", failure: "No answer after 2 attempts — max retries reached" }),
+  c5Att({ code: "GRP-BARG-MIL-01-P10", ordinal: 2, scheduledAt: "2026-12-26T16:00:00+03:00", sentAt: "2026-12-26T16:08:00+03:00", endedAt: "2026-12-26T16:09:00+03:00", status: "no-answer", failure: "No answer after 2 attempts, max retries reached" }),
   c5Att({ code: "GRP-BARG-MIL-01-P11", ordinal: 1, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:11:00+03:00", connectedAt: "2026-12-25T16:11:00+03:00", endedAt: "2026-12-25T16:12:00+03:00", status: "connected", duration: 36, keypress: "confirm" }),
   c5Att({ code: "GRP-BARG-MIL-01-P12", ordinal: 1, scheduledAt: "2026-12-26T16:00:00+03:00", sentAt: "2026-12-26T16:14:00+03:00", connectedAt: "2026-12-26T16:14:00+03:00", endedAt: "2026-12-26T16:15:00+03:00", status: "connected", duration: 42, keypress: "replay", note: "Full message plus replay request" }),
   c5Att({ code: "GRP-BARG-MIL-01-P13", ordinal: 1, scheduledAt: "2026-12-26T16:00:00+03:00", sentAt: "2026-12-26T16:20:00+03:00", endedAt: "2026-12-26T16:20:00+03:00", status: "busy", failure: "Line busy" }),
-  c5Att({ code: "GRP-BARG-MIL-01-P13", ordinal: 2, scheduledAt: "2026-12-27T16:00:00+03:00", sentAt: "2026-12-27T16:12:00+03:00", endedAt: "2026-12-27T16:13:00+03:00", status: "no-answer", failure: "No answer after 2 attempts — max retries reached" }),
+  c5Att({ code: "GRP-BARG-MIL-01-P13", ordinal: 2, scheduledAt: "2026-12-27T16:00:00+03:00", sentAt: "2026-12-27T16:12:00+03:00", endedAt: "2026-12-27T16:13:00+03:00", status: "no-answer", failure: "No answer after 2 attempts, max retries reached" }),
   c5Att({ code: "GRP-BARG-MIL-01-P14", ordinal: 1, scheduledAt: "2026-12-27T16:00:00+03:00", sentAt: "2026-12-27T16:17:00+03:00", endedAt: "2026-12-27T16:18:00+03:00", status: "no-answer", failure: "No answer" }),
   c5Att({ code: "GRP-BARG-MIL-01-P15", ordinal: 1, scheduledAt: "2026-12-25T16:00:00+03:00", sentAt: "2026-12-25T16:19:00+03:00", endedAt: "2026-12-25T16:20:00+03:00", status: "no-answer", failure: "No answer" }),
-  c5Att({ code: "GRP-BARG-MIL-01-P15", ordinal: 2, scheduledAt: "2026-12-27T17:30:00+03:00", status: "stopped", note: "Retry cancelled before send — consent withdrawn via facilitator register 27 Dec" }),
+  c5Att({ code: "GRP-BARG-MIL-01-P15", ordinal: 2, scheduledAt: "2026-12-27T17:30:00+03:00", status: "stopped", note: "Retry cancelled before send, consent withdrawn via facilitator register 27 Dec" }),
   c5Att({ code: "GRP-BARG-MIL-01-P16", ordinal: 1, scheduledAt: "2026-12-28T16:00:00+03:00", sentAt: "2026-12-28T16:06:00+03:00", connectedAt: "2026-12-28T16:06:00+03:00", endedAt: "2026-12-28T16:07:00+03:00", status: "connected", duration: 28, keypress: "confirm" }),
 ];
 /* ------------------------------------------------------------------ */
@@ -908,9 +908,9 @@ export function fmtDayTime(iso: string): string {
   return `${iso.slice(8, 10)} ${MONTHS[Number(iso.slice(5, 7)) - 1]}, ${fmtTime(iso)}`;
 }
 
-/** "41 sec" · "1 min 12 sec" · "—" when not reported. */
+/** "41 sec" · "1 min 12 sec" · "-" when not reported. */
 export function fmtDuration(sec: number | null): string {
-  if (sec === null) return "—";
+  if (sec === null) return "-";
   if (sec < 60) return `${sec} sec`;
   const min = Math.floor(sec / 60);
   const rest = sec % 60;
@@ -924,12 +924,12 @@ export const PROVIDER_STATUS_LABELS: Record<ProviderStatus, string> = {
   busy: "Line busy",
   "invalid-number": "Invalid number",
   "provider-error": "Provider error",
-  unknown: "Unknown — callback missing",
+  unknown: "Unknown, callback missing",
   stopped: "Stopped before send",
 };
 
 export const KEYPRESS_LABELS: Record<KeypressOutcome, string> = {
-  none: "—",
+  none: "-",
   confirm: "Confirmed (1)",
   replay: "Replay (0)",
   "opt-out": "Opt-out (9)",
@@ -1109,12 +1109,12 @@ export function recordDispatchState(
     return {
       label: "Not callable",
       tone: "gray",
-      note: "No consent record — do not dispatch",
+      note: "No consent record, do not dispatch",
     };
   }
   if (record.consentState === "withdrawn") {
     return {
-      label: "Stopped — future calls stopped",
+      label: "Stopped, future calls stopped",
       tone: "rose",
       note: `Withdrawn ${fmtDate(record.withdrawnAt ?? record.milestoneSyncedAt)} · ${record.withdrawalChannel}`,
     };
@@ -1127,7 +1127,7 @@ export function recordDispatchState(
   if (dialled.length === 0) {
     if (rows.some((a) => a.providerStatus === "queued")) {
       return {
-        label: paused ? "Queued — held (paused)" : "Queued at provider",
+        label: paused ? "Queued, held (paused)" : "Queued at provider",
         tone: "sky",
         note: "Queued is not dialled",
       };
@@ -1136,7 +1136,7 @@ export function recordDispatchState(
       return { label: "Stopped before send", tone: "rose" };
     }
     return {
-      label: paused ? "Held — campaign paused" : "Awaiting dispatch",
+      label: paused ? "Held, campaign paused" : "Awaiting dispatch",
       tone: "gray",
     };
   }
@@ -1145,7 +1145,7 @@ export function recordDispatchState(
   );
   const status = attemptDisplayStatus(latest, campaign.retryMax);
   if (status === "Complete") {
-    return { label: "Completed — listen ≥ threshold", tone: "teal" };
+    return { label: "Completed, listen ≥ threshold", tone: "teal" };
   }
   if (status === "Partial") {
     return { label: "Partial listen", tone: "amber", note: "Below listen threshold" };
@@ -1154,24 +1154,24 @@ export function recordDispatchState(
     return {
       label: "Awaiting provider callback",
       tone: "sky",
-      note: "Unknown is not failed — reconcile",
+      note: "Unknown is not failed, reconcile",
     };
   }
   if (status === "Retry due") {
     return {
-      label: paused ? "Retry due (held — paused)" : "Retry due",
+      label: paused ? "Retry due (held, paused)" : "Retry due",
       tone: "amber",
       note: `Retry ${latest.attemptOrdinal + 1} of ${campaign.retryMax} · confirm consent at dispatch`,
     };
   }
   if (status === "Failed") {
-    return { label: "Failed — no further attempts", tone: "rose", note: latest.failureReason ?? undefined };
+    return { label: "Failed, no further attempts", tone: "rose", note: latest.failureReason ?? undefined };
   }
   return { label: "Attempted", tone: "sky" };
 }
 
 /* ------------------------------------------------------------------ */
-/* Exceptions (brief §13 IVR exceptions — hold dispatch and reconcile) */
+/* Exceptions (brief §13 IVR exceptions, hold dispatch and reconcile) */
 /* ------------------------------------------------------------------ */
 
 /** Hours before the as-of stamp at which a missing callback escalates. */
@@ -1202,7 +1202,7 @@ export function campaignExceptions(campaignId: string): IvrException[] {
         severity: overdue > UNKNOWN_ESCALATION_HOURS ? "critical" : "warning",
         record: a.participantCode,
         attemptId: a.attemptId,
-        detail: `Attempt ${a.attemptId} dispatched ${fmtDayTime(a.sentAt ?? DEMO_AS_OF)} — no provider outcome callback. Unknown is not failed.`,
+        detail: `Attempt ${a.attemptId} dispatched ${fmtDayTime(a.sentAt ?? DEMO_AS_OF)}, no provider outcome callback. Unknown is not failed.`,
         action: "Reconcile with the provider; hold retries for this record until the outcome is confirmed.",
         status: "open",
       });
@@ -1235,7 +1235,7 @@ export function campaignExceptions(campaignId: string): IvrException[] {
         severity: "info",
         record: a.participantCode,
         attemptId: a.attemptId,
-        detail: `Scheduled retry ${a.attemptId} was cancelled before send — consent withdrawn. Withdrawal stops future calls.`,
+        detail: `Scheduled retry ${a.attemptId} was cancelled before send, consent withdrawn. Withdrawal stops future calls.`,
         action: "Resolved: record removed from the queue; no learning penalty. Sync pending withdrawals promptly.",
         status: "resolved",
       });
@@ -1256,7 +1256,7 @@ export function campaignExceptions(campaignId: string): IvrException[] {
     }
   }
 
-  // Shared household phone (duplicate call risk) — flagged, not rejected (§04).
+  // Shared household phone (duplicate call risk), flagged, not rejected (§04).
   const byHash = new Map<string, string[]>();
   for (const r of records) {
     if (r.consentState === "consented" && r.msisdnHash) {
@@ -1278,7 +1278,7 @@ export function campaignExceptions(campaignId: string): IvrException[] {
     }
   }
 
-  // Max retries reached — informational follow-up (§13 excessive retries).
+  // Max retries reached, informational follow-up (§13 excessive retries).
   const failedCodes = new Set<string>();
   for (const a of attempts) {
     if (a.sentAt !== null && attemptDisplayStatus(a, campaign.retryMax) === "Failed") {
@@ -1296,7 +1296,7 @@ export function campaignExceptions(campaignId: string): IvrException[] {
       severity: "warning",
       record: code,
       attemptId: last?.attemptId,
-      detail: `No successful connection for ${code} — ${last?.failureReason ?? "max retries reached"}.`,
+      detail: `No successful connection for ${code}, ${last?.failureReason ?? "max retries reached"}.`,
       action: "No further attempts. Optional field-team follow-up; do not call again.",
       status: "open",
     });
@@ -1316,7 +1316,7 @@ export function campaignExceptions(campaignId: string): IvrException[] {
         severity: held ? "warning" : "info",
         record: r.participantCode,
         attemptId: latest.attemptId,
-        detail: `Retry ${latest.attemptOrdinal + 1} of ${campaign.retryMax} permitted for ${r.participantCode}${held ? " — held while the campaign is paused" : ""}.`,
+        detail: `Retry ${latest.attemptOrdinal + 1} of ${campaign.retryMax} permitted for ${r.participantCode}${held ? ", held while the campaign is paused" : ""}.`,
         action:
           "Confirm consent validity and the approved contact window at dispatch; withdrawal stops future calls.",
         status: held ? "acknowledged" : "open",

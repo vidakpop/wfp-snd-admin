@@ -1,7 +1,7 @@
 /**
- * Facilitators — staff roster (walkthrough: "Facilitators" screen).
+ * Facilitators, staff roster (walkthrough: "Facilitators" screen).
  * Live roster (authed client fetch) when an API base is configured;
- * deterministic demo registry otherwise — labelled by the data-source chip.
+ * deterministic demo registry otherwise, labelled by the data-source chip.
  */
 import Link from "next/link";
 import {
@@ -25,7 +25,7 @@ import {
   rosterSummary,
 } from "@/lib/demo/facilitators";
 
-export const metadata = { title: "Facilitators — WFP SND admin" };
+export const metadata = { title: "Facilitators. WFP SND admin" };
 
 export default async function FacilitatorsPage() {
   return (
@@ -59,7 +59,7 @@ export default async function FacilitatorsPage() {
   );
 }
 
-/** Demo registry content — served when no API base is configured. */
+/** Demo registry content, served when no API base is configured. */
 async function FacilitatorsDemoBody() {
   const facilitators = await fetchFacilitators();
   const summary = rosterSummary(facilitators);
@@ -121,7 +121,7 @@ async function FacilitatorsDemoBody() {
           <p>
             <span className="font-semibold text-teal-dark">Monitoring.</span>{" "}
             Compare planned and delivered sessions, sync freshness and open
-            incidents. Pending or unknown values show “—”, never zero.
+            incidents. Pending or unknown values show “-”, never zero.
           </p>
         </div>
       </Card>

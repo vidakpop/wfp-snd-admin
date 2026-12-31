@@ -1,17 +1,17 @@
 "use client";
 
 /**
- * Module detail — LIVE body (GET /admin/modules/{code}). Every role sees
+ * Module detail. LIVE body (GET /admin/modules/{code}). Every role sees
  * the registry truth: header, lifecycle facts and the module's registered
  * assets. ADMIN sessions additionally get the registry's write controls,
  * each through useAdminMutation with honest busy/error states and a
  * reload so the page always shows what the registry believes:
  *   - status transitions (PATCH, ConfirmDialog): draft → In review, and
- *     retiring. review → published is NOT offered as a raw PATCH — that
+ *     retiring. review → published is NOT offered as a raw PATCH, that
  *     would mark a module published without minting its content package;
  *     the sanctioned path is the Publish package action (POST /publish).
  *   - the publishable sign-off toggle (PATCH; MIL06 is refused by the
- *     server with 422 — surfaced verbatim in the alert).
+ *     server with 422, surfaced verbatim in the alert).
  *   - "Publish package" (POST /publish), enabled only when the server's
  *     preconditions hold (In review + publishable + ≥1 asset); otherwise
  *     it is disabled with the missing preconditions spelled out.
@@ -80,7 +80,7 @@ export function ModuleDetailLive({ moduleCode }: { moduleCode: string }) {
   const resource = useLiveResource(() => getModule(moduleCode));
 
   // A failed refetch after a mutation drops data to null and shows the
-  // honest error banner — the page never keeps showing stale registry
+  // honest error banner, the page never keeps showing stale registry
   // state as if it were current.
   if (resource.phase === "error" && resource.error !== null) {
     if (resource.error.isNotFound) {
@@ -177,7 +177,7 @@ function ModuleDetailView({
       </div>
 
       <p className="mb-6 max-w-3xl text-xs text-muted">
-        Registry view of one curriculum module — its session flow with live
+        Registry view of one curriculum module, its session flow with live
         slot coverage, its registered assets, and its publishing controls.
       </p>
 
@@ -213,7 +213,7 @@ function ModuleDetailView({
             <Row label="Registered assets">{module.assets.length}</Row>
             <Row label="Languages">
               {module.assets.length === 0 ? (
-                <span className="text-muted">—</span>
+                <span className="text-muted">-</span>
               ) : (
                 <span>
                   {[...new Set(module.assets.map((a) => a.language))]
@@ -270,7 +270,7 @@ function ModuleDetailView({
   );
 }
 
-/** The module's mapped game templates — the one-to-one session-flow link,
+/** The module's mapped game templates, the one-to-one session-flow link,
  * surfaced read-only from the module record. Authoring lives on
  * /content/games (one editing surface, no duplication). */
 function ModuleGamesCard({ moduleCode }: { moduleCode: string }) {
@@ -345,7 +345,7 @@ function ModuleGamesCard({ moduleCode }: { moduleCode: string }) {
   );
 }
 
-/** One definition-list row — label left, value right. */
+/** One definition-list row, label left, value right. */
 /* ----------------------------------------------------- session screens --- */
 
 /** Slot kinds → badge tones (calm hues: kinds are facts, not statuses). */
@@ -367,16 +367,16 @@ const SLOT_TYPE_LABEL: Record<ScreenSlot["type"], string> = {
 };
 
 /** The governed narration languages. Coverage chips render both so a
- * missing language version is visible — not only the uploaded ones. */
+ * missing language version is visible, not only the uploaded ones. */
 const GOVERNED_LANGUAGES: readonly AssetLanguage[] = ["samburu", "sw"];
 
-/** The module's session flow — the one-to-one answer to "which screen
+/** The module's session flow, the one-to-one answer to "which screen
  * does this asset belong to?": every delivery block in order, and under
  * each media slot the canonical asset_key that maps an upload to that
  * exact screen, with live per-language coverage and LMS-style attachments
  * (transcript, WebVTT captions) as children. game_ref slots point at
  * deck authoring, not uploads. Coverage is computed by the server on
- * every read — it can never go stale. */
+ * every read, it can never go stale. */
 function SessionScreensCard({
   moduleCode,
   isAdmin,
@@ -390,7 +390,7 @@ function SessionScreensCard({
     <Card className="mt-6">
       <CardHeader
         title="Session screens"
-        description="The delivery order — each screen's asset slots, the canonical key that maps an upload to that screen, and live language coverage."
+        description="The delivery order, each screen's asset slots, the canonical key that maps an upload to that screen, and live language coverage."
       />
       <div className="px-5 pb-2">
         {resource.phase === "loading" ? (
@@ -409,7 +409,7 @@ function SessionScreensCard({
           resource.data.length === 0 ? (
             <EmptyState
               title="No session blocks registered"
-              description="This module has no delivery blocks in the registry yet — the session flow is seeded from the curriculum manifest."
+              description="This module has no delivery blocks in the registry yet, the session flow is seeded from the curriculum manifest."
             />
           ) : (
             <ol className="space-y-3 py-4">
@@ -434,7 +434,7 @@ function SessionScreensCard({
                   </div>
                   {block.slots.length === 0 ? (
                     <p className="mt-2 ms-9 text-xs text-muted">
-                      Facilitation only — this block consumes no media
+                      Facilitation only, this block consumes no media
                       assets.
                     </p>
                   ) : (
@@ -460,12 +460,12 @@ function SessionScreensCard({
 }
 
 /** Live per-language chips for one slot. game_ref slots never take
- * uploads — their note says so instead of faking an empty state. */
+ * uploads, their note says so instead of faking an empty state. */
 function CoverageChips({ slot }: { slot: ScreenSlot }) {
   if (slot.type === "game_ref") {
     return (
       <span className="text-xs text-muted">
-        Filled by deck authoring — not an upload slot.
+        Filled by deck authoring, not an upload slot.
       </span>
     );
   }
@@ -487,7 +487,7 @@ function CoverageChips({ slot }: { slot: ScreenSlot }) {
               slot.required ? "border-amber/70 text-amber" : "border-border text-muted"
             }`}
           >
-            {languageLabel(lang)} — missing
+            {languageLabel(lang)}, missing
           </span>
         );
       })}
@@ -500,7 +500,7 @@ function CoverageChips({ slot }: { slot: ScreenSlot }) {
   );
 }
 
-/** One slot row — the canonical key in mono, live coverage chips and, for
+/** One slot row, the canonical key in mono, live coverage chips and, for
  * admins, the deep link that opens the upload form with module and key
  * prefilled. Children render indented under their media file. */
 function SlotRow({
@@ -595,7 +595,7 @@ function ModuleAdminControls({
 }) {
   const [pendingStatus, setPendingStatus] = useState<PendingStatus | null>(null);
   // The governance note appears when the server has refused a publishing
-  // step with a 422 — its own words, kept visible (no client-side gate
+  // step with a 422, its own words, kept visible (no client-side gate
   // detection, no per-module logic).
   const [gateDetail, setGateDetail] = useState<string | null>(null);
   const [lastPublish, setLastPublish] = useState<PublishResult | null>(null);
@@ -608,8 +608,8 @@ function ModuleAdminControls({
     {
       successMessage:
         pendingStatus === "review"
-          ? "Moved to review — the module now appears on the publish board."
-          : "Module retired — it is removed from the active programme.",
+          ? "Moved to review, the module now appears on the publish board."
+          : "Module retired, it is removed from the active programme.",
       onDone: () => {
         setPendingStatus(null);
         onRefresh();
@@ -631,8 +631,8 @@ function ModuleAdminControls({
     },
     {
       successMessage: publishable
-        ? "Publishing clearance withdrawn — the publish action is gated again."
-        : "Cleared for publishing — programme sign-off recorded in the registry.",
+        ? "Publishing clearance withdrawn, the publish action is gated again."
+        : "Cleared for publishing, programme sign-off recorded in the registry.",
       onDone: onRefresh,
     },
   );
@@ -681,7 +681,7 @@ function ModuleAdminControls({
                 {gateDetail}
               </p>
               <p className="mt-1 text-xs text-muted">
-                The registry refused this change — the message above is the
+                The registry refused this change, the message above is the
                 server&apos;s own wording.
               </p>
             </div>
@@ -693,14 +693,14 @@ function ModuleAdminControls({
               aria-live="polite"
               className="rounded-lg border border-primary/25 bg-mint-soft px-3 py-2 text-xs font-medium text-teal"
             >
-              Published {lastPublish.module_code} — content package{" "}
+              Published {lastPublish.module_code}, content package{" "}
               <span className="font-mono">{lastPublish.package_version}</span>{" "}
               minted ({lastPublish.asset_count}{" "}
               {lastPublish.asset_count === 1 ? "asset" : "assets"}).
             </div>
           ) : null}
 
-          {/* Status transitions — PATCH with ConfirmDialog. */}
+          {/* Status transitions. PATCH with ConfirmDialog. */}
           <div>
             <p className="text-sm font-medium text-teal-dark">Module status</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -735,7 +735,7 @@ function ModuleAdminControls({
               ) : null}
               {status === "retired" ? (
                 <span className="text-xs text-muted">
-                  Retired — the module stays in the registry for its history.
+                  Retired, the module stays in the registry for its history.
                 </span>
               ) : null}
             </div>
@@ -754,7 +754,7 @@ function ModuleAdminControls({
             ) : null}
           </div>
 
-          {/* Publishable sign-off toggle — PATCH; a refused change is the
+          {/* Publishable sign-off toggle. PATCH; a refused change is the
               server's 422, shown verbatim in the alert + governance note. */}
           <div>
             <label className="flex items-start gap-2 text-sm text-teal-dark">
@@ -790,7 +790,7 @@ function ModuleAdminControls({
             ) : null}
           </div>
 
-          {/* Publish package — POST /publish; enabled only when the
+          {/* Publish package. POST /publish; enabled only when the
               server's preconditions hold, disabled-with-reason otherwise. */}
           <div>
             <span
@@ -813,7 +813,7 @@ function ModuleAdminControls({
               </p>
             ) : (
               <p className="mt-2 text-xs text-muted">
-                Mints a published content package — the registry records
+                Mints a published content package, the registry records
                 the package version and manifest digest.
               </p>
             )}
@@ -877,7 +877,7 @@ function InlineMutationError({ error }: { error: string | null }) {
   );
 }
 
-/** The module's registered assets — registry rows, honestly empty when
+/** The module's registered assets, registry rows, honestly empty when
  * the media library has not begun uploading. */
 function AssetsCard({
   moduleCode,
@@ -903,7 +903,7 @@ function AssetsCard({
       {assets.length === 0 ? (
         <EmptyState
           title="No assets registered yet"
-          description="Upload the first asset in the media library — the module cannot be published until at least one asset is registered."
+          description="Upload the first asset in the media library, the module cannot be published until at least one asset is registered."
         />
       ) : (
         <div className="max-w-full overflow-x-auto">
