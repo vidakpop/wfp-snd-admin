@@ -294,6 +294,7 @@ function FacilitatorsLiveContent({
                 <SortableTh label="Languages" sortKey="languages" sort={sort} onSort={setSort} />
                 <SortableTh label="Community" sortKey="community" sort={sort} onSort={setSort} />
                 <SortableTh label="Tablet" sortKey="device" sort={sort} onSort={setSort} />
+                <th scope="col" className="px-4 py-3">Tablet code</th>
                 <SortableTh label="Current cohorts" sortKey="cohorts" sort={sort} onSort={setSort} />
                 <th scope="col" className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -342,6 +343,20 @@ function FacilitatorsLiveContent({
                       </Link>
                     ) : (
                       <span className="text-muted">—</span>
+                    )}
+                  </td>
+                  <td className="table-cell">
+                    {facilitator.login_code ? (
+                      <span
+                        className="inline-flex items-center rounded-md border border-border bg-offwhite px-2 py-1 font-mono text-xs font-semibold tracking-widest text-teal-dark"
+                        title={`Keypad code ${facilitator.login_code} — typed on the tablet's sign-in screen`}
+                      >
+                        {facilitator.login_code}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-muted" title="No code provisioned — this facilitator cannot sign in on a tablet until one is set">
+                        Not set
+                      </span>
                     )}
                   </td>
                   <td className="table-cell font-mono text-xs">

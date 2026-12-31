@@ -585,6 +585,10 @@ export interface FacilitatorListItem {
   status: string;
   languages: string[];
   device_id: string | null;
+  /** The tablet keypad code the facilitator types to sign in (walkthrough
+   * 03). null = not provisioned — they cannot sign in until the admin sets
+   * one. Shown in the portal so staff can hand it over at training. */
+  login_code: string | null;
   /** Derived from the facilitator's tablet (schema has no community column). */
   community_code: string | null;
   community_name: string | null;
