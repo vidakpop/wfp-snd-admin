@@ -20,7 +20,7 @@
  * load error with Retry, never fixture modules.
  */
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Card, CardHeader, EmptyState } from "@/components/ui";
 import { DataSourceChip } from "@/components/data/data-source-chip";
 import { LoadErrorBanner } from "@/components/administration/LoadErrorBanner";
@@ -169,6 +169,16 @@ function PublishBoardContent({
     pendingRef.current = module;
     void publishAct.run();
   };
+
+  // Arriving from a module workspace with ?module=: bring the focused
+  // row into view once the board renders, so the highlight is not lost
+  // below the fold. Runs after data lands; no state is touched.
+  useEffect(() => {
+    if (focusModule === undefined) return;
+    document
+      .getElementById(`publish-row-${focusModule}`)
+      ?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [focusModule, modules]);
 
   return (
     <>
@@ -347,6 +357,7 @@ function GroupCard({
                 return (
                   <tr
                     key={module.module_code}
+                    id={`publish-row-${module.module_code}`}
                     className={`table-row${focused ? " ring-1 ring-inset ring-primary/50" : ""}`}
                   >
                     <td className="table-cell">

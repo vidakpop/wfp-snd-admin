@@ -145,9 +145,11 @@ const cleanDeck = (deck: GameDeck): GameDeck => ({
   categories: deck.categories.map((c) => c.trim()).filter(Boolean),
   cards: deck.cards
     .filter((c) => c.key.trim() !== "")
-    .map((c) => ({
+    .map((c, position) => ({
       key: c.key.trim(),
-      order: c.order ?? null,
+      // The editor's list position is the order: stamped on save so a
+      // moved card can never keep a stale explicit order.
+      order: position,
       label: c.label?.trim() || null,
       image_asset_key: c.image_asset_key?.trim() || null,
       question_audio_asset_key: c.question_audio_asset_key?.trim() || null,
@@ -872,14 +874,52 @@ function GameDeckCard({
                     />
                   ) : null}
                   {canWrite ? (
-                    <button
-                      type="button"
-                      onClick={() => edit((d) => d.cards.splice(i, 1))}
-                      aria-label={`Remove card ${card.key}`}
-                      className="ml-auto text-xs font-medium text-rose hover:underline"
-                    >
-                      Remove card
-                    </button>
+                    <span className="ml-auto flex items-center gap-3">
+                      <span className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            edit((d) => {
+                              if (i > 0) {
+                                const [moved] = d.cards.splice(i, 1);
+                                d.cards.splice(i - 1, 0, moved!);
+                              }
+                            })
+                          }
+                          disabled={i === 0}
+                          aria-label={`Move card ${card.key} up`}
+                          title="Move earlier in the deck"
+                          className="rounded-lg border border-border bg-white px-2 py-1 text-xs text-teal-dark transition-colors hover:bg-mint-soft disabled:opacity-40"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            edit((d) => {
+                              if (i < d.cards.length - 1) {
+                                const [moved] = d.cards.splice(i, 1);
+                                d.cards.splice(i + 1, 0, moved!);
+                              }
+                            })
+                          }
+                          disabled={i === deck.cards.length - 1}
+                          aria-label={`Move card ${card.key} down`}
+                          title="Move later in the deck"
+                          className="rounded-lg border border-border bg-white px-2 py-1 text-xs text-teal-dark transition-colors hover:bg-mint-soft disabled:opacity-40"
+                        >
+                          ↓
+                        </button>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => edit((d) => d.cards.splice(i, 1))}
+                        aria-label={`Remove card ${card.key}`}
+                        className="text-xs font-medium text-rose hover:underline"
+                      >
+                        Remove card
+                      </button>
+                    </span>
                   ) : null}
                 </div>
 
