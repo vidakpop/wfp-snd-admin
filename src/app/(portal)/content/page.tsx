@@ -22,6 +22,7 @@ import {
   modulesForPathway,
 } from "@/lib/demo/content";
 import { CourseLibraryLive } from "@/components/content/CourseLibraryLive";
+import { CreateModuleButtonLive } from "@/components/content/CreateModuleButtonLive";
 import { parseAudienceTrack } from "@/components/content/module-meta";
 import { DEMO_MODE } from "@/lib/api";
 
@@ -283,6 +284,7 @@ export default async function CourseLibraryPage(props: Parameters<typeof CourseL
         <PageHeader
           title="Course library"
           subtitle="Organise modules by audience and delivery mode, keeping facilitator sessions distinct from PBW household learning."
+          actions={<CreateModuleButtonLive />}
         />
         <CourseLibraryLive audience={audience} />
       </>
