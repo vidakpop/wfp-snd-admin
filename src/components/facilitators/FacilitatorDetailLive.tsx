@@ -257,6 +257,21 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
               <ProfileRow label="Languages">
                 {facilitator.languages.map((l) => titleCase(l)).join(", ") || "—"}
               </ProfileRow>
+              <ProfileRow label="Tablet sign-in code">
+                {facilitator.login_code ? (
+                  <span
+                    className="font-mono text-xs font-semibold tracking-widest text-teal-dark"
+                    title="Typed on the tablet's sign-in keypad"
+                  >
+                    {facilitator.login_code}
+                  </span>
+                ) : (
+                  <span className="text-muted">
+                    Not provisioned — they cannot sign in on a tablet until one
+                    is set (Edit facilitator)
+                  </span>
+                )}
+              </ProfileRow>
               <ProfileRow label="Community">
                 {facilitator.community_name ? (
                   <Link
