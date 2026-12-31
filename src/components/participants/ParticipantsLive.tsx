@@ -373,6 +373,11 @@ function ParticipantsLiveContent({
                   return (
                     <tr key={participant.participant_code} className="table-row">
                       <td className="table-cell whitespace-nowrap">
+                        {participant.display_name ? (
+                          <span className="block text-xs font-medium text-ink">
+                            {participant.display_name}
+                          </span>
+                        ) : null}
                         <Link
                           href={`/participants/${participant.participant_code}`}
                           className="font-mono text-xs font-medium text-teal hover:underline"
@@ -381,9 +386,12 @@ function ParticipantsLiveContent({
                         </Link>
                       </td>
                       <td className="table-cell whitespace-nowrap">
-                        <span className="font-mono text-xs text-muted">
+                        <Link
+                          href={`/groups/${participant.cohort_code}`}
+                          className="font-mono text-xs font-medium text-teal hover:underline"
+                        >
                           {participant.cohort_code}
-                        </span>
+                        </Link>
                         {cohort ? (
                           <span className="block text-xs text-muted">
                             {cohort.cohort_name}

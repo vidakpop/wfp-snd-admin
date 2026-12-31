@@ -359,10 +359,22 @@ function FacilitatorsLiveContent({
                       </span>
                     )}
                   </td>
-                  <td className="table-cell font-mono text-xs">
-                    {facilitator.cohort_codes.length > 0
-                      ? facilitator.cohort_codes.join(", ")
-                      : "—"}
+                  <td className="table-cell">
+                    {facilitator.cohort_codes.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {facilitator.cohort_codes.map((code) => (
+                          <Link
+                            key={code}
+                            href={`/groups/${code}`}
+                            className="rounded-full border border-border bg-mint-soft px-2.5 py-0.5 font-mono text-xs text-teal transition-colors hover:border-teal"
+                          >
+                            {code}
+                          </Link>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-xs text-muted">—</span>
+                    )}
                   </td>
                   <td className="table-cell text-right">
                     <RowActionsMenu
