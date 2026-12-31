@@ -5,18 +5,20 @@
  * (POST /admin/participants with the group preselected) and edit the
  * participant details (PATCH /admin/participants/{code}: name,
  * language, status — the code, group, consent and PIN never move here).
- * Names stay server-side: this portal and the roll-call sheet only,
- * audited by field name, never on the tablet.
+ * Privacy on the tablet register: the NAME is shown (it is how the
+ * facilitator calls the roll); the PIN is the redacted bit (dots only).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/communities/ConfirmDialog";
 import { useCanWrite } from "@/lib/auth/session";
 import {
   createParticipant,
+  getParticipantsPage,
   patchParticipant,
   type ParticipantOut,
 } from "@/lib/api";
+import { suggestParticipantCode } from "@/lib/codegen";
 import { inputCls, labelCls } from "@/components/groups/GroupWriteDialogs";
 
 const CODE_PATTERN = /^[A-Z0-9-]{3,48}$/;
@@ -34,6 +36,7 @@ export function AddParticipantToGroupButton({
   const canWrite = useCanWrite();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
+  const [codeTouched, setCodeTouched] = useState(false);
   const [name, setName] = useState("");
   const [language, setLanguage] = useState<"samburu" | "sw">("samburu");
   const [status, setStatus] = useState<"active" | "inactive">("active");
@@ -41,10 +44,29 @@ export function AddParticipantToGroupButton({
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Suggest <GROUP>-PNN — the next roster number — once, when opened.
+  useEffect(() => {
+    if (!open) return;
+    getParticipantsPage({ limit: 500, offset: 0, cohortCode: groupCode })
+      .then((rows) => {
+        if (!codeTouched) {
+          setCode(
+            suggestParticipantCode(
+              groupCode,
+              rows.map((r) => r.participant_code),
+            ),
+          );
+        }
+      })
+      .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   if (!canWrite) return null;
 
   const reset = () => {
     setCode("");
+    setCodeTouched(false);
     setName("");
     setLanguage("samburu");
     setStatus("active");
@@ -108,16 +130,18 @@ export function AddParticipantToGroupButton({
               <p className="text-sm leading-relaxed text-muted">
                 The group fixes the pathway; consent and PIN are separate
                 audited workflows and never assumed on create. The code is
-                opaque and stable — the tablet register shows a label derived
-                from it, never the name.
+                stable forever — sessions and attendance reference it.
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <label className={labelCls}>
                   Participant code
                   <input
                     value={code}
-                    onChange={(e) => setCode(e.target.value.toUpperCase())}
-                    placeholder={`${groupCode}-P06`}
+                    onChange={(e) => {
+                      setCodeTouched(true);
+                      setCode(e.target.value.toUpperCase());
+                    }}
+                    placeholder="Suggested automatically"
                     spellCheck={false}
                     className={inputCls}
                   />

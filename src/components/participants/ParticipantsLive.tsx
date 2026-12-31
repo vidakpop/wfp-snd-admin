@@ -100,6 +100,13 @@ export function ParticipantsLive() {
   const [search, setSearch] = useState(
     () => new URLSearchParams(window.location.search).get("q") ?? "",
   );
+  /** Debounced copy — the server-side q search refetches once typing
+   *  settles, not on every keystroke. */
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(t);
+  }, [search]);
 
   const fetcher = useCallback(
     () =>
@@ -110,6 +117,7 @@ export function ParticipantsLive() {
             statusFilter === ALL_STATUSES
               ? undefined
               : statusFilter.toLowerCase() === "active",
+          q: debouncedSearch.trim() || undefined,
         }),
         getCohorts(),
         getProgrammeOverview(),
@@ -118,7 +126,7 @@ export function ParticipantsLive() {
         cohorts,
         overview,
       })),
-    [cohortFilter, statusFilter],
+    [cohortFilter, statusFilter, debouncedSearch],
   );
 
   const resource = useLiveResource<ParticipantsLiveData>(fetcher);
@@ -243,8 +251,10 @@ function ParticipantsLiveContent({
   const scoped = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (q === "") return data.register.rows;
-    return data.register.rows.filter((p) =>
-      p.participant_code.toLowerCase().includes(q),
+    return data.register.rows.filter(
+      (p) =>
+        p.participant_code.toLowerCase().includes(q) ||
+        (p.display_name ?? "").toLowerCase().includes(q),
     );
   }, [data.register.rows, search]);
 
@@ -311,7 +321,7 @@ function ParticipantsLiveContent({
               onSearch(e.target.value);
               onPage(0);
             }}
-            placeholder="Participant code…"
+            placeholder="Search name or code…"
             aria-label="Search participant code within the current filter"
             className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
           />

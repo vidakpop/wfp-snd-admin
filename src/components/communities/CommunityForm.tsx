@@ -9,6 +9,8 @@
  */
 import Link from "next/link";
 import { useState } from "react";
+import { OTHER_WARD, wardsForSubcounty } from "@/lib/geo";
+import { suggestCommunityCode } from "@/lib/codegen";
 import { Badge, Card, CardHeader } from "@/components/ui";
 import {
   SelectField,
@@ -53,9 +55,17 @@ export function CommunityForm({
   facilitators: DemoFacilitator[];
 }) {
   const [code, setCode] = useState(community?.community_id ?? "");
+  const [codeTouched, setCodeTouched] = useState(mode === "edit");
   const [displayName, setDisplayName] = useState(community?.display_name ?? "");
   const [subcounty, setSubcounty] = useState(community?.subcounty ?? "");
   const [ward, setWard] = useState(community?.ward ?? "");
+  /** A ward outside the approved list (new settlement, town centre) — typed
+   *  instead of picked, so the hierarchy stays clean but nothing is blocked. */
+  const [wardCustom, setWardCustom] = useState(
+    mode === "edit" &&
+      !!community?.ward &&
+      !wardsForSubcounty(community?.subcounty ?? "").includes(community.ward),
+  );
   const [language, setLanguage] = useState(community?.default_language ?? "");
   const [supportContact, setSupportContact] = useState(
     community?.support_contact_id ?? "",
@@ -241,9 +251,12 @@ export function CommunityForm({
             required
             mono
             value={code}
-            onChange={(v) => setCode(v.toUpperCase())}
+            onChange={(v) => {
+              setCodeTouched(true);
+              setCode(v.toUpperCase());
+            }}
             placeholder="COM-XXXX"
-            hint="Stable identifier — never changes on rename."
+            hint="Auto-suggested from the name. Edit only if the standard does not fit."
             error={errors.code}
             readOnly={mode === "edit"}
           />
@@ -252,7 +265,10 @@ export function CommunityForm({
             label="Display name"
             required
             value={displayName}
-            onChange={setDisplayName}
+            onChange={(v) => {
+              setDisplayName(v);
+              if (!codeTouched) setCode(suggestCommunityCode(v));
+            }}
             placeholder="e.g. Maralal Central"
             error={errors.displayName}
           />
@@ -270,22 +286,73 @@ export function CommunityForm({
             label="Subcounty"
             required
             value={subcounty}
-            onChange={setSubcounty}
+            onChange={(v) => {
+              if (v !== subcounty) {
+                setWard("");
+                setWardCustom(false);
+              }
+              setSubcounty(v);
+            }}
             options={[
               { value: "", label: "Select subcounty" },
               ...subcounties.map((s) => ({ value: s, label: s })),
             ]}
             error={errors.subcounty}
           />
-          <TextField
-            id="community-ward"
-            label="Ward"
-            required
-            value={ward}
-            onChange={setWard}
-            placeholder="Approved ward name"
-            error={errors.ward}
-          />
+          {wardCustom ? (
+            <div className="space-y-1">
+              <TextField
+                id="community-ward"
+                label="Ward"
+                required
+                value={ward}
+                onChange={setWard}
+                placeholder="Ward name"
+                error={errors.ward}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setWardCustom(false);
+                  setWard("");
+                }}
+                className="text-xs font-medium text-brand-green underline underline-offset-4"
+              >
+                Pick from the approved list instead
+              </button>
+            </div>
+          ) : (
+            <SelectField
+              id="community-ward"
+              label="Ward"
+              required
+              value={
+                subcounty && wardsForSubcounty(subcounty).includes(ward)
+                  ? ward
+                  : ""
+              }
+              onChange={(v) => {
+                if (v === OTHER_WARD) {
+                  setWard("");
+                  setWardCustom(true);
+                } else {
+                  setWard(v);
+                }
+              }}
+              options={[
+                {
+                  value: "",
+                  label: subcounty ? "Select ward" : "Select subcounty first",
+                },
+                ...wardsForSubcounty(subcounty).map((w) => ({
+                  value: w,
+                  label: w,
+                })),
+                { value: OTHER_WARD, label: "Other — type it in" },
+              ]}
+              error={errors.ward}
+            />
+          )}
           <SelectField
             id="community-language"
             label="Default language"
