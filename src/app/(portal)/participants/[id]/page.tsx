@@ -30,7 +30,7 @@ import {
 } from "@/lib/demo/participants";
 
 /**
- * Participant profile and history — coded learning, attendance and consent
+ * Participant profile and history — learning, attendance and consent
  * records for one participant. Phone access is restricted and logged; PIN
  * values are never displayed. IVR consent is shown separately from
  * registration and PIN (admin brief §04, walkthrough screen 09).
@@ -79,7 +79,7 @@ export default async function ParticipantProfilePage({
       />
       <PageHeader
         title={`Participant ${p.code}`}
-        subtitle="Drill down into a coded participant's learning and attendance records, with separate IVR consent controls."
+        subtitle="Drill down into a participant's learning and attendance records, with separate IVR consent controls."
         actions={
           <>
             <LinkButton href="/participants/upload">Upload roster</LinkButton>
@@ -155,7 +155,7 @@ function OverviewTab({
       <Card>
         <CardHeader
           title="Profile"
-          description="Coded identity — analysts never see names or phone numbers by default"
+          description="Names appear in this portal only — analysts never see names or phone numbers by default"
         />
         <dl className="grid grid-cols-1 gap-x-6 gap-y-3 px-5 py-4 sm:grid-cols-2">
           <Field label="Participant code" value={p.code} hint="Stable ID — distinct from the numeric login PIN" />

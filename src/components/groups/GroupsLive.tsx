@@ -57,7 +57,7 @@ function GroupsTable({
             <SortableTh label="Pathway" sortKey="audience" sort={sort} onSort={onSort} />
             <SortableTh label="Community" sortKey="community" sort={sort} onSort={onSort} />
             <SortableTh label="Facilitator" sortKey="facilitator" sort={sort} onSort={onSort} />
-            <SortableTh label="Roster" sortKey="roster" sort={sort} onSort={onSort} />
+            <SortableTh label="Members" sortKey="members" sort={sort} onSort={onSort} />
             <SortableTh label="Next module" sortKey="module" sort={sort} onSort={onSort} />
             <SortableTh label="Meets" sortKey="schedule" sort={sort} onSort={onSort} />
             <SortableTh label="Status" sortKey="status" sort={sort} onSort={onSort} />
@@ -107,7 +107,7 @@ function GroupsTable({
                   <Badge tone="amber">Unassigned</Badge>
                 )}
               </td>
-              <td className="table-cell">{c.roster_size}</td>
+              <td className="table-cell">{c.participant_count}</td>
               <td className="table-cell">{c.target_module ?? "—"}</td>
               <td className="table-cell text-muted">{c.meeting_schedule ?? "—"}</td>
               <td className="table-cell">
@@ -178,7 +178,7 @@ function GroupsLiveContent({
         cmp = (a.facilitator_name ?? "").localeCompare(
           b.facilitator_name ?? "",
         );
-      else if (key === "roster") cmp = a.roster_size - b.roster_size;
+      else if (key === "members") cmp = a.participant_count - b.participant_count;
       else if (key === "module")
         cmp = (a.target_module ?? "").localeCompare(b.target_module ?? "");
       else if (key === "schedule")
@@ -218,8 +218,8 @@ function GroupsLiveContent({
           tone={unassigned > 0 ? "amber" : undefined}
         />
         <StatCard
-          label="Enrolled across rosters"
-          value={String(cohorts.reduce((sum, c) => sum + c.roster_size, 0))}
+          label="Participants"
+          value={String(cohorts.reduce((sum, c) => sum + c.participant_count, 0))}
         />
       </div>
 
@@ -247,7 +247,7 @@ function GroupsLiveContent({
       {filtered.length === 0 ? (
         <EmptyState
           title="No groups match these filters"
-          description="Clear a filter to see the delivery roster again."
+          description="Clear a filter to see the delivery groups again."
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-white">

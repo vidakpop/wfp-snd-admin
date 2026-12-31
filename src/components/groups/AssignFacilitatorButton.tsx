@@ -64,8 +64,8 @@ export function AssignFacilitatorButton({
         valid_from: validFrom,
         note: note.trim() || null,
       });
-      toast.success(`${facilitatorCode} is now the custodian of ${groupCode}.`, {
-        description: "The previous custodian moved to history — nothing is lost.",
+      toast.success(`${facilitatorCode} now leads ${groupCode}.`, {
+        description: "The previous facilitator moved to history — nothing is lost.",
       });
       setOpen(false);
       setFacilitatorCode("");
@@ -97,7 +97,7 @@ export function AssignFacilitatorButton({
             : "inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft"
         }
       >
-        {currentName ? "Change custodian" : "Assign facilitator"}
+        {currentName ? "Change facilitator" : "Assign facilitator"}
       </button>
       {open ? (
         <ConfirmDialog
@@ -112,8 +112,8 @@ export function AssignFacilitatorButton({
                 </p>
               ) : (
                 <p className="text-sm leading-relaxed text-muted">
-                  Assigning a facilitator gives the group its session
-                  custodian — their tablet pulls this roster.
+                  The facilitator runs this group&#39;s sessions — their
+                  tablet pulls this group&#39;s participants.
                 </p>
               )}
               <label className={labelCls}>

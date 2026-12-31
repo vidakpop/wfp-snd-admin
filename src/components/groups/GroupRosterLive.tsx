@@ -117,7 +117,7 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
                 <td className="py-2.5 pr-2 tabular-nums text-muted">{i + 1}</td>
                 <td className="py-2.5 pr-3">
                   <span className="font-medium">
-                    {p.display_name ?? "— (coded only)"}
+                    {p.display_name ?? "— no name recorded"}
                   </span>
                   <span className="block font-mono text-[11px] text-muted">
                     {p.participant_code}

@@ -32,7 +32,6 @@ const FIELD_LABEL: Record<string, string> = {
   start_date: "Start date",
   target_module: "Target module",
   meeting_schedule: "Meeting schedule",
-  roster_size: "Roster size",
   active: "Status",
 };
 
@@ -116,7 +115,6 @@ function CohortMetadataDialog({
   const [startDate, setStartDate] = useState(cohort.start_date ?? "");
   const [targetModule, setTargetModule] = useState(cohort.target_module ?? "");
   const [schedule, setSchedule] = useState(cohort.meeting_schedule ?? "");
-  const [rosterSize, setRosterSize] = useState(String(cohort.roster_size));
   const [active, setActive] = useState(cohort.active);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -133,10 +131,6 @@ function CohortMetadataDialog({
     }
     if (schedule !== (cohort.meeting_schedule ?? "")) {
       patch.meeting_schedule = schedule || null;
-    }
-    const parsedSize = Number.parseInt(rosterSize, 10);
-    if (!Number.isNaN(parsedSize) && parsedSize !== cohort.roster_size) {
-      patch.roster_size = parsedSize;
     }
     if (active !== cohort.active) patch.active = active;
     return patch;
@@ -220,18 +214,7 @@ function CohortMetadataDialog({
               className={inputCls}
             />
           </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block text-xs font-medium text-muted-foreground">
-              Roster size
-              <input
-                type="number"
-                min={0}
-                value={rosterSize}
-                onChange={(e) => setRosterSize(e.target.value)}
-                className={inputCls}
-              />
-            </label>
-            <label className="mt-6 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <input
                 type="checkbox"
                 checked={active}
@@ -240,7 +223,6 @@ function CohortMetadataDialog({
               />
               Active cohort
             </label>
-          </div>
           {error ? (
             <p
               role="alert"

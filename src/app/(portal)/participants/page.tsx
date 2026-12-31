@@ -14,7 +14,7 @@ import {
 } from "@/lib/demo/participants";
 
 /**
- * Participant register — coded roster across the three audiences with the
+ * Participant register — the roster across the three audiences with the
  * approved delivery pathways. Live API roster (authed client fetch, 50-row
  * server-side paging) when an API base is configured; deterministic demo
  * registry otherwise — always labelled by the data-source chip.
@@ -66,13 +66,14 @@ function ParticipantsDemoBody() {
           Privacy &amp; access
         </p>
         <p className="mt-1.5 text-sm text-teal-dark">
-          Participants are identified by opaque codes only — no names are
-          stored. Phones are masked ({MASKED_PHONE}) and restricted to
-          authorised staff; unmasking is logged. {summary.total} coded
-          participants · {summary.active} active · {summary.consentGranted}{" "}
-          with recorded IVR consent · {summary.phonesLinked} with a linked
-          phone. Learning continues without a phone, and consent is never
-          assumed from registration or PIN provisioning.
+          Participants carry a stable code plus (in this portal only) the
+          private name used on roll-call sheets. Phones are masked
+          ({MASKED_PHONE}) and restricted to authorised staff; unmasking is
+          logged. {summary.total} participants · {summary.active} active ·{" "}
+          {summary.consentGranted} with recorded IVR consent ·{" "}
+          {summary.phonesLinked} with a linked phone. Learning continues
+          without a phone, and consent is never assumed from registration
+          or PIN provisioning.
         </p>
       </Card>
 

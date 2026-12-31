@@ -41,7 +41,6 @@ const FIELD_LABEL: Record<string, string> = {
   start_date: "Start date",
   target_module: "Target module",
   meeting_schedule: "Meeting schedule",
-  roster_size: "Roster size",
   active: "Status",
 };
 
@@ -61,7 +60,6 @@ export function GroupMetadataDialog({
   const [startDate, setStartDate] = useState(cohort.start_date ?? "");
   const [targetModule, setTargetModule] = useState(cohort.target_module ?? "");
   const [schedule, setSchedule] = useState(cohort.meeting_schedule ?? "");
-  const [rosterSize, setRosterSize] = useState(String(cohort.roster_size));
   const [active, setActive] = useState(cohort.active);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,9 +72,6 @@ export function GroupMetadataDialog({
     patch.target_module = targetModule || null;
   if (schedule !== (cohort.meeting_schedule ?? ""))
     patch.meeting_schedule = schedule || null;
-  const parsedSize = Number.parseInt(rosterSize, 10);
-  if (!Number.isNaN(parsedSize) && parsedSize !== cohort.roster_size)
-    patch.roster_size = parsedSize;
   if (active !== cohort.active) patch.active = active;
 
   const hasChanges = Object.keys(patch).length > 0;
@@ -115,9 +110,9 @@ export function GroupMetadataDialog({
       body={
         <div className="space-y-3">
           <p className="text-sm leading-relaxed text-muted">
-            Only schedule and roster metadata is editable. The group code,
-            pathway and community anchor participant rosters and device
-            links — they never move here.
+            Schedule and status only. The group code, pathway and community
+            anchor the participants and tablets linked to this group — they
+            never change here.
           </p>
           <label className={labelCls}>
             Group name
@@ -158,27 +153,15 @@ export function GroupMetadataDialog({
               className={inputCls}
             />
           </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className={labelCls}>
-              Roster size
-              <input
-                type="number"
-                min={0}
-                value={rosterSize}
-                onChange={(e) => setRosterSize(e.target.value)}
-                className={inputCls}
-              />
-            </label>
-            <label className="mt-6 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={active}
-                onChange={(e) => setActive(e.target.checked)}
-                className="h-4 w-4 rounded border-border"
-              />
-              Active group
-            </label>
-          </div>
+          <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={active}
+              onChange={(e) => setActive(e.target.checked)}
+              className="h-4 w-4 rounded border-border"
+            />
+            Active group (untick when the group has finished its cycle)
+          </label>
           {error ? (
             <p role="alert" className={errorCls}>
               {error}
@@ -232,12 +215,11 @@ export function GroupDeleteDialog({
       body={
         <div className="space-y-3">
           <p className="text-sm leading-relaxed text-muted">
-            This permanently removes <strong>{cohort.cohort_name}</strong> from
-            the roster. The server refuses while participants, facilitator
-            assignments or tablets still reference the group — their codes
-            will be listed below if so. Prefer unticking Active in Edit when a
-            group finished its cycle; delete is for wrongly-created groups
-            before delivery.
+            This permanently removes <strong>{cohort.cohort_name}</strong>.
+            The server refuses while participants, facilitator assignments
+            or tablets still reference the group — it will list them below
+            if so. Prefer unticking Active group in Edit when a group has
+            finished its cycle; delete is for groups created by mistake.
           </p>
           {error ? (
             <p role="alert" className={errorCls}>

@@ -3,10 +3,10 @@
 /**
  * Roster write dialogs for participants — add to a specific group
  * (POST /admin/participants with the group preselected) and edit the
- * master-roster details (PATCH /admin/participants/{code}: name,
+ * participant details (PATCH /admin/participants/{code}: name,
  * language, status — the code, group, consent and PIN never move here).
- * Names are the RESTRICTED master-roster field (PRV-02): server-side
- * only, audited by field name, never on the tablet.
+ * Names stay server-side: this portal and the roll-call sheet only,
+ * audited by field name, never on the tablet.
  */
 import { useState } from "react";
 import { toast } from "sonner";
@@ -123,11 +123,11 @@ export function AddParticipantToGroupButton({
                   />
                 </label>
                 <label className={labelCls}>
-                  Roster name (restricted)
+                  Name (private)
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Optional — master roster (PRV-02)"
+                    placeholder="e.g. Namunyak Ntapaiya"
                     className={inputCls}
                   />
                 </label>
@@ -183,8 +183,8 @@ export function AddParticipantToGroupButton({
   );
 }
 
-/** Edit the master-roster details of one participant (name, language,
- * status). An explicit empty name CLEARS it (KDPA minimisation); the
+/** Edit one participant (name, language, status). An explicit empty
+ * name CLEARS it; the
  * code, group, consent and PIN are untouched (dedicated endpoints). */
 export function EditParticipantDialog({
   participant,
@@ -250,17 +250,17 @@ export function EditParticipantDialog({
       body={
         <div className="space-y-3">
           <p className="text-sm leading-relaxed text-muted">
-            Master-roster details only — the code, group, consent and PIN have
-            their own audited workflows. The name is server-side only: never
-            on the tablet, never in the M&amp;E exports. Clearing it removes
-            the name entirely (KDPA minimisation).
+            The code, group, consent and PIN are managed on their own pages.
+            The name appears only in this portal and on the roll-call sheet —
+            never on the tablets, never in the WFP exports. Clearing it
+            removes the name entirely.
           </p>
           <label className={labelCls}>
-            Roster name (restricted)
+            Name (private)
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Empty = coded only"
+              placeholder="Leave blank for no name"
               className={inputCls}
             />
           </label>

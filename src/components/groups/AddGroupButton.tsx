@@ -25,7 +25,6 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
   const [audience, setAudience] = useState<"MIL" | "HUSBAND" | "PBW">("MIL");
   const [startDate, setStartDate] = useState("");
   const [schedule, setSchedule] = useState("");
-  const [rosterSize, setRosterSize] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -44,7 +43,6 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
     setAudience("MIL");
     setStartDate("");
     setSchedule("");
-    setRosterSize("");
     setFieldError(null);
   };
 
@@ -64,10 +62,6 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
       setFieldError("Name is required.");
       return;
     }
-    if (rosterSize && Number.isNaN(Number.parseInt(rosterSize, 10))) {
-      setFieldError("Roster size must be a number.");
-      return;
-    }
     setBusy(true);
     try {
       await createCohort(communityCode, {
@@ -76,7 +70,6 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
         cohort_name: name.trim(),
         start_date: startDate || null,
         meeting_schedule: schedule || null,
-        roster_size: rosterSize ? Number.parseInt(rosterSize, 10) : 0,
         active: true,
       });
       toast.success(`Group ${groupCode} created.`, {
@@ -173,7 +166,7 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
                   <option value="PBW">Pregnant &amp; breastfeeding women</option>
                 </select>
               </label>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <label className={labelCls}>
                   Start date
                   <input
@@ -181,16 +174,6 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
                     onChange={(e) => setStartDate(e.target.value)}
                     placeholder="2027-01-11"
                     spellCheck={false}
-                    className={inputCls}
-                  />
-                </label>
-                <label className={labelCls}>
-                  Roster size
-                  <input
-                    value={rosterSize}
-                    onChange={(e) => setRosterSize(e.target.value)}
-                    inputMode="numeric"
-                    placeholder="8"
                     className={inputCls}
                   />
                 </label>
@@ -205,8 +188,12 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
                 </label>
               </div>
               <p className="text-xs text-muted">
+                Participants are added on the group page once it exists — the
+                group&#39;s size is simply the number of people on its roster.
+              </p>
+              <p className="text-xs text-muted">
                 The facilitator is assigned on the group page after creation —
-                custodianship transfers keep their history (§03).
+                handovers keep the full history.
               </p>
               {fieldError ? (
                 <p role="alert" className="whitespace-pre-wrap break-words text-xs font-medium text-warning">

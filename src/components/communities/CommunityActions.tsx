@@ -284,7 +284,6 @@ function CohortDialog({
   const [groupCode, setGroupCode] = useState("");
   const [audience, setAudience] = useState<"" | "MIL" | "HUSBAND" | "PBW">("");
   const [name, setName] = useState("");
-  const [roster, setRoster] = useState("");
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
@@ -296,11 +295,10 @@ function CohortDialog({
         group_code: groupCode,
         audience,
         cohort_name: name.trim(),
-        roster_size: Number.parseInt(roster, 10) || 0,
         active: true,
       });
       toast.success(`Cohort ${groupCode} created in ${communityCode}.`);
-      setGroupCode(""); setAudience(""); setName(""); setRoster("");
+      setGroupCode(""); setAudience(""); setName("");
       onSaved();
     } catch (cause) {
       const message =
@@ -344,11 +342,11 @@ function CohortDialog({
           Cohort name
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Cohort name" className={inputCls} />
         </label>
-        <label className="block text-xs font-medium text-muted-foreground">
-          Roster size (optional)
-          <input type="number" min={0} value={roster} onChange={(e) => setRoster(e.target.value)} placeholder="18" className={inputCls} />
-        </label>
       </div>
+      <p className="text-xs text-muted">
+        Participants are added on the group page once it exists — the group&#39;s
+        size is the number of people on its roster.
+      </p>
     </ConfirmDialog>
   );
 }
