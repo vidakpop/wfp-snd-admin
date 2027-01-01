@@ -33,7 +33,7 @@ import {
   FilterBar,
 } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { AudioPlayer } from "@/components/content/authoring/SlotCard";
+import { MediaPreview } from "@/components/content/authoring/SlotCard";
 import { GOV_LANGUAGES } from "@/components/content/authoring/coverage";
 import { languageLabel } from "@/components/content/module-meta";
 import { useCanWrite } from "@/lib/auth/session";
@@ -491,7 +491,7 @@ function AssetKeyField({
                 </span>
               )}
               {covered && asset && kind === "audio" ? (
-                <AudioPlayer assetId={asset.id} language={lang.label} />
+                <MediaPreview assetId={asset.id} kind="audio" />
               ) : null}
               {covered && asset && kind === "image" ? (
                 <span className="text-[11px] text-muted">{asset.file_uri.split("/").pop()}</span>
