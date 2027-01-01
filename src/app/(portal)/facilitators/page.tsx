@@ -103,7 +103,7 @@ async function FacilitatorsDemoBody() {
       <FacilitatorTable facilitators={facilitators} />
 
       <Card className="mt-6 px-5 py-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">
+        <p className="text-xs font-medium text-muted">
           Operating notes
         </p>
         <div className="mt-3 grid gap-4 text-xs text-muted sm:grid-cols-3">

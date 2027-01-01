@@ -50,7 +50,7 @@ const HISTORY_TYPE_LABEL = {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+      <dt className="text-xs font-semibold text-muted">
         {label}
       </dt>
       <dd className="mt-0.5 text-sm text-teal-dark">{children}</dd>
@@ -280,7 +280,7 @@ export function CommunityDetailTabs({
                 )}
 
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  <p className="text-xs font-semibold text-muted">
                     Unassigned devices in the fleet
                   </p>
                   {unassignedFleetDevices.length > 0 ? (

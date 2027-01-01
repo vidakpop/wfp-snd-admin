@@ -60,7 +60,7 @@ export function ScreenRail({
       aria-label="Session flow"
       className="w-64 shrink-0 rounded-xl border border-border bg-offwhite/60 p-3 lg:sticky lg:top-4 lg:self-start"
     >
-      <p className="px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+      <p className="px-1 pb-2 text-xs font-semibold text-muted">
         Session flow · {blocks.length} screens
       </p>
       <ol className="space-y-1">
@@ -109,7 +109,7 @@ export function ScreenRail({
                     <span className="block truncate text-sm font-medium text-teal-dark">
                       {isCard ? "Course map card" : `${screenShortLabel(block)}`}
                     </span>
-                    <span className="block text-[11px] text-muted">
+                    <span className="block text-xs text-muted">
                       {isCard
                         ? "Shown before the session"
                         : screenKind(block) === "game"
@@ -117,7 +117,7 @@ export function ScreenRail({
                           : `Screen ${block.block_order} of the session`}
                     </span>
                   </span>
-                  <span className="text-[11px] tabular-nums text-muted">{index + 1}</span>
+                  <span className="text-xs tabular-nums text-muted">{index + 1}</span>
                 </button>
                 {actions ? (
                   <span
@@ -129,7 +129,7 @@ export function ScreenRail({
                       aria-label={`Move ${block.label_en} up`}
                       disabled={index === 0}
                       onClick={() => onMove(block.block_id, index)}
-                      className="rounded p-1 text-[11px] text-muted transition-colors hover:bg-mint-soft hover:text-teal disabled:opacity-30"
+                      className="rounded p-1 text-xs text-muted transition-colors hover:bg-mint-soft hover:text-teal disabled:opacity-30"
                     >
                       ↑
                     </button>
@@ -138,7 +138,7 @@ export function ScreenRail({
                       aria-label={`Move ${block.label_en} down`}
                       disabled={index === blocks.length - 1}
                       onClick={() => onMove(block.block_id, index + 2)}
-                      className="rounded p-1 text-[11px] text-muted transition-colors hover:bg-mint-soft hover:text-teal disabled:opacity-30"
+                      className="rounded p-1 text-xs text-muted transition-colors hover:bg-mint-soft hover:text-teal disabled:opacity-30"
                     >
                       ↓
                     </button>
@@ -146,7 +146,7 @@ export function ScreenRail({
                       type="button"
                       aria-label={`Rename ${block.label_en}`}
                       onClick={() => onRename(block)}
-                      className="rounded p-1 text-[11px] text-muted transition-colors hover:bg-mint-soft hover:text-teal"
+                      className="rounded p-1 text-xs text-muted transition-colors hover:bg-mint-soft hover:text-teal"
                     >
                       ✎
                     </button>
@@ -154,7 +154,7 @@ export function ScreenRail({
                       type="button"
                       aria-label={`Remove ${block.label_en}`}
                       onClick={() => onRemove(block)}
-                      className="rounded p-1 text-[11px] text-muted transition-colors hover:bg-red-50 hover:text-red-600"
+                      className="rounded p-1 text-xs text-muted transition-colors hover:bg-red-50 hover:text-red-600"
                     >
                       ✕
                     </button>
@@ -177,7 +177,7 @@ export function ScreenRail({
       ) : null}
 
       <div className="mt-4 rounded-lg bg-white px-3 py-2.5">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+        <p className="text-xs font-semibold text-muted">
           Module lifecycle
         </p>
         <ol className="mt-1.5 space-y-1 text-xs">

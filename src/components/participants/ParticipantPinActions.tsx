@@ -95,9 +95,9 @@ export function ParticipantPinActions({
           placeholder="e.g. 0182"
           inputMode="numeric"
           spellCheck={false}
-          className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+          className="mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
         />
-        <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">
           The PIN shows beside the participant&apos;s code on the tablet&apos;s
           attendance register. PINs are provisioned here only, never imported.
         </span>

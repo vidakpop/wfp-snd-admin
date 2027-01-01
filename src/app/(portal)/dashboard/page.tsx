@@ -18,8 +18,7 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        title="Dashboard overview"
-        subtitle="Delivery, learning and sync at a glance."
+        title="Dashboard"
         actions={
           /* Styled to match the shared secondary Button (ui.tsx), rendered
            * asChild so the whole action is one link. */

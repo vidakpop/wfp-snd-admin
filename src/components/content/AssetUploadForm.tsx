@@ -21,9 +21,9 @@ import {
 } from "@/lib/demo/content";
 
 const inputClass =
-  "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark";
+  "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark";
 const fieldLabel =
-  "mb-1 block text-xs font-semibold uppercase tracking-wide text-muted";
+  "mb-1 block text-xs font-semibold text-muted";
 
 type UploadResult =
   | { kind: "ok"; file: string; type: AssetKind; mime: string; size: string }

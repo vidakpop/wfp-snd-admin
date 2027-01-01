@@ -94,7 +94,7 @@ export function ParticipantsIndex() {
                     <td className="table-cell text-right tabular-nums">{fmt(r.sessions)}</td>
                     <td className="table-cell text-right tabular-nums">
                       {fmt(r.loginDates.length)}
-                      <span className="block text-[11px] text-muted">last {r.lastActive}</span>
+                      <span className="block text-xs text-muted">last {r.lastActive}</span>
                     </td>
                     <td className="table-cell text-right tabular-nums">{fmt(r.activeMinutes)} min</td>
                     <td className="table-cell text-right tabular-nums">{fmt(r.attempts)}</td>

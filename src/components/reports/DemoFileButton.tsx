@@ -23,7 +23,7 @@ export function DemoFileButton({
         {label}
       </Button>
       {revealed ? (
-        <span role="status" className="max-w-52 text-[11px] leading-snug text-muted">
+        <span role="status" className="max-w-52 text-xs leading-snug text-muted">
           Demo, {file} is not attached in demo mode.
         </span>
       ) : null}

@@ -183,7 +183,7 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
       </div>
 
       <FilterBar>
-        <label className="flex items-center gap-2 text-xs font-medium text-muted">
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
           Search
           <input
             type="search"
@@ -191,7 +191,7 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Community code or name…"
             aria-label="Search by community code or name"
-            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+            className="w-56 rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
           />
         </label>
         <FilterSelect

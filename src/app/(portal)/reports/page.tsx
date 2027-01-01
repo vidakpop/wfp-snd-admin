@@ -133,7 +133,7 @@ export default function ReportsPage() {
         />
         <dl className="grid gap-x-8 gap-y-4 px-5 py-5 md:grid-cols-2">
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <dt className="text-xs font-semibold text-muted">
               WFP delivery
             </dt>
             <dd className="mt-1 text-xs leading-relaxed text-teal-dark">
@@ -144,7 +144,7 @@ export default function ReportsPage() {
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <dt className="text-xs font-semibold text-muted">
               Small-cell suppression
             </dt>
             <dd className="mt-1 text-xs leading-relaxed text-teal-dark">
@@ -154,7 +154,7 @@ export default function ReportsPage() {
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <dt className="text-xs font-semibold text-muted">
               Formula-injection sanitisation
             </dt>
             <dd className="mt-1 text-xs leading-relaxed text-teal-dark">
@@ -163,7 +163,7 @@ export default function ReportsPage() {
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <dt className="text-xs font-semibold text-muted">
               Cut-off & audit
             </dt>
             <dd className="mt-1 text-xs leading-relaxed text-teal-dark">

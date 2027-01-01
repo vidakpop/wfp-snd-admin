@@ -247,7 +247,7 @@ function ContentReadyMeter({ blocks }: { blocks: ModuleScreenBlock[] }) {
   return (
     <div className="min-w-56 flex-1 rounded-xl border border-border bg-white px-4 py-3">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+        <p className="text-xs font-semibold text-muted">
           Content ready
         </p>
         <p className="text-sm font-semibold text-teal-dark">

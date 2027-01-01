@@ -25,7 +25,7 @@ export function ReportCard({ report }: { report: ReportDef }) {
       <p className="mt-2 min-h-10 text-xs leading-relaxed text-muted">
         {report.description}
       </p>
-      <p className="mt-3 text-[11px] uppercase tracking-wide text-muted">
+      <p className="mt-3 text-xs text-muted">
         Sheets: {report.sheets.map((s) => s.name).join(" · ")}
       </p>
       <div className="mt-4 flex items-center justify-between gap-2 pt-2">
@@ -35,7 +35,7 @@ export function ReportCard({ report }: { report: ReportDef }) {
         >
           Preview report
         </Link>
-        <span className="text-[11px] text-muted">
+        <span className="text-xs text-muted">
           {report.scope === "wfp" ? "Small-cell suppression on" : "Internal staff only"}
         </span>
       </div>

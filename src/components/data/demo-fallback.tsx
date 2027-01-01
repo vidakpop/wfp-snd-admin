@@ -39,7 +39,7 @@ export function DemoRecordFallback({
             key={row.label}
             className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5"
           >
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
+            <dt className="text-xs font-medium text-muted">
               {row.label}
             </dt>
             <dd className="text-right text-sm text-teal-dark">{row.value}</dd>

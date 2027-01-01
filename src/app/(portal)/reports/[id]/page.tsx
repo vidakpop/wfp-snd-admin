@@ -49,7 +49,7 @@ export default async function ReportPreviewPage({
     return (
       <>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
+          <p className="text-xs font-medium text-muted">
             Reports &amp; exports / Preview
           </p>
           <Link
@@ -87,7 +87,7 @@ export default async function ReportPreviewPage({
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">
+        <p className="text-xs font-medium text-muted">
           Reports &amp; exports / Preview
         </p>
         <Link
@@ -152,7 +152,7 @@ export default async function ReportPreviewPage({
       <div className="grid gap-6 xl:grid-cols-3">
         {/* Selected-columns preview */}
         <div className="space-y-6 xl:col-span-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <h2 className="text-xs font-semibold text-muted">
             Selected columns preview
           </h2>
           {report.sheets.map((sheet) => (
@@ -230,11 +230,11 @@ export default async function ReportPreviewPage({
                       <p className="text-sm font-medium text-teal-dark">
                         {entry.id} · {entry.exportedAt}
                       </p>
-                      <p className="text-[11px] text-muted">
+                      <p className="text-xs text-muted">
                         {entry.fileType} · snapshot {entry.snapshotVersion} ·{" "}
                         {entry.exportedBy} ({entry.role})
                       </p>
-                      <p className="text-[11px] text-muted">
+                      <p className="text-xs text-muted">
                         {entry.filtersUsed}
                       </p>
                     </div>

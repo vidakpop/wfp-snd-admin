@@ -32,7 +32,7 @@ import { DemoRecordFallback } from "@/components/data/demo-fallback";
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { DetailSkeleton } from "@/components/data/skeleton";
-import { formatUtcDate, orDash, titleCase } from "@/components/data/format";
+import { audienceName, formatUtcDate, orDash, titleCase } from "@/components/data/format";
 
 export function CommunityDetailLive({
   communityCode,
@@ -193,7 +193,7 @@ function CommunityDetailLiveContent({
                       <p className="font-mono text-xs text-muted">{cohort.group_code}</p>
                     </td>
                     <td className="table-cell">
-                      <Badge tone="mint">{cohort.audience}</Badge>
+                      {audienceName(cohort.audience)}
                     </td>
                     <td className="table-cell tabular-nums">{cohort.participant_count}</td>
                     <td className="table-cell tabular-nums">
@@ -263,7 +263,7 @@ function CommunityDetailLiveContent({
 
       {community.notes ? (
         <Card className="mb-6 px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             Community notes
           </p>
           <p className="mt-1.5 text-sm text-teal-dark">{community.notes}</p>

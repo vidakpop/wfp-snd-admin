@@ -62,7 +62,7 @@ export function SortableTh({
         type="button"
         onClick={() => onSort(toggleSort(sort, sortKey))}
         className={cn(
-          "inline-flex items-center gap-1 rounded text-xs font-semibold uppercase tracking-wide transition-colors hover:text-teal",
+          "inline-flex items-center gap-1 rounded text-[13px] font-medium transition-colors hover:text-teal",
           active ? "text-teal" : "text-muted",
         )}
       >

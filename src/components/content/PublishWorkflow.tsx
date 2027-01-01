@@ -144,7 +144,7 @@ export function PublishWorkflow({
               >
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-teal-dark">
                   <span
-                    className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold ${
+                    className={`grid h-5 w-5 place-items-center rounded-full text-xs font-bold ${
                       done ? "bg-teal text-white" : active ? "bg-teal text-white" : "bg-offwhite text-muted"
                     }`}
                   >
@@ -152,7 +152,7 @@ export function PublishWorkflow({
                   </span>
                   {s.title}
                 </p>
-                <p className="mt-0.5 pl-6.5 text-[11px] text-muted">{s.sub}</p>
+                <p className="mt-0.5 pl-6.5 text-xs text-muted">{s.sub}</p>
               </li>
             );
           })}
@@ -413,7 +413,7 @@ export function PublishWorkflow({
           />
           <div className="grid grid-cols-1 gap-4 px-5 py-4 sm:grid-cols-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <p className="text-xs font-semibold text-muted">
                 Assigned groups
               </p>
               <p className="mt-2 font-mono text-sm text-teal-dark">
@@ -421,7 +421,7 @@ export function PublishWorkflow({
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <p className="text-xs font-semibold text-muted">
                 Installed version (reported)
               </p>
               <p className="mt-2 text-sm text-teal-dark">
@@ -432,7 +432,7 @@ export function PublishWorkflow({
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <p className="text-xs font-semibold text-muted">
                 Follow-up
               </p>
               <p className="mt-2 text-sm text-teal-dark">

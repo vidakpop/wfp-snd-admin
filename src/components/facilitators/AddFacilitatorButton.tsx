@@ -146,7 +146,7 @@ export function AddFacilitatorButton() {
               }}
               placeholder="FAC-…, suggested automatically"
               spellCheck={false}
-              className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+              className="mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
             />
           </label>
           <label className="block text-xs font-medium text-muted-foreground">
@@ -155,7 +155,7 @@ export function AddFacilitatorButton() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Full name"
-              className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+              className="mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
             />
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -166,7 +166,7 @@ export function AddFacilitatorButton() {
                 onChange={(e) => setLanguages(e.target.value)}
                 placeholder="samburu, sw"
                 spellCheck={false}
-                className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+                className="mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
               />
             </label>
             <label className="block text-xs font-medium text-muted-foreground">
@@ -176,7 +176,7 @@ export function AddFacilitatorButton() {
                 onChange={(e) =>
                   setStatus(e.target.value as "active" | "on_leave")
                 }
-                className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors hover:border-primary/40"
+                className="mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors hover:border-primary/40"
               >
                 <option value="active">Active</option>
                 <option value="on_leave">On leave</option>
@@ -191,9 +191,9 @@ export function AddFacilitatorButton() {
               placeholder="Optional"
               inputMode="numeric"
               spellCheck={false}
-              className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+              className="mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
             />
-            <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+            <span className="mt-1 block text-xs font-normal text-muted-foreground">
               The code this facilitator types to sign in on their assigned
               tablet. Without one they cannot sign in until it is provisioned.
             </span>
@@ -203,7 +203,7 @@ export function AddFacilitatorButton() {
             <select
               value={deviceId}
               onChange={(e) => setDeviceId(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors hover:border-primary/40"
+              className="mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors hover:border-primary/40"
             >
               <option value="">No tablet assigned</option>
               {devices.map((d) => (

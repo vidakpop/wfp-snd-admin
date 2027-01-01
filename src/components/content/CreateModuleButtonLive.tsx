@@ -20,7 +20,7 @@ import {
 } from "@/lib/api";
 
 const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 focus-visible:border-teal";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 focus-visible:border-teal";
 const labelCls = "block text-xs font-medium text-muted-foreground";
 
 const AUDIENCES: { track: AudienceTrack; label: string; prefix: string }[] = [

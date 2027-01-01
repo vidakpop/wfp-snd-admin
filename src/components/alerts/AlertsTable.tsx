@@ -203,7 +203,7 @@ export function AlertsTable({ alerts }: { alerts: Alert[] }) {
               Clear
             </Button>
           ) : null}
-          <p className="ml-auto text-[11px] text-muted">
+          <p className="ml-auto text-xs text-muted">
             Demo: changes apply in this browser session only
           </p>
         </div>
@@ -297,7 +297,7 @@ export function AlertsTable({ alerts }: { alerts: Alert[] }) {
                       >
                         {a.type}
                       </Link>
-                      <p className="mt-0.5 font-mono text-[11px] text-muted">
+                      <p className="mt-0.5 font-mono text-xs text-muted">
                         {a.id}
                       </p>
                     </td>

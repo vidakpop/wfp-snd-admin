@@ -60,12 +60,12 @@ function StatusCell({ module }: { module: Module }) {
     <div className="flex flex-col items-start gap-1">
       <Badge tone={meta.tone}>{meta.label}</Badge>
       {module.flags?.map((flag) => (
-        <span key={flag} className="text-[11px] leading-tight text-amber">
+        <span key={flag} className="text-xs leading-tight text-amber">
           {flag}
         </span>
       ))}
       {module.status === "locked" && module.statusNote ? (
-        <span className="max-w-[16rem] text-[11px] leading-tight text-muted">
+        <span className="max-w-[16rem] text-xs leading-tight text-muted">
           {module.statusNote}
         </span>
       ) : null}
@@ -98,7 +98,7 @@ function ModuleTable({ modules }: { modules: Module[] }) {
                   >
                     {m.id}
                   </Link>
-                  <p className="mt-0.5 text-[11px] text-muted">#{m.sequence}</p>
+                  <p className="mt-0.5 text-xs text-muted">#{m.sequence}</p>
                 </td>
                 <td className="table-cell max-w-[18rem]">
                   <Link
@@ -108,7 +108,7 @@ function ModuleTable({ modules }: { modules: Module[] }) {
                     {m.title}
                   </Link>
                   {m.jingleId ? (
-                    <p className="mt-0.5 font-mono text-[11px] text-muted">
+                    <p className="mt-0.5 font-mono text-xs text-muted">
                       jingle {m.jingleId}
                     </p>
                   ) : null}
@@ -116,7 +116,7 @@ function ModuleTable({ modules }: { modules: Module[] }) {
                 <td className="table-cell">
                   <p className="font-mono text-sm text-teal-dark">{m.version}</p>
                   {m.draftVersion ? (
-                    <p className="mt-0.5 text-[11px] text-amber">
+                    <p className="mt-0.5 text-xs text-amber">
                       draft {m.draftVersion} in review
                     </p>
                   ) : null}
@@ -133,7 +133,7 @@ function ModuleTable({ modules }: { modules: Module[] }) {
                 <td className="table-cell max-w-[16rem]">
                   <p className="text-sm text-teal-dark">{m.availability}</p>
                   {m.prerequisites.length > 0 ? (
-                    <p className="mt-0.5 text-[11px] text-muted">
+                    <p className="mt-0.5 text-xs text-muted">
                       Prerequisite: {m.prerequisites.join(", ")}
                     </p>
                   ) : null}
@@ -217,7 +217,7 @@ async function CourseLibraryPageDemo({
         {/* Right column, walkthrough info cards */}
         <div className="space-y-4">
           <Card className="px-5 py-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="text-xs font-semibold text-muted">
               Pathways
             </p>
             <p className="mt-2 text-sm leading-relaxed text-teal-dark">
@@ -229,7 +229,7 @@ async function CourseLibraryPageDemo({
             </p>
           </Card>
           <Card className="px-5 py-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="text-xs font-semibold text-muted">
               Versioning
             </p>
             <p className="mt-2 text-sm leading-relaxed text-teal-dark">
@@ -241,7 +241,7 @@ async function CourseLibraryPageDemo({
             </p>
           </Card>
           <Card className="px-5 py-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="text-xs font-semibold text-muted">
               Editing
             </p>
             <p className="mt-2 text-sm leading-relaxed text-teal-dark">
@@ -252,7 +252,7 @@ async function CourseLibraryPageDemo({
             </p>
           </Card>
           <Card className="px-5 py-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="text-xs font-semibold text-muted">
               Releases
             </p>
             <p className="mt-2 text-sm leading-relaxed text-teal-dark">

@@ -89,7 +89,7 @@ function AlertDemoRecord({ code }: { code: string }) {
 function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted">
+      <dt className="text-xs font-medium text-muted">
         {label}
       </dt>
       <dd className="text-right text-sm text-teal-dark">{value}</dd>
@@ -228,7 +228,7 @@ function AlertDetailLiveContent({
             rows={3}
             maxLength={2000}
             placeholder="What fixed the incident…"
-            className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+            className="mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
           />
         </label>
       </ConfirmDialog>

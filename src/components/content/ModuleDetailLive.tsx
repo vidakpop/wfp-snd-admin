@@ -114,7 +114,7 @@ function ModuleDetailView({
         </section>
       ) : (
         <Card className="mt-6 px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             Publishing controls
           </p>
           <p className="mt-3 text-sm leading-relaxed text-teal-dark">
@@ -223,7 +223,7 @@ function ModuleAdminControls({
   return (
     <>
       <Card className="px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+        <p className="text-xs font-semibold text-muted">
           Review &amp; publishing
         </p>
         <p className="mt-2 text-xs text-muted">

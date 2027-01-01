@@ -23,7 +23,7 @@ import {
 import { roleLabel, useSession } from "@/lib/auth/session";
 
 const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 export function AccountSecurityCard({
   ownAccount,
@@ -130,7 +130,7 @@ export function AccountSecurityCard({
         </div>
       </div>
       <div className="border-t border-border px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+        <p className="text-xs font-semibold text-muted">
           Change password
         </p>
         <form

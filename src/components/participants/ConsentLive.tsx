@@ -25,7 +25,7 @@ import {
 } from "@/lib/api";
 
 const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 function formatStamp(iso: string | null): string {
   if (!iso) return "-";
@@ -102,7 +102,7 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
   return (
     <>
       <Card className="mb-4 border-amber-soft bg-amber-soft/60 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-amber">
+        <p className="text-xs font-semibold text-amber">
           Restricted access
         </p>
         <p className="mt-1.5 text-sm text-teal-dark">
@@ -119,7 +119,7 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
         />
         <div className="grid grid-cols-1 gap-4 px-5 py-4 sm:grid-cols-3">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               IVR consent
             </p>
             <p className="mt-1">
@@ -129,7 +129,7 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
             </p>
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Recorded at
             </p>
             <p className="mt-1 text-sm text-teal-dark">
@@ -137,7 +137,7 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
             </p>
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Cohort
             </p>
             <p className="mt-1 font-mono text-xs text-muted">

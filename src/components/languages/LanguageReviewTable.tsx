@@ -85,7 +85,7 @@ function ModuleFragment({
         <td className="table-cell">
           <span className="font-mono text-xs text-teal-dark">{row.def.key}</span>
           {row.def.commonAsset ? (
-            <span className="ml-2 text-[10px] uppercase tracking-wide text-muted" title="Package-common audio asset shared by every module">
+            <span className="ml-2 text-xs text-muted" title="Package-common audio asset shared by every module">
               common asset
             </span>
           ) : null}
@@ -100,7 +100,7 @@ function ModuleFragment({
         <td className="table-cell">
           <AudioStatusChip status={row.coverage.audio} configured={configured} />
           {!row.def.audioRequired ? (
-            <span className="ml-2 text-[10px] uppercase tracking-wide text-muted">
+            <span className="ml-2 text-xs text-muted">
               optional
             </span>
           ) : null}

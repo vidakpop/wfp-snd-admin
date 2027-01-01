@@ -75,7 +75,7 @@ export default async function ParticipantConsentPage({
       </p>
 
       <Card className="mb-4 border-amber-soft bg-amber-soft/60 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-amber">
+        <p className="text-xs font-semibold text-amber">
           Restricted access
         </p>
         <p className="mt-1.5 text-sm text-teal-dark">

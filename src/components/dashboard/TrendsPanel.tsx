@@ -20,7 +20,7 @@ export function TrendsPanel({
         title="Learning trends by module"
         description="Completion, active learning time, replay/skip and first-attempt accuracy · compare audiences and languages only where comparable."
       />
-      <p className="px-5 pt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <p className="px-5 pt-5 text-xs font-semibold text-muted-foreground">
         Completions recorded per week
       </p>
       <div className="flex items-end gap-3 px-5 pt-2">
@@ -43,7 +43,7 @@ export function TrendsPanel({
                 </div>
               )}
             </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">{week.label}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{week.label}</p>
           </div>
         ))}
       </div>

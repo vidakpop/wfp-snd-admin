@@ -48,7 +48,7 @@ import {
 import { useAdminMutation } from "@/components/data/use-admin-mutation";
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
-import { formatUtcDateTime, orDash } from "@/components/data/format";
+import { formatUtcDate, formatUtcDateTime, orDash } from "@/components/data/format";
 
 const ALL_SEVERITIES = "All severities";
 const ALL_STATUSES = "All statuses";
@@ -181,7 +181,7 @@ function AlertsDemoFallback() {
               key={t.area}
               className="grid gap-1 px-5 py-3 md:grid-cols-[16rem_1fr] md:gap-4"
             >
-              <dt className="text-xs font-semibold uppercase tracking-wide text-teal">
+              <dt className="text-xs font-semibold text-teal">
                 {t.area}
               </dt>
               <dd className="text-sm leading-relaxed text-teal-dark/90">
@@ -332,7 +332,7 @@ function AlertsLiveContent({
             />
           ) : (
             <div className="max-w-full overflow-x-auto">
-              <table className="w-full min-w-[1080px] text-left">
+              <table className="w-full min-w-[960px] text-left">
                 <caption className="sr-only">
                   Alert queue, filter by status.
                 </caption>
@@ -370,12 +370,12 @@ function AlertsLiveContent({
                         {alert.affected_kind === "device" ? (
                           <Link
                             href={`/devices/${alert.affected_ref}`}
-                            className="font-mono text-xs text-teal hover:underline"
+                            className="whitespace-nowrap font-mono text-xs text-teal hover:underline"
                           >
                             {alert.affected_ref}
                           </Link>
                         ) : (
-                          <span className="font-mono text-xs">{alert.affected_ref}</span>
+                          <span className="whitespace-nowrap font-mono text-xs">{alert.affected_ref}</span>
                         )}
                         <p className="text-xs capitalize text-muted">
                           {alert.affected_kind.replace(/_/g, " ")}
@@ -392,8 +392,11 @@ function AlertsLiveContent({
                       <td className="table-cell text-sm">
                         {orDash(alert.owner)}
                       </td>
-                      <td className="table-cell text-xs tabular-nums text-muted">
-                        {formatUtcDateTime(alert.latest_occurred_at_utc)}
+                      <td
+                        className="table-cell whitespace-nowrap"
+                        title={formatUtcDateTime(alert.latest_occurred_at_utc)}
+                      >
+                        {formatUtcDate(alert.latest_occurred_at_utc)}
                       </td>
                       <td className="table-cell text-right">
                         <span className="inline-flex items-center justify-end gap-3">
@@ -423,12 +426,6 @@ function AlertsLiveContent({
                               Resolve
                             </button>
                           ) : null}
-                          <Link
-                            href={`/alerts/${alert.alert_code}`}
-                            className="text-sm font-medium text-teal hover:underline"
-                          >
-                            View
-                          </Link>
                         </span>
                       </td>
                     </tr>

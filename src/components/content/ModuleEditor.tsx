@@ -33,9 +33,9 @@ import {
 } from "@/lib/demo/content";
 
 const inputClass =
-  "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark placeholder:text-muted/70 disabled:bg-offwhite disabled:text-muted";
+  "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark placeholder:text-muted/70 disabled:bg-offwhite disabled:text-muted";
 const fieldLabel =
-  "mb-1 block text-xs font-semibold uppercase tracking-wide text-muted";
+  "mb-1 block text-xs font-semibold text-muted";
 
 type Tab = "screens" | "assets" | "history";
 
@@ -245,7 +245,7 @@ export function ModuleEditor({
                           className="min-w-0 flex-1 text-left"
                           aria-current={s.id === selected?.id ? "true" : undefined}
                         >
-                          <p className="font-mono text-[11px] text-muted">
+                          <p className="font-mono text-xs text-muted">
                             {String(i + 1).padStart(2, "0")} · {s.key}
                           </p>
                           <p className="mt-0.5 truncate text-sm font-medium text-teal-dark">
@@ -432,22 +432,22 @@ export function ModuleEditor({
                                     {sl.required ? (
                                       <span className="text-rose"> *</span>
                                     ) : null}
-                                    <span className="ml-1.5 text-[11px] text-muted">
+                                    <span className="ml-1.5 text-xs text-muted">
                                       {ASSET_KIND_LABELS[sl.kind]}
                                     </span>
                                   </p>
                                   {attached ? (
                                     isGame ? (
-                                      <p className="truncate font-mono text-[11px] text-teal">
+                                      <p className="truncate font-mono text-xs text-teal">
                                         {game ? `${game.id}, ${game.name}` : sl.assetId}
                                       </p>
                                     ) : (
-                                      <p className="truncate font-mono text-[11px] text-teal">
+                                      <p className="truncate font-mono text-xs text-teal">
                                         {sl.assetId}
                                       </p>
                                     )
                                   ) : (
-                                    <p className="text-[11px] text-amber">Not attached</p>
+                                    <p className="text-xs text-amber">Not attached</p>
                                   )}
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -560,14 +560,14 @@ export function ModuleEditor({
             <div className="space-y-4 lg:col-span-4">
               <Card className="px-5 py-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  <p className="text-xs font-semibold text-muted">
                     Draft preview
                   </p>
                   <label className="flex items-center gap-2 text-xs font-medium text-muted">
                     Language
                     <select
                       aria-label="Preview language"
-                      className="rounded-lg border border-border bg-white px-2 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+                      className="rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
                       value={previewLang}
                       onChange={(e) => setPreviewLang(e.target.value as LanguageCode)}
                     >
@@ -611,7 +611,7 @@ export function ModuleEditor({
               </Card>
 
               <Card className="px-5 py-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                <p className="text-xs font-semibold text-muted">
                   Validation
                 </p>
                 {flags.length === 0 ? (
@@ -640,7 +640,7 @@ export function ModuleEditor({
               </Card>
 
               <Card className="px-5 py-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                <p className="text-xs font-semibold text-muted">
                   Sequence
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-teal-dark">
@@ -705,7 +705,7 @@ export function ModuleEditor({
                         <td className="table-cell">
                           <p className="font-mono text-sm text-teal-dark">{a.file}</p>
                           {a.note ? (
-                            <p className="mt-0.5 max-w-[16rem] text-[11px] text-muted">{a.note}</p>
+                            <p className="mt-0.5 max-w-[16rem] text-xs text-muted">{a.note}</p>
                           ) : null}
                         </td>
                         <td className="table-cell">{ASSET_KIND_LABELS[a.kind]}</td>

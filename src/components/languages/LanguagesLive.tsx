@@ -27,7 +27,7 @@ import {
 import { languageLabel } from "@/components/content/module-meta";
 
 const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 const CODE_PATTERN = /^[a-z0-9_-]{2,16}$/;
 
@@ -195,13 +195,13 @@ export function LanguagesLive() {
             <caption className="sr-only">Narration language catalogue</caption>
             <thead className="table-head">
               <tr>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Language</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Status</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Registered assets</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Notes</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Updated</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Language</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Status</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Registered assets</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Notes</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Updated</th>
                 {canWrite ? (
-                  <th scope="col" className="px-5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide">Actions</th>
+                  <th scope="col" className="px-5 py-2.5 text-right text-xs font-semibold">Actions</th>
                 ) : null}
               </tr>
             </thead>

@@ -28,7 +28,7 @@ import {
 } from "@/lib/api";
 
 const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 const ID_PATTERN = /^[A-Z0-9-]{3,16}$/;
 
@@ -251,14 +251,14 @@ export function SupportContactsLive() {
             <caption className="sr-only">Support contact directory</caption>
             <thead className="table-head">
               <tr>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Role</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Scope</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Phone</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Hours</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Languages</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Status</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Role</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Scope</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Phone</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Hours</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Languages</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Status</th>
                 {canWrite ? (
-                  <th scope="col" className="px-5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide">Actions</th>
+                  <th scope="col" className="px-5 py-2.5 text-right text-xs font-semibold">Actions</th>
                 ) : null}
               </tr>
             </thead>

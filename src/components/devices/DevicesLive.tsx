@@ -199,14 +199,8 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
         />
       </div>
 
-      <p className="mb-6 max-w-3xl text-xs text-muted">
-        Last sync is the tablet’s last successful sync; last seen,
-        offline queue counts, battery and storage are its most recent
-        reports. Status thresholds follow the community sync schedules.
-      </p>
-
       <FilterBar>
-        <label className="flex items-center gap-2 text-xs font-medium text-muted">
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
           Search
           <input
             type="search"
@@ -214,7 +208,7 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Device, asset tag, custodian…"
             aria-label="Search the live device fleet"
-            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+            className="w-56 rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
           />
         </label>
         <FilterSelect
@@ -239,7 +233,6 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
       <Card>
         <CardHeader
           title="Inventory"
-          description="Live fleet. Bands: Active ≤ 7 d · Expected 8-28 d · Stale > 28 d · Never synced = no successful sync recorded."
           actions={
             <span className="text-xs text-muted">
               {sorted.length} shown · {devices.length} total

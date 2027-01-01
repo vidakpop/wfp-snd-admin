@@ -499,13 +499,13 @@ export function SlotCard({
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-teal-dark">{slot.label}</span>
             {slot.required ? (
-              <span className="rounded-full bg-offwhite px-2 py-0.5 text-[11px] font-medium text-muted">Required</span>
+              <span className="rounded-full bg-offwhite px-2 py-0.5 text-xs font-medium text-muted">Required</span>
             ) : (
-              <span className="rounded-full bg-offwhite px-2 py-0.5 text-[11px] font-medium text-muted">Optional</span>
+              <span className="rounded-full bg-offwhite px-2 py-0.5 text-xs font-medium text-muted">Optional</span>
             )}
             {slot.expected_key ? (
               <span
-                className="font-mono text-[11px] text-muted/70"
+                className="font-mono text-xs text-muted/70"
                 title="The internal key uploads are registered under. You never type it."
               >
                 {slot.expected_key}
@@ -527,7 +527,7 @@ export function SlotCard({
             <div key={child.field} className="mt-3 rounded-lg bg-offwhite/70 px-3 py-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold text-teal-dark">↳ {child.label}</span>
-                <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-muted">Optional</span>
+                <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium text-muted">Optional</span>
               </div>
               <SlotBody
                 moduleCode={moduleCode}

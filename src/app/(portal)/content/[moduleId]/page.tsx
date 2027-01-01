@@ -88,7 +88,7 @@ async function ModuleEditorPageDemo({
       {/* Module settings summary (§06 module configuration) */}
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             Module configuration
           </p>
           <dl className="mt-3 space-y-2 text-sm">
@@ -127,7 +127,7 @@ async function ModuleEditorPageDemo({
         </Card>
 
         <Card className="px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             Objectives
           </p>
           <ul className="mt-3 space-y-1.5 text-sm text-teal-dark">
@@ -150,7 +150,7 @@ async function ModuleEditorPageDemo({
         </Card>
 
         <Card className="px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             Languages &amp; translation coverage
           </p>
           <div className="mt-3 space-y-2">

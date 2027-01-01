@@ -15,8 +15,9 @@
  *     endpoints above, never a fabricated learning series.
  */
 import Link from "next/link";
-import { useMemo } from "react";
-import { Badge, Card, CardHeader, EmptyState, StatCard } from "@/components/ui";
+import { useMemo, useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { Badge, Card, CardHeader, EmptyState } from "@/components/ui";
 import { DashboardView } from "@/components/dashboard/DashboardView";
 import { DASHBOARD_DEMO } from "@/lib/demo/dashboard";
 import {
@@ -34,7 +35,7 @@ import {
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { DashboardSkeleton } from "@/components/data/skeleton";
-import { formatUtcDateTime } from "@/components/data/format";
+import { audienceName, formatEatDateTime } from "@/components/data/format";
 
 interface DashboardLiveData {
   overview: ProgrammeOverview;
@@ -74,142 +75,46 @@ export function DashboardLive() {
   );
 }
 
-/* ------------------------------------------------------------------ KPIs -- */
-
+/**
+ * Reading order: is the data current, what needs someone today, then the
+ * size of the programme. Each fact appears once.
+ */
 function DashboardLiveContent({ data }: { data: DashboardLiveData }) {
   const { overview, devices, alerts, cohorts, facilitators } = data;
 
-  const activeFacilitators = facilitators.filter(
-    (f) => f.status.toLowerCase() === "active",
-  ).length;
-  const communitiesCovered = new Set(
-    facilitators
-      .map((f) => f.community_name)
-      .filter((name): name is string => name !== null),
-  ).size;
-  const latestSeen = devices.reduce<string | null>(
-    (max, d) =>
-      d.last_seen_at_utc !== null && (max === null || d.last_seen_at_utc > max)
-        ? d.last_seen_at_utc
-        : max,
-    null,
-  );
-
-  const kpis = [
-    {
-      key: "devices",
-      label: "Devices synced",
-      value: String(overview.devices.synced_30d),
-      denominator: String(overview.devices.total),
-      hint: `${overview.devices.by_band.active} sync weekly · ${overview.devices.by_band.expected} due · ${overview.devices.by_band.stale} stale`,
-      tone: "teal" as const,
-      href: "/devices",
-    },
-    {
-      key: "communities",
-      label: "Communities",
-      value: String(overview.communities.active),
-      denominator: String(overview.communities.total),
-      hint: "Active communities",
-      tone: "teal" as const,
-      href: "/communities",
-    },
-    {
-      key: "cohorts",
-      label: "Cohorts",
-      value: String(overview.cohorts.total),
-      hint: audienceHint(overview.cohorts.by_audience),
-      tone: "teal" as const,
-      href: "/communities",
-    },
-    {
-      key: "participants",
-      label: "Participants active",
-      value: String(overview.participants.active),
-      denominator: String(overview.participants.total),
-      hint: `${overview.participants.ivr_opted_in} opted in to IVR`,
-      tone: "sky" as const,
-      href: "/participants",
-    },
-    {
-      key: "alerts",
-      label: "Open alerts",
-      value: String(overview.alerts.open),
-      hint: `${overview.alerts.critical_open} critical open · ${overview.alerts.acknowledged} acknowledged`,
-      tone: overview.alerts.critical_open > 0 ? ("rose" as const) : ("teal" as const),
-      href: "/alerts",
-    },
-    {
-      key: "facilitators",
-      label: "Facilitators",
-      value: String(facilitators.length),
-      hint: `${activeFacilitators} active · covering ${communitiesCovered} communities`,
-      tone: "teal" as const,
-      href: "/facilitators",
-    },
-  ];
-
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        {kpis.map((kpi) => (
-          <Link
-            key={kpi.key}
-            href={kpi.href}
-            className="block rounded-xl transition-transform duration-200 hover:-translate-y-0.5"
-          >
-            <StatCard
-              label={kpi.label}
-              value={kpi.value}
-              denominator={kpi.denominator}
-              hint={kpi.hint}
-              tone={kpi.tone}
-            />
-          </Link>
-        ))}
+      <FreshnessLine overview={overview} devices={devices} />
+
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <FollowUpList alerts={alerts} devices={devices} cohorts={cohorts} />
+        </div>
+        <ProgrammeFacts overview={overview} facilitators={facilitators} />
       </div>
 
-      <LiveFreshnessCard
-        overview={overview}
-        devices={devices}
-        latestSeen={latestSeen}
-      />
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <RosterCoveragePanel overview={overview} cohorts={cohorts} />
-        <LiveOperationalList alerts={alerts} devices={devices} cohorts={cohorts} />
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <TabletSync overview={overview} />
+        </div>
+        <GroupsByAudience overview={overview} cohorts={cohorts} />
       </div>
-
-      <FleetAndCohortsPanel overview={overview} cohorts={cohorts} />
     </div>
-  );
-}
-
-function audienceHint(byAudience: Record<string, number>): string {
-  const audiences = Object.keys(byAudience).sort();
-  return (
-    audiences
-      .map((audience) => `${byAudience[audience]} ${audience}`)
-      .join(" · ") || "No cohorts"
   );
 }
 
 /* ----------------------------------------------------------- freshness --- */
 
-function LiveFreshnessCard({
+function FreshnessLine({
   overview,
   devices,
-  latestSeen,
 }: {
   overview: ProgrammeOverview;
   devices: DeviceOut[];
-  latestSeen: string | null;
 }) {
-  const staleDevices = devices.filter((d) => d.sync_band === "stale");
-  const staleCommunities = [
-    ...new Set(
-      staleDevices.map((d) => d.community_name).filter((name): name is string => name !== null),
-    ),
+  const stale = devices.filter((d) => d.sync_band === "stale");
+  const places = [
+    ...new Set(stale.map((d) => d.community_name).filter((n): n is string => n !== null)),
   ].sort();
   const lastSync = devices.reduce<string | null>(
     (max, d) =>
@@ -218,139 +123,85 @@ function LiveFreshnessCard({
         : max,
     null,
   );
-
   return (
-    <Card>
-      <CardHeader
-        title="Data freshness"
-        description="Tablets sync when they reach network coverage, so recent activity may arrive late."
-      />
-      <div className="flex flex-col gap-4 px-5 py-5">
-        <p className="text-xs text-muted-foreground">
-          Last device check-in{" "}
-          <span className="font-medium text-foreground">
-            {formatUtcDateTime(latestSeen)}
-          </span>
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <FreshnessFact label="Synced in the last 30 days">
-            {overview.devices.synced_30d} / {overview.devices.total}
-          </FreshnessFact>
-          <FreshnessFact label="Stale devices">
-            {staleDevices.length === 0 ? "None" : staleDevices.length}
-          </FreshnessFact>
-          <FreshnessFact label="Fleet's last successful sync">
-            {formatUtcDateTime(lastSync)}
-          </FreshnessFact>
-          <FreshnessFact label="Communities awaiting sync">
-            {staleCommunities.length === 0
-              ? "None, all reporting on time"
-              : staleCommunities.join(", ")}
-          </FreshnessFact>
-        </div>
-      </div>
-    </Card>
+    <p className="max-w-[80ch] text-base text-foreground">
+      <span className="font-semibold tabular-nums">
+        {overview.devices.synced_30d} of {overview.devices.total} tablets
+      </span>{" "}
+      have sent data in the last 30 days.{" "}
+      {stale.length > 0 ? (
+        <Link href="/devices" className="font-medium text-warning underline underline-offset-4">
+          {stale.length} overdue{places.length > 0 ? `: ${places.join(", ")}` : ""}
+        </Link>
+      ) : (
+        "None are overdue."
+      )}
+      <span className="block text-sm text-muted-foreground">
+        Latest sync {formatEatDateTime(lastSync)}. Tablets send data when they reach
+        network, so recent sessions may be missing.
+      </span>
+    </p>
   );
 }
 
-function FreshnessFact({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="min-w-0">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-1 text-sm font-semibold tabular-nums text-foreground">
-        {children}
-      </p>
-    </div>
-  );
-}
+/* ------------------------------------------------------ programme facts -- */
 
-/* ---------------------------------------------------- roster coverage ---- */
-
-/**
- * Replaces the demo learning funnel honestly: the live API exposes real
- * roster counts (registered → active → IVR opted-in) but no learning-event
- * series, so reach/engagement steps are labelled as requiring analytics
- * endpoints instead of being fabricated.
- */
-function RosterCoveragePanel({
+function ProgrammeFacts({
   overview,
-  cohorts,
+  facilitators,
 }: {
   overview: ProgrammeOverview;
-  cohorts: CohortListItem[];
+  facilitators: FacilitatorListItem[];
 }) {
-  const participants = overview.participants;
-  const rosterDenominator = participants.total;
-  const pct = (n: number) =>
-    rosterDenominator === 0 ? 0 : Math.round((n / rosterDenominator) * 100);
-  const steps = [
-    { label: "Registered", value: participants.total },
-    { label: "Active", value: participants.active },
-    { label: "IVR opted in", value: participants.ivr_opted_in },
+  const { participants, communities, cohorts } = overview;
+  const activeFacilitators = facilitators.filter(
+    (f) => f.status.toLowerCase() === "active",
+  ).length;
+  const facts = [
+    { label: "Active participants", value: participants.active, of: participants.total, href: "/participants" },
+    { label: "Agreed to IVR calls", value: participants.ivr_opted_in, of: participants.total, href: "/ivr" },
+    { label: "Active facilitators", value: activeFacilitators, of: facilitators.length, href: "/facilitators" },
+    { label: "Active communities", value: communities.active, of: communities.total, href: "/communities" },
+    { label: "Groups", value: cohorts.total, of: null, href: "/groups" },
   ];
-
   return (
-    <Card className="lg:col-span-2">
-      <CardHeader
-        title="Roster coverage"
-        description="Registered participants, active learners and IVR consent across the programme roster."
-      />
-      <div className="flex h-3 overflow-hidden rounded-full bg-secondary/60 mx-5">
-        {steps.map((step, i) => {
-          const width = Math.max(pct(step.value) - (steps[i + 1] ? pct(steps[i + 1].value) : 0), 0);
-          return (
-            <div
-              key={step.label}
-              className={["bg-primary/45", "bg-primary/70", "bg-primary"][i] ?? "bg-primary"}
-              style={{ width: `${width}%` }}
-              title={`${step.label}: ${step.value}`}
-            />
-          );
-        })}
-      </div>
-      <dl className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-3">
-        {steps.map((step) => (
-          <div key={step.label}>
-            <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              {step.label}
-            </dt>
-            <dd className="mt-1 text-sm font-semibold tabular-nums text-foreground">
-              {step.value}
-              <span className="ml-1 font-normal text-muted-foreground">
-                / {rosterDenominator}
+    <Card>
+      <CardHeader title="Programme" />
+      <ul className="divide-y divide-border">
+        {facts.map((fact) => (
+          <li key={fact.label}>
+            <Link
+              href={fact.href}
+              className="flex items-baseline justify-between gap-4 px-5 py-3 transition-colors hover:bg-secondary/50"
+            >
+              <span className="text-sm text-muted-foreground">{fact.label}</span>
+              <span className="text-lg font-semibold tabular-nums text-foreground">
+                {fact.value}
+                {fact.of !== null ? (
+                  <span className="text-sm font-normal text-muted-foreground"> of {fact.of}</span>
+                ) : null}
               </span>
-            </dd>
-          </div>
+            </Link>
+          </li>
         ))}
-      </dl>
-      <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
-        {cohorts.length} cohorts across {overview.communities.active} active
-        communities.
-      </p>
+      </ul>
     </Card>
   );
 }
 
 /* ------------------------------------------------------- follow-up list -- */
 
+const FOLLOW_UP_PREVIEW = 6;
+
 interface LiveOpsItem {
   id: string;
   severity: "critical" | "warning" | "info";
-  category: string;
   title: string;
   detail: string;
   href: string;
 }
 
-function LiveOperationalList({
+function FollowUpList({
   alerts,
   devices,
   cohorts,
@@ -365,17 +216,21 @@ function LiveOperationalList({
       .map((a) => ({
         id: a.alert_code,
         severity: a.severity === "critical" ? "critical" : "warning",
-        category: a.alert_type,
         title: a.title,
-        detail: `Affected ${a.affected_kind} ${a.affected_ref}${a.owner ? ` · owner ${a.owner}` : " · unassigned"}`,
+        detail: `${a.affected_ref} · ${a.owner ? `with ${a.owner}` : "nobody assigned"}`,
         href: `/alerts/${a.alert_code}`,
       }));
     const staleDevices: LiveOpsItem[] = devices
-      .filter((d) => d.sync_band === "stale" && !d.revoked)
+      .filter(
+        (d) =>
+          d.sync_band === "stale" &&
+          !d.revoked &&
+          // An open alert about this tablet already says so.
+          !alerts.some((a) => a.status === "open" && a.affected_ref === d.tablet_device_id),
+      )
       .map((d) => ({
         id: d.tablet_device_id,
         severity: "warning",
-        category: "Sync",
         title: `${d.tablet_device_id} overdue for sync`,
         detail: `${d.days_since_sync ?? "-"} days since last sync · ${d.community_name ?? "no community"}`,
         href: `/devices/${d.tablet_device_id}`,
@@ -385,167 +240,157 @@ function LiveOperationalList({
       .map((c) => ({
         id: c.group_code,
         severity: "info",
-        category: "Facilitator assignment",
-        title: `${c.group_code} has no facilitator`,
-        detail: `Active cohort · roster ${c.roster_size} · ${c.community_name ?? "no community"}`,
-        href: `/communities/${c.community_code ?? ""}`,
+        title: `${c.cohort_name} has no facilitator`,
+        detail: `${c.roster_size} participants · ${c.community_name ?? "no community"}`,
+        href: `/groups/${c.group_code}`,
       }));
-    return [...openAlerts, ...staleDevices, ...unassignedCohorts];
+    const rank = { critical: 0, warning: 1, info: 2 };
+    return [...openAlerts, ...staleDevices, ...unassignedCohorts].sort(
+      (a, b) => rank[a.severity] - rank[b.severity],
+    );
   }, [alerts, devices, cohorts]);
+
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? items : items.slice(0, FOLLOW_UP_PREVIEW);
 
   return (
     <Card>
-      <CardHeader
-        title="Priority follow-up"
-        description="Open alerts and stale devices that need attention. Select a row to open its record."
-        actions={<Badge tone="rose">{items.length} open</Badge>}
-      />
+      <CardHeader title={items.length === 0 ? "Needs follow-up" : `Needs follow-up (${items.length})`} />
       {items.length === 0 ? (
-        <EmptyState
-          title="No open items"
-          description="Nothing needs follow-up right now."
-        />
+        <EmptyState title="Nothing needs follow-up right now" />
       ) : (
-        <ul>
-          {items.map((item) => (
-            <li key={item.id} className="border-b border-border last:border-b-0">
+        <ul className="divide-y divide-border">
+          {shown.map((item) => (
+            <li key={item.id}>
               <Link
                 href={item.href}
-                className="group flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-secondary/50"
+                className="group grid grid-cols-[5rem_1fr_auto] items-start gap-3 px-5 py-3 transition-colors hover:bg-secondary/50"
               >
-                <Badge
-                  tone={
-                    item.severity === "critical"
-                      ? "rose"
+                <span>
+                  <Badge
+                    tone={
+                      item.severity === "critical"
+                        ? "rose"
+                        : item.severity === "warning"
+                          ? "amber"
+                          : "gray"
+                    }
+                  >
+                    {item.severity === "critical"
+                      ? "Critical"
                       : item.severity === "warning"
-                        ? "amber"
-                        : "sky"
-                  }
-                >
-                  {item.severity === "critical"
-                    ? "Critical"
-                    : item.severity === "warning"
-                      ? "Warning"
-                      : "Info"}
-                </Badge>
-                <span className="min-w-0 flex-1">
+                        ? "Warning"
+                        : "To do"}
+                  </Badge>
+                </span>
+                <span className="min-w-0">
                   <span className="block text-sm font-medium text-foreground group-hover:text-primary">
                     {item.title}
                   </span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                    {item.detail}
-                  </span>
-                  <span className="mt-0.5 block text-[11px] uppercase tracking-wide text-muted">
-                    {item.category}
-                  </span>
+                  <span className="mt-0.5 block text-sm text-muted-foreground">{item.detail}</span>
                 </span>
-                <span
+                <ChevronRight
                   aria-hidden
-                  className="self-center text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                >
-                  →
-                </span>
+                  className="size-4 self-center text-muted-foreground group-hover:text-primary"
+                />
               </Link>
             </li>
           ))}
         </ul>
       )}
+      {items.length > FOLLOW_UP_PREVIEW ? (
+        <button
+          type="button"
+          aria-expanded={showAll}
+          onClick={() => setShowAll((open) => !open)}
+          className="w-full border-t border-border px-5 py-3 text-left text-sm font-medium text-primary hover:bg-secondary/50"
+        >
+          {showAll ? "Show fewer" : `Show all ${items.length}`}
+        </button>
+      ) : null}
     </Card>
   );
 }
 
-/* -------------------------------------------------- fleet & cohort panel -- */
+/* --------------------------------------------------------- tablet sync --- */
 
-/**
- * Replaces the demo weekly-completion/module-trend series: real device-band
- * and cohort-audience distributions computed from the live endpoints. The
- * per-module learning table is explicitly marked as requiring analytics
- * endpoints, no numbers are invented.
- */
-function FleetAndCohortsPanel({
+function TabletSync({ overview }: { overview: ProgrammeOverview }) {
+  const { by_band: band, total } = overview.devices;
+  const bands = [
+    { label: "Within a week", value: band.active, className: "bg-primary" },
+    { label: "8 to 28 days ago", value: band.expected, className: "bg-primary/45" },
+    { label: "Overdue, more than 28 days", value: band.stale, className: "bg-warning" },
+  ];
+  return (
+    <Card>
+      <CardHeader title="When tablets last synced" />
+      <div className="px-5 py-5">
+        <div aria-hidden className="flex h-4 gap-0.5 overflow-hidden rounded-md bg-secondary">
+          {bands
+            .filter((b) => b.value > 0)
+            .map((b) => (
+              <div
+                key={b.label}
+                className={b.className}
+                style={{ width: `${(b.value / Math.max(total, 1)) * 100}%` }}
+              />
+            ))}
+        </div>
+        <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+          {bands.map((b) => (
+            <div key={b.label}>
+              <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span aria-hidden className={`size-2.5 shrink-0 rounded-sm ${b.className}`} />
+                {b.label}
+              </dt>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">{b.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Card>
+  );
+}
+
+/* -------------------------------------------------- groups by audience --- */
+
+function GroupsByAudience({
   overview,
   cohorts,
 }: {
   overview: ProgrammeOverview;
   cohorts: CohortListItem[];
 }) {
-  const bands = [
-    { label: "Active ≤ 7 d", value: overview.devices.by_band.active, className: "bg-primary" },
-    { label: "Expected 8-28 d", value: overview.devices.by_band.expected, className: "bg-primary/60" },
-    { label: "Stale > 28 d", value: overview.devices.by_band.stale, className: "bg-primary/30" },
-  ];
-  const maxBand = Math.max(...bands.map((b) => b.value), 1);
-  const audiences = Object.keys(overview.cohorts.by_audience).sort();
-  const cohortRows = audiences.map((audience) => ({
-    audience,
-    count: overview.cohorts.by_audience[audience],
-    roster: cohorts
-      .filter((c) => c.audience === audience)
-      .reduce((sum, c) => sum + c.roster_size, 0),
-  }));
-
+  const rows = Object.keys(overview.cohorts.by_audience)
+    .sort()
+    .map((audience) => ({
+      audience,
+      groups: overview.cohorts.by_audience[audience],
+      people: cohorts
+        .filter((c) => c.audience === audience)
+        .reduce((sum, c) => sum + c.roster_size, 0),
+    }));
   return (
     <Card>
-      <CardHeader
-        title="Fleet sync status"
-        description="How recently each tablet last synced, and cohort rosters by audience."
-      />
-      <div className="grid gap-8 px-5 py-5 lg:grid-cols-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Devices by sync band
-          </p>
-          <div className="mt-3 space-y-3">
-            {bands.map((band) => (
-              <div key={band.label}>
-                <div className="flex items-baseline justify-between text-xs">
-                  <span className="text-foreground">{band.label}</span>
-                  <span className="font-semibold tabular-nums text-foreground">
-                    {band.value} / {overview.devices.total}
-                  </span>
-                </div>
-                <div className="mt-1 h-3 rounded-md bg-secondary/60">
-                  <div
-                    className={`h-full rounded-md ${band.className}`}
-                    style={{
-                      width: `${Math.max(Math.round((band.value / maxBand) * 100), 4)}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Cohorts & roster size by audience
-          </p>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full">
-              <thead className="table-head">
-                <tr>
-                  <th scope="col" className="px-2 py-2 text-left">Audience</th>
-                  <th scope="col" className="px-2 py-2 text-left">Cohorts</th>
-                  <th scope="col" className="px-2 py-2 text-left">Roster</th>
-                </tr>
-              </thead>
-              <tbody>
-                {cohortRows.map((row) => (
-                  <tr key={row.audience} className="table-row">
-                    <td className="table-cell font-medium">{row.audience}</td>
-                    <td className="table-cell tabular-nums">{row.count}</td>
-                    <td className="table-cell tabular-nums">{row.roster}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-xs text-muted">
-            Module-level learning analytics arrive with the analytics
-            release.
-          </p>
-        </div>
-      </div>
+      <CardHeader title="Groups by audience" />
+      <table className="w-full">
+        <thead className="table-head">
+          <tr>
+            <th scope="col" className="px-5 py-2 text-left">Audience</th>
+            <th scope="col" className="px-3 py-2 text-right">Groups</th>
+            <th scope="col" className="px-5 py-2 text-right">People</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.audience} className="border-b border-border text-sm last:border-b-0">
+              <td className="px-5 py-2.5">{audienceName(row.audience)}</td>
+              <td className="px-3 py-2.5 text-right tabular-nums">{row.groups}</td>
+              <td className="px-5 py-2.5 text-right tabular-nums">{row.people}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Card>
   );
 }

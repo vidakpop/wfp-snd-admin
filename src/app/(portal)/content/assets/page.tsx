@@ -43,7 +43,7 @@ async function AssetsPageDemo({
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-xl border border-border bg-white px-5 py-4 shadow-[0_1px_2px_rgba(36,59,53,0.05)]">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="text-xs font-semibold text-muted">
               Versioning
             </p>
             <p className="mt-2 text-sm leading-relaxed text-teal-dark">
@@ -52,7 +52,7 @@ async function AssetsPageDemo({
             </p>
           </div>
           <div className="rounded-xl border border-border bg-white px-5 py-4 shadow-[0_1px_2px_rgba(36,59,53,0.05)]">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="text-xs font-semibold text-muted">
               Offline formats
             </p>
             <p className="mt-2 text-sm leading-relaxed text-teal-dark">
@@ -62,7 +62,7 @@ async function AssetsPageDemo({
             </p>
           </div>
           <div className="rounded-xl border border-border bg-white px-5 py-4 shadow-[0_1px_2px_rgba(36,59,53,0.05)]">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="text-xs font-semibold text-muted">
               Approval gate
             </p>
             <p className="mt-2 text-sm leading-relaxed text-teal-dark">

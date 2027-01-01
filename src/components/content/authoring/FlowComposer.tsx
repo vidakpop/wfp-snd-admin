@@ -180,7 +180,7 @@ export function RenameScreenDialog({
       onConfirm={() => void save()}
     >
       <label className="mt-3 block">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+        <span className="text-xs font-semibold text-muted">
           Label
         </span>
         <input

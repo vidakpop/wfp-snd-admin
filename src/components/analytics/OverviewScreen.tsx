@@ -405,7 +405,7 @@ export function OverviewScreen() {
                   </tbody>
                 </table>
               </div>
-              <p className="px-5 py-3 text-[11px] text-muted">
+              <p className="px-5 py-3 text-xs text-muted">
                 First-attempt accuracy reported per module, language and content version, historical results
                 reference the exact version actually viewed and are never recalculated against a new answer key.
               </p>
@@ -494,7 +494,7 @@ export function OverviewScreen() {
               </div>
             </div>
             <div className="border-t border-border/70 px-5 py-4">
-              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">
+              <p className="mb-2 text-xs font-medium text-muted">
                 Top read-aloud replay counts by screen and language
               </p>
               {readAloud.length === 0 ? (

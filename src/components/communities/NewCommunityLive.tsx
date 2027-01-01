@@ -38,7 +38,7 @@ const AUDIENCE_LABEL: Record<(typeof AUDIENCES)[number], string> = {
 type Errors = Record<string, string>;
 
 const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 export function NewCommunityLive() {
   const [communities, setCommunities] = useState<CommunityOut[]>([]);

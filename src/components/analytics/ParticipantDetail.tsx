@@ -171,7 +171,7 @@ export function ParticipantDetail({ code }: { code: string }) {
         </div>
       </Card>
 
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
+      <h2 className="mb-3 text-sm font-semibold text-muted">
         Activity timelines, {totals.loginDates.length} received session{totals.loginDates.length === 1 ? "" : "s"}
       </h2>
       {sessionsNewestFirst.map((s) => (

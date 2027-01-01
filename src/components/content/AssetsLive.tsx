@@ -73,9 +73,9 @@ import {
 import { UploadIcon } from "@/components/content/icons";
 
 const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 const fieldLabel =
-  "mb-1 block text-xs font-semibold uppercase tracking-wide text-muted";
+  "mb-1 block text-xs font-semibold text-muted";
 const actionCls =
   "text-sm font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:pointer-events-none disabled:text-muted-foreground/60 disabled:hover:no-underline";
 
@@ -466,7 +466,7 @@ function AssetUploadCard({
                 {fieldErrors.assetKey}
               </p>
             ) : (
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="mt-1 text-xs text-muted">
                 Lowercase letters, digits and underscores (1-64).
               </p>
             )}
@@ -516,7 +516,7 @@ function AssetUploadCard({
               <option value="image">Image</option>
               <option value="document">Document, transcript · WebVTT</option>
             </select>
-            <p className="mt-1 text-[11px] text-muted">
+            <p className="mt-1 text-xs text-muted">
               Left derived, the server reads the content type (422 on
               unknowns). Documents, transcripts and captions, are always
               sent as their type: a PDF content type cannot be derived.
@@ -667,7 +667,7 @@ function AssetLibraryCard({
                     >
                       {asset.module_code}
                     </Link>
-                    <p className="mt-0.5 text-[11px] text-muted">
+                    <p className="mt-0.5 text-xs text-muted">
                       {audienceLabel(asset.audience_track)}
                     </p>
                   </td>

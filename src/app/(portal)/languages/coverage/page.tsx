@@ -130,7 +130,7 @@ export default async function CoveragePage({
       </div>
 
       <FilterBar>
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">Module scope</p>
+        <p className="text-xs font-semibold text-muted">Module scope</p>
         <ScopeChips params={params} />
         <p className="ml-auto text-xs text-muted">
           Showing {moduleScopeShort(params.module)} ·{" "}

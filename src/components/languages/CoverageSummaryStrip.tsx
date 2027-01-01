@@ -34,7 +34,7 @@ export function CoverageSummaryStrip({
                 <span className="font-normal text-muted"> · {language.nameEnglish}</span>
               </p>
               {active ? (
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-teal">
+                <span className="text-xs font-semibold text-teal">
                   Selected
                 </span>
               ) : null}

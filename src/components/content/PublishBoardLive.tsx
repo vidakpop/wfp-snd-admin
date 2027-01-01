@@ -367,7 +367,7 @@ function GroupCard({
                       >
                         {module.module_code}
                       </Link>
-                      <p className="mt-0.5 text-[11px] text-muted">
+                      <p className="mt-0.5 text-xs text-muted">
                         #{module.module_order}
                       </p>
                     </td>

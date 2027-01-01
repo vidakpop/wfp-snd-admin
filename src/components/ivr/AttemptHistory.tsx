@@ -136,7 +136,7 @@ export function AttemptHistory({
               }`}
             >
               {c}
-              <span className="text-[10px] font-semibold">{counts.get(c)}</span>
+              <span className="text-xs font-semibold">{counts.get(c)}</span>
             </button>
           );
         })}

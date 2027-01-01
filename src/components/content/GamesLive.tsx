@@ -60,7 +60,7 @@ import {
 } from "@/lib/api";
 
 const inputCls =
-  "w-full rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
+  "w-full rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 const AUDIENCE_LABEL: Record<string, string> = {
   MIL: "Mothers-in-Law",
@@ -249,7 +249,7 @@ export function GamesLive() {
             onChange={(e) => setModuleCode(e.target.value)}
             disabled={modules === null}
             aria-label="Pick the module to author games for"
-            className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark"
+            className="rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-teal-dark"
           >
             {(modules ?? []).map((m) => (
               <option key={m.module_code} value={m.module_code}>
@@ -376,7 +376,7 @@ function AddGameMenu({
         value={gameCode}
         onChange={(e) => setPicked(e.target.value as GameCode)}
         aria-label="Game template to map"
-        className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark"
+        className="rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-teal-dark"
       >
         {available.map((g) => (
           <option key={g} value={g}>
@@ -469,7 +469,7 @@ function AssetKeyField({
           />
         </span>
       </label>
-      {hint ? <p className="mt-1 text-[11px] text-muted">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
       <div className="mt-1.5 space-y-1">
         {GOV_LANGUAGES.map((lang) => {
           const covered = keyCovered(assets, key, lang.code);
@@ -478,15 +478,15 @@ function AssetKeyField({
           );
           return (
             <div key={lang.code} className="flex flex-wrap items-center gap-2">
-              <span className="w-16 shrink-0 text-[11px] font-medium text-teal-dark">
+              <span className="w-16 shrink-0 text-xs font-medium text-teal-dark">
                 {lang.label}
               </span>
               {covered ? (
-                <span className="rounded-full bg-mint px-2 py-0.5 text-[11px] font-medium text-teal">
+                <span className="rounded-full bg-mint px-2 py-0.5 text-xs font-medium text-teal">
                   ✓ Ready
                 </span>
               ) : (
-                <span className="rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-medium text-warning">
+                <span className="rounded-full bg-amber-soft px-2 py-0.5 text-xs font-medium text-warning">
                   Missing
                 </span>
               )}
@@ -494,11 +494,11 @@ function AssetKeyField({
                 <MediaPreview assetId={asset.id} kind="audio" />
               ) : null}
               {covered && asset && kind === "image" ? (
-                <span className="text-[11px] text-muted">{asset.file_uri.split("/").pop()}</span>
+                <span className="text-xs text-muted">{asset.file_uri.split("/").pop()}</span>
               ) : null}
               {!disabled ? (
                 <label
-                  className={`ml-auto cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  className={`ml-auto cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                     key === ""
                       ? "pointer-events-none border-border bg-white text-muted/50"
                       : covered
@@ -542,7 +542,7 @@ function Field({
     <label className="block text-xs font-medium text-muted-foreground">
       {label}
       <span className="mt-1 block">{children}</span>
-      {hint ? <span className="mt-1 block text-[11px] text-muted">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-xs text-muted">{hint}</span> : null}
     </label>
   );
 }
@@ -670,7 +670,7 @@ function GameDeckCard({
                   {game.active ? "Pause" : "Activate"}
                 </Button>
                 {keyless + idlessChoices > 0 ? (
-                  <span className="text-[11px] font-medium text-warning">
+                  <span className="text-xs font-medium text-warning">
                     {keyless > 0
                       ? `${keyless} card${keyless === 1 ? "" : "s"} still need${keyless === 1 ? "s" : ""} a key`
                       : ""}
@@ -737,7 +737,7 @@ function GameDeckCard({
                 <p className="text-xs font-semibold text-teal-dark">
                   Skipping allowed and aggregate-only logging
                 </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                <p className="mt-1 text-xs leading-relaxed text-muted">
                   Both are locked on for Family Promise: the household can skip, and
                   only counts are recorded, never names. The registry refuses a
                   Family Promise deck without them.
@@ -790,12 +790,12 @@ function GameDeckCard({
                     type="button"
                     disabled={!canWrite || deck.categories.includes(bucket)}
                     onClick={() => edit((d) => d.categories.push(bucket))}
-                    className="rounded-full border border-teal bg-white px-2.5 py-1 text-[11px] font-medium text-teal transition-colors hover:bg-mint-soft disabled:opacity-40"
+                    className="rounded-full border border-teal bg-white px-2.5 py-1 text-xs font-medium text-teal transition-colors hover:bg-mint-soft disabled:opacity-40"
                   >
                     + {bucket}
                   </button>
                 ))}
-                <span className="self-center text-[11px] text-muted">
+                <span className="self-center text-xs text-muted">
                   Buckets appear on each card&apos;s sort target.
                 </span>
               </div>
@@ -849,7 +849,7 @@ function GameDeckCard({
                           type="button"
                           disabled={!canWrite}
                           onClick={() => editCard(i, (c) => (c.classify_target = bucket))}
-                          className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                          className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
                             card.classify_target === bucket
                               ? "bg-teal text-white"
                               : "border border-border bg-white text-muted hover:bg-mint-soft"
@@ -1029,7 +1029,7 @@ function GameDeckCard({
                       ) : null}
                     </div>
                     {(card.choices ?? []).length === 0 ? (
-                      <p className="mt-1 text-[11px] text-muted">
+                      <p className="mt-1 text-xs text-muted">
                         No choices yet. A card needs at least one for the group to pick from.
                       </p>
                     ) : (
@@ -1056,7 +1056,7 @@ function GameDeckCard({
                                 }`}
                               />
                               {game.game_code === "G04" ? (
-                                <label className="flex items-center gap-1.5 text-[11px] text-muted">
+                                <label className="flex items-center gap-1.5 text-xs text-muted">
                                   <input
                                     type="checkbox"
                                     checked={choice.is_valid === true}

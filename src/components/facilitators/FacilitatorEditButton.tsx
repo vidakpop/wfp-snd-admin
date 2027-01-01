@@ -13,7 +13,7 @@ import { useAdminMutation } from "@/components/data/use-admin-mutation";
 import { patchFacilitator, type FacilitatorListItem } from "@/lib/api";
 
 const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 export function FacilitatorEditButton({
   facilitator,
@@ -139,7 +139,7 @@ export function FacilitatorEditButton({
               spellCheck={false}
               className={inputCls}
             />
-            <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+            <span className="mt-1 block text-xs font-normal text-muted-foreground">
               The code this facilitator types on the tablet keypad. Saving a
               new code rotates it at the tablet&#39;s next roster pull.
             </span>

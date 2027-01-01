@@ -133,7 +133,7 @@ export default async function ParticipantProfilePage({
 function Field({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs font-medium text-muted">{label}</dt>
       <dd className="mt-0.5 text-sm font-medium text-teal-dark">{value}</dd>
       {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
     </div>

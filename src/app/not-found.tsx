@@ -24,7 +24,7 @@ export default function NotFound() {
             className="h-8 w-auto"
           />
         </div>
-        <p className="mt-6 font-mono text-xs font-medium uppercase tracking-widest text-muted">
+        <p className="mt-6 font-mono text-xs font-medium text-muted">
           404 · Page not found
         </p>
         <h1 className="mt-2 text-xl font-semibold text-teal-dark">

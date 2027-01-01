@@ -80,7 +80,7 @@ function DeviceDemoRecord({ code }: { code: string }) {
   );
 }
 
-const LABEL_CLASS = "text-xs font-medium uppercase tracking-wide text-muted";
+const LABEL_CLASS = "text-xs font-medium text-muted";
 const VALUE_CLASS = "mt-1 text-sm text-teal-dark";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

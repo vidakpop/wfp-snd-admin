@@ -10,7 +10,7 @@ import type { FreshnessSummary } from "./metrics";
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+      <p className="text-xs font-medium text-muted-foreground">
         {label}
       </p>
       <p className="mt-1 text-sm font-semibold tabular-nums text-foreground">

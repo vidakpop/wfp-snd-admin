@@ -59,7 +59,7 @@ function JourneyStrip() {
             </span>
             <div>
               <p className="text-xs font-semibold text-teal-dark">{step.title}</p>
-              <p className="text-[11px] leading-snug text-muted">{step.detail}</p>
+              <p className="text-xs leading-snug text-muted">{step.detail}</p>
             </div>
           </div>
           {index < JOURNEY.length - 1 ? (
@@ -120,23 +120,12 @@ export function CourseLibraryLive({
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Audience">
-          <Link
-            href="/content"
-            role="tab"
-            aria-selected={audience === null}
-            className={`${TAB_BASE} ${audience === null ? TAB_ACTIVE : TAB_IDLE}`}
-          >
-            All
-            {knownCounts.get("all") !== undefined ? (
-              <span className="ml-1.5 text-xs text-muted">{knownCounts.get("all")}</span>
-            ) : null}
-          </Link>
           {AUDIENCE_TABS.map((tab) => {
-            const count = knownCounts.get(tab.value ?? "");
+            const count = knownCounts.get(tab.value ?? "all");
             const active = audience === tab.value;
             return (
               <Link
-                key={tab.value}
+                key={tab.value ?? "all"}
                 href={tab.value === null ? "/content" : `/content?audience=${tab.value}`}
                 role="tab"
                 aria-selected={active}
@@ -259,7 +248,7 @@ function ModuleCard({ module }: { module: ModuleListItem }) {
         {module.title}
       </p>
       <p className="mt-1 text-xs text-muted">{audienceLabel(module.audience_track)}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted">
         <span>{module.asset_count} asset{module.asset_count === 1 ? "" : "s"}</span>
         <span aria-hidden>·</span>
         {module.languages.length === 0 ? (
@@ -272,7 +261,7 @@ function ModuleCard({ module }: { module: ModuleListItem }) {
           ))
         )}
       </div>
-      <div className="mt-3 border-t border-border/70 pt-3 text-[11px] text-muted">
+      <div className="mt-3 border-t border-border/70 pt-3 text-xs text-muted">
         Updated {formatEatDateTime(module.updated_at_utc)}
       </div>
       <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-teal">

@@ -136,7 +136,7 @@ export function ScreenPanel({
       className="rounded-xl border border-border bg-white/70 px-5 py-4"
     >
       <header className="border-b border-border pb-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-teal">
+        <p className="text-xs font-semibold text-teal">
           Screen {screenIndex + 1} of {screenCount}
         </p>
         <h2 className="mt-1 text-lg font-bold text-teal-dark">

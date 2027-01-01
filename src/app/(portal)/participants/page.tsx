@@ -23,8 +23,7 @@ export default function ParticipantsPage() {
   return (
     <>
       <PageHeader
-        title="Participant register"
-        subtitle="The participant roster across all cohorts and audiences."
+        title="Participants"
         actions={
           DEMO_MODE ? (
             <LinkButton href="/participants/upload" variant="primary">
@@ -62,7 +61,7 @@ function ParticipantsDemoBody() {
       </div>
 
       <Card className="mb-4 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+        <p className="text-xs font-semibold text-muted">
           Privacy &amp; access
         </p>
         <p className="mt-1.5 text-sm text-teal-dark">

@@ -260,12 +260,12 @@ export function IncidentQueue({
                       {statusLabel[incident.status]}
                     </Badge>
                     {incident.status === "acknowledged" && incident.acknowledged_at ? (
-                      <span className="mt-1 block whitespace-nowrap text-[11px] text-muted">
+                      <span className="mt-1 block whitespace-nowrap text-xs text-muted">
                         {formatDateTimeEAT(incident.acknowledged_at)}
                       </span>
                     ) : null}
                     {incident.status === "resolved" && incident.resolved_at ? (
-                      <span className="mt-1 block whitespace-nowrap text-[11px] text-muted">
+                      <span className="mt-1 block whitespace-nowrap text-xs text-muted">
                         {formatDateTimeEAT(incident.resolved_at)}
                       </span>
                     ) : null}
@@ -286,7 +286,7 @@ export function IncidentQueue({
                         <div className="flex w-56 flex-col gap-2">
                           <label
                             htmlFor={`resolution-${incident.ticket_id}`}
-                            className="text-[11px] text-muted"
+                            className="text-xs text-muted"
                           >
                             Resolution note
                           </label>

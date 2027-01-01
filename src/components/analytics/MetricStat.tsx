@@ -30,7 +30,7 @@ export function MetricStat({
 }) {
   return (
     <div className="rounded-lg border border-border/70 bg-offwhite px-4 py-3">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{label}</p>
+      <p className="text-xs font-medium text-muted">{label}</p>
       <p className={`mt-1 text-xl font-semibold ${TONE_TEXT[tone]}`}>
         {value}
         {denominator ? <span className="text-sm font-normal text-muted"> / {denominator}</span> : null}
@@ -38,7 +38,7 @@ export function MetricStat({
       {lines && lines.length > 0 ? (
         <div className="mt-1 space-y-0.5">
           {lines.map((l) => (
-            <p key={l} className="text-[11px] leading-snug text-muted">
+            <p key={l} className="text-xs leading-snug text-muted">
               {l}
             </p>
           ))}
@@ -52,7 +52,7 @@ export function MetricStat({
 export function NoteCard({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="rounded-lg border border-border/70 bg-mint-soft/60 px-4 py-3">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-teal">{label}</p>
+      <p className="text-xs font-semibold text-teal">{label}</p>
       <p className="mt-1 text-xs leading-relaxed text-muted">{children}</p>
     </div>
   );
@@ -62,7 +62,7 @@ export function NoteCard({ label, children }: { label: string; children: ReactNo
 export function EffectivenessNote() {
   return (
     <section className="rounded-xl border border-sky-soft bg-sky-soft px-5 py-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-sky">
+      <p className="text-xs font-semibold text-sky">
         Effectiveness, engagement proxies, not behaviour change
       </p>
       <p className="mt-1.5 max-w-4xl text-xs leading-relaxed text-teal-dark">

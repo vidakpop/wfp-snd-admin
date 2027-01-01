@@ -319,7 +319,7 @@ function TemplateStep({ onContinue }: { onContinue: () => void }) {
       />
       <div className="grid gap-x-6 gap-y-4 px-5 py-4 sm:grid-cols-2">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Required columns</p>
+          <p className="text-xs font-semibold text-muted">Required columns</p>
           <ul className="mt-1.5 space-y-1 text-sm text-teal-dark">
             <li>participant_code, opaque stable ID (or generated at import)</li>
             <li>community, configured community name</li>
@@ -330,7 +330,7 @@ function TemplateStep({ onContinue }: { onContinue: () => void }) {
           </ul>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Optional / prohibited</p>
+          <p className="text-xs font-semibold text-muted">Optional / prohibited</p>
           <ul className="mt-1.5 space-y-1 text-sm text-teal-dark">
             <li>ivr_phone, participant-approved; stored masked, consent recorded separately</li>
             <li>internal_reference, approved internal reference (codes only, no personal names)</li>
@@ -598,7 +598,7 @@ function ConfirmStep({
           </p>
           {rejected.length > 0 ? (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <p className="text-xs font-semibold text-muted">
                 Rows that will be rejected
               </p>
               <ul className="mt-1.5 space-y-1 text-sm">
@@ -681,7 +681,7 @@ function ConfirmStep({
         {serverResult ? (
           serverResult.error_count > 0 ? (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <p className="text-xs font-semibold text-muted">
                 Rejection reasons
               </p>
               <ul className="mt-1.5 space-y-1 text-sm">
@@ -698,7 +698,7 @@ function ConfirmStep({
           ) : null
         ) : outcome && outcome.rejected.length > 0 ? (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="text-xs font-semibold text-muted">
               Rejection reasons
             </p>
             <ul className="mt-1.5 space-y-1 text-sm">

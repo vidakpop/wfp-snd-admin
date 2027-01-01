@@ -12,9 +12,9 @@ export interface TransferDeviceOption {
 const CONDITION_OPTIONS = ["Good", "Minor wear", "Damaged", "Not returned"];
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark placeholder:text-muted/70";
+  "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark placeholder:text-muted/70";
 const LABEL_CLASS =
-  "mb-1 block text-xs font-medium uppercase tracking-wide text-muted";
+  "mb-1 block text-xs font-medium text-muted";
 
 /**
  * Transfer record (walkthrough: "Household tablet custody and rotation").

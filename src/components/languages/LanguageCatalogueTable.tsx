@@ -78,7 +78,7 @@ export function LanguageCatalogueTable({
                       {language.preferredByGroups.map((g) => (
                         <span
                           key={g}
-                          className="rounded border border-border bg-white px-1.5 py-0.5 font-mono text-[10px] text-teal"
+                          className="rounded border border-border bg-white px-1.5 py-0.5 font-mono text-xs text-teal"
                         >
                           {g}
                         </span>

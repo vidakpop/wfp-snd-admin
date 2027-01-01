@@ -15,7 +15,7 @@ import { useCanWrite } from "@/lib/auth/session";
 import { deleteCohort, patchCohort, type CohortPatch } from "@/lib/api";
 
 export const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 export const labelCls =
   "block text-xs font-medium text-muted-foreground";

@@ -61,6 +61,28 @@ export function formatEatDateTime(iso: string | null): string {
   return `${eat.getUTCDate()} ${MONTHS[eat.getUTCMonth()]} ${eat.getUTCFullYear()}, ${hh}:${mm} EAT`;
 }
 
+const AUDIENCE_NAME: Record<string, string> = {
+  MIL: "Mothers-in-law",
+  HUSBAND: "Husbands",
+  PBW: "Pregnant and breastfeeding women",
+};
+
+/** "HUSBAND" → "Husbands"; unknown codes pass through unchanged. */
+export function audienceName(code: string | null | undefined): string {
+  return code ? (AUDIENCE_NAME[code.toUpperCase()] ?? code) : "-";
+}
+
+const LANGUAGE_NAME: Record<string, string> = {
+  sw: "Swahili",
+  en: "English",
+  saq: "Samburu",
+};
+
+/** "sw" → "Swahili"; full names are capitalised as they are. */
+export function languageName(code: string): string {
+  return LANGUAGE_NAME[code.toLowerCase()] ?? titleCase(code);
+}
+
 /** "on_leave" → "On leave"; single words capitalised. */
 export function titleCase(value: string): string {
   return value

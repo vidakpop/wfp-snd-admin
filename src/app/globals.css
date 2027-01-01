@@ -27,7 +27,7 @@
   --color-sky: #1d4ed8;
   --color-sky-soft: #e3ecfd;
   --color-border: #d6e1da;
-  --color-muted: #5b6b62;
+  --color-muted: #53675e;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
@@ -102,7 +102,7 @@
   --secondary: #e7f1ec;
   --secondary-foreground: #0e4a40;
   --muted: #eaf2ed;
-  --muted-foreground: #5b6b62;
+  --muted-foreground: #53675e;
   --accent: #e7f1ec;
   --accent-foreground: #0e4a40;
   --destructive: #b3261e;
@@ -112,14 +112,14 @@
   --info: #1d4ed8;
   --info-soft: #e3ecfd;
   --border: #d6e1da;
-  --input: #c9d7cd;
+  --input: #93a49b;
   --ring: #146d60;
   --chart-1: #146d60;
   --chart-2: #b45309;
   --chart-3: #1d4ed8;
   --chart-4: #b3261e;
   --chart-5: #5b6b62;
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #243b35;
   --sidebar-primary: #146d60;
@@ -180,7 +180,10 @@
 
 /* Data tables: dense, scannable, admin-grade */
 .table-head {
-  @apply bg-mint text-teal-dark text-xs font-semibold uppercase tracking-wide;
+  @apply border-b border-border bg-offwhite text-left text-[13px] font-medium text-muted-foreground;
+}
+.table-head th {
+  @apply font-medium;
 }
 .table-row {
   @apply border-b border-border/70 hover:bg-mint-soft/60;
