@@ -181,7 +181,7 @@ export function QuestionsScreen() {
                       </td>
                       <td className="table-cell text-right tabular-nums">
                         {row.unscored || row.medianLatencySec === null ? "-" : `${row.medianLatencySec} s`}
-                        {row.medianEstimate ? <span className="block text-[11px] text-muted">grouped est.</span> : null}
+                        {row.medianEstimate ? <span className="block text-xs text-muted">grouped est.</span> : null}
                       </td>
                       <td className="table-cell text-right tabular-nums">
                         {row.unscored ? "-" : <>{fmt(agg.requiringRetry)} <span className="text-muted">({pct(agg.requiringRetry, agg.scoredAnswered)})</span></>}

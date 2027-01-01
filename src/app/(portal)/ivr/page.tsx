@@ -85,13 +85,10 @@ export default function IvrPage() {
       <>
         <PageHeader
           title="IVR tracking dashboard"
-          subtitle="Track consented follow-up calls, reach and delivery exceptions, after tablet activity has successfully synced."
         />
         <LivePending
-          title="IVR tracking dashboard"
-          service="IVR reconciliation service"
-          detail="Call tracking reconciles Safaricom usage exports against consented participants through the IVR ingestion endpoints. The campaigns dashboard ships with the IVR reconciliation epic."
-          ticket="WFP-48"
+          title="Call tracking"
+          detail="It needs the call records from the IVR provider. Consent is kept on each participant."
         />
       </>
     );

@@ -12,7 +12,7 @@ import {
   type KeyCoverage,
 } from "@/lib/demo/languages";
 
-const CELL_BASE = "inline-flex items-center rounded px-1 py-0.5 font-mono text-[10px] font-semibold";
+const CELL_BASE = "inline-flex items-center rounded px-1 py-0.5 font-mono text-xs font-semibold";
 
 interface CellPart {
   cls: string;
@@ -95,7 +95,7 @@ export function AllLanguagesMatrix({ rows }: { rows: AllLanguagesRow[] }) {
                     <span className="font-mono text-xs text-teal-dark">{def.key}</span>
                     {def.commonAsset ? (
                       <span
-                        className="ml-2 text-[10px] uppercase tracking-wide text-muted"
+                        className="ml-2 text-xs text-muted"
                         title="Package-common audio asset shared by every module"
                       >
                         common asset

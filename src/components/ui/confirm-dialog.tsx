@@ -1,25 +1,13 @@
 "use client";
 
 /**
- * Branded confirm dialog (destructive / irreversible actions).
- *
- * Client module: it owns focus (useRef/useEffect) so a stray Enter can
- * never fire a destructive action. Re-exported from @/components/ui so
- * every call site keeps a single import path.
+ * The one dialog for questions and short forms. Focus stays inside it and
+ * returns to where it was; Escape cancels. Enter submits from a text field,
+ * and never fires a destructive action.
  */
-import { useEffect, useRef, type ReactNode } from "react";
-import { Button as ButtonPrimitive } from "@/components/ui/button";
-import { cn } from "cn";
-
-/* Mirrors BUTTON_VARIANT in @/components/ui (the shared wrapper cannot be
- * imported here without a module cycle; only the three variants the dialog
- * uses are mapped). */
-const DIALOG_BUTTON: Record<"primary" | "secondary" | "danger", string> = {
-  primary: "px-4 hover:bg-primary/90",
-  secondary:
-    "bg-card px-4 hover:border-primary/50 hover:bg-secondary/60",
-  danger: "bg-destructive px-4 text-white hover:bg-destructive/90",
-};
+import type { FormEvent, ReactNode } from "react";
+import { Dialog } from "radix-ui";
+import { Button } from "@/components/ui/button";
 
 export function ConfirmDialog({
   open,
@@ -30,6 +18,7 @@ export function ConfirmDialog({
   busy = false,
   confirmDisabled = false,
   focusCancel = false,
+  error = null,
   children,
   onConfirm,
   onCancel,
@@ -40,74 +29,90 @@ export function ConfirmDialog({
   confirmLabel: string;
   tone?: "primary" | "danger";
   busy?: boolean;
-  /** True when the embedded form is not submittable yet (e.g. a password
-   * still failing policy), the confirm button disables honestly instead
-   * of silently doing nothing on click. */
+  /** The form inside is not complete yet. */
   confirmDisabled?: boolean;
-  /** Destructive confirms focus CANCEL on open and stop the global
-   * Enter-to-confirm shortcut, a stray keypress must never fire the
-   * destructive action. Forms keep the confirm focus and Enter submits. */
+  /** For anything hard to undo: Cancel takes focus and Enter in a field
+   * does not confirm. */
   focusCancel?: boolean;
-  /** Optional extra content between description and buttons (e.g. a textarea). */
+  /** Why the last attempt failed. */
+  error?: string | null;
   children?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const confirmRef = useRef<HTMLButtonElement | null>(null);
-  const cancelRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    (focusCancel ? cancelRef.current : confirmRef.current)?.focus();
-  }, [open, focusCancel]);
-
-  if (!open) return null;
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    // The dialog can sit inside another form; its submit is its own.
+    e.stopPropagation();
+    if (!busy && !confirmDisabled && !focusCancel) onConfirm();
+  };
   return (
-    <div
-      role="alertdialog"
-      aria-modal="true"
-      aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-4"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onCancel();
-        if (e.key === "Enter" && !focusCancel && !busy && !confirmDisabled) {
-          onConfirm();
-        }
-      }}
-    >
-      <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-lg">
-        <h2 className="text-base font-semibold text-foreground">{title}</h2>
-        {description ? (
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {description}
-          </p>
-        ) : null}
-        {children}
-        <div className="mt-6 flex justify-end gap-3">
-          <ButtonPrimitive
-            ref={cancelRef}
-            size="lg"
-            variant="outline"
-            onClick={onCancel}
-            disabled={busy}
-            className={cn(DIALOG_BUTTON.secondary)}
-          >
-            Cancel
-          </ButtonPrimitive>
-          <ButtonPrimitive
-            ref={confirmRef}
-            size="lg"
-            variant={tone === "danger" ? "destructive" : "default"}
-            onClick={onConfirm}
-            disabled={busy || confirmDisabled}
-            className={cn(
-              tone === "danger" ? DIALOG_BUTTON.danger : DIALOG_BUTTON.primary
-            )}
-          >
-            {busy ? "Working…" : confirmLabel}
-          </ButtonPrimitive>
-        </div>
-      </div>
-    </div>
+    <Dialog.Root open={open} onOpenChange={(next) => !next && !busy && onCancel()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/30" />
+        <Dialog.Content
+          role={focusCancel ? "alertdialog" : "dialog"}
+          {...(description ? {} : { "aria-describedby": undefined })}
+          // A stray click outside must not throw away a half-filled form.
+          onInteractOutside={(e) => e.preventDefault()}
+          onOpenAutoFocus={(e) => {
+            const box = e.currentTarget as HTMLElement;
+            const first = focusCancel
+              ? box.querySelector<HTMLElement>("[data-cancel]")
+              : box.querySelector<HTMLElement>(
+                  "input:not([disabled]), select:not([disabled]), textarea:not([disabled])",
+                ) ?? box.querySelector<HTMLElement>("[data-confirm]");
+            if (first) {
+              e.preventDefault();
+              first.focus();
+            }
+          }}
+          className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-lg outline-none"
+        >
+          <form onSubmit={submit} noValidate>
+            <Dialog.Title className="text-base font-semibold text-foreground">{title}</Dialog.Title>
+            {description ? (
+              <Dialog.Description className="mt-2 text-sm text-muted-foreground">
+                {description}
+              </Dialog.Description>
+            ) : null}
+            {children}
+            {error ? (
+              <p role="alert" className="mt-4 whitespace-pre-wrap break-words text-sm font-medium text-destructive">
+                {error}
+              </p>
+            ) : null}
+            <div className="mt-6 flex justify-end gap-3">
+              <Button
+                type="button"
+                data-cancel
+                size="lg"
+                variant="outline"
+                onClick={onCancel}
+                disabled={busy}
+                className="bg-card px-4 hover:border-primary/50 hover:bg-secondary/60"
+              >
+                Cancel
+              </Button>
+              <Button
+                type={focusCancel ? "button" : "submit"}
+                data-confirm
+                size="lg"
+                variant={tone === "danger" ? "destructive" : "default"}
+                onClick={focusCancel ? onConfirm : undefined}
+                disabled={busy || confirmDisabled}
+                className={
+                  tone === "danger"
+                    ? "bg-destructive px-4 text-white hover:bg-destructive/90"
+                    : "px-4 hover:bg-primary/90"
+                }
+              >
+                {busy ? "Working…" : confirmLabel}
+              </Button>
+            </div>
+          </form>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

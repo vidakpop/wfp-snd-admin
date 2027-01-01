@@ -37,7 +37,8 @@ export function EntityDangerZone({
    * refuse the action anyway. */
   const canWrite = useCanWrite();
   const deletion = useAdminMutation(action, {
-    successMessage: `${entityLabel} ${code} deleted.`,
+    inlineError: true,
+    successMessage: `${entityLabel} ${code} deleted`,
     onDone: () => {
       setOpen(false);
       router.push(listHref);
@@ -49,7 +50,7 @@ export function EntityDangerZone({
 
   return (
     <>
-      <Card className="mb-6 border-rose/30 bg-rose-soft/60 px-5 py-4">
+      <Card className="mt-6 mb-6 border-rose/30 bg-rose-soft/60 px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold tracking-tight text-rose">

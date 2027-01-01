@@ -9,7 +9,6 @@
  * tablet dials, not participant records.
  */
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DataSourceChip } from "@/components/data/data-source-chip";
@@ -26,9 +25,10 @@ import {
   type CommunityOut,
   type SupportContactOut,
 } from "@/lib/api";
+import { errorText, notify } from "@/lib/notify";
 
 const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
 
 const ID_PATTERN = /^[A-Z0-9-]{3,16}$/;
 
@@ -121,15 +121,12 @@ export function SupportContactsLive() {
         operating_hours: draft.operating_hours.trim(),
         display_priority: Number(draft.display_priority) || 100,
       });
-      toast.success(`${draft.contact_id} added to the help directory.`);
+      notify.success(`${draft.contact_id} added to the help directory`);
       setAddOpen(false);
       setDraft(emptyDraft());
       resource.retry();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setAddError(message);
     } finally {
       setAddBusy(false);
@@ -150,14 +147,11 @@ export function SupportContactsLive() {
         phone: editPhone.trim(),
         operating_hours: editHours.trim(),
       });
-      toast.success(`${editRow.contact_id} updated.`);
+      notify.success(`${editRow.contact_id} updated`);
       setEditRow(null);
       resource.retry();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setEditError(message);
     } finally {
       setEditBusy(false);
@@ -168,18 +162,14 @@ export function SupportContactsLive() {
     const next = row.status === "active" ? "inactive" : "active";
     try {
       await patchSupportContact(row.contact_id, { status: next });
-      toast.success(
+      notify.success(
         next === "inactive"
-          ? `${row.contact_id} retired, the tablet stops surfacing it.`
-          : `${row.contact_id} reactivated.`,
+          ? `${row.contact_id} retired`
+          : `${row.contact_id} reactivated`,
       );
       resource.retry();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
-      toast.error(message);
+      notify.error("The status was not changed", cause);
     }
   };
 
@@ -189,14 +179,11 @@ export function SupportContactsLive() {
     setDeleteError(null);
     try {
       await deleteSupportContact(deleteRow.contact_id);
-      toast.success(`${deleteRow.contact_id} removed from the directory.`);
+      notify.success(`${deleteRow.contact_id} removed from the directory`);
       setDeleteRow(null);
       resource.retry();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setDeleteError(message);
     } finally {
       setDeleteBusy(false);
@@ -205,11 +192,7 @@ export function SupportContactsLive() {
 
   return (
     <>
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs text-muted-foreground">
-          Official service numbers the tablet shows for help and referrals -
-          scoped programme-wide or to one community.
-        </p>
+      <div className="mb-3 flex items-center justify-end">
         <div className="flex items-center gap-3">
           {resource.phase === "loading" && contacts === null ? (
             <DataSourceChip source="connecting" />
@@ -251,14 +234,14 @@ export function SupportContactsLive() {
             <caption className="sr-only">Support contact directory</caption>
             <thead className="table-head">
               <tr>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Role</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Scope</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Phone</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Hours</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Languages</th>
-                <th scope="col" className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide">Status</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Role</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Scope</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Phone</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Hours</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Languages</th>
+                <th scope="col" className="px-5 py-2.5 text-xs font-semibold">Status</th>
                 {canWrite ? (
-                  <th scope="col" className="px-5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide">Actions</th>
+                  <th scope="col" className="px-5 py-2.5 text-right text-xs font-semibold">Actions</th>
                 ) : null}
               </tr>
             </thead>

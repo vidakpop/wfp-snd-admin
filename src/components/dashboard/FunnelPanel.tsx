@@ -69,7 +69,7 @@ export function FunnelPanel({ funnel }: { funnel: FunnelColumn[] }) {
               : DASHED_SWATCH;
           return (
             <div key={column.key} className="min-w-0">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <h3 className="text-xs font-semibold text-muted-foreground">
                 {column.title}
               </h3>
               <div
@@ -89,7 +89,7 @@ export function FunnelPanel({ funnel }: { funnel: FunnelColumn[] }) {
                   />
                 ))}
               </div>
-              <p className="mt-1.5 text-[11px] text-muted-foreground">
+              <p className="mt-1.5 text-xs text-muted-foreground">
                 Segments show where the pathway loses participants · darkest is
                 completion
                 {hasPending ? " · dashed is pending sync" : ""}
@@ -108,7 +108,7 @@ export function FunnelPanel({ funnel }: { funnel: FunnelColumn[] }) {
                       <span className="block text-sm font-medium text-foreground">
                         {step.label}
                       </span>
-                      <span className="block text-[11px] leading-relaxed text-muted-foreground">
+                      <span className="block text-xs leading-relaxed text-muted-foreground">
                         {step.sublabel}
                       </span>
                     </span>
@@ -122,7 +122,7 @@ export function FunnelPanel({ funnel }: { funnel: FunnelColumn[] }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 border-t border-border pt-2.5 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-3 border-t border-border pt-2.5 text-xs leading-relaxed text-muted-foreground">
                 {column.note}
               </p>
             </div>

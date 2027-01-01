@@ -1,284 +1,184 @@
 "use client";
 
 /**
- * Course library, LIVE body (GET /admin/modules[?audience_track=]).
- *
- * The library is the front door of the authoring journey, so it reads as
- * a shelf of module cards, not a registry table: each card answers
- * "what is this module and how far along is it" at a glance (status,
- * sign-off flag, asset and language coverage) and opens the authoring
- * workspace. Audience tabs stay URL-driven (?audience=) exactly like the
- * rest of the portal: the server page reads the query and this client
- * body refetches when the audience prop changes.
- *
- * No demo fallback, ever: the registry is the single source of module
- * truth and a failed fetch shows the honest load error with Retry.
+ * Course library: every module in teaching order, and what it is waiting
+ * for. Choosing an audience or a stage filters the same list, so this page
+ * is also where anyone sees what is ready to publish.
  */
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { Badge, Card, EmptyState } from "@/components/ui";
-import { DataSourceChip } from "@/components/data/data-source-chip";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ChevronRight } from "lucide-react";
+import { Card, EmptyState, FilterBar } from "@/components/ui";
 import { LoadErrorBanner } from "@/components/administration/LoadErrorBanner";
 import { TableSkeleton } from "@/components/data/skeleton";
 import { useLiveResource } from "@/components/data/use-live-resource";
-import { formatEatDateTime } from "@/components/data/format";
+import { formatUtcDate } from "@/components/data/format";
 import { getModules, type AudienceTrack, type ModuleListItem } from "@/lib/api";
 import {
   AUDIENCE_TABS,
   ModuleStatusBadge,
-  PublishableBadge,
   audienceLabel,
   languageLabel,
+  parseAudienceTrack,
 } from "@/components/content/module-meta";
 import { CreateModuleButtonLive } from "@/components/content/CreateModuleButtonLive";
 
-const TAB_BASE =
-  "rounded-lg px-3.5 py-2 text-sm font-medium transition-colors";
-const TAB_ACTIVE = "bg-mint text-teal border border-teal/40";
-const TAB_IDLE = "bg-white text-teal-dark border border-border hover:bg-mint-soft";
-
-const linkButtonClass =
-  "inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-teal transition-colors hover:border-teal hover:bg-mint-soft";
-
-/** The three-step authoring journey every module travels. Plain words
- * only: this is a map for a new author, not a status report. */
-const JOURNEY: { title: string; detail: string }[] = [
-  { title: "Create a module", detail: "Give it an audience, a code and a title." },
-  { title: "Fill every screen", detail: "Upload the images, text and audio each screen needs." },
-  { title: "Review & publish", detail: "Send it for sign-off, then release it to tablets." },
+type Stage = "draft" | "review" | "published" | "retired";
+const STAGES: { value: Stage; label: string }[] = [
+  { value: "draft", label: "Draft" },
+  { value: "review", label: "In review" },
+  { value: "published", label: "Published" },
+  { value: "retired", label: "Retired" },
 ];
 
-function JourneyStrip() {
-  return (
-    <div className="mb-4 flex flex-wrap items-center gap-2">
-      {JOURNEY.map((step, index) => (
-        <div key={step.title} className="flex items-center gap-2">
-          <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-mint text-xs font-semibold text-teal">
-              {index + 1}
-            </span>
-            <div>
-              <p className="text-xs font-semibold text-teal-dark">{step.title}</p>
-              <p className="text-[11px] leading-snug text-muted">{step.detail}</p>
-            </div>
-          </div>
-          {index < JOURNEY.length - 1 ? (
-            <span aria-hidden className="text-muted">→</span>
-          ) : null}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function CourseLibraryLive({
-  audience,
-}: {
-  /** Active ?audience= track (null = All). */
-  audience: AudienceTrack | null;
-}) {
-  const resource = useLiveResource<ModuleListItem[]>(() =>
-    getModules(audience ?? undefined),
-  );
-  const { reload: reloadModules } = resource;
-
-  // The tabs navigate (?audience=), the server page re-renders with a new
-  // prop and the resource refetches, the hook's fetcher ref already holds
-  // the new closure, so only the reload must fire. Skipped on first mount
-  // so the initial fetch is not doubled.
-  const fetchedAudience = useRef(audience);
-  useEffect(() => {
-    if (fetchedAudience.current !== audience) {
-      fetchedAudience.current = audience;
-      reloadModules();
-    }
-  }, [audience, reloadModules]);
-
-  const modules = resource.phase === "live" ? resource.data : null;
-
-  // Tab counts are honest about what is loaded: the All fetch carries
-  // every track, an audience fetch only its own rows, unknown counts
-  // simply do not render (never a guessed number).
-  const knownCounts = new Map<string, number>();
-  if (modules !== null) {
-    if (audience === null) {
-      knownCounts.set("all", modules.length);
-      for (const tab of AUDIENCE_TABS) {
-        if (tab.value !== null) {
-          knownCounts.set(
-            tab.value,
-            modules.filter((m) => m.audience_track === tab.value).length,
-          );
-        }
-      }
-    } else {
-      knownCounts.set(audience, modules.length);
-    }
+/** The one thing that moves this module forward. */
+function nextStep(m: ModuleListItem): { text: string; check: boolean } {
+  switch (m.status) {
+    case "draft":
+      return m.asset_count === 0
+        ? { text: "Add content", check: false }
+        : { text: "Finish content, then send for review", check: false };
+    case "review":
+      if (m.asset_count === 0) return { text: "Add content", check: false };
+      return m.publishable
+        ? { text: "Ready to publish", check: true }
+        : { text: "Waiting for programme sign-off", check: true };
+    case "published":
+      return { text: "Published", check: false };
+    case "retired":
+      return { text: "Not in use", check: false };
   }
-
-  return (
-    <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Audience">
-          <Link
-            href="/content"
-            role="tab"
-            aria-selected={audience === null}
-            className={`${TAB_BASE} ${audience === null ? TAB_ACTIVE : TAB_IDLE}`}
-          >
-            All
-            {knownCounts.get("all") !== undefined ? (
-              <span className="ml-1.5 text-xs text-muted">{knownCounts.get("all")}</span>
-            ) : null}
-          </Link>
-          {AUDIENCE_TABS.map((tab) => {
-            const count = knownCounts.get(tab.value ?? "");
-            const active = audience === tab.value;
-            return (
-              <Link
-                key={tab.value}
-                href={tab.value === null ? "/content" : `/content?audience=${tab.value}`}
-                role="tab"
-                aria-selected={active}
-                className={`${TAB_BASE} ${active ? TAB_ACTIVE : TAB_IDLE}`}
-              >
-                {tab.label}
-                {count !== undefined ? (
-                  <span className="ml-1.5 text-xs text-muted">{count}</span>
-                ) : null}
-              </Link>
-            );
-          })}
-        </div>
-        <div className="flex items-center gap-2">
-          {resource.phase === "loading" ? (
-            <DataSourceChip source="connecting" />
-          ) : (
-            <DataSourceChip source="live" />
-          )}
-          <Link href="/content/publish" className={linkButtonClass}>
-            Review &amp; publish
-          </Link>
-        </div>
-      </div>
-
-      {resource.phase === "loading" ? (
-        <TableSkeleton rows={8} cols={8} filterBar={false} />
-      ) : resource.phase === "error" && resource.error !== null ? (
-        <LoadErrorBanner
-          label="The module list"
-          error={resource.error}
-          onRetry={resource.retry}
-        />
-      ) : modules !== null ? (
-        <ModuleShelf modules={modules} audience={audience} />
-      ) : null}
-    </>
-  );
 }
 
-function ModuleShelf({
-  modules,
-  audience,
-}: {
-  modules: ModuleListItem[];
-  audience: AudienceTrack | null;
-}) {
-  const drafts = modules.filter((m) => m.status === "draft").length;
-  const inReview = modules.filter((m) => m.status === "review").length;
-  const published = modules.filter((m) => m.status === "published").length;
-  const retired = modules.filter((m) => m.status === "retired").length;
+const selectCls =
+  "h-9 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground hover:border-primary/40";
 
-  const summaryParts = [
-    `${modules.length} module${modules.length === 1 ? "" : "s"}`,
-    `${drafts} draft`,
-    `${inReview} in review`,
-    `${published} published`,
-  ];
-  if (retired > 0) summaryParts.push(`${retired} retired`);
-  const summary = summaryParts.join(" · ");
+export function CourseLibraryLive() {
+  const resource = useLiveResource<ModuleListItem[]>(() => getModules());
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const audience = parseAudienceTrack(params.get("audience") ?? undefined);
+  const stage = STAGES.find((s) => s.value === params.get("stage"))?.value ?? null;
+
+  const filter = (key: "audience" | "stage", value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    router.replace(next.size > 0 ? `${pathname}?${next}` : pathname, { scroll: false });
+  };
+
+  if (resource.error !== null && resource.data === null) {
+    return (
+      <LoadErrorBanner label="The module list" error={resource.error} onRetry={resource.retry} />
+    );
+  }
+  if (resource.data === null) return <TableSkeleton rows={8} cols={5} filterBar={false} />;
+
+  const all = resource.data;
+  const shown = all.filter(
+    (m) =>
+      (audience === null || m.audience_track === audience) &&
+      (stage === null ? m.status !== "retired" : m.status === stage),
+  );
+  const tracks = AUDIENCE_TABS.map((t) => t.value).filter(
+    (t): t is AudienceTrack => t !== null && shown.some((m) => m.audience_track === t),
+  );
 
   return (
     <>
-      <JourneyStrip />
-      <Card>
-        <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-5">
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">
-              {audience === null ? "All modules" : audienceLabel(audience)}
-            </h2>
-            <p className="mt-1 text-xs text-muted-foreground">{summary}</p>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Open a module to fill its screens, upload media and publish
-          </p>
-        </div>
-        {modules.length === 0 ? (
-          <EmptyState
-            title={
-              audience === null
-                ? "No modules registered yet"
-                : `No ${audienceLabel(audience).toLowerCase()} modules yet`
-            }
-            description="Create the first module, then fill its screens with images, text and audio before sending it for review."
-            action={<CreateModuleButtonLive />}
-          />
-        ) : (
-          <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">
-            {modules.map((module) => (
-              <ModuleCard key={module.module_code} module={module} />
+      <FilterBar>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          Audience
+          <select value={audience ?? ""} onChange={(e) => filter("audience", e.target.value)} className={selectCls}>
+            {AUDIENCE_TABS.map((t) => (
+              <option key={t.label} value={t.value ?? ""}>
+                {t.label}
+              </option>
             ))}
-          </div>
-        )}
-        <p className="border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
-          Modules and their assets are managed in the content registry ·
-          timestamps shown in EAT
-        </p>
-      </Card>
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          Stage
+          <select value={stage ?? ""} onChange={(e) => filter("stage", e.target.value)} className={selectCls}>
+            <option value="">All in use</option>
+            {STAGES.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label} ({all.filter((m) => m.status === s.value && (audience === null || m.audience_track === audience)).length})
+              </option>
+            ))}
+          </select>
+        </label>
+        <Link href="/content/assets" className="ml-auto text-sm font-medium text-primary hover:underline">
+          Media library
+        </Link>
+      </FilterBar>
+
+      {shown.length === 0 ? (
+        <Card>
+          <EmptyState
+            title={all.length === 0 ? "No modules yet" : "No modules match"}
+            description={
+              all.length === 0
+                ? "A module is one session of the course."
+                : "Choose another audience or stage."
+            }
+            action={all.length === 0 ? <CreateModuleButtonLive /> : undefined}
+          />
+        </Card>
+      ) : (
+        <div className="space-y-6">
+          {tracks.map((track) => (
+            <section key={track} aria-label={audienceLabel(track)}>
+              <h2 className="mb-2 text-base font-semibold text-foreground">{audienceLabel(track)}</h2>
+              <Card>
+                <ul className="divide-y divide-border">
+                  {shown
+                    .filter((m) => m.audience_track === track)
+                    .sort((a, b) => a.module_order - b.module_order)
+                    .map((m) => (
+                      <ModuleRow key={m.module_code} module={m} />
+                    ))}
+                </ul>
+              </Card>
+            </section>
+          ))}
+        </div>
+      )}
     </>
   );
 }
 
-function ModuleCard({ module }: { module: ModuleListItem }) {
+function ModuleRow({ module: m }: { module: ModuleListItem }) {
+  const step = nextStep(m);
   return (
-    <Link
-      href={`/content/${module.module_code}`}
-      className="group flex flex-col rounded-xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-teal/50 hover:shadow-sm"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-mint text-sm font-bold text-teal">
-          {module.module_order}
+    <li>
+      <Link
+        href={`/content/${m.module_code}${step.check ? "?check=1" : ""}`}
+        className="group flex items-center gap-4 px-5 py-3.5 hover:bg-secondary/40"
+      >
+        <span className="w-5 shrink-0 text-right text-base font-semibold tabular-nums text-muted-foreground">
+          {m.module_order}
         </span>
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
-          <ModuleStatusBadge status={module.status} />
-          <PublishableBadge publishable={module.publishable} />
-        </div>
-      </div>
-      <p className="mt-3 font-mono text-xs text-muted">{module.module_code}</p>
-      <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-teal-dark group-hover:text-teal">
-        {module.title}
-      </p>
-      <p className="mt-1 text-xs text-muted">{audienceLabel(module.audience_track)}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
-        <span>{module.asset_count} asset{module.asset_count === 1 ? "" : "s"}</span>
-        <span aria-hidden>·</span>
-        {module.languages.length === 0 ? (
-          <span>No media uploaded yet</span>
-        ) : (
-          module.languages.map((code) => (
-            <Badge key={code} tone="gray">
-              {languageLabel(code)}
-            </Badge>
-          ))
-        )}
-      </div>
-      <div className="mt-3 border-t border-border/70 pt-3 text-[11px] text-muted">
-        Updated {formatEatDateTime(module.updated_at_utc)}
-      </div>
-      <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-teal">
-        Open authoring
-        <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
-      </p>
-    </Link>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-foreground group-hover:text-primary">
+            {m.title}
+          </span>
+          <span className="block truncate text-sm text-muted-foreground">
+            {m.module_code}
+            {m.asset_count > 0
+              ? ` · ${m.asset_count} file${m.asset_count === 1 ? "" : "s"} in ${m.languages.map(languageLabel).join(", ")}`
+              : " · No files"}
+          </span>
+        </span>
+        <span className="hidden w-40 shrink-0 text-sm text-foreground md:block xl:w-60">
+          {m.status === "published" ? `Updated ${formatUtcDate(m.updated_at_utc)}` : step.text}
+        </span>
+        <span className="w-20 shrink-0 text-right">
+          <ModuleStatusBadge status={m.status} />
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      </Link>
+    </li>
   );
 }

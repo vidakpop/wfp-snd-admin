@@ -167,7 +167,7 @@ export function GroupSessionsScreen() {
                         <span className="block text-xs text-muted">
                           {s.occurredDate ? `occurred ${s.occurredDate} · received ${s.syncedAt}` : `planned ${s.plannedDate}`}
                         </span>
-                        {s.note ? <span className="block max-w-xs text-[11px] leading-snug text-amber">{s.note}</span> : null}
+                        {s.note ? <span className="block max-w-xs text-xs leading-snug text-amber">{s.note}</span> : null}
                       </td>
                       <td className="table-cell">{s.groupId}</td>
                       <td className="table-cell">{s.community}</td>
@@ -183,7 +183,7 @@ export function GroupSessionsScreen() {
                         {isDelivered ? (
                           <>
                             {fmt(s.present)} / {fmt(s.registered)}
-                            <span className="block text-[11px] text-muted">
+                            <span className="block text-xs text-muted">
                               absent {fmt(s.absent)} · not recorded {fmt(s.notRecorded)}
                             </span>
                           </>

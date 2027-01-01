@@ -39,10 +39,10 @@ export function TabletPreview({
         <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-white">
           {/* Mini status bar */}
           <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
-            <span className="text-[10px] font-semibold tracking-wide text-teal">
+            <span className="text-xs font-semibold tracking-wide text-teal">
               WFP SND
             </span>
-            <span className="text-[10px] font-medium text-muted">
+            <span className="text-xs font-medium text-muted">
               {moduleCode} · {languageLabel}
             </span>
           </div>
@@ -63,13 +63,13 @@ export function TabletPreview({
                   <path d="M8 5.5v13l11-6.5-11-6.5Z" />
                 </svg>
               </span>
-              <span className="font-mono text-[10px] text-muted">{mediaHint}</span>
+              <span className="font-mono text-xs text-muted">{mediaHint}</span>
             </div>
           ) : null}
 
           {/* Screen content */}
           <div className="px-4 pt-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-teal">
+            <p className="text-xs font-semibold text-teal">
               {blockLabel}
             </p>
             <p className="mt-1 text-sm font-semibold leading-snug text-teal-dark">
@@ -82,13 +82,13 @@ export function TabletPreview({
 
           {/* Bottom hint + speaker */}
           {hint ? (
-            <p className="absolute bottom-3 left-4 max-w-[60%] text-[10px] leading-tight text-muted">
+            <p className="absolute bottom-3 left-4 max-w-[60%] text-xs leading-tight text-muted">
               {hint}
             </p>
           ) : null}
           <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 rounded-full bg-mint px-2.5 py-1.5 text-teal">
             <SpeakerIcon className="h-4 w-4" />
-            <span className="text-[10px] font-medium">Read aloud</span>
+            <span className="text-xs font-medium">Read aloud</span>
           </div>
         </div>
       </div>

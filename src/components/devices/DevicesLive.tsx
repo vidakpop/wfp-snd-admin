@@ -169,44 +169,17 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
 
   return (
     <>
-      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Fleet tablets"
-          value={String(devices.length)}
-          denominator={String(devices.length)}
-          hint={`${devices.filter((d) => d.device_profile === "FACILITATOR").length} facilitator · ${devices.filter((d) => d.device_profile === "HOUSEHOLD").length} household`}
-        />
-        <StatCard
-          label="Synced ≤ 7 d"
-          value={String(bands.active)}
-          denominator={String(devices.length)}
-          tone="teal"
-          hint="Synced within the last 7 days"
-        />
-        <StatCard
-          label="Expected 8-28 d"
-          value={String(bands.expected)}
-          denominator={String(devices.length)}
-          tone="amber"
-          hint="Follow up with the custodian"
-        />
-        <StatCard
-          label="Stale > 28 d"
-          value={String(bands.stale + bands.never)}
-          denominator={String(devices.length)}
-          tone="rose"
-          hint={`Includes ${bands.never} never connected, their data is incomplete`}
-        />
-      </div>
-
-      <p className="mb-6 max-w-3xl text-xs text-muted">
-        Last sync is the tablet’s last successful sync; last seen,
-        offline queue counts, battery and storage are its most recent
-        reports. Status thresholds follow the community sync schedules.
+      <p className="mb-4 text-sm text-muted-foreground">
+        {bands.active} of {devices.length} synced in the last 7 days.{" "}
+        {bands.stale + bands.never > 0 ? (
+          <span className="font-medium text-warning">
+            {bands.stale + bands.never} overdue by more than 28 days or never connected.
+          </span>
+        ) : null}
       </p>
 
       <FilterBar>
-        <label className="flex items-center gap-2 text-xs font-medium text-muted">
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
           Search
           <input
             type="search"
@@ -214,7 +187,7 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Device, asset tag, custodian…"
             aria-label="Search the live device fleet"
-            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+            className="w-56 rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
           />
         </label>
         <FilterSelect
@@ -237,15 +210,6 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
       </FilterBar>
 
       <Card>
-        <CardHeader
-          title="Inventory"
-          description="Live fleet. Bands: Active ≤ 7 d · Expected 8-28 d · Stale > 28 d · Never synced = no successful sync recorded."
-          actions={
-            <span className="text-xs text-muted">
-              {sorted.length} shown · {devices.length} total
-            </span>
-          }
-        />
         {sorted.length > 0 ? (
           <LiveDevicesTable devices={sorted} />
         ) : (
@@ -262,9 +226,6 @@ function DevicesLiveContent({ devices }: { devices: DeviceOut[] }) {
             }
           />
         )}
-        <p className="border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
-          Timestamps shown in UTC · recent activity may arrive late
-        </p>
       </Card>
     </>
   );

@@ -154,7 +154,7 @@ function DataModeBadge({ dark = false }: { dark?: boolean }) {
   return (
     <span
       className={cn(
-        "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium",
+        "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
         dark ? "bg-amber-400/15 text-amber-300" : "bg-warning-soft text-warning",
       )}
     >
@@ -167,7 +167,7 @@ function DataModeBadge({ dark = false }: { dark?: boolean }) {
 function RailFooterDate() {
   if (!isLiveSession()) {
     return (
-      <p className="px-2 pb-1.5 text-[11px] text-mint/75">
+      <p className="px-2 pb-1.5 text-xs text-mint/75">
         {DEMO_DATE}
       </p>
     );
@@ -179,7 +179,7 @@ function RailFooterDate() {
     timeZone: "Africa/Nairobi",
   }).format(new Date());
   return (
-    <p className="px-2 pb-1.5 text-[11px] text-mint/75">
+    <p className="px-2 pb-1.5 text-xs text-mint/75">
       {today} · EAT
     </p>
   );
@@ -204,16 +204,14 @@ function BrandBlock({ collapsed = false }: { collapsed?: boolean }) {
     );
   }
   return (
-    <div className="shrink-0 px-5 pt-4">
+    <div className="flex shrink-0 items-center justify-between gap-2 px-5 pt-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/brand/lockup-dark.png"
         alt="World Food Programme and Strategies for Northern Development"
-        className="w-full max-w-[13rem] pb-1"
+        className="w-full max-w-[9.5rem]"
       />
-      <div className="mt-1.5 flex justify-end">
-        <DataModeBadge dark />
-      </div>
+      <DataModeBadge dark />
     </div>
   );
 }
@@ -256,7 +254,7 @@ function StaffChip({ collapsed = false }: { collapsed?: boolean }) {
               >
                 {user.email}
               </span>
-              <span className="block text-[11px] text-mint/80">
+              <span className="block text-xs text-mint/80">
                 {role}
               </span>
             </span>
@@ -268,7 +266,7 @@ function StaffChip({ collapsed = false }: { collapsed?: boolean }) {
         <DropdownMenuContent align="start" side="top">
           <DropdownMenuLabel>
             <span className="block truncate">{user.email}</span>
-            <span className="block text-[11px] font-normal text-muted-foreground">
+            <span className="block text-xs font-normal text-muted-foreground">
               {role}
             </span>
           </DropdownMenuLabel>
@@ -346,12 +344,12 @@ function RailContent({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <BrandBlock collapsed={collapsed} />
-      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Main">
-        <div className={cn("flex flex-col", collapsed ? "gap-4" : "gap-5")}>
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-2" aria-label="Main">
+        <div className={cn("flex flex-col", "gap-3")}>
           {NAV.map((group) => (
             <div key={group.group} className="flex flex-col">
               {!collapsed && (
-                <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-mint/80">
+                <p className="mb-1 px-3 text-xs font-medium text-mint/80">
                   {group.group}
                 </p>
               )}
@@ -367,12 +365,12 @@ function RailContent({
                         aria-current={active ? "page" : undefined}
                         title={collapsed ? item.label : undefined}
                         className={cn(
-                          "flex h-9 items-center rounded-lg text-sm transition-colors",
+                          "flex h-8 items-center rounded-lg text-sm transition-colors",
                           collapsed
                             ? "relative justify-center px-0"
                             : "gap-2.5 px-3",
                           active
-                            ? "bg-white/15 font-medium text-white shadow-[inset_2px_0_0_0_#e7f1ec]"
+                            ? "bg-white/15 font-medium text-white"
                             : "text-mint hover:bg-white/10 hover:text-white",
                         )}
                       >
@@ -383,7 +381,7 @@ function RailContent({
                         {count ? (
                           <span
                             className={cn(
-                              "shrink-0 rounded-full bg-destructive px-1.5 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums",
+                              "shrink-0 rounded-full bg-destructive px-1.5 text-xs font-semibold leading-4 text-primary-foreground tabular-nums",
                               collapsed && "absolute right-3 top-1.5 px-1",
                             )}
                           >
@@ -404,7 +402,7 @@ function RailContent({
           <div className="mb-1 flex items-center justify-between gap-2 px-2">
             <RailFooterDate />
             <span
-              className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium tabular-nums text-mint/85"
+              className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium tabular-nums text-mint/85"
               title="Deployed build version"
             >
               v{process.env.NEXT_PUBLIC_APP_VERSION ?? "0"}

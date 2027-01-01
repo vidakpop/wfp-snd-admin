@@ -38,8 +38,8 @@ export default function SupportPage() {
     return (
       <>
         <PageHeader
-          title="Support contacts and escalation"
-          subtitle="The offline help directory the tablet shows for help and referrals, programme-wide or community-scoped."
+          title="Support contacts"
+          subtitle="Numbers the tablet shows when someone needs help or a referral."
         />
         <SupportContactsLive />
       </>

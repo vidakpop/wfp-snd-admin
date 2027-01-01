@@ -33,7 +33,7 @@ import { EditParticipantDialog } from "@/components/participants/RosterWriteDial
 import { useCanWrite } from "@/lib/auth/session";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { DetailSkeleton } from "@/components/data/skeleton";
-import { formatUtcDateTime, titleCase } from "@/components/data/format";
+import { audienceName, formatUtcDateTime, languageName } from "@/components/data/format";
 
 export function ParticipantDetailLive({
   participantCode,
@@ -90,7 +90,7 @@ function ProfileRow({
 }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted">
+      <dt className="text-xs font-medium text-muted">
         {label}
       </dt>
       <dd className="text-right text-sm text-teal-dark">{children}</dd>
@@ -126,8 +126,14 @@ function ParticipantDetailLiveContent({
       </nav>
 
       <PageHeader
-        title={`Participant ${participant.participant_code}`}
-        subtitle="Profile, credentials and IVR consent."
+        title={participant.display_name ?? participant.participant_code}
+        subtitle={[
+          cohort.cohort_name,
+          audienceName(cohort.audience),
+          community?.display_name,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
         actions={
           participant.active ? (
             <Badge tone="mint">Active</Badge>
@@ -137,22 +143,11 @@ function ParticipantDetailLiveContent({
         }
       />
 
-      <p className="mb-3 text-sm text-muted">
-        {cohort.cohort_name} ({cohort.group_code}) · audience {cohort.audience}
-        {community ? ` · ${community.display_name} (${community.community_code})` : ""}
-      </p>
-
-      <p className="mb-6 text-xs text-muted-foreground">
-        Identified by code only. This profile shows the roster facts on
-        record, no names, phone numbers or learning activity are stored.
-      </p>
-
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card>
             <CardHeader
               title="Profile"
-              description="Everything the live roster stores about this participant."
             />
             <dl className="divide-y divide-border/70">
               <ProfileRow label="Participant code">
@@ -160,12 +155,12 @@ function ParticipantDetailLiveContent({
                   {participant.participant_code}
                 </span>
               </ProfileRow>
-              <ProfileRow label="Roster name (restricted)">
+              <ProfileRow label="Name">
                 <span className="inline-flex items-center gap-3">
                   {participant.display_name ? (
                     participant.display_name
                   ) : (
-                    <span className="text-muted">- no name recorded</span>
+                    <span className="text-muted">No name recorded</span>
                   )}
                   {canWrite ? (
                     <button
@@ -187,7 +182,7 @@ function ParticipantDetailLiveContent({
                 </Link>
               </ProfileRow>
               <ProfileRow label="Audience">
-                <Badge tone="mint">{cohort.audience}</Badge>
+                {audienceName(cohort.audience)}
               </ProfileRow>
               <ProfileRow label="Community">
                 {community ? (
@@ -202,7 +197,7 @@ function ParticipantDetailLiveContent({
                 )}
               </ProfileRow>
               <ProfileRow label="Preferred language">
-                {titleCase(participant.preferred_language)}
+                {languageName(participant.preferred_language)}
               </ProfileRow>
               <ProfileRow label="Status">
                 {participant.active ? (
@@ -223,7 +218,7 @@ function ParticipantDetailLiveContent({
                   formatUtcDateTime(participant.ivr_consent_at_utc)
                 ) : (
                   <span className="text-muted">
-                   , (consent is never assumed from registration)
+                    Not recorded
                   </span>
                 )}
               </ProfileRow>
@@ -269,19 +264,6 @@ function ParticipantDetailLiveContent({
                 participantCode={participant.participant_code}
                 pinDisplay={participant.pin_display ?? null}
               />
-            </div>
-          </Card>
-
-          <Card>
-            <CardHeader
-              title="Data minimisation"
-              description="What this profile stores, and what it never stores."
-            />
-            <div className="space-y-3 px-5 py-4">
-              <p className="text-xs leading-relaxed text-muted">
-                Only the facts shown here are stored. Phone numbers are
-                kept as masked hashes and cannot be read from this page.
-              </p>
             </div>
           </Card>
         </div>

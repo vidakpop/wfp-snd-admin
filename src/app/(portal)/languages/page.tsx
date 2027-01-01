@@ -61,8 +61,8 @@ export default function LanguagesPage() {
     return (
       <>
         <PageHeader
-          title="Language catalogue"
-          subtitle="The approved narration languages, with live asset coverage from the registry."
+          title="Languages"
+          subtitle="The languages recordings and text can be uploaded in."
         />
         <LanguageSectionTabs active="catalogue" />
         <LanguagesLive />

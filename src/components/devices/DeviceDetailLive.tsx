@@ -80,7 +80,7 @@ function DeviceDemoRecord({ code }: { code: string }) {
   );
 }
 
-const LABEL_CLASS = "text-xs font-medium uppercase tracking-wide text-muted";
+const LABEL_CLASS = "text-xs font-medium text-muted";
 const VALUE_CLASS = "mt-1 text-sm text-teal-dark";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -106,7 +106,8 @@ function DeviceDetailLiveContent({
   const canWrite = useCanWrite();
 
   const revoke = useAdminMutation(() => revokeDevice(device.tablet_device_id), {
-    successMessage: `${device.tablet_device_id} revoked, the app locks at its next server contact.`,
+    successMessage: `${device.tablet_device_id} revoked`,
+    errorTitle: `${device.tablet_device_id} was not revoked`,
     onDone: () => {
       setConfirmRevoke(false);
       onRefresh();
@@ -115,7 +116,8 @@ function DeviceDetailLiveContent({
   const restore = useAdminMutation(
     () => restoreDevice(device.tablet_device_id),
     {
-      successMessage: `${device.tablet_device_id} restored.`,
+      successMessage: `${device.tablet_device_id} restored`,
+      errorTitle: `${device.tablet_device_id} was not restored`,
       onDone: () => {
         setConfirmRestore(false);
         onRefresh();
@@ -330,19 +332,6 @@ function DeviceDetailLiveContent({
                 ? "This tablet is revoked, the app is locked out at its next server contact. Restore only if the tablet is recovered and the revocation was a mistake."
                 : "Revoking locks the app at the tablet’s next server contact (401_REVOKED). It can be restored until the tablet actually connects."}
             </p>
-            {revoke.message || revoke.error || restore.message || restore.error ? (
-              <p
-                role="status"
-                aria-live="polite"
-                className={
-                  revoke.error || restore.error
-                    ? "mt-2 text-xs font-medium text-warning"
-                    : "mt-2 text-xs font-medium text-teal"
-                }
-              >
-                {revoke.error ?? restore.error ?? revoke.message ?? restore.message}
-              </p>
-            ) : null}
           </div>
           {canWrite ? (
             device.revoked ? (

@@ -28,7 +28,6 @@ import {
   Badge,
   Button,
   Card,
-  CardHeader,
   EmptyState,
   FilterBar,
   FilterSelect,
@@ -36,7 +35,6 @@ import {
 import { ParticipantRegisterTable } from "@/components/participants/ParticipantRegisterTable";
 import {
   getParticipants,
-  getRegisterSummary,
 } from "@/lib/demo/participants";
 import { RowActionsMenu } from "@/components/data/row-actions-menu";
 import { EditParticipantDialog } from "@/components/participants/RosterWriteDialogs";
@@ -59,11 +57,11 @@ import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { useCanWrite } from "@/lib/auth/session";
 import { TableSkeleton } from "@/components/data/skeleton";
-import { formatUtcDateTime, titleCase } from "@/components/data/format";
+import { audienceName, formatUtcDate, languageName } from "@/components/data/format";
 
 const PAGE_SIZE = 50;
 
-const ALL_COHORTS = "All cohorts";
+const ALL_COHORTS = "All groups";
 const ALL_STATUSES = "All statuses";
 
 interface ParticipantsLiveData {
@@ -196,21 +194,8 @@ export function ParticipantsLive() {
  */
 function ParticipantsDemoFallback() {
   const participants = getParticipants();
-  const summary = getRegisterSummary(participants);
   return (
     <>
-      <Card className="mb-4 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-          Privacy &amp; access
-        </p>
-        <p className="mt-1.5 text-sm text-teal-dark">
-          Participants are identified by code only, no names or phone
-          numbers are stored. {summary.total} registered ·{" "}
-          {summary.active} active · {summary.consentGranted} opted in to
-          IVR.
-        </p>
-      </Card>
-
       <ParticipantRegisterTable participants={participants} />
     </>
   );
@@ -267,7 +252,7 @@ function ParticipantsLiveContent({
       string,
       (p: (typeof scoped)[number]) => string | number | null
     > = {
-      code: (p) => p.participant_code,
+      name: (p) => p.display_name ?? p.participant_code,
       cohort: (p) => p.cohort_code,
       audience: (p) => cohortByCode.get(p.cohort_code)?.audience ?? "",
       language: (p) => p.preferred_language,
@@ -298,22 +283,9 @@ function ParticipantsLiveContent({
 
   return (
     <>
-      <Card className="mb-4 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-          Privacy &amp; access
-        </p>
-        <p className="mt-1.5 text-sm text-teal-dark">
-          Participants are identified by code only, no names or phone numbers
-          are stored, and no per-participant activity is tracked.{" "}
-          {data.overview.participants.total} registered ·{" "}
-          {data.overview.participants.active} active ·{" "}
-          {data.overview.participants.ivr_opted_in} opted in to IVR.
-        </p>
-      </Card>
-
       <FilterBar>
-        <label className="flex items-center gap-2 text-xs font-medium text-muted">
-          Search
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span className="sr-only">Search</span>
           <input
             type="search"
             value={search}
@@ -322,12 +294,12 @@ function ParticipantsLiveContent({
               onPage(0);
             }}
             placeholder="Search name or code…"
-            aria-label="Search participant code within the current filter"
-            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+            aria-label="Search participants by name or code within the current filter"
+            className="h-9 w-72 rounded-lg border border-input bg-card px-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground hover:border-primary/40 focus-visible:border-primary"
           />
         </label>
         <FilterSelect
-          label="Cohort"
+          label="Group"
           options={[ALL_COHORTS, ...data.cohorts.map((c) => c.group_code)]}
           value={cohortFilter}
           onChange={onCohort}
@@ -348,19 +320,6 @@ function ParticipantsLiveContent({
         }
         aria-busy={busy}
       >
-        <CardHeader
-          title="Participant register"
-          description={`Live register for ${scopeLabel}, select a participant to open the profile. Server-side paging at 50 rows per page.`}
-          actions={
-            <span className="text-xs text-muted">
-              {busy ? "Refreshing the scope… · " : ""}
-              {pageRows.length} shown ·{" "}
-              {data.register.complete
-                ? `${data.register.rows.length} in scope`
-                : `${data.register.rows.length}+ in scope (paging cap reached)`}
-            </span>
-          }
-        />
         {pageRows.length === 0 ? (
           <EmptyState
             title="No participants match the current filters"
@@ -374,12 +333,12 @@ function ParticipantsLiveContent({
               </caption>
               <thead className="table-head">
                 <tr>
-                  <SortableTh label="Code" sortKey="code" sort={sort} onSort={setSort} className="py-2.5" />
-                  <SortableTh label="Cohort" sortKey="cohort" sort={sort} onSort={setSort} className="py-2.5" />
+                  <SortableTh label="Name" sortKey="name" sort={sort} onSort={setSort} className="py-2.5" />
+                  <SortableTh label="Group" sortKey="cohort" sort={sort} onSort={setSort} className="py-2.5" />
                   <SortableTh label="Audience" sortKey="audience" sort={sort} onSort={setSort} className="py-2.5" />
                   <SortableTh label="Language" sortKey="language" sort={sort} onSort={setSort} className="py-2.5" />
                   <SortableTh label="Status" sortKey="status" sort={sort} onSort={setSort} className="py-2.5" />
-                  <SortableTh label="IVR consent" sortKey="consent" sort={sort} onSort={setSort} className="py-2.5" />
+                  <SortableTh label="IVR calls" sortKey="consent" sort={sort} onSort={setSort} className="py-2.5" />
                   <th scope="col" className="px-4 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
@@ -389,40 +348,38 @@ function ParticipantsLiveContent({
                   return (
                     <tr key={participant.participant_code} className="table-row">
                       <td className="table-cell whitespace-nowrap">
-                        {participant.display_name ? (
-                          <span className="block text-xs font-medium text-ink">
-                            {participant.display_name}
-                          </span>
-                        ) : null}
                         <Link
                           href={`/participants/${participant.participant_code}`}
-                          className="font-mono text-xs font-medium text-teal hover:underline"
+                          className="font-medium text-foreground hover:text-primary hover:underline"
                         >
-                          {participant.participant_code}
+                          {participant.display_name ?? "No name recorded"}
                         </Link>
+                        <span className="block font-mono text-xs text-muted-foreground">
+                          {participant.participant_code}
+                        </span>
                       </td>
                       <td className="table-cell whitespace-nowrap">
                         <Link
                           href={`/groups/${participant.cohort_code}`}
-                          className="font-mono text-xs font-medium text-teal hover:underline"
+                          className="text-foreground hover:text-primary hover:underline"
                         >
-                          {participant.cohort_code}
+                          {cohort?.cohort_name ?? participant.cohort_code}
                         </Link>
-                        {cohort ? (
-                          <span className="block text-xs text-muted">
-                            {cohort.cohort_name}
+                        {cohort?.community_name ? (
+                          <span className="block text-xs text-muted-foreground">
+                            {cohort.community_name}
                           </span>
                         ) : null}
                       </td>
                       <td className="table-cell">
                         {cohort ? (
-                          <Badge tone="mint">{cohort.audience}</Badge>
+                          audienceName(cohort.audience)
                         ) : (
                           <span className="text-muted">-</span>
                         )}
                       </td>
                       <td className="table-cell">
-                        {titleCase(participant.preferred_language)}
+                        {languageName(participant.preferred_language)}
                       </td>
                       <td className="table-cell">
                         {participant.active ? (
@@ -439,7 +396,7 @@ function ParticipantsLiveContent({
                               className="mt-1 text-xs text-muted"
                               title="IVR consent recorded at (UTC)"
                             >
-                              {formatUtcDateTime(participant.ivr_consent_at_utc)}
+                              {formatUtcDate(participant.ivr_consent_at_utc)}
                             </span>
                           </span>
                         ) : (
@@ -472,21 +429,20 @@ function ParticipantsLiveContent({
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-5 py-3">
-          <p className="text-xs text-muted">
-            Showing {firstRow}-{lastRow} of{" "}
+          <p className="text-sm text-muted-foreground">
+            {busy ? "Updating… " : ""}Showing {firstRow}-{lastRow} of{" "}
             {data.register.complete
               ? scoped.length
               : `${scoped.length}+ (first ${MAX_REGISTER_ROWS})`}{" "}
-            · {activeInScope} active · {optedInScope} with IVR consent in scope
-            {search.trim() !== "" ? " · search applies within the current filter" : ""}
+           . {activeInScope} active, {optedInScope} agreed to IVR calls.
           </p>
-          <p className="flex items-center gap-2 text-xs text-muted">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Button
               variant="secondary"
               disabled={safePage === 0}
               onClick={() => onPage(Math.max(safePage - 1, 0))}
             >
-              ← Previous
+              Previous
             </Button>
             <span className="tabular-nums">
               Page {safePage + 1} of {totalPages}
@@ -496,14 +452,10 @@ function ParticipantsLiveContent({
               disabled={safePage >= totalPages - 1}
               onClick={() => onPage(Math.min(safePage + 1, totalPages - 1))}
             >
-              Next →
+              Next
             </Button>
           </p>
         </div>
-        <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
-          Identified by code only · registration and PIN credentials are
-          separate from IVR consent.
-        </p>
       </Card>
     </>
   );

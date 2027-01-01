@@ -194,7 +194,7 @@ function GroupDetailContent({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse">
                   <thead>
-                    <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+                    <tr className="border-b border-border text-left text-xs text-muted">
                       <th className="table-cell">Participant</th>
                       <th className="table-cell">Register PIN</th>
                       <th className="table-cell">Language</th>
@@ -242,7 +242,7 @@ function GroupDetailContent({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] border-collapse">
                   <thead>
-                    <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+                    <tr className="border-b border-border text-left text-xs text-muted">
                       <th className="table-cell">Date</th>
                       <th className="table-cell">Module</th>
                       <th className="table-cell">Facilitator</th>
@@ -374,7 +374,7 @@ function GroupDetailContent({
               {history.length > 0 && (
                 <>
                   <div className="border-t border-border/70 pt-3" />
-                  <p className="text-xs uppercase tracking-wide text-muted">
+                  <p className="text-xs text-muted">
                     Previous custodians
                   </p>
                   {history.map((a) => (

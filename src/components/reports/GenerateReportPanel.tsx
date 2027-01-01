@@ -158,7 +158,7 @@ export function GenerateReportPanel({
       {/* Sheets + actions */}
       <div className="space-y-4">
         <fieldset className="rounded-lg border border-border px-4 py-3">
-          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-muted">
+          <legend className="px-1 text-xs font-semibold text-muted">
             Include sheets
           </legend>
           <ul className="mt-1 space-y-2">
@@ -176,7 +176,7 @@ export function GenerateReportPanel({
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-muted">
+          <p className="mt-2 text-xs text-muted">
             Raw participant events are only available in internal reports -
             never in a WFP-facing workbook.
           </p>
@@ -216,7 +216,7 @@ export function GenerateReportPanel({
               </p>
             </div>
           ) : (
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               Internal staff only. Every export is logged with creator, cut-off,
               version and purpose.
             </p>

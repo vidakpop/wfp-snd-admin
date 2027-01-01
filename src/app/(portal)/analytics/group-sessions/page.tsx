@@ -28,13 +28,10 @@ export default function GroupSessionsPage() {
       <>
         <PageHeader
           title="Facilitator group-session analytics"
-          subtitle="Compare planned and delivered sessions, attendance, discussion checklists and group-level game turns."
         />
         <LivePending
-          title="Group-session analytics"
-          service="Analytics aggregation service"
-          detail="Session analytics read the aggregated sync rollups, which ship with the sync analytics epic."
-          ticket="WFP-47"
+          title="Learning analytics"
+          detail="It needs session data from the tablets."
         />
       </>
     );

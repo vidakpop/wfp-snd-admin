@@ -58,7 +58,7 @@ export interface ConsentStats {
 }
 
 const inputClass =
-  "mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark";
+  "mt-1 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark";
 const labelClass = "block text-xs font-medium text-muted";
 
 function GateDot({ done }: { done: boolean }) {
@@ -331,7 +331,7 @@ export function CampaignConfigForm({
                 </option>
               ) : null}
             </select>
-            <span className="mt-1 block text-[11px] text-muted">
+            <span className="mt-1 block text-xs text-muted">
               {selectedJingle
                 ? selectedJingle.approved
                   ? `Approved ${fmtDateTime(selectedJingle.approvedAt ?? DEMO_ACTION_AT)} (EAT) · ${selectedJingle.durationSec}s · IVR-ready derivative`
@@ -353,7 +353,7 @@ export function CampaignConfigForm({
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-[11px] text-muted">
+            <span className="mt-1 block text-xs text-muted">
               {TRIGGER_RULES.find((t) => t.id === triggerRuleId)?.description}{" "}
               Eligibility is evaluated only after the qualifying offline event
               has synced.
@@ -401,7 +401,7 @@ export function CampaignConfigForm({
               onChange={(e) => setWindowEnd(e.target.value)}
               className={inputClass}
             />
-            <span className="mt-1 block text-[11px] text-muted">
+            <span className="mt-1 block text-xs text-muted">
               Set the approved contact window, calls are placed only inside
               it, in EAT. Offline late arrivals never dispatch outside the
               window.
@@ -419,7 +419,7 @@ export function CampaignConfigForm({
               onChange={(e) => setRetryMax(e.target.value)}
               className={inputClass}
             />
-            <span className="mt-1 block text-[11px] text-muted">
+            <span className="mt-1 block text-xs text-muted">
               Approved policy ceiling: {MAX_RETRIES_ALLOWED} retries.
             </span>
           </label>
@@ -433,7 +433,7 @@ export function CampaignConfigForm({
               onChange={(e) => setRetryInterval(e.target.value)}
               className={inputClass}
             />
-            <span className="mt-1 block text-[11px] text-muted">
+            <span className="mt-1 block text-xs text-muted">
               Retries are spaced by this interval inside the approved window -
               confirm the approved policy.
             </span>
@@ -452,7 +452,7 @@ export function CampaignConfigForm({
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-[11px] text-muted">
+            <span className="mt-1 block text-xs text-muted">
               Withdrawals stop future calls immediately and remove the record
               from the queue on sync, no learning penalty.
             </span>

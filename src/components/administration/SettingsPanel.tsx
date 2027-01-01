@@ -11,7 +11,7 @@ import {
 function SettingList({ title, rows }: { title: string; rows: SettingRow[] }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+      <p className="text-xs font-semibold text-muted">
         {title}
       </p>
       <ul className="mt-2 divide-y divide-border/70">
@@ -47,7 +47,7 @@ export function SettingsPanel() {
         <SettingList title="Data governance" rows={GOVERNANCE_SETTINGS} />
       </div>
       <div className="mx-5 mb-5 rounded-lg border border-sky/25 bg-sky-soft/70 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-sky">
+        <p className="text-xs font-semibold text-sky">
           Security acceptance
         </p>
         <p className="mt-1.5 text-sm font-medium text-teal-dark">

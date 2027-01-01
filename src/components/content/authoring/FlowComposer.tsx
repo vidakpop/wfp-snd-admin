@@ -1,25 +1,8 @@
 "use client";
 
-/**
- * The flow composer: the dialogs behind "compose the session flow"
- * (add from template, rename, remove with orphan report). The rail
- * owns the buttons; this owns the guided journeys:
- *
- *   add      the template picker lists each screen KIND with its slot
- *            summary (what the screen needs) so staff choose with
- *            their eyes open, Coursera's "add section" pattern
- *   rename   one field, saved on confirm
- *   remove   destructive confirm; the response's orphaned keys are
- *            surfaced in the toast because assets are never silently
- *            cascade-deleted
- *
- * Every mutation lands on the ADMIN-only screens endpoints and the
- * caller reloads the rail; a published package keeps its frozen flow,
- * edits ship with the NEXT publish (the dialog says so).
- */
+/** Adding, renaming and removing screens. Changes reach tablets with the
+ * next publish; the published version keeps its own order until then. */
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
-
 import { ConfirmDialog } from "@/components/ui";
 import {
   createModuleScreen,
@@ -29,109 +12,108 @@ import {
   type ModuleScreenBlock,
   type ScreenTemplate,
 } from "@/lib/api";
+import { errorText, notify } from "@/lib/notify";
+import { inputCls } from "./DeckEditor";
+import { screenPurpose } from "./readiness";
 
 export function AddScreenDialog({
   moduleCode,
   position,
+  after,
+  hasClose,
   onClose,
   onCreated,
 }: {
   moduleCode: string;
-  /** 1-based delivery slot the new screen occupies. */
+  /** 1-based place the new screen takes. */
   position: number;
+  /** Name of the screen it follows. */
+  after: string | null;
+  /** A session closes once. */
+  hasClose: boolean;
   onClose: () => void;
   onCreated: (block: ModuleScreenBlock) => void;
 }) {
   const [templates, setTemplates] = useState<ScreenTemplate[] | null>(null);
-  const [busyType, setBusyType] = useState<string | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let alive = true;
     getScreenTemplates(moduleCode)
-      .then((rows) => {
-        if (alive) setTemplates(rows);
-      })
-      .catch(() => {
-        if (alive) setTemplates([]);
-      });
+      .then((rows) => alive && setTemplates(rows))
+      .catch((cause: unknown) => alive && setFailure(errorText(cause)));
     return () => {
       alive = false;
     };
   }, [moduleCode]);
 
-  const add = async (template: ScreenTemplate) => {
-    setBusyType(template.block_type);
+  const choices = (templates ?? []).filter(
+    (t) => t.block_type !== "module_card" && !(hasClose && t.block_type === "promise_close"),
+  );
+
+  const add = async () => {
+    const template = choices.find((t) => t.block_type === picked);
+    if (!template) return;
+    setBusy(true);
     try {
       const block = await createModuleScreen(moduleCode, {
         block_type: template.block_type,
         position,
       });
-      toast.success(`${template.label_en} added as ${block.block_id}`);
+      notify.success(`${template.label_en} added`);
       onCreated(block);
       onClose();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not add the screen");
-    } finally {
-      setBusyType(null);
+    } catch (cause) {
+      notify.error("The screen was not added", cause);
+      setBusy(false);
     }
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Add a screen"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-4"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
-      }}
+    <ConfirmDialog
+      open
+      title="Add a screen"
+      description={after ? `It goes after ${after}.` : undefined}
+      confirmLabel="Add screen"
+      busy={busy}
+      confirmDisabled={picked === null}
+      onCancel={onClose}
+      onConfirm={() => void add()}
     >
-      <div className="w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-lg">
-        <h2 className="text-base font-semibold text-foreground">Add a screen</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Pick the kind of screen to insert at position {position}. Every screen
-          carries its own upload slots; a published package keeps its frozen
-          flow, so this ships with the next publish.
+      {failure ? (
+        <p role="alert" className="mt-4 text-sm text-destructive">
+          {failure}
         </p>
-        {templates === null ? (
-          <p className="mt-4 text-sm text-muted-foreground">Loading screen kinds…</p>
-        ) : (
-          <ul className="mt-4 max-h-80 space-y-2 overflow-y-auto">
-            {templates.map((t) => (
-              <li key={t.block_type}>
-                <button
-                  type="button"
-                  disabled={busyType !== null}
-                  onClick={() => void add(t)}
-                  className="w-full rounded-lg border border-border bg-white px-4 py-3 text-left transition-colors hover:border-teal/50 hover:bg-mint-soft disabled:opacity-60"
-                >
-                  <span className="block text-sm font-semibold text-teal-dark">
-                    {t.label_en}
-                    {busyType === t.block_type ? " · adding…" : ""}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                    {t.slots.length === 0
-                      ? "Facilitation only, runs from the session script"
-                      : t.slots
-                          .map((s) => s.label)
-                          .join(" · ")}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-6 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary/60"
-          >
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
+      ) : templates === null ? (
+        <p className="mt-4 text-sm text-muted-foreground">Loading…</p>
+      ) : (
+        <fieldset className="mt-4 max-h-80 space-y-1 overflow-y-auto">
+          <legend className="sr-only">Kind of screen</legend>
+          {choices.map((t) => (
+            <label
+              key={t.block_type}
+              className="flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2 hover:bg-secondary/50 has-checked:bg-secondary"
+            >
+              <input
+                type="radio"
+                name="screen-kind"
+                checked={picked === t.block_type}
+                onChange={() => setPicked(t.block_type)}
+                className="mt-1 size-4 accent-teal"
+              />
+              <span>
+                <span className="block text-sm font-medium text-foreground">{t.label_en}</span>
+                <span className="block text-sm text-muted-foreground">
+                  {screenPurpose({ ...t, block_id: "", block_order: 0 })}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+    </ConfirmDialog>
   );
 }
 
@@ -148,22 +130,17 @@ export function RenameScreenDialog({
 }) {
   const [draft, setDraft] = useState(target.label);
   const [busy, setBusy] = useState(false);
+  const next = draft.trim();
 
   const save = async () => {
-    const next = draft.trim();
-    if (next.length === 0 || next === target.label) {
-      onClose();
-      return;
-    }
     setBusy(true);
     try {
       await patchModuleScreen(moduleCode, target.blockId, { label_en: next });
-      toast.success("Screen renamed");
+      notify.success(`Renamed to ${next}`);
       onRenamed();
       onClose();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not rename the screen");
-    } finally {
+    } catch (cause) {
+      notify.error("The screen was not renamed", cause);
       setBusy(false);
     }
   };
@@ -171,25 +148,21 @@ export function RenameScreenDialog({
   return (
     <ConfirmDialog
       open
-      title="Rename this screen"
-      description="The label staff see on the flow rail. The screen kind and its slots do not change."
-      confirmLabel="Save"
+      title="Rename screen"
+      description="Facilitators see this name at the top of the tablet."
+      confirmLabel="Save name"
       busy={busy}
-      confirmDisabled={draft.trim().length === 0}
+      confirmDisabled={next === "" || next === target.label}
       onCancel={onClose}
       onConfirm={() => void save()}
     >
-      <label className="mt-3 block">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted">
-          Label
-        </span>
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          maxLength={120}
-          className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
-        />
-      </label>
+      <input
+        aria-label="Screen name"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        maxLength={120}
+        className={`mt-4 ${inputCls}`}
+      />
     </ConfirmDialog>
   );
 }
@@ -200,28 +173,28 @@ export function RemoveScreenDialog({
   onClose,
   onRemoved,
 }: {
-  target: { blockId: string; label: string } | null;
+  target: { blockId: string; label: string };
   moduleCode: string;
   onClose: () => void;
   onRemoved: () => void;
 }) {
   const [busy, setBusy] = useState(false);
-  if (!target) return null;
 
   const remove = async () => {
     setBusy(true);
     try {
       const result = await deleteModuleScreen(moduleCode, target.blockId);
-      toast.success(
-        result.orphaned_asset_keys.length > 0
-          ? `Removed ${result.block_id}. ${result.orphaned_asset_keys.length} upload(s) it used are kept in the asset library.`
-          : `Removed ${result.block_id}`,
-      );
+      const kept = result.orphaned_asset_keys.length;
+      notify.success(`${target.label} removed`, {
+        description:
+          kept > 0
+            ? `Its ${kept} file${kept === 1 ? " is" : "s are"} listed at the bottom of this page.`
+            : undefined,
+      });
       onRemoved();
       onClose();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not remove the screen");
-    } finally {
+    } catch (cause) {
+      notify.error("The screen was not removed", cause);
       setBusy(false);
     }
   };
@@ -229,12 +202,12 @@ export function RemoveScreenDialog({
   return (
     <ConfirmDialog
       open
-      title={`Remove "${target.label}"?`}
-      description="The screen leaves the NEXT publish; already-published packages keep their frozen flow. Uploads made against this screen stay in the asset library."
+      title={`Remove ${target.label}?`}
+      description="The session will skip this screen from the next publish. Its uploaded files are kept."
       confirmLabel="Remove screen"
       tone="danger"
-      busy={busy}
       focusCancel
+      busy={busy}
       onCancel={onClose}
       onConfirm={() => void remove()}
     />

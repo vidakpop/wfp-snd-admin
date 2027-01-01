@@ -3,9 +3,7 @@
 /**
  * Error and not-found panels for live-wired pages.
  *
- * ErrorPanel: a live fetch failed (unreachable host, 5xx…), the page keeps
- * rendering the demo registry beneath this banner so the screen is never a
- * blank hole, and Retry re-attempts the live endpoint.
+ * ErrorPanel: a live fetch failed; says why, with Retry.
  *
  * NotFoundPanel: the live API answered 404 for a real code, shown instead
  * of any demo fallback, because the code genuinely does not exist.
@@ -13,6 +11,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui";
 import type { ApiError } from "@/lib/api";
+import { errorText } from "@/lib/notify";
 
 export function ErrorPanel({
   error,
@@ -30,17 +29,11 @@ export function ErrorPanel({
       className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-secondary/70 px-5 py-4"
     >
       <div className="max-w-3xl">
-        <p className="text-sm font-semibold text-teal-dark">
-          {label} could not be loaded, showing demo data below
+        <p className="text-sm font-semibold text-teal-dark first-letter:uppercase">
+          {label} could not be loaded
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-muted">
-          {error.isUnreachable
-            ? `Could not reach the server, ${error.message}.`
-            : `The request failed, ${error.message}${
-                error.detail ? `: ${error.detail}` : ""
-              }.`}{" "}
-          Everything below is demo data, not live programme records. Retry
-          reloads the page once the server responds.
+        <p className="mt-1 text-sm text-muted-foreground">
+          {errorText(error)}
         </p>
       </div>
       <Button variant="secondary" onClick={onRetry}>

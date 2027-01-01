@@ -26,13 +26,13 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         <h1 className="text-pretty text-2xl font-semibold tracking-tight text-foreground">
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             {subtitle}
           </p>
         ) : null}
@@ -58,7 +58,7 @@ export function Card({
       /* The app composes its own padding inside cards, so nova's
        * --card-spacing is collapsed; hairline border, no ring. */
       className={cn(
-        "[--card-spacing:0px] border border-border shadow-sm ring-0",
+        "[--card-spacing:0px] border border-border shadow-none ring-0",
         className,
       )}
     >
@@ -79,11 +79,11 @@ export function CardHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
       <div className="min-w-0">
-        <h2 className="text-sm font-semibold tracking-tight text-foreground">
+        <h2 className="text-base font-semibold tracking-tight text-foreground">
           {title}
         </h2>
         {description ? (
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-0.5 max-w-[70ch] text-sm text-muted-foreground">
             {description}
           </p>
         ) : null}
@@ -111,19 +111,20 @@ export function StatCard({
   tone?: "teal" | "amber" | "rose" | "sky";
 }) {
   const toneText: Record<string, string> = {
-    teal: "text-primary",
+    // Colour means "look here": only warnings and problems carry it.
+    teal: "text-foreground",
     amber: "text-warning",
     rose: "text-destructive",
-    sky: "text-info",
+    sky: "text-foreground",
   };
   return (
-    <Card className="px-4 py-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+    <Card className="h-full px-4 py-4">
+      <p className="text-sm text-muted-foreground">
         {label}
       </p>
       <p
         className={cn(
-          "mt-2 text-2xl font-semibold tracking-tight tabular-nums",
+          "mt-1 text-2xl font-semibold tracking-tight tabular-nums",
           toneText[tone],
         )}
       >
@@ -240,7 +241,7 @@ export function Button({
 
 export function FilterBar({ children }: { children: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-sm">
+    <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
       {children}
     </div>
   );
@@ -258,12 +259,12 @@ export function FilterSelect({
   onChange: (v: string) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+    <label className="flex items-center gap-2 text-sm text-muted-foreground">
       {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-foreground transition-colors hover:border-primary/40"
+        className="h-9 rounded-lg border border-input bg-card px-2.5 text-sm text-foreground transition-colors hover:border-primary/40"
       >
         {options.map((o) => (
           <option key={o} value={o}>

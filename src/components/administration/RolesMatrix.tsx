@@ -59,7 +59,7 @@ export function RolesMatrix() {
         </table>
       </div>
       <div className="border-t border-border/70 px-5 py-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+        <p className="text-xs font-semibold text-muted">
           Separation
         </p>
         <ul className="mt-1.5 space-y-1">

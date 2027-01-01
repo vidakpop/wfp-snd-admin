@@ -39,7 +39,7 @@ export function FieldShell({
     <div>
       <label
         htmlFor={id}
-        className="block text-xs font-medium uppercase tracking-wide text-muted"
+        className="block text-xs font-medium text-muted"
       >
         {label}
         {required ? (

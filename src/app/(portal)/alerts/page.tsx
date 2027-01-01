@@ -19,8 +19,7 @@ export default function AlertsPage() {
   return (
     <>
       <PageHeader
-        title="Alerts & exceptions"
-        subtitle="Issues that need attention, with owners and resolution history."
+        title="Alerts"
       />
       {DEMO_MODE ? <AlertsDemoBody /> : <AlertsLive />}
     </>
@@ -94,7 +93,7 @@ function AlertsDemoBody() {
               key={t.area}
               className="grid gap-1 px-5 py-3 md:grid-cols-[16rem_1fr] md:gap-4"
             >
-              <dt className="text-xs font-semibold uppercase tracking-wide text-teal">
+              <dt className="text-xs font-semibold text-teal">
                 {t.area}
               </dt>
               <dd className="text-sm leading-relaxed text-teal-dark/90">

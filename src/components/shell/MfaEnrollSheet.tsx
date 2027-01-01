@@ -201,7 +201,7 @@ export function MfaEnrollSheet({
                   value={otpauthUri}
                   aria-label="otpauth URI"
                   onFocus={(e) => e.target.select()}
-                  className="font-mono text-[11px]"
+                  className="font-mono text-xs"
                 />
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -235,7 +235,7 @@ export function MfaEnrollSheet({
                   aria-invalid={error ? true : undefined}
                   className="h-10 px-3 text-center font-medium tracking-[0.35em]"
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Enter the code your app currently shows for WFP SND Admin.
                 </p>
               </div>

@@ -61,7 +61,7 @@ export function OperationalList({ items }: { items: OpsItem[] }) {
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1">
                   <Badge tone="mint">{CATEGORY_LABEL[item.category]}</Badge>
-                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                  <span className="text-xs text-muted-foreground tabular-nums">
                     {item.stamp}
                   </span>
                 </span>

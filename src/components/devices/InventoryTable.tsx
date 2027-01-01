@@ -34,13 +34,13 @@ export function InventoryTable({ devices }: { devices: Device[] }) {
             <th scope="col" className="px-4 py-3">Last sync</th>
             <th scope="col" className="px-4 py-3">
               Queue
-              <span className="block text-[11px] font-normal normal-case tracking-normal text-muted">
+              <span className="block text-xs font-normal normal-case tracking-normal text-muted">
                 last reported
               </span>
             </th>
             <th scope="col" className="px-4 py-3">
               Battery · storage
-              <span className="block text-[11px] font-normal normal-case tracking-normal text-muted">
+              <span className="block text-xs font-normal normal-case tracking-normal text-muted">
                 last reported
               </span>
             </th>

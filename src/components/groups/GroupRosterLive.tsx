@@ -12,7 +12,7 @@ import { useState } from "react";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { LiveSection } from "@/components/data/live-section";
 import { getCohortDetail, downloadGroupRoster, type CohortDetail } from "@/lib/api";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 
 const AUDIENCE_LABEL: Record<string, string> = {
   MIL: "Mothers-in-law",
@@ -46,7 +46,7 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
 
       <div className="mb-4 flex items-start justify-between gap-4 border-b-2 border-ink pb-3">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/60">
+          <p className="text-xs font-semibold text-ink/60">
             WFP · SND · Samburu SBCC programme
           </p>
           <h1 className="text-xl font-bold">Call-out roster</h1>
@@ -54,7 +54,7 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
             {cohort.cohort_name} · <span className="font-mono">{cohort.group_code}</span>
           </p>
         </div>
-        <p className="rounded border-2 border-rose-600 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-rose-600">
+        <p className="rounded border-2 border-rose-600 px-2 py-1 text-xs font-bold text-rose-600">
           Restricted, contains names
         </p>
       </div>
@@ -96,7 +96,7 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
 
       <table className="w-full border-collapse text-sm">
         <thead>
-          <tr className="border-y border-ink text-left text-[11px] uppercase tracking-wide text-ink/70">
+          <tr className="border-y border-ink text-left text-xs text-ink/70">
             <th className="w-8 py-2 pr-2">#</th>
             <th className="py-2 pr-3">Participant</th>
             <th className="w-20 py-2 pr-3">PIN</th>
@@ -119,7 +119,7 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
                   <span className="font-medium">
                     {p.display_name ?? "- no name recorded"}
                   </span>
-                  <span className="block font-mono text-[11px] text-muted">
+                  <span className="block font-mono text-xs text-muted">
                     {p.participant_code}
                   </span>
                 </td>
@@ -135,7 +135,7 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
       </table>
 
       <div className="mt-4 space-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/70">
+        <p className="text-xs font-semibold text-ink/70">
           Guests attending (not on the roster)
         </p>
         <BlankLine label="1." />
@@ -148,7 +148,7 @@ function RosterSheet({ detail }: { detail: CohortDetail }) {
         <BlankLine label="Date" />
       </div>
 
-      <p className="mt-4 border-t border-ink/30 pt-2 text-[11px] text-muted">
+      <p className="mt-4 border-t border-ink/30 pt-2 text-xs text-muted">
         Restricted master-roster document (PRV-02): keep it with the
         facilitator, never leave it unattended. Sync the tablet within the
         next connectivity window so attendance reaches the programme portal.
@@ -173,9 +173,9 @@ export function GroupRosterLive({ groupCode }: { groupCode: string }) {
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      toast.success("Call-out roster downloaded");
-    } catch {
-      toast.error("Roster download failed, try again");
+      notify.success("Call-out roster downloaded");
+    } catch (cause) {
+      notify.error("The roster was not downloaded", cause);
     } finally {
       setBusy(false);
     }

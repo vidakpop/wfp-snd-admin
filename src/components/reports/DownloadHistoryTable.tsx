@@ -52,27 +52,27 @@ export function DownloadHistoryTable({
               <td className="table-cell font-medium">{entry.id}</td>
               <td className="table-cell">
                 {entry.reportTitle}
-                <span className="block text-[11px] text-muted">
+                <span className="block text-xs text-muted">
                   {entry.purpose}
                 </span>
               </td>
               <td className="table-cell">{entry.fileType}</td>
               <td className="table-cell">
                 {entry.exportedBy}
-                <span className="block text-[11px] text-muted">{entry.role}</span>
+                <span className="block text-xs text-muted">{entry.role}</span>
               </td>
               <td className="table-cell whitespace-nowrap">{entry.exportedAt}</td>
               <td className="table-cell whitespace-nowrap">{entry.cutOff}</td>
               <td className="table-cell">{entry.snapshotVersion}</td>
               <td className="table-cell max-w-64">
-                <span className="block text-[11px] text-muted">
+                <span className="block text-xs text-muted">
                   {entry.filtersUsed}
                 </span>
               </td>
               <td className="table-cell">
                 <Badge tone={STATUS_TONE[entry.status]}>{entry.status}</Badge>
                 {entry.statusNote ? (
-                  <span className="mt-1 block text-[11px] text-muted">
+                  <span className="mt-1 block text-xs text-muted">
                     {entry.statusNote}
                   </span>
                 ) : null}

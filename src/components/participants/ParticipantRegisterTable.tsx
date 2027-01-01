@@ -75,7 +75,7 @@ export function ParticipantRegisterTable({
   return (
     <>
       <FilterBar>
-        <label className="flex items-center gap-2 text-xs font-medium text-muted">
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
           Search
           <input
             type="search"
@@ -83,7 +83,7 @@ export function ParticipantRegisterTable({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Participant code…"
             aria-label="Search participant code"
-            className="w-56 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+            className="w-56 rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
           />
         </label>
         <FilterSelect
@@ -186,7 +186,7 @@ export function ParticipantRegisterTable({
                         {p.code}
                       </Link>
                       {stagedCodes.has(p.code) ? (
-                        <span className="ml-2 rounded-full bg-sky-soft px-2 py-0.5 text-[11px] font-medium text-sky">
+                        <span className="ml-2 rounded-full bg-sky-soft px-2 py-0.5 text-xs font-medium text-sky">
                           Added this session
                         </span>
                       ) : null}
@@ -217,7 +217,7 @@ export function ParticipantRegisterTable({
           </div>
         )}
         <p className="border-t border-border/70 px-5 py-3 text-xs text-muted">
-          Codes only, names are never stored; phones are masked and restricted.
+          Phone numbers are masked and restricted.
           Registration and PIN credentials are separate from IVR consent.
         </p>
       </Card>
@@ -287,7 +287,7 @@ function AddParticipantDialog({
   };
 
   const fieldClass =
-    "rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark";
+    "rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-teal-dark";
 
   return (
     <div

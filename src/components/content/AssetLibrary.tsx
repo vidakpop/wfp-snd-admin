@@ -61,7 +61,7 @@ export function AssetLibrary({
             Module
             <select
               aria-label="Filter by module"
-              className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+              className="rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
               value={moduleId}
               onChange={(e) => setModuleId(e.target.value)}
             >
@@ -119,9 +119,9 @@ export function AssetLibrary({
                   <tr key={a.id} className="table-row">
                     <td className="table-cell max-w-[20rem]">
                       <p className="font-mono text-sm text-teal-dark">{a.file}</p>
-                      <p className="mt-0.5 text-[11px] text-muted">{a.mime}</p>
+                      <p className="mt-0.5 text-xs text-muted">{a.mime}</p>
                       {a.note ? (
-                        <p className="mt-0.5 max-w-[16rem] text-[11px] text-muted">
+                        <p className="mt-0.5 max-w-[16rem] text-xs text-muted">
                           {a.note}
                         </p>
                       ) : null}
@@ -137,7 +137,7 @@ export function AssetLibrary({
                     <td className="table-cell">
                       <Badge tone={rights.tone}>{rights.label}</Badge>
                       {a.rightsNote ? (
-                        <p className="mt-1 max-w-[10rem] text-[11px] leading-tight text-muted">
+                        <p className="mt-1 max-w-[10rem] text-xs leading-tight text-muted">
                           {a.rightsNote}
                         </p>
                       ) : null}
@@ -145,7 +145,7 @@ export function AssetLibrary({
                     <td className="table-cell">
                       <Badge tone={state.tone}>{state.label}</Badge>
                       {a.moduleId ? (
-                        <p className="mt-1 text-[11px] text-muted">
+                        <p className="mt-1 text-xs text-muted">
                           <Link
                             href={`/content/${a.moduleId}`}
                             className="font-mono text-teal hover:underline"

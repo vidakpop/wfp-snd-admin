@@ -9,14 +9,13 @@
  * through the toast channel like every other mutation surface.
  */
 import { useState } from "react";
-import { toast } from "sonner";
-import { Badge, Card, CardHeader } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
 import { ExportXlsxButton } from "@/components/data/export-xlsx-button";
 import {
   downloadMeComprehensiveWorkbook,
   downloadWfpSimplifiedWorkbook,
 } from "@/lib/api";
-import { Button } from "@/components/ui";
+import { notify } from "@/lib/notify";
 
 function saveWorkbook(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -39,62 +38,64 @@ export function LiveExports() {
     try {
       const blob = await fetcher();
       saveWorkbook(blob, fileName);
-      toast.success(`${fileName} downloaded`, {
+      notify.success(`${fileName} downloaded`, {
         description: "The export is recorded in the audit log.",
       });
     } catch (cause) {
-      const detail =
-        (cause as { detail?: string | null }).detail
-        ?? (cause instanceof Error ? cause.message : "The download failed.");
-      toast.error("The export was not downloaded", {
-        description: detail,
-        duration: 8000,
-      });
+      notify.error("The export was not downloaded", cause);
     } finally {
       setBusy(null);
     }
   };
 
+  const exports = [
+    {
+      key: "wfp",
+      title: "WFP workbook",
+      about: "Programme totals, and a list of every participant by code with group, community and IVR consent. No names or phone numbers.",
+      fetcher: downloadWfpSimplifiedWorkbook,
+      fileName: "wfp-simplified-participant-metrics.xlsx",
+    },
+    {
+      key: "me",
+      title: "M&E workbook",
+      about: "Communities, groups, facilitators by name, participants by code, tablets and alerts. For internal use.",
+      fetcher: downloadMeComprehensiveWorkbook,
+      fileName: "me-comprehensive-workbook.xlsx",
+    },
+  ] as const;
+
   return (
-    <Card>
-      <CardHeader
-        title="Live exports"
-        description="Generated from the live database at the moment of download. WFP receives reviewed aggregates only. Roster sheets for communities, participants, facilitators and devices download from their registers."
-        actions={<Badge tone="mint">Live data</Badge>}
-      />
-      <div className="flex flex-wrap items-center gap-3 px-5 py-4">
-        <Button
-          variant="secondary"
-          disabled={busy !== null}
-          onClick={() =>
-            run(
-              "wfp",
-              downloadWfpSimplifiedWorkbook,
-              "wfp-simplified-participant-metrics.xlsx",
-            )
-          }
-        >
-          {busy === "wfp" ? "Generating…" : "WFP workbook (simplified)"}
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={busy !== null}
-          onClick={() =>
-            run(
-              "me",
-              downloadMeComprehensiveWorkbook,
-              "me-comprehensive-workbook.xlsx",
-            )
-          }
-        >
-          {busy === "me" ? "Generating…" : "Full M&E workbook"}
-        </Button>
-        <ExportXlsxButton
-          entity="cohorts"
-          fileName="cohorts-export.xlsx"
-          label="Cohort roster"
-        />
-      </div>
-    </Card>
+    <>
+      <Card>
+        <ul className="divide-y divide-border">
+          {exports.map((x) => (
+            <li key={x.key} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <h2 className="text-sm font-semibold text-foreground">{x.title}</h2>
+                <p className="text-sm text-muted-foreground">{x.about}</p>
+              </div>
+              <Button
+                variant="secondary"
+                disabled={busy !== null}
+                onClick={() => void run(x.key, x.fetcher, x.fileName)}
+              >
+                {busy === x.key ? "Preparing…" : "Download"}
+              </Button>
+            </li>
+          ))}
+          <li className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">Group list</h2>
+              <p className="text-sm text-muted-foreground">Every group and its facilitator.</p>
+            </div>
+            <ExportXlsxButton entity="cohorts" fileName="cohorts-export.xlsx" label="Download" />
+          </li>
+        </ul>
+      </Card>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Each download is recorded in the audit log. Other lists download from their own pages.
+      </p>
+    </>
   );
 }

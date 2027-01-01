@@ -61,13 +61,10 @@ export default function ParticipantActivityDetailPage(props: Parameters<typeof P
       <>
         <PageHeader
           title="Participant activity"
-          subtitle="Per-participant attempt history."
         />
         <LivePending
-          title="Participant activity"
-          service="Analytics aggregation service"
-          detail="Per-participant activity reads the aggregated sync rollups, which ship with the sync analytics epic."
-          ticket="WFP-47"
+          title="Learning analytics"
+          detail="It needs session data from the tablets."
         />
       </>
     );

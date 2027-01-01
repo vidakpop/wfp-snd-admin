@@ -10,6 +10,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui";
 import { useAdminMutation } from "@/components/data/use-admin-mutation";
 import { patchParticipantPin } from "@/lib/api";
+import { errorText } from "@/lib/notify";
 
 export function ParticipantPinActions({
   participantCode,
@@ -25,9 +26,10 @@ export function ParticipantPinActions({
   const save = useAdminMutation(
     () => patchParticipantPin(participantCode, pin.trim() || null),
     {
+      inlineError: true,
       successMessage: pin.trim()
-        ? `Register PIN provisioned for ${participantCode}.`
-        : `Register PIN cleared for ${participantCode}.`,
+        ? `Register PIN provisioned for ${participantCode}`
+        : `Register PIN cleared for ${participantCode}`,
       onDone: () => {
         setPin("");
         setError(null);
@@ -38,7 +40,8 @@ export function ParticipantPinActions({
   const clear = useAdminMutation(
     () => patchParticipantPin(participantCode, null),
     {
-      successMessage: `Register PIN cleared for ${participantCode}.`,
+      inlineError: true,
+      successMessage: `Register PIN cleared for ${participantCode}`,
       onDone: () => setError(null),
     },
   );
@@ -53,10 +56,7 @@ export function ParticipantPinActions({
     try {
       await save.run();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setError(message);
     } finally {
       setBusy(false);
@@ -95,9 +95,9 @@ export function ParticipantPinActions({
           placeholder="e.g. 0182"
           inputMode="numeric"
           spellCheck={false}
-          className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
+          className="mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary"
         />
-        <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">
           The PIN shows beside the participant&apos;s code on the tablet&apos;s
           attendance register. PINs are provisioned here only, never imported.
         </span>

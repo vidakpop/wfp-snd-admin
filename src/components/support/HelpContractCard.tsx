@@ -31,7 +31,7 @@ export function HelpContractCard() {
       <div className="grid gap-4 px-5 py-4 sm:grid-cols-3">
         {NOTES.map((note) => (
           <div key={note.label}>
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal">
+            <p className="text-xs font-semibold text-teal">
               {note.label}
             </p>
             <p className="mt-1 text-xs leading-5 text-muted">{note.text}</p>

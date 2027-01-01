@@ -7,7 +7,6 @@
  * so create never fabricates history).
  */
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/communities/ConfirmDialog";
 import { useCanWrite } from "@/lib/auth/session";
 import {
@@ -19,6 +18,7 @@ import {
 } from "@/lib/api";
 import { suggestGroupCode } from "@/lib/codegen";
 import { inputCls, labelCls } from "./GroupWriteDialogs";
+import { errorText, notify } from "@/lib/notify";
 
 const CODE_PATTERN = /^[A-Z0-9-]{4,32}$/;
 
@@ -115,22 +115,15 @@ export function AddGroupButton({ onCreated }: { onCreated: () => void }) {
         meeting_schedule: schedule || null,
         active: true,
       });
-      toast.success(`Group ${groupCode} created.`, {
+      notify.success(`Group ${groupCode} created`, {
         description: `${name.trim()} · assign its facilitator next.`,
       });
       setOpen(false);
       reset();
       onCreated();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setFieldError(message);
-      toast.error(`Group ${groupCode} was not created`, {
-        description: message,
-        duration: 8000,
-      });
     } finally {
       setBusy(false);
     }

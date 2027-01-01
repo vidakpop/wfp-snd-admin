@@ -48,7 +48,7 @@ export function ProfileTabs({ tabs }: { tabs: ProfileTab[] }) {
               {tab.label}
               {tab.badge ? (
                 <span
-                  className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium ${BADGE_TONE[tab.badge.tone]}`}
+                  className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${BADGE_TONE[tab.badge.tone]}`}
                 >
                   {tab.badge.text}
                 </span>

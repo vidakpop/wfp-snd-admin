@@ -171,7 +171,7 @@ export function CohortTable({
                       <td colSpan={8} className="bg-offwhite px-4 py-4" id={detailId}>
                         <div className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-3">
                           <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                            <p className="text-xs font-semibold text-muted">
                               Start date
                             </p>
                             <p className="mt-0.5 text-sm">
@@ -182,7 +182,7 @@ export function CohortTable({
                             </p>
                           </div>
                           <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                            <p className="text-xs font-semibold text-muted">
                               Target module
                             </p>
                             <p className="mt-0.5 text-sm">
@@ -190,7 +190,7 @@ export function CohortTable({
                             </p>
                           </div>
                           <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                            <p className="text-xs font-semibold text-muted">
                               Meeting schedule
                             </p>
                             {cohort.meeting_schedule ? (
@@ -204,7 +204,7 @@ export function CohortTable({
                         </div>
 
                         <div className="mt-4">
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+                          <p className="text-xs font-semibold text-muted">
                             Linked devices
                           </p>
                           {devices.length > 0 ? (

@@ -11,7 +11,7 @@ import { LANGUAGE_LABELS, PATHWAYS, type LanguageCode } from "@/lib/demo/content
 import { PlusIcon } from "./icons";
 
 const inputClass =
-  "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark placeholder:text-muted/70";
+  "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark placeholder:text-muted/70";
 
 export function CreateModuleButton() {
   const [open, setOpen] = useState(false);
@@ -85,7 +85,7 @@ export function CreateModuleButton() {
                 <div>
                   <label
                     htmlFor="new-module-title"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted"
+                    className="mb-1 block text-xs font-semibold text-muted"
                   >
                     Module title *
                   </label>
@@ -102,7 +102,7 @@ export function CreateModuleButton() {
                 <div>
                   <label
                     htmlFor="new-module-pathway"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted"
+                    className="mb-1 block text-xs font-semibold text-muted"
                   >
                     Pathway *
                   </label>
@@ -124,7 +124,7 @@ export function CreateModuleButton() {
                 </div>
 
                 <fieldset>
-                  <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+                  <legend className="mb-1.5 text-xs font-semibold text-muted">
                     Supported languages *
                   </legend>
                   <div className="flex flex-wrap gap-2">

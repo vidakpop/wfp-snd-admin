@@ -16,7 +16,6 @@
  * browser.
  */
 import Link from "next/link";
-import { toast } from "sonner";
 import { useState, type ChangeEvent } from "react";
 import {
   Badge,
@@ -31,6 +30,7 @@ import {
   type BulkImportResult,
   type BulkRowResult,
 } from "@/lib/api";
+import { errorText, notify } from "@/lib/notify";
 
 /** _COMM_REQUIRED in admin_bulk.py, the header the server enforces. */
 const REQUIRED_COLUMNS = ["community_id", "display_name"] as const;
@@ -174,23 +174,14 @@ export function BulkImportWizard() {
       const created = result.rows.filter((r) => r.status === "created").length;
       const failed = result.rows.length - created;
       if (failed === 0) {
-        toast.success(`Imported ${created} community${created === 1 ? "" : "ies"}.`);
+        notify.success(`Imported ${created} community${created === 1 ? "" : "ies"}`);
       } else {
-        toast.warning(`Imported ${created}, ${failed} not imported`, {
+        notify.warning(`Imported ${created}, ${failed} not imported`, {
           description: "The result card lists each row with the server's own reason.",
         });
       }
     } catch (cause) {
-      setCommitError(
-        (cause as { detail?: string | null }).detail
-          ?? (cause instanceof Error ? cause.message : "The import failed."),
-      );
-      toast.error("The import did not complete", {
-        description:
-          (cause as { detail?: string | null }).detail
-          ?? (cause instanceof Error ? cause.message : "The import failed."),
-        duration: 8000,
-      });
+      setCommitError(errorText(cause));
     } finally {
       setCommitBusy(false);
     }

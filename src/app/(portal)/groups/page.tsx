@@ -19,13 +19,12 @@ export default function GroupsPage() {
     <>
       <PageHeader
         title="Groups"
-        subtitle="Every delivery cohort across communities, pathway, custodian, roster and meeting schedule."
         actions={
           DEMO_MODE ? null : (
             <ExportXlsxButton
               entity="cohorts"
               fileName="groups-export.xlsx"
-              label="Export groups .xlsx"
+              label="Export .xlsx"
             />
           )
         }
@@ -69,7 +68,7 @@ function GroupsDemoContent() {
       <div className="overflow-x-auto rounded-xl border border-border bg-white">
         <table className="w-full min-w-[880px] border-collapse text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+            <tr className="border-b border-border text-left text-xs text-muted">
               <th className="px-4 py-3">Group</th>
               <th className="px-4 py-3">Pathway</th>
               <th className="px-4 py-3">Community</th>

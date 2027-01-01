@@ -68,13 +68,10 @@ export default function CampaignOverviewPage(props: Parameters<typeof CampaignOv
       <>
         <PageHeader
           title="IVR campaign"
-          subtitle="Campaign reach, attempts and exceptions."
         />
         <LivePending
-          title="IVR campaign"
-          service="IVR reconciliation service"
-          detail="Campaign monitoring ships with the IVR reconciliation epic."
-          ticket="WFP-48"
+          title="Call tracking"
+          detail="It needs the call records from the IVR provider. Consent is kept on each participant."
         />
       </>
     );

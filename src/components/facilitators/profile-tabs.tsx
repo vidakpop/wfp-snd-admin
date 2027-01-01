@@ -290,7 +290,7 @@ function Overview({ facilitator }: { facilitator: Facilitator }) {
 function ProfileRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-2 px-5 py-3">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs font-medium text-muted">{label}</dt>
       <dd className="text-right text-sm text-teal-dark">{value}</dd>
     </div>
   );
@@ -522,7 +522,7 @@ function SessionDetail({ session: s }: { session: FacilitatorSession }) {
           {s.jingle ? <ProfileRow label="Jingle" value={s.jingle} /> : null}
         </dl>
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
+          <p className="text-xs font-medium text-muted">
             Completion checklist
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">

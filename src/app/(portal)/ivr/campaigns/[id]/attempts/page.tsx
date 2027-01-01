@@ -89,13 +89,10 @@ export default function AttemptHistoryPage(props: Parameters<typeof AttemptHisto
       <>
         <PageHeader
           title="IVR attempts"
-          subtitle="Per-call attempt history."
         />
         <LivePending
-          title="IVR attempts"
-          service="IVR reconciliation service"
-          detail="Attempt history ships with the IVR reconciliation epic."
-          ticket="WFP-48"
+          title="Call tracking"
+          detail="It needs the call records from the IVR provider. Consent is kept on each participant."
         />
       </>
     );

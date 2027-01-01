@@ -331,7 +331,7 @@ export function IvrDashboard({
 
       {/* Operational follow-up strip */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-amber-soft px-5 py-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-amber">
+        <p className="text-xs font-semibold text-amber">
           Operational follow-up
         </p>
         <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-amber">

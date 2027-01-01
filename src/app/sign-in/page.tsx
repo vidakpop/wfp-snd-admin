@@ -257,7 +257,7 @@ export default function SignInPage() {
                   </div>
                   <p
                     aria-hidden
-                    className="mt-1.5 text-center text-[11px] text-muted-foreground"
+                    className="mt-1.5 text-center text-xs text-muted-foreground"
                   >
                     Unlocks in{" "}
                     <span className="font-semibold tabular-nums text-foreground">
@@ -382,7 +382,7 @@ export default function SignInPage() {
                   />
                   <p
                     id="mfa-code-hint"
-                    className="text-[11px] leading-relaxed text-muted-foreground"
+                    className="text-xs leading-relaxed text-muted-foreground"
                   >
                     Codes rotate every 30 seconds. This request expires 5
                     minutes after you entered your password.
@@ -409,7 +409,7 @@ export default function SignInPage() {
               </form>
             </div>
           )}
-          <p className="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
             Multi-factor authentication is optional, enable it from your
             account menu after sign-in.
           </p>

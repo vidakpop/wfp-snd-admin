@@ -251,7 +251,7 @@ export default async function AlertDetailPage({
                   key={d.label}
                   className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5"
                 >
-                  <dt className="text-xs font-medium uppercase tracking-wide text-muted">
+                  <dt className="text-xs font-medium text-muted">
                     {d.label}
                   </dt>
                   <dd className="text-right text-sm text-teal-dark">

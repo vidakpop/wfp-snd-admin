@@ -9,8 +9,8 @@
  *  loading  live fetch in flight (initial mount, retry or reload), pages
  *           show skeletons.
  *  live     data arrived from the FastAPI backend.
- *  error    fetch failed: the page shows the error + Retry banner and the
- *           demo registry below it (never a blank hole, never mixed rows).
+ *  error    fetch failed: the page shows why, with Retry. Data from an
+ *           earlier fetch stays in `data`.
  *           A 401 is handled in apiGet (token cleared, /sign-in redirect);
  *           while that redirect lands the resource stays in `loading`.
  *

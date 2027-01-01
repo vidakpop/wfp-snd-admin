@@ -104,7 +104,7 @@ function Field({
       )}
       <div className="mt-1.5">{children}</div>
       {hint ? (
-        <p className="mt-1 text-[11px] leading-4 text-muted">{hint}</p>
+        <p className="mt-1 text-xs leading-4 text-muted">{hint}</p>
       ) : null}
       {error ? (
         <p role="alert" className="mt-1 text-xs text-rose">

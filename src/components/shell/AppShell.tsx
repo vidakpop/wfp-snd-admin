@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <RailToggleButton />
         </div>
         <MobileNav badges={badges} />
-        <main className="mx-auto w-full max-w-7xl flex-1 px-6 pb-8 xl:px-8 xl:pb-10">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-8 pt-4 sm:px-6 lg:pt-0 xl:px-8 xl:pb-10">
           {children}
         </main>
       </div>

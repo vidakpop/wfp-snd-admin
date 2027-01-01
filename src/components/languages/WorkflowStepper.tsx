@@ -34,7 +34,7 @@ export function WorkflowStepper({ stage }: { stage: WorkflowStage }) {
                 {step.label}
               </p>
               {state === "current" ? (
-                <p className="mt-0.5 max-w-[220px] text-[11px] text-muted">{step.description}</p>
+                <p className="mt-0.5 max-w-[220px] text-xs text-muted">{step.description}</p>
               ) : null}
             </div>
             {i < WORKFLOW_STAGES.length - 1 ? (

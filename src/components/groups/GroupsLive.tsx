@@ -10,32 +10,24 @@
  * to every referenced entity.
  */
 import Link from "next/link";
+import { audienceName } from "@/components/data/format";
 import { useEffect, useMemo, useState } from "react";
 import {
   Badge,
   EmptyState,
   FilterBar,
   FilterSelect,
-  StatCard,
 } from "@/components/ui";
 import { getCohorts, type CohortListItem } from "@/lib/api";
 import { LiveSection } from "@/components/data/live-section";
 import { useLiveResource } from "@/components/data/use-live-resource";
-import { DataSourceChip } from "@/components/data/data-source-chip";
-import { ExportXlsxButton } from "@/components/data/export-xlsx-button";
 import { SortableTh, type SortState } from "@/components/data/sortable-th";
 import { AddGroupButton } from "./AddGroupButton";
 import { GroupRowActions } from "./GroupWriteDialogs";
 
 const ALL_COMMUNITIES = "All communities";
-const ALL_AUDIENCES = "All pathways";
+const ALL_AUDIENCES = "All audiences";
 const ALL_STATUSES = "All statuses";
-
-const AUDIENCE_LABEL: Record<string, string> = {
-  MIL: "Mothers-in-law",
-  HUSBAND: "Husbands",
-  PBW: "Pregnant & breastfeeding women",
-};
 
 function GroupsTable({
   cohorts,
@@ -50,16 +42,15 @@ function GroupsTable({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[960px] border-collapse">
+      <table className="w-full min-w-[860px] border-collapse">
         <thead>
-          <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+          <tr className="border-b border-border text-left text-xs text-muted">
             <SortableTh label="Group" sortKey="code" sort={sort} onSort={onSort} />
-            <SortableTh label="Pathway" sortKey="audience" sort={sort} onSort={onSort} />
+            <SortableTh label="Audience" sortKey="audience" sort={sort} onSort={onSort} />
             <SortableTh label="Community" sortKey="community" sort={sort} onSort={onSort} />
             <SortableTh label="Facilitator" sortKey="facilitator" sort={sort} onSort={onSort} />
             <SortableTh label="Members" sortKey="members" sort={sort} onSort={onSort} />
             <SortableTh label="Next module" sortKey="module" sort={sort} onSort={onSort} />
-            <SortableTh label="Meets" sortKey="schedule" sort={sort} onSort={onSort} />
             <SortableTh label="Status" sortKey="status" sort={sort} onSort={onSort} />
             <th className="table-cell text-right">Actions</th>
           </tr>
@@ -70,18 +61,16 @@ function GroupsTable({
               <td className="table-cell">
                 <Link
                   href={`/groups/${c.group_code}`}
-                  className="font-medium text-teal hover:underline"
+                  className="whitespace-nowrap font-medium text-foreground hover:text-primary hover:underline"
                 >
                   {c.cohort_name}
                 </Link>
-                <span className="block font-mono text-xs text-muted">
+                <span className="block whitespace-nowrap font-mono text-xs text-muted-foreground">
                   {c.group_code}
                 </span>
               </td>
               <td className="table-cell">
-                <Badge tone="sky">
-                  {AUDIENCE_LABEL[c.audience] ?? c.audience}
-                </Badge>
+                {audienceName(c.audience)}
               </td>
               <td className="table-cell">
                 {c.community_code ? (
@@ -109,7 +98,6 @@ function GroupsTable({
               </td>
               <td className="table-cell">{c.participant_count}</td>
               <td className="table-cell">{c.target_module ?? "-"}</td>
-              <td className="table-cell text-muted">{c.meeting_schedule ?? "-"}</td>
               <td className="table-cell">
                 {c.active ? (
                   <Badge tone="mint">Active</Badge>
@@ -148,21 +136,17 @@ function GroupsLiveContent({
   }, [reload]);
 
   const communities = useMemo(() => {
-    const names = new Map<string, string>();
-    for (const c of cohorts) {
-      if (c.community_code && c.community_name)
-        names.set(c.community_code, c.community_name);
-    }
-    return [...names.entries()].map(([code, name]) => ({ code, name }));
+    const names = cohorts.map((c) => c.community_name).filter((n): n is string => n !== null);
+    return [...new Set(names)].sort();
   }, [cohorts]);
 
   const filtered = useMemo(() => {
     const rows = cohorts.filter((c) => {
-      if (community !== ALL_COMMUNITIES && c.community_code !== community)
+      if (community !== ALL_COMMUNITIES && c.community_name !== community)
         return false;
-      if (audience !== ALL_AUDIENCES && c.audience !== audience) return false;
-      if (status === "active" && !c.active) return false;
-      if (status === "archived" && c.active) return false;
+      if (audience !== ALL_AUDIENCES && audienceName(c.audience) !== audience) return false;
+      if (status === "Active" && !c.active) return false;
+      if (status === "Archived" && c.active) return false;
       return true;
     });
     const key = sort?.key as string;
@@ -181,10 +165,6 @@ function GroupsLiveContent({
       else if (key === "members") cmp = a.participant_count - b.participant_count;
       else if (key === "module")
         cmp = (a.target_module ?? "").localeCompare(b.target_module ?? "");
-      else if (key === "schedule")
-        cmp = (a.meeting_schedule ?? "").localeCompare(
-          b.meeting_schedule ?? "",
-        );
       else if (key === "status")
         cmp = Number(a.active) - Number(b.active);
       return cmp * dir;
@@ -198,51 +178,39 @@ function GroupsLiveContent({
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <DataSourceChip source="live" />
-        <div className="flex items-center gap-3">
-          <ExportXlsxButton
-            entity="cohorts"
-            fileName="groups-export.xlsx"
-            label="Export .xlsx"
-          />
-          <AddGroupButton onCreated={reload} />
-        </div>
-      </div>
-      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Groups" value={String(cohorts.length)} />
-        <StatCard label="Active" value={String(activeCount)} />
-        <StatCard
-          label="Without a facilitator"
-          value={String(unassigned)}
-          tone={unassigned > 0 ? "amber" : undefined}
-        />
-        <StatCard
-          label="Participants"
-          value={String(cohorts.reduce((sum, c) => sum + c.participant_count, 0))}
-        />
-      </div>
-
       <FilterBar>
         <FilterSelect
           label="Community"
           value={community}
           onChange={setCommunity}
-          options={[ALL_COMMUNITIES, ...communities.map((c) => c.name)]}
+          options={[ALL_COMMUNITIES, ...communities]}
         />
         <FilterSelect
-          label="Pathway"
+          label="Audience"
           value={audience}
           onChange={setAudience}
-          options={[ALL_AUDIENCES, "MIL", "HUSBAND", "PBW"]}
+          options={[ALL_AUDIENCES, ...["MIL", "HUSBAND", "PBW"].map(audienceName)]}
         />
         <FilterSelect
           label="Status"
           value={status}
           onChange={setStatus}
-          options={[ALL_STATUSES, "active", "archived"]}
+          options={[ALL_STATUSES, "Active", "Archived"]}
         />
+        <div className="ml-auto">
+          <AddGroupButton onCreated={reload} />
+        </div>
       </FilterBar>
+      <p className="mb-3 text-sm text-muted-foreground">
+        {filtered.length === cohorts.length
+          ? `${cohorts.length} groups, ${activeCount} active.`
+          : `${filtered.length} of ${cohorts.length} groups.`}{" "}
+        {unassigned > 0 ? (
+          <span className="font-medium text-warning">
+            {unassigned} without a facilitator.
+          </span>
+        ) : null}
+      </p>
 
       {filtered.length === 0 ? (
         <EmptyState

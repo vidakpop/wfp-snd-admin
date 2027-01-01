@@ -48,13 +48,13 @@ export function ExportActions({
       </div>
       <div aria-live="polite" className="max-w-md text-right">
         {done ? (
-          <p className="text-[11px] leading-snug text-muted">
+          <p className="text-xs leading-snug text-muted">
             Demo, no file is produced. In production: {done} (UTF-8, metadata
             tab, formula-injection sanitised) generated from the pinned
             snapshot, and the audit trail records the export.
           </p>
         ) : (
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             XLSX workbook with metadata tab · CSV extract (UTF-8) · demo mode
             simulates generation
           </p>

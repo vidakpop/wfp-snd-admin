@@ -130,36 +130,36 @@ export function CohortForm({
         <div className="px-5 py-4">
           <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Cohort</dt>
+              <dt className="text-xs font-semibold text-muted">Cohort</dt>
               <dd className="mt-0.5 text-sm">
                 <span className="font-mono">{groupCode}</span> · {cohortName}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Community</dt>
+              <dt className="text-xs font-semibold text-muted">Community</dt>
               <dd className="mt-0.5 text-sm">
                 <span className="font-mono">{community.community_id}</span> ·{" "}
                 {community.display_name}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Audience · pathway</dt>
+              <dt className="text-xs font-semibold text-muted">Audience · pathway</dt>
               <dd className="mt-0.5 text-sm">
                 {audience ? AUDIENCE_LABEL[audience] : "-"} · {delivery || "-"}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Start · target module</dt>
+              <dt className="text-xs font-semibold text-muted">Start · target module</dt>
               <dd className="mt-0.5 text-sm">
                 {startDate || "-"} · {targetModule || "-"}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Facilitator</dt>
+              <dt className="text-xs font-semibold text-muted">Facilitator</dt>
               <dd className="mt-0.5 text-sm">{facilitatorId || "- to be confirmed"}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Status</dt>
+              <dt className="text-xs font-semibold text-muted">Status</dt>
               <dd className="mt-0.5">
                 {saved === "drafted" ? (
                   <Badge tone="amber">Draft, not active until assignments are valid</Badge>
@@ -303,7 +303,7 @@ export function CohortForm({
             />
             {editingArchived ? (
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted">
+                <p className="text-xs font-medium text-muted">
                   Status
                 </p>
                 <p className="mt-1.5">

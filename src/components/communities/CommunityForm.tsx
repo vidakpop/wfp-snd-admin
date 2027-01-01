@@ -160,32 +160,32 @@ export function CommunityForm({
         <div className="px-5 py-4">
           <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Community</dt>
+              <dt className="text-xs font-semibold text-muted">Community</dt>
               <dd className="mt-0.5 text-sm">
                 <span className="font-mono">{code}</span> · {displayName}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Hierarchy</dt>
+              <dt className="text-xs font-semibold text-muted">Hierarchy</dt>
               <dd className="mt-0.5 text-sm">
                 {COUNTY} · {subcounty || "-"} · {ward || "-"}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Default language</dt>
+              <dt className="text-xs font-semibold text-muted">Default language</dt>
               <dd className="mt-0.5 text-sm">
                 {language ? `${languageName(language)} (${language})` : "-"}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Support contact</dt>
+              <dt className="text-xs font-semibold text-muted">Support contact</dt>
               <dd className="mt-0.5 text-sm">
                 {supportContact || "- to be designated"}
               </dd>
             </div>
             {mode === "create" && audience !== "" ? (
               <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Initial cohort</dt>
+                <dt className="text-xs font-semibold text-muted">Initial cohort</dt>
                 <dd className="mt-0.5 text-sm">
                   <span className="font-mono">{groupCode}</span> ·{" "}
                   {AUDIENCE_LABEL[audience]} ·{" "}
@@ -194,7 +194,7 @@ export function CommunityForm({
               </div>
             ) : null}
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">Status</dt>
+              <dt className="text-xs font-semibold text-muted">Status</dt>
               <dd className="mt-0.5">
                 {saved === "saved" ? (
                   <Badge tone="mint">{mode === "create" ? "Registered" : "Updated"}</Badge>

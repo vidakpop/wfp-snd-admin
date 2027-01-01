@@ -24,8 +24,7 @@ export default function AdministrationPage() {
   return (
     <>
       <PageHeader
-        title="Administration, roles and audit log"
-        subtitle="Protect participant data and control uploads, publishing, reports, consent and device provisioning."
+        title="Administration"
       />
       {DEMO_MODE ? <AdministrationDemoBody /> : <AdministrationLive />}
     </>

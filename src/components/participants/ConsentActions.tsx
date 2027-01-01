@@ -241,7 +241,7 @@ export function ConsentActions({
                 value={phoneInput}
                 onChange={(e) => setPhoneInput(e.target.value)}
                 placeholder="+254 7XX XXX XXX"
-                className="mt-1 block w-64 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm text-teal-dark"
+                className="mt-1 block w-64 rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm text-teal-dark"
               />
             </label>
             <p className="max-w-sm text-xs text-muted">
@@ -373,7 +373,7 @@ function Info({
 }) {
   return (
     <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
+      <p className="text-xs font-medium text-muted">{label}</p>
       <p className="mt-0.5 text-sm font-medium text-teal-dark">{value}</p>
       {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
     </div>

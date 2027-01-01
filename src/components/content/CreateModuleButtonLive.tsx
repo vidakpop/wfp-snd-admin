@@ -9,7 +9,6 @@
  */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Button, ConfirmDialog } from "@/components/ui";
 import { useCanWrite } from "@/lib/auth/session";
@@ -18,9 +17,10 @@ import {
   getModules,
   type AudienceTrack,
 } from "@/lib/api";
+import { errorText, notify } from "@/lib/notify";
 
 const inputCls =
-  "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 focus-visible:border-teal";
+  "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 focus-visible:border-teal";
 const labelCls = "block text-xs font-medium text-muted-foreground";
 
 const AUDIENCES: { track: AudienceTrack; label: string; prefix: string }[] = [
@@ -98,16 +98,13 @@ export function CreateModuleButtonLive() {
         title: title.trim(),
         module_order: order,
       });
-      toast.success(`Module ${code.trim().toUpperCase()} created`, {
+      notify.success(`Module ${code.trim().toUpperCase()} created`, {
         description: "It starts as a draft. Fill its screens, then send it for review.",
       });
       setOpen(false);
       router.push(`/content/${code.trim().toUpperCase()}`);
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The module was not created.";
+      const message = errorText(cause);
       setError(message);
     } finally {
       setBusy(false);
@@ -121,7 +118,7 @@ export function CreateModuleButtonLive() {
         <ConfirmDialog
           open
           title="Add a module"
-          description="A module is one session of the course. It starts as a draft - fill its screens with media, then send it for review and publish."
+          description="A module is one session of the course. It starts as a draft."
           confirmLabel="Create module"
           busy={busy}
           confirmDisabled={!code.trim() || !title.trim() || order === null}
@@ -143,7 +140,16 @@ export function CreateModuleButtonLive() {
                   ))}
                 </select>
               </label>
-              <div className="grid grid-cols-3 gap-3">
+              <label className={labelCls}>
+                Title
+                <input
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Our vision for a happy family"
+                  className={inputCls}
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
                 <label className={labelCls}>
                   Module code
                   <input
@@ -158,7 +164,7 @@ export function CreateModuleButtonLive() {
                   />
                 </label>
                 <label className={labelCls}>
-                  Sequence
+                  Place in the sequence
                   <input
                     value={order === null ? "" : String(order)}
                     onChange={(e) => {
@@ -166,15 +172,6 @@ export function CreateModuleButtonLive() {
                       setOrder(Number.isNaN(n) ? null : n);
                     }}
                     inputMode="numeric"
-                    className={inputCls}
-                  />
-                </label>
-                <label className={labelCls}>
-                  Title
-                  <input
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Our vision for a happy family"
                     className={inputCls}
                   />
                 </label>

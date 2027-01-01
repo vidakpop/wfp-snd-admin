@@ -49,15 +49,16 @@ export default async function DevicesPage({
   return (
     <>
       <PageHeader
-        title="Devices and sync health"
-        subtitle="Fleet inventory, sync status and installed content versions."
+        title="Devices"
         actions={
           <>
-            <span title={registerTitle}>
-              <Button variant="secondary" disabled>
-                Register device
-              </Button>
-            </span>
+            {DEMO_MODE ? (
+              <span title={registerTitle}>
+                <Button variant="secondary" disabled>
+                  Register device
+                </Button>
+              </span>
+            ) : null}
             {!DEMO_MODE ? (
               <ExportXlsxButton
                 entity="devices"

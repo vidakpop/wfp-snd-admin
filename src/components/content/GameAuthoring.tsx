@@ -20,9 +20,9 @@ import {
 } from "@/lib/demo/content";
 
 const inputClass =
-  "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-teal-dark placeholder:text-muted/70";
+  "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark placeholder:text-muted/70";
 const fieldLabel =
-  "mb-1 block text-xs font-semibold uppercase tracking-wide text-muted";
+  "mb-1 block text-xs font-semibold text-muted";
 
 function updateCard(game: GameActivity, cardId: string, patch: Partial<GameCard>): GameActivity {
   return {
@@ -104,7 +104,7 @@ export function GameAuthoring({
                     }`}
                     aria-current={g.id === selectedGameId ? "true" : undefined}
                   >
-                    <p className="font-mono text-[11px] text-muted">
+                    <p className="font-mono text-xs text-muted">
                       {moduleLabels[g.moduleId] ?? g.moduleId}
                     </p>
                     <p className="mt-0.5 text-sm font-medium text-teal-dark">
@@ -115,7 +115,7 @@ export function GameAuthoring({
                       <Badge tone={state.scored ? "amber" : "gray"}>
                         {state.scored ? "Scored question" : "Unscored reveal"}
                       </Badge>
-                      <span className="text-[11px] text-muted">
+                      <span className="text-xs text-muted">
                         {state.cards.length} cards
                       </span>
                     </div>
@@ -127,7 +127,7 @@ export function GameAuthoring({
         </Card>
 
         <Card className="mt-4 px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             Group game rule
           </p>
           <p className="mt-2 text-xs leading-relaxed text-teal-dark">
@@ -229,7 +229,7 @@ export function GameAuthoring({
               </div>
 
               <div className="space-y-3 rounded-lg border border-border p-4">
-                <p className="font-mono text-[11px] text-muted">{card.id}</p>
+                <p className="font-mono text-xs text-muted">{card.id}</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className={fieldLabel} htmlFor={`front-${card.id}`}>
@@ -407,7 +407,7 @@ export function GameAuthoring({
       {/* Tablet preview + notes */}
       <div className="space-y-4 lg:col-span-4">
         <Card className="px-5 py-4">
-          <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted">
             <CardFlipIcon className="h-4 w-4 text-teal" />
             Tablet preview, two card states
           </p>
@@ -438,19 +438,19 @@ export function GameAuthoring({
         </Card>
 
         <Card className="px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             Repeat
           </p>
           <p className="mt-2 text-xs leading-relaxed text-teal-dark">
             Every reveal/turn is recorded separately, even on the same card.
           </p>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="mt-3 text-xs font-semibold text-muted">
             Attribution
           </p>
           <p className="mt-2 text-xs leading-relaxed text-teal-dark">
             Group turn by default; never infer an individual ID.
           </p>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="mt-3 text-xs font-semibold text-muted">
             Finish
           </p>
           <p className="mt-2 text-xs leading-relaxed text-teal-dark">
