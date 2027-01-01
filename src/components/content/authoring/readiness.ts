@@ -172,6 +172,7 @@ export function deckIssues(
   let ready = 0;
   let total = 0;
   if (!game.active) {
+    total += 1;
     issues.push({
       level: "tablet",
       blockId,

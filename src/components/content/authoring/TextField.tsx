@@ -19,7 +19,15 @@ import { notify, errorText } from "@/lib/notify";
 export const textareaCls =
   "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/80 focus-visible:border-primary disabled:bg-secondary/40";
 
-/** Saved text for a key and language; null while it loads. */
+interface SavedText {
+  /** Null while it loads, or when it could not be read. */
+  text: string | null;
+  failure: string | null;
+  /** There is saved text we could not read: saving would overwrite it unseen. */
+  blocked: boolean;
+}
+
+/** Saved text for a key and language. */
 export function useSavedText(
   moduleCode: string,
   key: string | null,
@@ -27,18 +35,14 @@ export function useSavedText(
   exists: boolean,
   /** Changes whenever the stored file does. */
   version: string,
-): { text: string | null; failure: string | null } {
+): SavedText {
   const wanted = exists && key !== null ? `${key}|${language}|${version}` : null;
-  const [loaded, setLoaded] = useState<{
-    id: string;
-    text: string | null;
-    failure: string | null;
-  } | null>(null);
+  const [loaded, setLoaded] = useState<(SavedText & { id: string }) | null>(null);
   useEffect(() => {
     if (wanted === null || key === null) return;
     let alive = true;
     getTextAsset(moduleCode, key, language)
-      .then((r) => alive && setLoaded({ id: wanted, text: r.content, failure: null }))
+      .then((r) => alive && setLoaded({ id: wanted, text: r.content, failure: null, blocked: false }))
       .catch((cause: unknown) => {
         if (!alive) return;
         // An uploaded PDF or Word file has no text to edit here.
@@ -48,17 +52,18 @@ export function useSavedText(
           text: null,
           failure: notText
             ? "This was uploaded as a file that cannot be edited here. Typing and saving replaces it."
-            : errorText(cause),
+            : `The saved text could not be read. ${errorText(cause)} Reload the page to edit it.`,
+          blocked: !notText,
         });
       });
     return () => {
       alive = false;
     };
   }, [moduleCode, key, language, wanted]);
-  if (wanted === null) return { text: "", failure: null };
+  if (wanted === null) return { text: "", failure: null, blocked: false };
   return loaded !== null && loaded.id === wanted
-    ? { text: loaded.text, failure: loaded.failure }
-    : { text: null, failure: null };
+    ? loaded
+    : { text: null, failure: null, blocked: false };
 }
 
 export function TextField({
@@ -70,6 +75,7 @@ export function TextField({
   language,
   saved,
   failure,
+  blocked,
   canWrite,
   onDraft,
   onDirty,
@@ -84,6 +90,7 @@ export function TextField({
   /** From useSavedText. */
   saved: string | null;
   failure: string | null;
+  blocked: boolean;
   canWrite: boolean;
   onDraft?: (text: string | null) => void;
   onDirty: (id: string, dirty: boolean) => void;
@@ -139,7 +146,7 @@ export function TextField({
         <textarea
           value={text}
           onChange={(e) => change(e.target.value)}
-          disabled={!canWrite || loading || busy}
+          disabled={!canWrite || loading || blocked || busy}
           rows={Math.min(Math.max(text.split("\n").length + 1, 4), 12)}
           placeholder={loading ? "Loading…" : `Nothing in ${languageLabel(language)} yet`}
           className={`mt-1.5 ${textareaCls}`}

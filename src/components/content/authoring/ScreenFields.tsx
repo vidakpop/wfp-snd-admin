@@ -67,6 +67,7 @@ function SavedText({
       language={rest.language}
       saved={saved.text}
       failure={saved.failure}
+      blocked={saved.blocked}
       canWrite={rest.canWrite}
       onDraft={rest.onDraft}
       onDirty={rest.onDirty}

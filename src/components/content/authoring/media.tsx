@@ -119,11 +119,20 @@ const STATE_LABEL: Record<ItemState, string> = {
   missing: "Missing",
 };
 
-export function StateTag({ state, label }: { state: ItemState; label?: string }) {
+export function StateTag({
+  state,
+  label,
+  quiet = false,
+}: {
+  state: ItemState;
+  label?: string;
+  /** Worth saying, but not a gap. */
+  quiet?: boolean;
+}) {
   return (
     <span
       className={`shrink-0 text-sm font-medium ${
-        state === "ready" ? "text-primary" : "text-warning"
+        state === "ready" ? "text-primary" : quiet ? "text-muted-foreground" : "text-warning"
       }`}
     >
       {label ?? STATE_LABEL[state]}
@@ -234,6 +243,8 @@ export function FileField({
         {required || file ? (
           <StateTag
             state={file ? "ready" : keyState(files, target.assetKey, kind === "image" ? "image" : "other") === "missing" ? "missing" : "partial"}
+            // English is for review: the tablet does not wait for it.
+            quiet={language === "en" && (byLanguage?.size ?? 0) > 0}
             label={file ? "Ready" : `No ${spoken}${noun}`.replace("  ", " ")}
           />
         ) : null}

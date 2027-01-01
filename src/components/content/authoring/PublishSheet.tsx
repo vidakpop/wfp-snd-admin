@@ -211,7 +211,7 @@ export function PublishSheet({
                   <>
                     <p>
                       {module.status === "published"
-                        ? "Published. To send changes to tablets, put it back in review. Tablets keep the published version meanwhile."
+                        ? "Published. To send changes to every tablet, put it back in review and publish again. Until then, a tablet that has not downloaded it yet gets any file you have replaced, with the old screens and cards."
                         : module.status === "retired"
                           ? "Retired. Put it back in review to use it again."
                           : "Still a draft."}
@@ -310,7 +310,7 @@ export function PublishSheet({
       <ConfirmDialog
         open={confirm === "retire"}
         title={`Retire ${code}?`}
-        description="It leaves the active programme. Tablets that already have it keep it until another module is published."
+        description={`It is marked as no longer in use. If it is the last module published for ${tablets.toLowerCase()}, they keep downloading it until you publish another.`}
         confirmLabel="Retire module"
         tone="danger"
         focusCancel
