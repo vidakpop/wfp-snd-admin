@@ -10,7 +10,12 @@
  * game authoring page, never uploaded here, so counting them would make
  * every screen look eternally incomplete.
  */
-import type { AssetLanguage, ModuleScreenBlock, ScreenSlot } from "@/lib/api";
+import type {
+  AssetLanguage,
+  GameDeck,
+  ModuleScreenBlock,
+  ScreenSlot,
+} from "@/lib/api";
 
 /** Upload slots only - game_ref slots are authored, not uploaded. */
 export function uploadSlots(block: ModuleScreenBlock): ScreenSlot[] {
@@ -29,12 +34,33 @@ export function screenKind(block: ModuleScreenBlock): ScreenKind {
   return "uploads";
 }
 
-/** The set of asset keys this module's screens actually consume
- * (top-level slots and their children). Uploads whose key is not in
- * this set match no screen and would otherwise be invisible in the
- * workspace - they are surfaced as unmatched instead. */
-export function consumedAssetKeys(blocks: ModuleScreenBlock[]): Set<string> {
-  const keys = new Set<string>();
+/** Every media key a game deck plays or shows: the spoken instruction,
+ * each card's picture and audio, and each answer option's media. */
+export function deckAssetKeys(deck: GameDeck): string[] {
+  return [
+    deck.instruction_audio_asset_key,
+    ...deck.cards.flatMap((card) => [
+      card.image_asset_key,
+      card.question_audio_asset_key,
+      card.explanation_audio_asset_key,
+      ...(card.choices ?? []).flatMap((choice) => [
+        choice.image_asset_key,
+        choice.outcome_asset_key,
+        choice.outcome_audio_asset_key,
+      ]),
+    ]),
+  ].filter((key): key is string => Boolean(key));
+}
+
+/** Every asset key this module uses: its screens' slots (and their
+ * children) plus all of its game decks, paused ones included. Anything
+ * outside this set is unused and may be offered for removal, so a source
+ * of keys missing here means live content offered for deletion. */
+export function consumedAssetKeys(
+  blocks: ModuleScreenBlock[],
+  decks: GameDeck[],
+): Set<string> {
+  const keys = new Set<string>(decks.flatMap(deckAssetKeys));
   for (const block of blocks) {
     for (const slot of block.slots) {
       if (slot.expected_key !== null) keys.add(slot.expected_key);

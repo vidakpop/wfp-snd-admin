@@ -1906,14 +1906,21 @@ export function getTextAsset(
   );
 }
 
+export interface AssetDeleteResult {
+  status: string;
+  /** The published package that still lists the removed file: new tablet
+   * syncs fail until the module is published again. */
+  stale_published_package?: string | null;
+}
+
 /** DELETE /admin/modules/{code}/assets/{id}. ADMIN only; removes one
  * registered upload (e.g. an orphan whose key matches no screen slot).
  * The server records the deletion in the audit log. */
 export const deleteAsset = (
   moduleCode: string,
   assetId: string,
-): Promise<DeleteResult> =>
-  apiDelete<DeleteResult>(
+): Promise<AssetDeleteResult> =>
+  apiDelete<AssetDeleteResult>(
     `/admin/modules/${encodeURIComponent(moduleCode)}/assets/${encodeURIComponent(assetId)}`,
   );
 

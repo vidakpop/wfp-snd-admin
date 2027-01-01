@@ -168,7 +168,7 @@ function TextSlotRow({
             ✓ Saved
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-soft px-2 py-0.5 text-xs font-medium text-amber-dark">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-soft px-2 py-0.5 text-xs font-medium text-warning">
             Missing
           </span>
         )}
@@ -270,11 +270,11 @@ function ImageSlotRow({
           ✓ All languages
         </span>
       ) : filledCount > 0 ? (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-soft px-2 py-0.5 text-xs font-medium text-amber-dark">
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-soft px-2 py-0.5 text-xs font-medium text-warning">
           {filledCount} of {languages.length} languages
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-soft px-2 py-0.5 text-xs font-medium text-amber-dark">
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-soft px-2 py-0.5 text-xs font-medium text-warning">
           Missing
         </span>
       )}
@@ -365,7 +365,7 @@ function LanguageRow({
             ✓ Ready
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-soft px-2 py-0.5 text-xs font-medium text-amber-dark">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-soft px-2 py-0.5 text-xs font-medium text-warning">
             Missing
           </span>
         )}

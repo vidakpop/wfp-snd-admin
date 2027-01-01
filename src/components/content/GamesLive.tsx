@@ -486,7 +486,7 @@ function AssetKeyField({
                   ✓ Ready
                 </span>
               ) : (
-                <span className="rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-medium text-amber-dark">
+                <span className="rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-medium text-warning">
                   Missing
                 </span>
               )}
@@ -670,7 +670,7 @@ function GameDeckCard({
                   {game.active ? "Pause" : "Activate"}
                 </Button>
                 {keyless + idlessChoices > 0 ? (
-                  <span className="text-[11px] font-medium text-amber-dark">
+                  <span className="text-[11px] font-medium text-warning">
                     {keyless > 0
                       ? `${keyless} card${keyless === 1 ? "" : "s"} still need${keyless === 1 ? "s" : ""} a key`
                       : ""}
