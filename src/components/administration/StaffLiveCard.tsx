@@ -36,7 +36,6 @@ import {
   type StaffAccount,
 } from "@/lib/api";
 import { roleLabel } from "@/lib/auth/session";
-import { SESSION_POLICY } from "@/lib/demo/administration";
 
 const inputCls =
   "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
@@ -61,11 +60,11 @@ const pendingSuccess = (pending: PendingAction | null): string => {
   if (!pending) return "Done.";
   switch (pending.kind) {
     case "suspend":
-      return `${pending.account.email} suspended, the account is refused at sign-in.`;
+      return `${pending.account.email} suspended`;
     case "reactivate":
-      return `${pending.account.email} reactivated.`;
+      return `${pending.account.email} reactivated`;
     case "role":
-      return `${pending.account.email} is now ${roleLabel(pending.role)}.`;
+      return `${pending.account.email} is now ${roleLabel(pending.role)}`;
   }
 };
 
@@ -101,6 +100,7 @@ export function StaffLiveCard({
     },
     {
       successMessage: pendingSuccess(pending),
+      inlineError: true,
       onDone: () => {
         setPending(null);
         onRefresh();
@@ -113,7 +113,6 @@ export function StaffLiveCard({
       <Card>
         <CardHeader
           title="Staff accounts"
-          description="Named accounts only, no shared logins. MFA is required before any export."
           actions={
             isAdmin ? (
               <Button
@@ -261,22 +260,6 @@ export function StaffLiveCard({
             </table>
           </div>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-5 py-3">
-          <p className="text-xs text-muted">{SESSION_POLICY}</p>
-          {act.message || act.error ? (
-            <p
-              role="status"
-              aria-live="polite"
-              className={
-                act.error
-                  ? "text-xs font-medium text-warning"
-                  : "text-xs font-medium text-teal"
-              }
-            >
-              {act.error ?? act.message}
-            </p>
-          ) : null}
-        </div>
       </Card>
 
       <AddStaffDialog
@@ -394,7 +377,8 @@ function AddStaffDialog({
       }),
     {
       successMessage:
-        "Staff account created, share the initial password through a private channel.",
+        "Staff account created",
+      inlineError: true,
       onDone: () => {
         setEmail("");
         setRole("ME_READONLY");

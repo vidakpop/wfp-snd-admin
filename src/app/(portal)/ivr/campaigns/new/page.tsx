@@ -47,13 +47,10 @@ export default function NewCampaignPage() {
       <>
         <PageHeader
           title="Configure an IVR campaign"
-          subtitle="Select approved audio, trigger rule, language, schedule, retries and opt-out before any calls are dispatched. No dispatch without recorded consent."
         />
         <LivePending
-          title="IVR campaign setup"
-          service="IVR reconciliation service"
-          detail="Campaigns are configured against approved audio and consent rules once the IVR reconciliation service ships."
-          ticket="WFP-48"
+          title="Call tracking"
+          detail="It needs the call records from the IVR provider. Consent is kept on each participant."
         />
       </>
     );

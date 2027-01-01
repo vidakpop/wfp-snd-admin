@@ -8,7 +8,6 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Button, Card, CardHeader } from "@/components/ui";
 import {
   createCommunity,
@@ -25,6 +24,7 @@ import {
   suggestCommunityCode,
   suggestGroupCode,
 } from "@/lib/codegen";
+import { errorText, notify } from "@/lib/notify";
 
 const CODE_PATTERN = /^[A-Z0-9-]{3,32}$/;
 const SUBCOUNTIES = ["Samburu Central", "Samburu East", "Samburu North"];
@@ -150,18 +150,12 @@ export function NewCommunityLive() {
         cohortCode = cohort.group_code;
       }
       window.dispatchEvent(new Event("wfp:roster-changed"));
-      toast.success(
+      notify.success(
         `Community ${community.community_code} created${cohortCode ? ` with cohort ${cohortCode}` : ""}.`,
       );
       setDone({ community: community.community_code, cohort: cohortCode });
     } catch (cause) {
-      const detail = (cause as { detail?: string | null }).detail;
-      const message = detail ?? (cause instanceof Error ? cause.message : "The request failed.");
-      setError(message);
-      toast.error("The community was not created", {
-        description: message,
-        duration: 8000,
-      });
+      setError(errorText(cause));
     } finally {
       setBusy(false);
     }

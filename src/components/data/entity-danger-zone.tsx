@@ -37,7 +37,8 @@ export function EntityDangerZone({
    * refuse the action anyway. */
   const canWrite = useCanWrite();
   const deletion = useAdminMutation(action, {
-    successMessage: `${entityLabel} ${code} deleted.`,
+    inlineError: true,
+    successMessage: `${entityLabel} ${code} deleted`,
     onDone: () => {
       setOpen(false);
       router.push(listHref);

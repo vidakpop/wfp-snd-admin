@@ -29,7 +29,7 @@ import type { DeviceOut } from "@/lib/api";
 export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
   return (
     <div className="max-w-full overflow-x-auto">
-      <table className="w-full min-w-[1240px] text-left">
+      <table className="w-full min-w-[600px] text-left">
         <caption className="sr-only">
           Tablet fleet, queue, battery and storage are each tablet’s
           last reported values.
@@ -37,25 +37,13 @@ export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
         <thead className="table-head">
           <tr>
             <th scope="col" className="px-4 py-3">Device</th>
-            <th scope="col" className="px-4 py-3">Type</th>
             <th scope="col" className="px-4 py-3">Community</th>
-            <th scope="col" className="px-4 py-3">Cohort</th>
-            <th scope="col" className="px-4 py-3">Custodian</th>
-            <th scope="col" className="px-4 py-3">App</th>
-            <th scope="col" className="px-4 py-3">Package</th>
-            <th scope="col" className="px-4 py-3">Roster</th>
+            <th scope="col" className="px-4 py-3">Held by</th>
             <th scope="col" className="px-4 py-3">Last sync</th>
-            <th scope="col" className="px-4 py-3">
-              Queue
-              <span className="block text-xs font-normal normal-case tracking-normal text-muted">
-                last reported
-              </span>
-            </th>
-            <th scope="col" className="px-4 py-3">
-              Battery · storage
-              <span className="block text-xs font-normal normal-case tracking-normal text-muted">
-                last reported
-              </span>
+            <th scope="col" className="px-4 py-3 max-xl:hidden">App and content</th>
+            <th scope="col" className="px-4 py-3 text-right">Waiting to send</th>
+            <th scope="col" className="px-4 py-3 max-xl:hidden">
+              Battery, free space
             </th>
           </tr>
         </thead>
@@ -65,19 +53,17 @@ export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
               <td className="table-cell">
                 <Link
                   href={`/devices/${device.tablet_device_id}`}
-                  className="font-medium text-teal hover:underline"
+                  className="whitespace-nowrap font-medium text-teal hover:underline"
                 >
                   {device.tablet_device_id}
                 </Link>
                 <p className="text-xs text-muted">
-                  {orDash(device.asset_tag)}
+                  {device.device_profile === "HOUSEHOLD" ? "Household" : "Facilitator"}
+                  {device.asset_tag ? ` · ${device.asset_tag}` : ""}
                   {device.revoked ? (
                     <span className="ml-2 font-medium text-rose">Revoked</span>
                   ) : null}
                 </p>
-              </td>
-              <td className="table-cell" title={device.device_profile === "HOUSEHOLD" ? "Household rotation tablet" : "Facilitator tablet"}>
-                {device.device_profile === "HOUSEHOLD" ? "Household" : "Facilitator"}
               </td>
               <td className="table-cell">
                 {device.community_name ? (
@@ -89,20 +75,11 @@ export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
                   <span className="text-muted">-</span>
                 )}
               </td>
-              <td className="table-cell font-mono text-xs">
-                {orDash(device.group_cohort_id)}
-              </td>
-              <td className="table-cell font-mono text-xs">
-                {orDash(device.custodian_code)}
-              </td>
-              <td className="table-cell tabular-nums" title="APK version reported by the device">
-                {orDash(device.apk_version)}
-              </td>
-              <td className="table-cell tabular-nums" title="Content package active on the device">
-                {orDash(device.active_package_version)}
-              </td>
-              <td className="table-cell tabular-nums" title="Roster package version on the device">
-                {orDash(device.roster_version)}
+              <td className="table-cell">
+                <p>{orDash(device.custodian_code)}</p>
+                {device.group_cohort_id ? (
+                  <p className="text-xs text-muted-foreground">{device.group_cohort_id}</p>
+                ) : null}
               </td>
               <td className="table-cell">
                 <SyncBandBadge
@@ -114,10 +91,16 @@ export function LiveDevicesTable({ devices }: { devices: DeviceOut[] }) {
                     : `${formatUtcDate(device.last_sync_at_utc)} · ${device.days_since_sync ?? "-"} d ago`}
                 </p>
               </td>
-              <td className="table-cell tabular-nums">
+              <td className="table-cell max-xl:hidden">
+                <p>{device.apk_version ? `App ${device.apk_version}` : "-"}</p>
+                {device.active_package_version ? (
+                  <p className="text-xs text-muted-foreground">{device.active_package_version}</p>
+                ) : null}
+              </td>
+              <td className="table-cell text-right tabular-nums">
                 {device.last_queue_rows === null ? "-" : device.last_queue_rows}
               </td>
-              <td className="table-cell tabular-nums">
+              <td className="table-cell tabular-nums max-xl:hidden">
                 {device.battery_pct === null && device.storage_free_gb === null ? (
                   "-"
                 ) : (

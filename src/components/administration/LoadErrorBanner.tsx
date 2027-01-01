@@ -1,15 +1,12 @@
 "use client";
 
 /**
- * Inline load-failure banner for live sections that must NOT fall back to
- * demo fixtures, the staff roster and the audit trail. Administration
- * data is security-sensitive: a failed fetch shows an honest "could not
- * be loaded" banner with Retry, never fabricated rows. (The shared
- * ErrorPanel assumes demo data beneath it, so it is deliberately not
- * used here.)
+ * A section that could not load, with why and a way to try again. Never
+ * falls back to sample rows.
  */
 import { Button } from "@/components/ui";
 import type { ApiError } from "@/lib/api";
+import { errorText } from "@/lib/notify";
 
 export function LoadErrorBanner({
   label,
@@ -30,13 +27,8 @@ export function LoadErrorBanner({
         <p className="text-sm font-semibold text-teal-dark">
           {label} could not be loaded
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-muted">
-          {error.isUnreachable
-            ? `Could not reach the server, ${error.message}.`
-            : `The request failed, ${error.message}${error.detail ? `: ${error.detail}` : ""}.`}
-          {" "}
-          Nothing here is invented. Retry reloads the real data once the
-          server responds.
+        <p className="mt-1 text-sm text-muted-foreground">
+          {errorText(error)}
         </p>
       </div>
       <Button variant="secondary" onClick={onRetry}>

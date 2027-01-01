@@ -111,7 +111,8 @@ function AlertDetailLiveContent({
   const [note, setNote] = useState("");
 
   const ack = useAdminMutation(() => acknowledgeAlert(alert.alert_code), {
-    successMessage: `${alert.alert_code} acknowledged.`,
+    successMessage: `${alert.alert_code} acknowledged`,
+    errorTitle: `${alert.alert_code} was not acknowledged`,
     onDone: () => {
       setAckOpen(false);
       onRefresh();
@@ -120,7 +121,8 @@ function AlertDetailLiveContent({
   const resolve = useAdminMutation(
     () => resolveAlert(alert.alert_code, note.trim() || undefined),
     {
-      successMessage: `${alert.alert_code} resolved.`,
+      successMessage: `${alert.alert_code} resolved`,
+      errorTitle: `${alert.alert_code} was not resolved`,
       onDone: () => {
         setResolveOpen(false);
         setNote("");
@@ -188,19 +190,6 @@ function AlertDetailLiveContent({
           ) : null}
         </div>
       </div>
-      {ack.message || ack.error || resolve.message || resolve.error ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className={
-            ack.error || resolve.error
-              ? "mb-6 rounded-lg border border-warning/50 bg-secondary/70 px-4 py-2.5 text-sm text-teal-dark"
-              : "mb-6 rounded-lg border border-border bg-mint-soft px-4 py-2.5 text-sm text-teal-dark"
-          }
-        >
-          {ack.error ?? resolve.error ?? ack.message ?? resolve.message}
-        </p>
-      ) : null}
 
       <ConfirmDialog
         open={ackOpen}

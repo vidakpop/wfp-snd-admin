@@ -32,7 +32,7 @@ import {
  * history / audit table. WFP never logs in: it receives reviewed aggregate
  * exports through agreed channels.
  */
-export default function ReportsPage() {
+function ReportsPageDemo() {
   const historyRows = EXPORT_HISTORY.map((entry) => ({
     ...entry,
     reportTitle: getReport(entry.reportId)?.title ?? entry.reportId,
@@ -42,11 +42,7 @@ export default function ReportsPage() {
     <>
       <PageHeader
         title="Reports and exports"
-        subtitle={
-          DEMO_MODE
-            ? "Produce WFP-facing summaries and restricted internal extracts with filters, cut-off and data dictionary."
-            : "Download the approved workbooks generated live from the programme database."
-        }
+        subtitle="Produce WFP-facing summaries and restricted internal extracts with filters, cut-off and data dictionary."
         actions={
           DEMO_MODE ? (
             <Link
@@ -60,8 +56,7 @@ export default function ReportsPage() {
       />
 
       {/* Cut-off / freshness strip (walkthrough p. 32), demo fixtures only */}
-      {DEMO_MODE ? (
-        <div className="mb-6 flex flex-wrap items-center gap-3">
+      <div className="mb-6 flex flex-wrap items-center gap-3">
           <FreshnessNote asOf={DATA_AS_OF} />
           <Badge tone="sky">{DEVICES_RECEIVED} devices received</Badge>
           <Badge tone="gray">No phone/PIN/name in exports</Badge>
@@ -69,11 +64,6 @@ export default function ReportsPage() {
             Snapshot {SNAPSHOT_ID} · {SNAPSHOT_VERSION}
           </Badge>
         </div>
-      ) : (
-        <div className="mb-6 flex flex-wrap items-center gap-3">
-          <Badge tone="gray">No phone/PIN/name in exports</Badge>
-        </div>
-      )}
 
       {/* Report catalogue, demo fixture cards; hidden in live mode where
           the LiveExports card above is the real workbook source. */}
@@ -95,14 +85,8 @@ export default function ReportsPage() {
       <Card className="mb-6">
         <CardHeader
           title="Generate report"
-          description={
-            DEMO_MODE
-              ? "Filter by period, community, audience, module, language and version; preview before generating."
-              : "Download the approved workbooks generated live from the programme database."
-          }
+          description="Filter by period, community, audience, module, language and version; preview before generating."
         />
-        {!DEMO_MODE ? <LiveExports /> : null}
-
         {DEMO_MODE ? (
           <GenerateReportPanel
             reports={REPORTS.map((r) => ({
@@ -191,4 +175,16 @@ export default function ReportsPage() {
       ) : null}
     </>
   );
+}
+
+export default function ReportsPage() {
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader title="Reports" />
+        <LiveExports />
+      </>
+    );
+  }
+  return ReportsPageDemo();
 }

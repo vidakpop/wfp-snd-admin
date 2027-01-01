@@ -19,8 +19,7 @@ export default function AlertsPage() {
   return (
     <>
       <PageHeader
-        title="Alerts & exceptions"
-        subtitle="Issues that need attention, with owners and resolution history."
+        title="Alerts"
       />
       {DEMO_MODE ? <AlertsDemoBody /> : <AlertsLive />}
     </>

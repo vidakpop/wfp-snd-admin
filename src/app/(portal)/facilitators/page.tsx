@@ -32,7 +32,6 @@ export default async function FacilitatorsPage() {
     <>
       <PageHeader
         title="Facilitators"
-        subtitle="Manage staff records, group assignments, device ownership and delivery history."
         actions={
           <>
             <Link

@@ -6,7 +6,6 @@
  * and keeps it in history, this dialog says so and warns when replacing.
  */
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/communities/ConfirmDialog";
 import { useCanWrite } from "@/lib/auth/session";
 import {
@@ -15,6 +14,7 @@ import {
   type FacilitatorListItem,
 } from "@/lib/api";
 import { inputCls, labelCls } from "./GroupWriteDialogs";
+import { errorText, notify } from "@/lib/notify";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -64,7 +64,7 @@ export function AssignFacilitatorButton({
         valid_from: validFrom,
         note: note.trim() || null,
       });
-      toast.success(`${facilitatorCode} now leads ${groupCode}.`, {
+      notify.success(`${facilitatorCode} now leads ${groupCode}`, {
         description: "The previous facilitator moved to history, nothing is lost.",
       });
       setOpen(false);
@@ -72,10 +72,7 @@ export function AssignFacilitatorButton({
       setNote("");
       onAssigned();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setFieldError(message);
     } finally {
       setBusy(false);

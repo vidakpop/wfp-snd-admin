@@ -23,6 +23,7 @@ import {
   type Group,
   type RawStaffRow,
 } from "@/lib/demo/facilitators";
+import { errorText } from "@/lib/notify";
 
 /* -------------------------------------------------------------------------- */
 /* Reference data shape                                                        */
@@ -667,10 +668,7 @@ export function UploadWizard({ reference }: { reference: UploadReference }) {
                         setServerResult(result);
                         setCommitted(true);
                       } catch (cause) {
-                        setCommitError(
-                          (cause as { detail?: string | null }).detail
-                            ?? (cause instanceof Error ? cause.message : "The import failed."),
-                        );
+                        setCommitError(errorText(cause));
                       } finally {
                         setCommitBusy(false);
                       }

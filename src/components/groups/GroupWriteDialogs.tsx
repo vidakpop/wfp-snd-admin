@@ -9,10 +9,10 @@
  * assignments, tablets) and nothing cascades.
  */
 import { useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/communities/ConfirmDialog";
 import { useCanWrite } from "@/lib/auth/session";
 import { deleteCohort, patchCohort, type CohortPatch } from "@/lib/api";
+import { errorText, notify } from "@/lib/notify";
 
 export const inputCls =
   "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
@@ -82,22 +82,15 @@ export function GroupMetadataDialog({
     setError(null);
     try {
       await patchCohort(cohort.group_code, patch);
-      toast.success(`Group ${cohort.group_code} updated.`, {
+      notify.success(`Group ${cohort.group_code} updated`, {
         description: `${Object.keys(patch)
           .map((k) => FIELD_LABEL[k] ?? k)
           .join(", ")} changed.`,
       });
       onSaved();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setError(message);
-      toast.error(`Group ${cohort.group_code} was not updated`, {
-        description: message,
-        duration: 8000,
-      });
     } finally {
       setBusy(false);
     }
@@ -195,13 +188,10 @@ export function GroupDeleteDialog({
     setError(null);
     try {
       await deleteCohort(cohort.group_code);
-      toast.success(`Group ${cohort.group_code} deleted.`);
+      notify.success(`Group ${cohort.group_code} deleted`);
       onDeleted();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setError(message);
     } finally {
       setBusy(false);
@@ -253,7 +243,7 @@ export function GroupRowActions({
 
   return (
     <>
-      <span className="flex flex-wrap items-center justify-end gap-3">
+      <span className="flex items-center justify-end gap-3">
         <button type="button" className={editButtonCls} onClick={() => setEditOpen(true)}>
           Edit
         </button>

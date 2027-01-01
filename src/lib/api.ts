@@ -1573,6 +1573,9 @@ export interface DeckCard {
  * Family Promise decks must carry skip_allowed and aggregate_only true,
  * the server refuses anything else. */
 export interface GameDeck {
+  /** Heading and instruction the tablet shows above the cards. */
+  question_en?: string | null;
+  instruction_en?: string | null;
   instruction_audio_asset_key?: string | null;
   mode?: GameMode | null;
   child_age_band?: AgeBand | null;
@@ -1851,7 +1854,12 @@ export async function uploadAsset(
     throw new ApiError(`POST ${path} failed (${res.status})`, res.status, detail);
   }
 
-  return (await res.json()) as ModuleAsset;
+  const asset = (await res.json()) as ModuleAsset;
+  // Same as every other write: without this the page keeps reading the
+  // cached module and shows the new file as missing.
+  invalidateApiCache();
+  pokeRevalidation();
+  return asset;
 }
 
 /** GET /admin/assets, every registered asset across modules (both

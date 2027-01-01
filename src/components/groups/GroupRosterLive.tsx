@@ -12,7 +12,7 @@ import { useState } from "react";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import { LiveSection } from "@/components/data/live-section";
 import { getCohortDetail, downloadGroupRoster, type CohortDetail } from "@/lib/api";
-import { toast } from "sonner";
+import { notify } from "@/lib/notify";
 
 const AUDIENCE_LABEL: Record<string, string> = {
   MIL: "Mothers-in-law",
@@ -173,9 +173,9 @@ export function GroupRosterLive({ groupCode }: { groupCode: string }) {
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      toast.success("Call-out roster downloaded");
-    } catch {
-      toast.error("Roster download failed, try again");
+      notify.success("Call-out roster downloaded");
+    } catch (cause) {
+      notify.error("The roster was not downloaded", cause);
     } finally {
       setBusy(false);
     }

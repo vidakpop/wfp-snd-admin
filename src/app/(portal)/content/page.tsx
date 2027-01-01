@@ -5,11 +5,11 @@
  * (?pathway=) so the page stays a Server Component; module rows open the
  * screen sequence / asset editor.
  *
- * Live mode: the page is the same Server-Component gate, but the body is
- * the registry course library (GET /admin/modules[?audience_track=]) -
- * audience tabs URL-driven (?audience=) exactly like the demo tabs.
+ * Live mode: every module from the registry, filtered by ?audience= and
+ * ?stage=.
  */
 import Link from "next/link";
+import { Suspense } from "react";
 import { Badge, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
 import { CreateModuleButton } from "@/components/content/CreateModuleButton";
 import {
@@ -23,7 +23,6 @@ import {
 } from "@/lib/demo/content";
 import { CourseLibraryLive } from "@/components/content/CourseLibraryLive";
 import { CreateModuleButtonLive } from "@/components/content/CreateModuleButtonLive";
-import { parseAudienceTrack } from "@/components/content/module-meta";
 import { DEMO_MODE } from "@/lib/api";
 
 const TAB_BASE =
@@ -277,16 +276,12 @@ async function CourseLibraryPageDemo({
 
 export default async function CourseLibraryPage(props: Parameters<typeof CourseLibraryPageDemo>[0]) {
   if (!DEMO_MODE) {
-    const sp = await props.searchParams;
-    const audience = parseAudienceTrack(sp.audience);
     return (
       <>
-        <PageHeader
-          title="Course library"
-          subtitle="Organise modules by audience and delivery mode, keeping facilitator sessions distinct from PBW household learning."
-          actions={<CreateModuleButtonLive />}
-        />
-        <CourseLibraryLive audience={audience} />
+        <PageHeader title="Course library" actions={<CreateModuleButtonLive />} />
+        <Suspense>
+          <CourseLibraryLive />
+        </Suspense>
       </>
     );
   }

@@ -49,13 +49,10 @@ export default function QuestionDetailPage(props: Parameters<typeof QuestionDeta
       <>
         <PageHeader
           title="Question analytics"
-          subtitle="Per-question response breakdown."
         />
         <LivePending
-          title="Question analytics"
-          service="Analytics aggregation service"
-          detail="Question analytics read the aggregated sync rollups, which ship with the sync analytics epic."
-          ticket="WFP-47"
+          title="Learning analytics"
+          detail="It needs session data from the tablets."
         />
       </>
     );

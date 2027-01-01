@@ -28,13 +28,10 @@ export default function ParticipantsActivityPage() {
       <>
         <PageHeader
           title="User-level activity and attempt history"
-          subtitle="Trace login dates, active duration, question attempts, media replays and explicit skips per pseudonymous participant code."
         />
         <LivePending
-          title="User-level activity"
-          service="Analytics aggregation service"
-          detail="Per-participant activity reads the aggregated sync rollups, which ship with the sync analytics epic."
-          ticket="WFP-47"
+          title="Learning analytics"
+          detail="It needs session data from the tablets."
         />
       </>
     );

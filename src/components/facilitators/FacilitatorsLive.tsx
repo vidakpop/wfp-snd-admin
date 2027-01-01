@@ -207,41 +207,22 @@ function FacilitatorsLiveContent({
     (f) => f.status.toLowerCase() === "on_leave",
   ).length;
   const withDevice = facilitators.filter((f) => f.device_id !== null).length;
-  const communitiesCovered = new Set(
-    facilitators
-      .map((f) => f.community_code)
-      .filter((code): code is string => code !== null),
-  ).size;
 
   const unassigned = facilitators.filter((f) => f.cohort_codes.length === 0).length;
 
   return (
     <>
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Facilitators"
-          value={String(facilitators.length)}
-          hint={`${activeCount} active · ${onLeaveCount} on approved leave`}
-        />
-        <StatCard
-          label="Cohort assignments"
-          value={String(
-            facilitators.reduce((sum, f) => sum + f.cohort_codes.length, 0),
-          )}
-          hint={`${unassigned} ${unassigned === 1 ? "facilitator" : "facilitators"} without a current cohort`}
-        />
-        <StatCard
-          label="Facilitator tablets assigned"
-          value={String(withDevice)}
-          denominator={String(facilitators.length)}
-          hint="Community is derived from each facilitator's tablet"
-        />
-        <StatCard
-          label="Communities covered"
-          value={String(communitiesCovered)}
-          hint="Distinct communities with at least one facilitator"
-        />
-      </div>
+      <p className="mb-4 text-sm text-muted-foreground">
+        {activeCount} active{onLeaveCount > 0 ? `, ${onLeaveCount} on leave` : ""}.{" "}
+        {unassigned > 0 ? (
+          <span className="font-medium text-warning">{unassigned} without a group. </span>
+        ) : null}
+        {facilitators.length - withDevice > 0 ? (
+          <span className="font-medium text-warning">
+            {facilitators.length - withDevice} without a tablet.
+          </span>
+        ) : null}
+      </p>
 
       <FilterBar>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -396,10 +377,6 @@ function FacilitatorsLiveContent({
             description="Adjust the search, status, community or language filter."
           />
         ) : null}
-        <p className="border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
-          Names as provisioned · session history arrives with the analytics
-          release
-        </p>
       </Card>
     </>
   );

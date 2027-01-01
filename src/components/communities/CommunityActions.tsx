@@ -8,8 +8,9 @@
  * stays for the aria-live record).
  */
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Button, ConfirmDialog } from "@/components/ui";
+import { useCanWrite } from "@/lib/auth/session";
+import { errorText, notify } from "@/lib/notify";
 import {
   OTHER_WARD,
   SAMBURU_COUNTY,
@@ -46,14 +47,6 @@ export function CommunityActions({
   const canWrite = useCanWrite();
   if (!canWrite) return null;
 
-  const fail = (cause: unknown, what: string): void => {
-    const message =
-      (cause as { detail?: string | null }).detail
-      ?? (cause instanceof Error ? cause.message : "The request failed.");
-    setError(message);
-    toast.error(what, { description: message, duration: 8000 });
-  };
-
   return (
     <>
       <span className="flex flex-wrap items-center gap-2">
@@ -73,10 +66,10 @@ export function CommunityActions({
               setError(null);
               try {
                 await patchCommunity(community.community_code, { active: true });
-                toast.success(`Community ${community.community_code} restored.`);
+                notify.success(`Community ${community.community_code} restored`);
                 onRefresh();
               } catch (cause) {
-                fail(cause, "The community was not restored");
+                notify.error("The community was not restored", cause);
               } finally {
                 setBusy(false);
               }
@@ -93,26 +86,19 @@ export function CommunityActions({
         </Button>
       </span>
 
-      {error ? (
-        <p
-          role="alert"
-          aria-live="polite"
-          className="w-full basis-full text-xs font-medium text-warning"
-        >
-          {error}
-        </p>
-      ) : null}
 
       <EditDialog
         open={editOpen}
         community={community}
         onClose={() => setEditOpen(false)}
         onSaved={() => { setEditOpen(false); onRefresh(); }}
+        error={error}
         onError={setError}
       />
 
       <ConfirmDialog
         open={archiveOpen}
+        error={error}
         title={`Archive ${community.community_code}?`}
         description="Archived communities keep every record and stay readable, but are excluded from active delivery views. Restore is one click."
         confirmLabel="Archive community"
@@ -124,10 +110,10 @@ export function CommunityActions({
           try {
             await patchCommunity(community.community_code, { active: false });
             setArchiveOpen(false);
-            toast.success(`Community ${community.community_code} archived.`);
+            notify.success(`Community ${community.community_code} archived`);
             onRefresh();
           } catch (cause) {
-            fail(cause, "The community was not archived");
+            setError(errorText(cause));
           } finally {
             setBusy(false);
           }
@@ -140,6 +126,7 @@ export function CommunityActions({
         communityCode={community.community_code}
         onClose={() => setCohortOpen(false)}
         onSaved={() => { setCohortOpen(false); onRefresh(); }}
+        error={error}
         onError={setError}
       />
 
@@ -148,6 +135,7 @@ export function CommunityActions({
         communityCode={community.community_code}
         onClose={() => setDeviceOpen(false)}
         onSaved={() => { setDeviceOpen(false); onRefresh(); }}
+        error={error}
         onError={setError}
       />
     </>
@@ -159,12 +147,14 @@ function EditDialog({
   community,
   onClose,
   onSaved,
+  error,
   onError,
 }: {
   open: boolean;
   community: CommunityOut;
   onClose: () => void;
   onSaved: () => void;
+  error: string | null;
   onError: (e: string | null) => void;
 }) {
   const [displayName, setDisplayName] = useState(community.display_name);
@@ -212,17 +202,11 @@ function EditDialog({
     onError(null);
     try {
       await patchCommunity(community.community_code, body);
-      toast.success(`Community ${community.community_code} updated.`);
+      notify.success(`Community ${community.community_code} updated`);
       onSaved();
     } catch (cause) {
-      const message =
-        (cause as { detail?: string | null }).detail
-        ?? (cause instanceof Error ? cause.message : "The request failed.");
+      const message = errorText(cause);
       onError(message);
-      toast.error("The community was not updated", {
-        description: message,
-        duration: 8000,
-      });
     } finally {
       setBusy(false);
     }
@@ -231,6 +215,7 @@ function EditDialog({
   return (
     <ConfirmDialog
       open={open}
+      error={error}
       title={`Edit ${community.display_name}`}
       description="The community code is fixed, cohorts, participants and tablets reference it. Leave a field as-is to keep its current value."
       confirmLabel="Save changes"
@@ -327,12 +312,14 @@ function CohortDialog({
   communityCode,
   onClose,
   onSaved,
+  error,
   onError,
 }: {
   open: boolean;
   communityCode: string;
   onClose: () => void;
   onSaved: () => void;
+  error: string | null;
   onError: (e: string | null) => void;
 }) {
   const [groupCode, setGroupCode] = useState("");
@@ -351,18 +338,12 @@ function CohortDialog({
         cohort_name: name.trim(),
         active: true,
       });
-      toast.success(`Cohort ${groupCode} created in ${communityCode}.`);
+      notify.success(`Cohort ${groupCode} created in ${communityCode}`);
       setGroupCode(""); setAudience(""); setName("");
       onSaved();
     } catch (cause) {
-      const message =
-        (cause as { detail?: string | null }).detail
-        ?? (cause instanceof Error ? cause.message : "The request failed.");
+      const message = errorText(cause);
       onError(message);
-      toast.error("The cohort was not created", {
-        description: message,
-        duration: 8000,
-      });
     } finally {
       setBusy(false);
     }
@@ -371,6 +352,7 @@ function CohortDialog({
   return (
     <ConfirmDialog
       open={open}
+      error={error}
       title={`Add cohort to ${communityCode}`}
       description="A stable group code, permanent once created. Facilitator assignment can follow from the cohort record."
       confirmLabel="Create cohort"
@@ -410,12 +392,14 @@ function DeviceDialog({
   communityCode,
   onClose,
   onSaved,
+  error,
   onError,
 }: {
   open: boolean;
   communityCode: string;
   onClose: () => void;
   onSaved: () => void;
+  error: string | null;
   onError: (e: string | null) => void;
 }) {
   const [devices, setDevices] = useState<DeviceOut[]>([]);
@@ -435,18 +419,12 @@ function DeviceDialog({
     onError(null);
     try {
       await assignDevice(deviceId, { community_code: communityCode });
-      toast.success(`Tablet ${deviceId} assigned to ${communityCode}.`);
+      notify.success(`Tablet ${deviceId} assigned to ${communityCode}`);
       setDeviceId("");
       onSaved();
     } catch (cause) {
-      const message =
-        (cause as { detail?: string | null }).detail
-        ?? (cause instanceof Error ? cause.message : "The request failed.");
+      const message = errorText(cause);
       onError(message);
-      toast.error("The tablet was not assigned", {
-        description: message,
-        duration: 8000,
-      });
     } finally {
       setBusy(false);
     }
@@ -455,6 +433,7 @@ function DeviceDialog({
   return (
     <ConfirmDialog
       open={open}
+      error={error}
       title={`Assign a tablet to ${communityCode}`}
       description="The tablet takes the community assignment immediately; cohort-level assignment follows from the cohort record."
       confirmLabel="Assign tablet"
@@ -477,4 +456,3 @@ function DeviceDialog({
     </ConfirmDialog>
   );
 }
-import { useCanWrite } from "@/lib/auth/session";

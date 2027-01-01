@@ -7,9 +7,8 @@
  *   demo      → demo registry content + "Demo data" chip
  *   loading   → skeleton + "Connecting…" chip
  *   live      → live content, no chip: live is the normal state
- *   error     → ErrorPanel (Retry) + demo registry beneath + "Demo data"
- *              chip with the failed-fetch note, never a blank page, and
- *              never live+demo rows in one table.
+ *   error     → what failed and Retry, over the last data that loaded, if
+ *              any. Sample records never stand in for real ones.
  *   404       → NotFoundPanel instead of a demo fallback: the code simply
  *              does not exist in the live API.
  */
@@ -37,7 +36,7 @@ export function LiveSection<T>({
   notFoundCode?: string;
   skeleton?: ReactNode;
   renderLive: (data: T) => ReactNode;
-  /** Demo registry fallback; return null when the demo data has no such code. */
+  /** Demo mode only. */
   renderDemo: () => ReactNode | null;
 }) {
   if (resource.phase === "loading") {
@@ -80,21 +79,12 @@ export function LiveSection<T>({
         />
       );
     }
-    const demo = renderDemo();
     return (
       <>
-        <div className="mb-3 flex justify-end">
-          <DataSourceChip
-            source="demo"
-            note="live fetch failed, showing demo fixtures"
-          />
-        </div>
-        <ErrorPanel
-          error={resource.error}
-          onRetry={resource.retry}
-          label={label}
-        />
-        {demo}
+        <ErrorPanel error={resource.error} onRetry={resource.retry} label={label} />
+        {/* A failed refresh keeps the last real records on screen. Sample
+         * records never stand in for programme data. */}
+        {resource.data !== null ? renderLive(resource.data) : null}
       </>
     );
   }

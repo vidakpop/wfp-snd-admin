@@ -3,11 +3,8 @@
  * "Media upload and asset library": versioned videos, read-aloud clips,
  * images, jingles, captions and game assets for offline packages.
  *
- * Live mode (WFP-EP-1 "Asset upload UI"): the body is the content
- * registry's asset library, the ADMIN-only upload card (POST
- * /admin/modules/{code}/assets/upload) and the registered-asset table
- * (GET /admin/assets, both roles). ?module= deep-links from a module's
- * detail page and prefills the upload's module select.
+ * Live mode: find, play and download any file. ?module= filters to one
+ * module.
  */
 import { PageHeader } from "@/components/ui";
 import { AssetLibrary } from "@/components/content/AssetLibrary";
@@ -85,17 +82,10 @@ export default async function AssetsPage(
       typeof sp.module === "string" && sp.module.length > 0
         ? sp.module
         : null;
-    // Canonical slot key deep-linked from a module's session screen -
-    // the upload form prefills it (grammar-checked client-side too).
-    const initialKey =
-      typeof sp.key === "string" && sp.key.length > 0 ? sp.key : null;
     return (
       <>
-        <PageHeader
-          title="Media library"
-          subtitle="Upload audio, video, image and document assets against curriculum modules. Samburu and Swahili versions, integrity-pinned by SHA-256 in the content registry."
-        />
-        <AssetsLive initialModule={initialModule} initialKey={initialKey} />
+        <PageHeader title="Media library" />
+        <AssetsLive initialModule={initialModule} />
       </>
     );
   }

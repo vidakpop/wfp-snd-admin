@@ -9,7 +9,6 @@
  * facilitator calls the roll); the PIN is the redacted bit (dots only).
  */
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/communities/ConfirmDialog";
 import { useCanWrite } from "@/lib/auth/session";
 import {
@@ -20,6 +19,7 @@ import {
 } from "@/lib/api";
 import { suggestParticipantCode } from "@/lib/codegen";
 import { inputCls, labelCls } from "@/components/groups/GroupWriteDialogs";
+import { errorText, notify } from "@/lib/notify";
 
 const CODE_PATTERN = /^[A-Z0-9-]{3,48}$/;
 
@@ -94,15 +94,12 @@ export function AddParticipantToGroupButton({
         status,
         pin: pin.trim() || null,
       });
-      toast.success(`Participant ${code} added to ${groupCode}.`);
+      notify.success(`Participant ${code} added to ${groupCode}`);
       setOpen(false);
       reset();
       onAdded();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setFieldError(message);
     } finally {
       setBusy(false);
@@ -248,7 +245,7 @@ export function EditParticipantDialog({
       if (languageChanged) body.preferred_language = language;
       if (statusChanged) body.status = status;
       await patchParticipant(participant.participant_code, body);
-      toast.success(`Participant ${participant.participant_code} updated.`, {
+      notify.success(`Participant ${participant.participant_code} updated`, {
         description:
           (nameChanged ? "name, " : "") +
           (languageChanged ? "language, " : "") +
@@ -257,10 +254,7 @@ export function EditParticipantDialog({
       });
       onSaved();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setFieldError(message);
     } finally {
       setBusy(false);

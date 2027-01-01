@@ -3,10 +3,8 @@
  * the module from demo fixtures and rendering header, module settings and
  * the interactive editor (screen sequence, assets, release history).
  *
- * Live mode: the module detail body is the content registry's record for
- * the module (GET /admin/modules/{code}) with the admin publishing
- * controls, screen-sequence authoring against the registry ships with
- * the authoring story, so the live page shows registry truth only.
+ * Live mode: the module workspace. ?screen= opens one screen, ?check opens
+ * "Check and publish".
  */
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -185,10 +183,20 @@ async function ModuleEditorPageDemo({
   );
 }
 
-export default async function ModuleEditorPage(props: Parameters<typeof ModuleEditorPageDemo>[0]) {
+export default async function ModuleEditorPage(props: {
+  params: Promise<{ moduleId: string }>;
+  searchParams: Promise<{ screen?: string; check?: string }>;
+}) {
   if (!DEMO_MODE) {
     const { moduleId } = await props.params;
-    return <ModuleDetailLive moduleCode={moduleId} />;
+    const { screen, check } = await props.searchParams;
+    return (
+      <ModuleDetailLive
+        moduleCode={moduleId}
+        initialScreen={screen ?? null}
+        initialCheck={check !== undefined}
+      />
+    );
   }
   return ModuleEditorPageDemo(props);
 }

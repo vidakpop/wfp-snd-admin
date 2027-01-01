@@ -29,6 +29,7 @@ import {
   type RosterRow,
   type RowValidation,
 } from "@/lib/demo/participants";
+import { errorText } from "@/lib/notify";
 
 const STEPS = ["Template download", "Upload CSV / XLSX", "Validate", "Confirm"] as const;
 
@@ -162,10 +163,7 @@ export function BulkUploadWizard({
         setCommitted(true);
         setStep(4);
       } catch (cause) {
-        setCommitError(
-          (cause as { detail?: string | null }).detail
-            ?? (cause instanceof Error ? cause.message : "The import failed."),
-        );
+        setCommitError(errorText(cause));
       } finally {
         setCommitBusy(false);
       }

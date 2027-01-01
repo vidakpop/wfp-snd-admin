@@ -22,7 +22,6 @@ import {
 import { LoadErrorBanner } from "@/components/administration/LoadErrorBanner";
 import { getAuditLog, type AuditEntry } from "@/lib/api";
 import { roleLabel } from "@/lib/auth/session";
-import { AUDIT_RETENTION_NOTE } from "@/lib/demo/administration";
 
 /** One page of the trail (backend caps limit at 200; 25 keeps rows
  * readable and pager steps honest). */
@@ -119,7 +118,7 @@ export function AuditLiveCard() {
     <Card>
       <CardHeader
         title="Audit log"
-        description="Append-only trail: sign-ins, password and staff changes, imports, exports and alert actions, newest first."
+        description="Who changed or downloaded what, newest first."
         actions={
           <span className="text-xs text-muted">
             {rows && rows.length > 0
@@ -207,7 +206,6 @@ export function AuditLiveCard() {
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-5 py-3">
-        <p className="text-xs text-muted">{AUDIT_RETENTION_NOTE}</p>
         <span className="flex items-center gap-2">
           <Button
             variant="secondary"

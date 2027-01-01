@@ -44,7 +44,8 @@ export function RowActionsMenu({
    * backend would refuse. */
   const canWrite = useCanWrite();
   const deletion = useAdminMutation(action, {
-    successMessage: `${entityLabel} ${code} deleted.`,
+    inlineError: true,
+    successMessage: `${entityLabel} ${code} deleted`,
     onDone: () => setOpen(false),
   });
 

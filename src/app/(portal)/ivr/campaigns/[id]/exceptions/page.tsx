@@ -72,13 +72,10 @@ export default function ExceptionsPage(props: Parameters<typeof ExceptionsPageDe
       <>
         <PageHeader
           title="IVR exceptions"
-          subtitle="Delivery exceptions and retries."
         />
         <LivePending
-          title="IVR exceptions"
-          service="IVR reconciliation service"
-          detail="Exception tracking ships with the IVR reconciliation epic."
-          ticket="WFP-48"
+          title="Call tracking"
+          detail="It needs the call records from the IVR provider. Consent is kept on each participant."
         />
       </>
     );

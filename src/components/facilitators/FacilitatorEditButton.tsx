@@ -47,7 +47,8 @@ export function FacilitatorEditButton({
         ...(loginCode.trim() ? { login_code: loginCode.trim() } : {}),
       }),
     {
-      successMessage: `Facilitator ${facilitator.facilitator_code} updated.`,
+      inlineError: true,
+      successMessage: `Facilitator ${facilitator.facilitator_code} updated`,
       onDone: () => setOpen(false),
     },
   );

@@ -75,13 +75,10 @@ export default function EligibilityPage(props: Parameters<typeof EligibilityPage
       <>
         <PageHeader
           title="IVR eligibility"
-          subtitle="Eligibility and pacing queue."
         />
         <LivePending
-          title="IVR eligibility"
-          service="IVR reconciliation service"
-          detail="Eligibility queues ship with the IVR reconciliation epic."
-          ticket="WFP-48"
+          title="Call tracking"
+          detail="It needs the call records from the IVR provider. Consent is kept on each participant."
         />
       </>
     );

@@ -149,38 +149,17 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
   const activeCommunities = communities.filter((c) => c.active).length;
   const cohortTotal = communities.reduce((sum, c) => sum + c.cohort_count, 0);
   const allocatedDevices = communities.reduce((sum, c) => sum + c.device_count, 0);
-  const audiences = Object.keys(overview.cohorts.by_audience).sort();
 
   return (
     <>
-      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Communities"
-          value={String(communities.length)}
-          hint={`${activeCommunities} active`}
-        />
-        <StatCard
-          label="Cohorts"
-          value={String(cohortTotal)}
-          hint={
-            audiences
-              .map((audience) => `${overview.cohorts.by_audience[audience]} ${audience}`)
-              .join(" · ") || "No cohorts"
-          }
-        />
-        <StatCard
-          label="Devices allocated"
-          value={String(allocatedDevices)}
-          denominator={String(overview.devices.total)}
-          hint={`${overview.devices.total - allocatedDevices} not linked to a community`}
-        />
-        <StatCard
-          label="Synced · 30 d"
-          value={String(overview.devices.synced_30d)}
-          denominator={String(overview.devices.total)}
-          hint="Devices with a successful sync in the last 30 days (fleet-wide)"
-        />
-      </div>
+      <p className="mb-4 text-sm text-muted-foreground">
+        {activeCommunities} active communities, {cohortTotal} groups.{" "}
+        {overview.devices.total - allocatedDevices > 0 ? (
+          <span className="font-medium text-warning">
+            {overview.devices.total - allocatedDevices} tablets not linked to a community.
+          </span>
+        ) : null}
+      </p>
 
       <FilterBar>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -296,9 +275,6 @@ function CommunitiesLiveContent({ data }: { data: CommunitiesLiveData }) {
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-5 py-3">
           <p className="text-xs text-muted">
             Showing {filtered.length} of {communities.length} communities
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Timestamps shown in UTC · recent activity may arrive late
           </p>
         </div>
       </Card>

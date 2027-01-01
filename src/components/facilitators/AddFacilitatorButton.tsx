@@ -7,6 +7,8 @@
  */
 import { useEffect, useState } from "react";
 import { Button, ConfirmDialog } from "@/components/ui";
+import { useCanWrite } from "@/lib/auth/session";
+import { errorText, notify } from "@/lib/notify";
 import {
   createFacilitator,
   getDevices,
@@ -34,7 +36,6 @@ export function AddFacilitatorButton() {
   const [devices, setDevices] = useState<DeviceOut[]>([]);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -98,14 +99,11 @@ export function AddFacilitatorButton() {
         login_code: loginCode.trim() || null,
       });
       window.dispatchEvent(new Event("wfp:roster-changed"));
-      setDone(`${code} added to the roster.`);
+      notify.success(`${code} added to the roster`);
       setOpen(false);
       reset();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setError(message);
     } finally {
       setBusy(false);
@@ -114,18 +112,9 @@ export function AddFacilitatorButton() {
 
   return (
     <>
-      <Button onClick={() => { reset(); setDone(null); setOpen(true); }}>
+      <Button onClick={() => { reset(); setOpen(true); }}>
         Add facilitator
       </Button>
-      {done ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className="mt-2 self-end text-xs font-medium text-teal"
-        >
-          {done}
-        </p>
-      ) : null}
       <ConfirmDialog
         open={open}
         title="Add facilitator"
@@ -224,4 +213,3 @@ export function AddFacilitatorButton() {
     </>
   );
 }
-import { useCanWrite } from "@/lib/auth/session";

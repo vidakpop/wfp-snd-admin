@@ -9,7 +9,6 @@
  * Read-only roles see the catalogue but no write surfaces.
  */
 import { useState } from "react";
-import { toast } from "sonner";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DataSourceChip } from "@/components/data/data-source-chip";
@@ -25,6 +24,7 @@ import {
   type LanguageAssetCount,
 } from "@/lib/api";
 import { languageLabel } from "@/components/content/module-meta";
+import { errorText, notify } from "@/lib/notify";
 
 const inputCls =
   "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
@@ -72,15 +72,12 @@ export function LanguagesLive() {
         label: draft.label.trim(),
         notes: draft.notes.trim() || undefined,
       });
-      toast.success(`Language ${created.label} added to the catalogue.`);
+      notify.success(`Language ${created.label} added to the catalogue`);
       setAddOpen(false);
       setDraft(emptyDraft());
       resource.retry();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setAddError(message);
     } finally {
       setAddBusy(false);
@@ -100,14 +97,11 @@ export function LanguagesLive() {
         label: editLabel.trim(),
         notes: editNotes.trim(),
       });
-      toast.success(`Language ${editRow.language} updated.`);
+      notify.success(`Language ${editRow.language} updated`);
       setEditRow(null);
       resource.retry();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setEditError(message);
     } finally {
       setEditBusy(false);
@@ -118,18 +112,14 @@ export function LanguagesLive() {
     const next = row.status === "active" ? "retired" : "active";
     try {
       await patchLanguage(row.language, { status: next });
-      toast.success(
+      notify.success(
         next === "retired"
-          ? `Language ${row.language} retired, new assets can no longer target it.`
-          : `Language ${row.language} reactivated.`,
+          ? `Language ${row.language} retired`
+          : `Language ${row.language} reactivated`,
       );
       resource.retry();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
-      toast.error(message);
+      notify.error("The status was not changed", cause);
     }
   };
 
@@ -139,14 +129,11 @@ export function LanguagesLive() {
     setDeleteError(null);
     try {
       await deleteLanguage(deleteRow.language);
-      toast.success(`Language ${deleteRow.language} removed from the catalogue.`);
+      notify.success(`Language ${deleteRow.language} removed from the catalogue`);
       setDeleteRow(null);
       resource.retry();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setDeleteError(message);
     } finally {
       setDeleteBusy(false);
@@ -155,11 +142,7 @@ export function LanguagesLive() {
 
   return (
     <>
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs text-muted-foreground">
-          The catalogue governs which narration languages exist; asset
-          counts are live from the registry.
-        </p>
+      <div className="mb-3 flex items-center justify-end">
         <div className="flex items-center gap-3">
           {resource.phase === "loading" && languages === null ? (
             <DataSourceChip source="connecting" />

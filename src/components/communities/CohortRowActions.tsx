@@ -10,7 +10,6 @@
  * cascades.
  */
 import { useState } from "react";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/communities/ConfirmDialog";
 import { useAdminMutation } from "@/components/data/use-admin-mutation";
 import {
@@ -19,6 +18,8 @@ import {
   type CohortOut,
   type CohortPatch,
 } from "@/lib/api";
+import { useCanWrite } from "@/lib/auth/session";
+import { errorText, notify } from "@/lib/notify";
 
 const inputCls =
   "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
@@ -145,20 +146,13 @@ function CohortMetadataDialog({
     setError(null);
     try {
       await patchCohort(cohort.group_code, patch);
-      toast.success(`Cohort ${cohort.group_code} updated.`, {
+      notify.success(`Cohort ${cohort.group_code} updated`, {
         description: `${changedList(patch)} changed.`,
       });
       onSaved();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setError(message);
-      toast.error(`Cohort ${cohort.group_code} was not updated`, {
-        description: message,
-        duration: 8000,
-      });
     } finally {
       setBusy(false);
     }
@@ -254,7 +248,8 @@ function CohortDeleteDialog({
   onDeleted: () => void;
 }) {
   const deletion = useAdminMutation(() => deleteCohort(cohort.group_code), {
-    successMessage: `Cohort ${cohort.group_code} deleted.`,
+    inlineError: true,
+    successMessage: `Cohort ${cohort.group_code} deleted`,
     onDone: onDeleted,
   });
 
@@ -291,4 +286,3 @@ function CohortDeleteDialog({
     />
   );
 }
-import { useCanWrite } from "@/lib/auth/session";

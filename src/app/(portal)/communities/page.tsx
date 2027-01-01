@@ -12,14 +12,13 @@ import {
   getRegisterStats,
 } from "@/lib/demo/communities";
 
-export const metadata = { title: "Communities & groups" };
+export const metadata = { title: "Communities" };
 
 export default function CommunitiesPage() {
   return (
     <>
       <PageHeader
-        title="Communities & groups"
-        subtitle="Communities, cohorts, assigned facilitators and their devices."
+        title="Communities"
         actions={
           DEMO_MODE ? (
             <Link
@@ -49,7 +48,7 @@ export default function CommunitiesPage() {
               <ExportXlsxButton
                 entity="cohorts"
                 fileName="cohorts-export.xlsx"
-                label="Export cohorts .xlsx"
+                label="Export groups .xlsx"
               />
             </>
           )

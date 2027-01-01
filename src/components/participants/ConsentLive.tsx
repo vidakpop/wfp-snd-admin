@@ -11,7 +11,6 @@
  * services exist, never fabricated.
  */
 import { useState } from "react";
-import { toast } from "sonner";
 import { Badge, Button, Card, CardHeader, EmptyState } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatRowSkeleton } from "@/components/data/skeleton";
@@ -23,6 +22,7 @@ import {
   patchParticipantIvrConsent,
   type ParticipantDetail,
 } from "@/lib/api";
+import { errorText, notify } from "@/lib/notify";
 
 const inputCls =
   "mt-1.5 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-teal-dark transition-colors placeholder:text-muted/70 hover:border-primary/40 focus-visible:border-primary";
@@ -49,34 +49,25 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<"record" | "withdraw" | null>(null);
-  const [lastAction, setLastAction] = useState<string | null>(null);
 
   const submit = async (optIn: boolean) => {
     setBusy(true);
     setError(null);
     try {
-      const updated = await patchParticipantIvrConsent(participantCode, {
+      await patchParticipantIvrConsent(participantCode, {
         ivr_opt_in: optIn,
         consent_note: note.trim() || undefined,
       });
-      toast.success(
+      notify.success(
         optIn
           ? `IVR consent recorded for ${participantCode}.`
           : `IVR consent withdrawn for ${participantCode}.`,
-      );
-      setLastAction(
-        optIn
-          ? `Recorded, stamped ${formatStamp(updated.ivr_consent_at_utc)}`
-          : "Withdrawn, consent stamp cleared",
       );
       setConfirm(null);
       setNote("");
       resource.retry();
     } catch (cause) {
-      const message =
-        cause instanceof Error
-          ? (cause as { detail?: string | null }).detail ?? cause.message
-          : "The request failed.";
+      const message = errorText(cause);
       setError(message);
     } finally {
       setBusy(false);
@@ -145,14 +136,6 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
             </p>
           </div>
         </div>
-        {lastAction ? (
-          <p
-            role="status"
-            className="border-t border-border px-5 py-2.5 text-xs font-medium text-teal"
-          >
-            Last action: {lastAction}
-          </p>
-        ) : null}
       </Card>
 
       {canWrite ? (
@@ -187,14 +170,6 @@ export function ConsentLive({ participantCode }: { participantCode: string }) {
                 Withdraw consent
               </Button>
             </div>
-            {error ? (
-              <p
-                role="alert"
-                className="rounded-lg border border-rose/40 bg-rose-soft px-3 py-2 text-xs font-medium text-rose"
-              >
-                {error}
-              </p>
-            ) : null}
           </div>
         </Card>
       ) : (

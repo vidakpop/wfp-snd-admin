@@ -75,14 +75,10 @@ export default async function CoveragePage({
       <>
         <PageHeader
           title="Translation and audio coverage"
-          subtitle="Missing translations and audio, by language."
         />
         <LanguageSectionTabs active="coverage" />
         <LivePending
-          title="Coverage by screen"
-          service="Language coverage service"
-          detail="Coverage across all modules is not available yet. Open a module in Course content to see which files it still needs in each language."
-          ticket="WFP-41"
+          title="Language coverage"
         />
       </>
     );
@@ -99,7 +95,6 @@ export default async function CoveragePage({
     <>
       <PageHeader
         title="Translation and audio coverage"
-        subtitle="Find missing translations and audio before release and review the exact screen-level language asset."
         actions={
           <HintedButton
             variant="primary"

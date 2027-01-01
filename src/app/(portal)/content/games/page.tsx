@@ -4,10 +4,10 @@
  * questions, reveal content and scoring without forcing one response per
  * session.
  */
+import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/ui";
 import { GameAuthoring } from "@/components/content/GameAuthoring";
 import { GAME_ACTIVITIES, getModule, moduleContextLabel } from "@/lib/demo/content";
-import { GamesLive } from "@/components/content/GamesLive";
 import { DEMO_MODE } from "@/lib/api";
 
 function GamesPageDemo() {
@@ -35,17 +35,13 @@ function GamesPageDemo() {
   );
 }
 
-export default function GamesPage() {
+/** Live: games are edited on the screen that runs them, in the module. */
+export default async function GamesPage(props: {
+  searchParams: Promise<{ module?: string }>;
+}) {
   if (!DEMO_MODE) {
-    return (
-      <>
-        <PageHeader
-          title="Game authoring"
-          subtitle="Map the five reusable game templates to each module and author their decks, cards reference the module's uploaded assets per language."
-        />
-        <GamesLive />
-      </>
-    );
+    const sp = await props.searchParams;
+    redirect(sp.module ? `/content/${encodeURIComponent(sp.module)}` : "/content");
   }
   return GamesPageDemo();
 }
