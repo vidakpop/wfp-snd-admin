@@ -30,6 +30,8 @@ import {
   getSummary,
   SHARED_MODULE_ID,
 } from "@/lib/demo/languages";
+import { LivePending } from "@/components/shell/LivePending";
+import { DEMO_MODE } from "@/lib/api";
 
 const MODULE_SCOPES: ReadonlyArray<{ id: string; label: string }> = [
   { id: "all", label: "All modules" },
@@ -66,6 +68,26 @@ export default async function CoveragePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  // The figures below are demo fixtures. Live mode must never show them as
+  // programme data.
+  if (!DEMO_MODE) {
+    return (
+      <>
+        <PageHeader
+          title="Translation and audio coverage"
+          subtitle="Missing translations and audio, by language."
+        />
+        <LanguageSectionTabs active="coverage" />
+        <LivePending
+          title="Coverage by screen"
+          service="Language coverage service"
+          detail="Coverage across all modules is not available yet. Open a module in Course content to see which files it still needs in each language."
+          ticket="WFP-41"
+        />
+      </>
+    );
+  }
+
   const params = normalizeCoverageParams(await searchParams);
   const summaries = getLanguageSummaries();
   const summary = getSummary(params.lang);

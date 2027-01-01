@@ -23,9 +23,11 @@ import { TableSkeleton } from "@/components/data/skeleton";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import {
   deleteAsset,
+  getModuleGames,
   getModuleScreens,
   patchModule,
   patchModuleScreen,
+  type GameDeck,
   type ModuleDetail,
   type ModuleScreenBlock,
 } from "@/lib/api";
@@ -145,40 +147,45 @@ function EditableField({
   );
 }
 
-/** Uploads whose key matches no screen slot. They used to be invisible
- * in a slot-driven workspace (the library still counts them), so they
- * are surfaced here in plain words with an admin-only removal. */
-function UnmatchedUploads({
+/** Uploads that no screen and no game deck uses. Shown only once BOTH
+ * lists have loaded: a partial answer would offer live media for removal. */
+function UnusedUploads({
   moduleCode,
   blocks,
+  decks,
   assets,
   isAdmin,
   onChanged,
 }: {
   moduleCode: string;
   blocks: ModuleScreenBlock[];
+  decks: GameDeck[];
   assets: ModuleDetail["assets"];
   isAdmin: boolean;
   onChanged: () => void;
 }) {
-  const keys = useMemo(() => consumedAssetKeys(blocks), [blocks]);
-  const unmatched = useMemo(
-    () => assets.filter((a) => !keys.has(a.asset_key)),
-    [assets, keys],
-  );
+  const unused = useMemo(() => {
+    const keys = consumedAssetKeys(blocks, decks);
+    return assets.filter((a) => !keys.has(a.asset_key));
+  }, [assets, blocks, decks]);
   const [pending, setPending] = useState<ModuleDetail["assets"][number] | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (unmatched.length === 0) return null;
+  if (unused.length === 0) return null;
 
   const remove = async () => {
     if (pending === null) return;
     setBusy(true);
     try {
-      await deleteAsset(moduleCode, pending.id);
-      toast.success("Upload removed", {
-        description: "It no longer counts towards this module's assets.",
-      });
+      const result = await deleteAsset(moduleCode, pending.id);
+      if (result.stale_published_package) {
+        toast.warning("Upload removed. Publish this module again.", {
+          description: `The published package ${result.stale_published_package} still lists this file, so tablets that have not downloaded it yet cannot sync until you republish.`,
+          duration: 15000,
+        });
+      } else {
+        toast.success("Upload removed");
+      }
       setPending(null);
       onChanged();
     } catch (cause) {
@@ -192,32 +199,23 @@ function UnmatchedUploads({
   };
 
   return (
-    <section
-      aria-label="Uploads not shown on any screen"
-      className="mb-4 rounded-xl border border-warning/40 bg-warning-soft px-5 py-4"
-    >
-      <p className="text-xs font-semibold uppercase tracking-wide text-warning">
-        {unmatched.length} upload{unmatched.length === 1 ? "" : "s"} not shown on any screen
+    <details className="mt-4 rounded-xl border border-border bg-white px-5 py-4">
+      <summary className="cursor-pointer text-sm font-medium text-teal-dark">
+        {unused.length} unused upload{unused.length === 1 ? "" : "s"}
+      </summary>
+      <p className="mt-2 text-sm text-muted">
+        No screen or game in this module uses these files.
       </p>
-      <p className="mt-1 text-xs leading-relaxed text-teal-dark">
-        These uploads are registered against this module but their key matches no screen
-        slot, so the tablet will never show them. Uploads made in place on a screen always
-        match. Admins can remove stray uploads here.
-      </p>
-      <ul className="mt-3 space-y-2">
-        {unmatched.map((asset) => (
-          <li
-            key={asset.id}
-            className="flex flex-wrap items-center gap-3 rounded-lg bg-white px-3 py-2"
-          >
+      <ul className="mt-2 divide-y divide-border">
+        {unused.map((asset) => (
+          <li key={asset.id} className="flex flex-wrap items-center gap-3 py-2">
             <span className="font-mono text-xs text-teal-dark">{asset.asset_key}</span>
             <Badge tone="gray">{languageLabel(asset.language)}</Badge>
-            <span className="text-xs text-muted">{asset.file_uri.split("/").pop()}</span>
             {isAdmin ? (
               <button
                 type="button"
                 onClick={() => setPending(asset)}
-                className="ml-auto rounded-lg border border-warning bg-white px-3 py-1.5 text-xs font-medium text-warning transition-colors hover:bg-warning-soft"
+                className="ml-auto rounded-lg border border-border bg-white px-3 py-1.5 text-sm font-medium text-rose transition-colors hover:bg-rose-soft"
               >
                 Remove
               </button>
@@ -227,15 +225,19 @@ function UnmatchedUploads({
       </ul>
       <ConfirmDialog
         open={pending !== null}
-        title={pending === null ? "" : `Remove ${pending.asset_key}?`}
-        description="This deletes the upload from the registry. The deletion is audited. Screens are never affected: this upload matches no screen."
+        title={
+          pending === null
+            ? ""
+            : `Remove ${pending.asset_key} (${languageLabel(pending.language)})?`
+        }
+        description="No screen or game uses this file. This cannot be undone. If it is in the published package, you will need to publish the module again."
         confirmLabel="Remove upload"
         tone="danger"
         busy={busy}
         onConfirm={() => void remove()}
         onCancel={() => setPending(null)}
       />
-    </section>
+    </details>
   );
 }
 
@@ -286,6 +288,8 @@ export function ModuleAuthoring({
   onRefresh: () => void;
 }) {
   const screens = useLiveResource(() => getModuleScreens(module.module_code));
+  const games = useLiveResource(() => getModuleGames(module.module_code));
+  const decks = useMemo(() => games.data?.map((g) => g.deck) ?? null, [games.data]);
   const [clickedId, setClickedId] = useState<string | null>(null);
   /** Flow composition state: the dialogs live at this level because the
    *  rail only reports intents; mutations reload the rail + module. */
@@ -321,6 +325,7 @@ export function ModuleAuthoring({
 
   const changed = () => {
     screens.reload();
+    games.reload();
     onRefresh();
   };
 
@@ -398,14 +403,6 @@ export function ModuleAuthoring({
         <ContentReadyMeter blocks={blocks} />
       </header>
 
-      <UnmatchedUploads
-        moduleCode={module.module_code}
-        blocks={blocks}
-        assets={module.assets}
-        isAdmin={isAdmin}
-        onChanged={changed}
-      />
-
       <div className="flex flex-col gap-4 lg:flex-row">
         <ScreenRail
           moduleCode={module.module_code}
@@ -457,6 +454,17 @@ export function ModuleAuthoring({
           ) : null}
         </main>
       </div>
+
+      {screens.data !== null && decks !== null ? (
+        <UnusedUploads
+          moduleCode={module.module_code}
+          blocks={screens.data}
+          decks={decks}
+          assets={module.assets}
+          isAdmin={isAdmin}
+          onChanged={changed}
+        />
+      ) : null}
 
       {addPosition !== null ? (
         <AddScreenDialog

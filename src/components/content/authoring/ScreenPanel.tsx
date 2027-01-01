@@ -159,7 +159,7 @@ export function ScreenPanel({
               ✓ This screen is complete ({completion.filled} of {completion.total} uploads in place)
             </span>
           ) : (
-            <span className="font-medium text-amber-dark">
+            <span className="font-medium text-warning">
               {completion.filled} of {completion.total} uploads in place
             </span>
           )}
@@ -234,10 +234,10 @@ export function ScreenPanel({
 
       {completion.missing.length > 0 ? (
         <footer className="mt-4 rounded-lg bg-amber-soft px-4 py-3">
-          <p className="text-xs font-semibold text-amber-dark">
+          <p className="text-xs font-semibold text-warning">
             Still missing on this screen
           </p>
-          <ul className="mt-1 list-inside list-disc text-xs text-amber-dark/90">
+          <ul className="mt-1 list-inside list-disc text-xs text-warning">
             {completion.missing.map((item) => (
               <li key={item}>{item}</li>
             ))}
