@@ -1798,6 +1798,41 @@ export const assetFileUrl = (assetId: string): string =>
 export const getAssetFileBlob = (assetId: string): Promise<Blob> =>
   fetchExportBlob(assetFileUrl(assetId));
 
+/** POST /admin/modules/{code}/assets/text. ADMIN only; document slots
+ * (prompts, transcripts) are authored as typed text - the backend writes
+ * the same .txt an upload would produce. */
+export function saveTextAsset(input: {
+  moduleCode: string;
+  assetKey: string;
+  language: string;
+  content: string;
+}): Promise<ModuleAsset> {
+  return apiPost<ModuleAsset>(
+    `/admin/modules/${encodeURIComponent(input.moduleCode)}/assets/text`,
+    {
+      asset_key: input.assetKey,
+      language: input.language,
+      content: input.content,
+    },
+  );
+}
+
+/** GET /admin/modules/{code}/assets/{key}/text?language=.. - the saved
+ * text for one document slot, loads the authoring textarea. */
+export function getTextAsset(
+  moduleCode: string,
+  assetKey: string,
+  language: string,
+): Promise<{ asset_key: string; language: string; content: string }> {
+  return apiGet(
+    `/admin/modules/${encodeURIComponent(
+      moduleCode,
+    )}/assets/${encodeURIComponent(assetKey)}/text?language=${encodeURIComponent(
+      language,
+    )}`,
+  );
+}
+
 /** DELETE /admin/modules/{code}/assets/{id}. ADMIN only; removes one
  * registered upload (e.g. an orphan whose key matches no screen slot).
  * The server records the deletion in the audit log. */
