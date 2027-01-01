@@ -12,8 +12,17 @@
  * plain words - no scanning chips to count.
  */
 import Link from "next/link";
+import { toast } from "sonner";
 
-import type { ModuleAsset, ModuleScreenBlock, ScreenSlot } from "@/lib/api";
+import {
+  getModuleGames,
+  patchModuleScreen,
+  type GameCode,
+  type ModuleAsset,
+  type ModuleScreenBlock,
+  type ScreenSlot,
+} from "@/lib/api";
+import { useLiveResource } from "@/components/data/use-live-resource";
 import {
   screenCompletion,
   screenDestination,
@@ -23,7 +32,41 @@ import {
 } from "./coverage";
 import { SlotCard } from "./SlotCard";
 
-function GameSlotRow({ slot, moduleCode }: { slot: ScreenSlot; moduleCode: string }) {
+/** The deck binding: WHICH of the module's mapped games this screen
+ *  runs. The choice publishes as the block's game_ref; an unbound
+ *  screen runs the tablet's bundled fixture deck (the select says so
+ *  instead of hiding the fallback). */
+function GameSlotRow({
+  slot,
+  moduleCode,
+  blockId,
+  isAdmin,
+  onChanged,
+}: {
+  slot: ScreenSlot;
+  moduleCode: string;
+  blockId: string;
+  isAdmin: boolean;
+  onChanged: () => void;
+}) {
+  const games = useLiveResource(() => getModuleGames(moduleCode));
+  const rows = games.data ?? [];
+
+  const bind = async (value: string) => {
+    const code: GameCode | null = value === "" ? null : (value as GameCode);
+    try {
+      await patchModuleScreen(moduleCode, blockId, { game_code: code });
+      toast.success(
+        code === null
+          ? "Deck unbound, the tablet runs its fixture deck"
+          : `Runs deck ${code}`,
+      );
+      onChanged();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not change the deck");
+    }
+  };
+
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-white px-4 py-3">
       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-mint text-sm text-teal" aria-hidden>
@@ -32,9 +75,25 @@ function GameSlotRow({ slot, moduleCode }: { slot: ScreenSlot; moduleCode: strin
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-teal-dark">{slot.label}</p>
         <p className="text-xs text-muted">
-          The game runs on the tablet on this screen. Its deck is authored on the game authoring page, never uploaded here.
+          The deck the tablet runs on this screen. Its cards are authored on the game authoring page.
         </p>
       </div>
+      <label className="flex items-center gap-2 text-xs text-muted">
+        <span className="sr-only sm:not-sr-only">Deck</span>
+        <select
+          value={slot.game_code ?? ""}
+          disabled={!isAdmin}
+          onChange={(e) => void bind(e.target.value)}
+          className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs font-medium text-teal-dark disabled:opacity-60"
+        >
+          <option value="">Unbound (tablet fixture deck)</option>
+          {rows.map((g) => (
+            <option key={g.game_code} value={g.game_code}>
+              {g.game_code} · {g.game_label}
+            </option>
+          ))}
+        </select>
+      </label>
       <Link
         href={`/content/games?module=${moduleCode}`}
         className="rounded-lg border border-teal bg-white px-3 py-1.5 text-xs font-medium text-teal transition-colors hover:bg-mint-soft"
@@ -160,7 +219,14 @@ export function ScreenPanel({
           <h3 className="mb-2 text-sm font-bold text-teal-dark">Games</h3>
           <div className="space-y-2">
             {gameSlots.map((slot) => (
-              <GameSlotRow key={slot.field} slot={slot} moduleCode={moduleCode} />
+              <GameSlotRow
+                key={slot.field}
+                slot={slot}
+                moduleCode={moduleCode}
+                blockId={block.block_id}
+                isAdmin={isAdmin}
+                onChanged={onChanged}
+              />
             ))}
           </div>
         </section>
