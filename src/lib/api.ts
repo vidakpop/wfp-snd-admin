@@ -1335,6 +1335,10 @@ export interface ScreenSlot {
   required: boolean;
   label: string;
   expected_key: string | null;
+  /** game_ref slots only: which of the module's mapped decks this
+   *  screen runs. Null = unbound, the tablet runs its fixture deck
+   *  for this screen. Absent on media slots. */
+  game_code: GameCode | null;
   coverage: SlotCoverage[];
   children: ScreenSlot[];
 }
@@ -1357,6 +1361,75 @@ export const getModuleScreens = (
 ): Promise<ModuleScreenBlock[]> =>
   apiGet<ModuleScreenBlock[]>(
     `/admin/modules/${encodeURIComponent(moduleCode)}/screens`,
+  );
+
+/** GET /admin/modules/{code}/screen-templates row: a screen KIND a new
+ *  screen is created from, with its frozen slot schema (read-only
+ *  reference data; the created screen owns its slots). */
+export interface ScreenTemplate {
+  block_type: string;
+  label_en: string;
+  slots: ScreenSlot[];
+}
+
+export const getScreenTemplates = (
+  moduleCode: string,
+): Promise<ScreenTemplate[]> =>
+  apiGet<ScreenTemplate[]>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/screen-templates`,
+  );
+
+/** POST /admin/modules/{code}/screens body. ADMIN only; the new screen
+ *  carries the template's slot schema with expected_keys rewritten to
+ *  its own block id. position inserts (1-based), absent appends. */
+export interface ScreenCreateInput {
+  block_type: string;
+  label_en?: string;
+  position?: number;
+}
+
+export const createModuleScreen = (
+  moduleCode: string,
+  input: ScreenCreateInput,
+): Promise<ModuleScreenBlock> =>
+  apiPost<ModuleScreenBlock>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/screens`,
+    input,
+  );
+
+/** PATCH /admin/modules/{code}/screens/{blockId} body. ADMIN only;
+ *  position moves (orders renormalize server-side), game_code binds a
+ *  game screen to one of the module's mapped decks (null unbinds). */
+export interface ScreenPatchInput {
+  label_en?: string;
+  position?: number;
+  game_code?: GameCode | null;
+}
+
+export const patchModuleScreen = (
+  moduleCode: string,
+  blockId: string,
+  input: ScreenPatchInput,
+): Promise<ModuleScreenBlock> =>
+  apiPatch<ModuleScreenBlock>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/screens/${encodeURIComponent(blockId)}`,
+    input,
+  );
+
+/** DELETE /admin/modules/{code}/screens/{blockId} result: the removed
+ *  screen plus the uploads it orphaned (assets are never cascade-
+ *  deleted, staff decide what to do with them). */
+export interface ScreenRemoved {
+  block_id: string;
+  orphaned_asset_keys: string[];
+}
+
+export const deleteModuleScreen = (
+  moduleCode: string,
+  blockId: string,
+): Promise<ScreenRemoved> =>
+  apiDelete<ScreenRemoved>(
+    `/admin/modules/${encodeURIComponent(moduleCode)}/screens/${encodeURIComponent(blockId)}`,
   );
 
 /** PATCH /admin/modules/{code} body. ADMIN only, partial (422 on the

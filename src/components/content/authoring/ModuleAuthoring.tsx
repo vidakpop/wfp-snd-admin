@@ -25,6 +25,7 @@ import {
   deleteAsset,
   getModuleScreens,
   patchModule,
+  patchModuleScreen,
   type ModuleDetail,
   type ModuleScreenBlock,
 } from "@/lib/api";
@@ -42,6 +43,11 @@ import {
 } from "./coverage";
 import { ScreenPanel } from "./ScreenPanel";
 import { ScreenRail } from "./ScreenRail";
+import {
+  AddScreenDialog,
+  RemoveScreenDialog,
+  RenameScreenDialog,
+} from "./FlowComposer";
 
 /** Click-to-edit text: pencil reveals an input; save PATCHes, cancel
  * keeps the old value. The server's 422s (e.g. sequence clash) surface
@@ -281,6 +287,18 @@ export function ModuleAuthoring({
 }) {
   const screens = useLiveResource(() => getModuleScreens(module.module_code));
   const [clickedId, setClickedId] = useState<string | null>(null);
+  /** Flow composition state: the dialogs live at this level because the
+   *  rail only reports intents; mutations reload the rail + module. */
+  const [addPosition, setAddPosition] = useState<number | null>(null);
+  const [renameTarget, setRenameTarget] = useState<{
+    blockId: string;
+    label: string;
+  } | null>(null);
+  const [removeTarget, setRemoveTarget] = useState<{
+    blockId: string;
+    label: string;
+  } | null>(null);
+  const [composing, setComposing] = useState(false);
 
   const blocks = useMemo(() => screens.data ?? [], [screens.data]);
 
@@ -304,6 +322,20 @@ export function ModuleAuthoring({
   const changed = () => {
     screens.reload();
     onRefresh();
+  };
+
+  const moveScreen = async (blockId: string, position: number) => {
+    setComposing(true);
+    try {
+      await patchModuleScreen(module.module_code, blockId, { position });
+      toast.success("Session flow reordered");
+      setClickedId(blockId);
+      changed();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not reorder the flow");
+    } finally {
+      setComposing(false);
+    }
   };
 
   return (
@@ -382,6 +414,15 @@ export function ModuleAuthoring({
           selectedId={selectedId}
           onSelect={setClickedId}
           status={module.status}
+          isAdmin={isAdmin}
+          onAdd={(position) => setAddPosition(position)}
+          onMove={(blockId, position) => void moveScreen(blockId, position)}
+          onRename={(block) =>
+            setRenameTarget({ blockId: block.block_id, label: block.label_en })
+          }
+          onRemove={(block) =>
+            setRemoveTarget({ blockId: block.block_id, label: block.label_en })
+          }
         />
 
         <main className="min-w-0 flex-1">
@@ -416,6 +457,40 @@ export function ModuleAuthoring({
           ) : null}
         </main>
       </div>
+
+      {addPosition !== null ? (
+        <AddScreenDialog
+          moduleCode={module.module_code}
+          position={addPosition}
+          onClose={() => setAddPosition(null)}
+          onCreated={(block) => {
+            setClickedId(block.block_id);
+            changed();
+          }}
+        />
+      ) : null}
+      {renameTarget ? (
+        <RenameScreenDialog
+          target={renameTarget}
+          moduleCode={module.module_code}
+          onClose={() => setRenameTarget(null)}
+          onRenamed={changed}
+        />
+      ) : null}
+      {removeTarget ? (
+        <RemoveScreenDialog
+          target={removeTarget}
+          moduleCode={module.module_code}
+          onClose={() => setRemoveTarget(null)}
+          onRemoved={() => {
+            setClickedId(null);
+            changed();
+          }}
+        />
+      ) : null}
+      <span aria-live="polite" className="sr-only">
+        {composing ? "Updating the session flow" : ""}
+      </span>
     </>
   );
 }
