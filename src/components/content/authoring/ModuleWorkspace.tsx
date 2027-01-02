@@ -14,7 +14,6 @@ import { TableSkeleton } from "@/components/data/skeleton";
 import { useLiveResource } from "@/components/data/use-live-resource";
 import {
   createModuleScreen,
-  deleteAsset,
   getModuleGames,
   getModuleScreens,
   patchModule,
@@ -39,13 +38,15 @@ import { ScreenFields } from "./ScreenFields";
 import { ScreenRail } from "./ScreenRail";
 import { TabletPreview } from "./TabletPreview";
 import { inputCls } from "./DeckEditor";
-import { releaseFiles } from "./media";
+import { DeleteFileDialog, releaseFiles } from "./media";
 import { useSavedText } from "./TextField";
 import {
   indexFiles,
+  isQuestionAudio,
   moduleReadiness,
   screenNames,
   screenPurpose,
+  splitLines,
   type Issue,
 } from "./readiness";
 
@@ -59,9 +60,6 @@ const USUAL_SCREENS = [
   "game",
   "promise_close",
 ];
-
-const splitLines = (text: string) =>
-  text.split("\n").map((l) => l.trim()).filter(Boolean);
 
 /** A deck being edited. Kept after a save until the server's copy arrives,
  * so the page never flashes back to the old cards. */
@@ -144,30 +142,7 @@ function UnusedFiles({
   onChanged: () => void;
 }) {
   const [pending, setPending] = useState<ModuleAsset | null>(null);
-  const [busy, setBusy] = useState(false);
   if (unused.length === 0) return null;
-
-  const remove = async () => {
-    if (pending === null) return;
-    setBusy(true);
-    try {
-      const result = await deleteAsset(moduleCode, pending.id);
-      if (result.stale_published_package) {
-        notify.warning("File deleted. Publish this module again.", {
-          description:
-            "Tablets that have not finished downloading the published version cannot sync until you do.",
-        });
-      } else {
-        notify.success("File deleted");
-      }
-      setPending(null);
-      onChanged();
-    } catch (cause) {
-      notify.error("The file was not deleted", cause);
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <details className="mt-8 border-t border-border pt-4">
@@ -187,16 +162,12 @@ function UnusedFiles({
           </li>
         ))}
       </ul>
-      <ConfirmDialog
-        open={pending !== null}
-        title={pending ? `Delete ${pending.asset_key} (${languageLabel(pending.language)})?` : ""}
-        description="This cannot be undone. If the published version includes it, you will need to publish the module again."
-        confirmLabel="Delete file"
-        tone="danger"
-        focusCancel
-        busy={busy}
-        onConfirm={() => void remove()}
-        onCancel={() => setPending(null)}
+      <DeleteFileDialog
+        moduleCode={moduleCode}
+        asset={pending}
+        name={pending?.asset_key ?? ""}
+        onClose={() => setPending(null)}
+        onDeleted={onChanged}
       />
     </details>
   );
@@ -421,7 +392,9 @@ export function ModuleWorkspace({
   const unused = useMemo(() => {
     if (screens.data === null || games.data === null) return [];
     const used = consumedAssetKeys(screens.data, games.data.map((g) => g.deck));
-    return module.assets.filter((a) => !used.has(a.asset_key));
+    return module.assets.filter(
+      (a) => !used.has(a.asset_key) && !isQuestionAudio(a.asset_key, screens.data!),
+    );
   }, [screens.data, games.data, module.assets]);
 
   const edited =

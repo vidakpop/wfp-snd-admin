@@ -20,7 +20,7 @@ import type {
   ModuleScreenBlock,
 } from "@/lib/api";
 import { FileImage } from "./media";
-import { cardName, fileFor, slotFieldId, type FilesByKey } from "./readiness";
+import { cardName, fileFor, questionAudioKey, slotFieldId, type FilesByKey } from "./readiness";
 
 /** Tablet dp, scaled to however wide the preview is. */
 const dp = (n: number) => `calc(${n} * 100cqw / 1280)`;
@@ -140,7 +140,7 @@ const Heading = ({ children }: { children: ReactNode }) => (
 );
 
 function Prompts({ heading, recap = false }: { heading: string; recap?: boolean }) {
-  const { block, prompts, onPickField } = usePreview();
+  const { block, files, language, prompts, onPickField } = usePreview();
   const fieldId = slotFieldId(block.block_id, "prompts");
   const [statement, ...rest] = recap ? prompts : [undefined, ...prompts];
   return (
@@ -149,7 +149,10 @@ function Prompts({ heading, recap = false }: { heading: string; recap?: boolean 
       {prompts.length === 0 ? (
         <Hit label="Write the questions" onPress={() => onPickField(fieldId)} style={{ borderRadius: dp(16) }} className="w-full flex-1">
           <Empty style={{ height: "100%" }}>
-            No questions in this language. The tablet uses its built-in ones.
+            No questions in this language. The tablet uses{" "}
+            {files.has(`prompts_${block.block_id.replace(/-/g, "_")}`)
+              ? "the ones in another language."
+              : "its built-in ones."}
           </Empty>
         </Hit>
       ) : (
@@ -174,7 +177,9 @@ function Prompts({ heading, recap = false }: { heading: string; recap?: boolean 
                 <span style={font(22)} className="min-w-0 flex-1 text-[#162722]">
                   {prompt}
                 </span>
-                <Volume2 style={{ width: dp(26), height: dp(26) }} className="shrink-0 text-[#146d60]" aria-hidden />
+                {fileFor(files, questionAudioKey(block.block_id, i + 1), language) ? (
+                  <Volume2 style={{ width: dp(26), height: dp(26) }} className="shrink-0 text-[#146d60]" aria-hidden />
+                ) : null}
               </Hit>
             ))}
           </div>

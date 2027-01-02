@@ -12,11 +12,13 @@ import { useEffect, useRef, useState } from "react";
 import { FileAudio, FileVideo, ImageIcon, Play, Upload } from "lucide-react";
 import {
   ASSET_UPLOAD_MAX_BYTES,
+  deleteAsset,
   getAssetFileBlob,
   uploadAsset,
   type AssetLanguage,
   type ModuleAsset,
 } from "@/lib/api";
+import { ConfirmDialog } from "@/components/ui";
 import { notify } from "@/lib/notify";
 import { formatAssetSize, languageLabel } from "@/components/content/module-meta";
 import { withoutWhiteBackground } from "./clearBackground";
@@ -141,6 +143,59 @@ export function StateTag({
   );
 }
 
+/* -------------------------------------------------------------- delete --- */
+
+/** Asks, then deletes one stored file. Open while there is an asset. */
+export function DeleteFileDialog({
+  moduleCode,
+  asset,
+  name,
+  onClose,
+  onDeleted,
+}: {
+  moduleCode: string;
+  asset: ModuleAsset | null;
+  name: string;
+  onClose: () => void;
+  onDeleted: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const remove = async () => {
+    if (asset === null) return;
+    setBusy(true);
+    try {
+      const result = await deleteAsset(moduleCode, asset.id);
+      if (result.stale_published_package) {
+        notify.warning("File deleted. Publish this module again.", {
+          description:
+            "Tablets that have not finished downloading the published version cannot sync until you do.",
+        });
+      } else {
+        notify.success("File deleted");
+      }
+      onClose();
+      onDeleted();
+    } catch (cause) {
+      notify.error("The file was not deleted", cause);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <ConfirmDialog
+      open={asset !== null}
+      title={asset ? `Delete ${name} (${languageLabel(asset.language)})?` : ""}
+      description="This cannot be undone. If the published version includes it, you will need to publish the module again."
+      confirmLabel="Delete file"
+      tone="danger"
+      focusCancel
+      busy={busy}
+      onConfirm={() => void remove()}
+      onCancel={onClose}
+    />
+  );
+}
+
 /* -------------------------------------------------------- upload field --- */
 
 const ACCEPT = { audio: "audio/*", video: "video/*", image: "image/*" } as const;
@@ -164,6 +219,7 @@ export function FileField({
   required = false,
   canWrite,
   onUploaded,
+  onRemove,
   children,
 }: {
   id: string;
@@ -176,6 +232,8 @@ export function FileField({
   required?: boolean;
   canWrite: boolean;
   onUploaded: () => void;
+  /** Offers to remove the file in this language. */
+  onRemove?: (asset: ModuleAsset) => void;
   children?: React.ReactNode;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -302,6 +360,16 @@ export function FileField({
                 className="h-8 rounded-lg px-2 text-sm font-medium text-primary hover:bg-secondary/60 disabled:opacity-60"
               >
                 {busy ? "Uploading…" : "Replace"}
+              </button>
+            ) : null}
+            {canWrite && onRemove ? (
+              <button
+                type="button"
+                onClick={() => onRemove(file)}
+                disabled={busy}
+                className="h-8 rounded-lg px-2 text-sm font-medium text-destructive hover:bg-secondary/60 disabled:opacity-60"
+              >
+                Remove
               </button>
             ) : null}
           </div>

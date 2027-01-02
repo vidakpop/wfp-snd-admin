@@ -4,6 +4,7 @@
  * Everything the selected screen needs, in the order the tablet uses it, in
  * one language at a time.
  */
+import { Fragment } from "react";
 import type {
   AssetLanguage,
   GameDeck,
@@ -13,8 +14,9 @@ import type {
 } from "@/lib/api";
 import { DeckEditor } from "./DeckEditor";
 import { FileField } from "./media";
+import { QuestionRecordings } from "./QuestionRecordings";
 import { TextField, useSavedText } from "./TextField";
-import { slotFieldId, type FilesByKey } from "./readiness";
+import { hasSpokenQuestions, slotFieldId, type FilesByKey } from "./readiness";
 
 /** What the slot is, in words that do not need the registry's. */
 function slotWords(slot: ScreenSlot, recap: boolean): { label: string; hint?: string } {
@@ -159,13 +161,27 @@ export function ScreenFields({
           );
         }
         if (slot.type === "document") {
+          const spoken = slot.field === "prompts" && hasSpokenQuestions(block);
           return (
-            <SavedText
-              key={`${slot.field}-${language}`}
-              slot={slot}
-              {...text}
-              onDraft={slot.field === "prompts" ? onPromptDraft : undefined}
-            />
+            <Fragment key={`${slot.field}-${language}`}>
+              <SavedText
+                slot={slot}
+                {...text}
+                onDraft={slot.field === "prompts" ? onPromptDraft : undefined}
+              />
+              {spoken && slot.expected_key !== null ? (
+                <QuestionRecordings
+                  moduleCode={moduleCode}
+                  blockId={block.block_id}
+                  promptKey={slot.expected_key}
+                  recap={recap}
+                  language={language}
+                  files={files}
+                  canWrite={canWrite}
+                  onChanged={onChanged}
+                />
+              ) : null}
+            </Fragment>
           );
         }
         if (slot.expected_key === null) return null;
