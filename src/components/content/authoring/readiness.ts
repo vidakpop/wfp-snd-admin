@@ -85,6 +85,43 @@ const missingLanguages = (files: FilesByKey, key: string) =>
     .map((l) => l.label)
     .join(" and ");
 
+/* ---------------------------------------------------------- questions --- */
+
+/** One question per line, as the tablet reads them. */
+export const splitLines = (text: string) =>
+  text.split("\n").map((l) => l.trim()).filter(Boolean);
+
+/** The screens whose questions the group can tap to hear. A story's
+ * questions are only in the facilitator's guide, so they have no button. */
+const SPOKEN_QUESTIONS = new Set(["icebreaker", "recap", "discuss", "reflect"]);
+export const hasSpokenQuestions = (block: ModuleScreenBlock) =>
+  SPOKEN_QUESTIONS.has(block.block_type);
+
+const keyPart = (blockId: string) => blockId.replace(/-/g, "_");
+
+/** Where a question's recording is stored. The tablet builds the same key
+ * (questionAudioKey in its moduleAsset.ts): change both or neither. */
+export const questionAudioKey = (blockId: string, number: number) =>
+  `question_${number}_audio_${keyPart(blockId)}`;
+
+/** The highest question number with a recording in this language. */
+export function recordedQuestions(files: FilesByKey, blockId: string, language: string): number {
+  let highest = 0;
+  for (const [key, byLanguage] of files) {
+    const number = Number(/^question_(\d+)_audio_/.exec(key)?.[1] ?? 0);
+    if (number > highest && key === questionAudioKey(blockId, number) && byLanguage.has(language)) {
+      highest = number;
+    }
+  }
+  return highest;
+}
+
+/** A recording that belongs to a screen still in the module. */
+export function isQuestionAudio(key: string, blocks: ModuleScreenBlock[]): boolean {
+  const part = /^question_\d+_audio_(.+)$/.exec(key)?.[1];
+  return part !== undefined && blocks.some((b) => hasSpokenQuestions(b) && keyPart(b.block_id) === part);
+}
+
 /* ------------------------------------------------------------- fields --- */
 
 export const slotFieldId = (blockId: string, field: string) =>
