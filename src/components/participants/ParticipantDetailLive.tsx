@@ -18,7 +18,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
-import { RequiresEndpointCard } from "@/components/devices/LiveDevicesTable";
 import { EntityDangerZone } from "@/components/data/entity-danger-zone";
 import {
   deleteParticipant,
@@ -234,13 +233,7 @@ function ParticipantDetailLiveContent({
                 reload();
               }}
             />
-          ) : null}
-          <RequiresEndpointCard
-            title="Learning history"
-            description="Session attendance, module completion, quiz and game participation for this participant."
-            endpoint="the learning analytics release"
-          />
-        </div>
+          ) : null}        </div>
 
         <div className="space-y-4">
           <Card>

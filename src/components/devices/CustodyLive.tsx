@@ -9,15 +9,11 @@
  *   current_code       → custodian_code (current custody as last reported)
  *   since/recorded_via → NOT in the live API, columns omitted
  *   device.last_successful_sync → last_sync_at_utc (+ days_since_sync)
- *   rotation records / transfer workflow → NOT in the live API, honest
- *   placeholders instead of demo rows.
+ *   rotation records / transfer workflow → NOT in the live API, not shown
  */
 import Link from "next/link";
 import { Badge, Card, CardHeader, StatCard } from "@/components/ui";
-import {
-  RequiresEndpointCard,
-  liveBandCount,
-} from "@/components/devices/LiveDevicesTable";
+import { liveBandCount } from "@/components/devices/LiveDevicesTable";
 import { SyncBandBadge } from "@/components/devices/SyncBandBadge";
 import { RotationLogTable } from "@/components/devices/RotationLogTable";
 import {
@@ -227,20 +223,6 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
           </p>
         ) : null}
       </Card>
-
-      <div className="mb-6">
-        <RequiresEndpointCard
-          title="Rotation log"
-          description="Outgoing and incoming custodian codes, returned condition, charging confirmation and exception status."
-          endpoint="the custody history release"
-        />
-      </div>
-
-      <RequiresEndpointCard
-        title="Record transfer"
-        description="Audited transfer workflow with condition, charging confirmation and exception handling."
-        endpoint="custody management"
-      />
     </>
   );
 }

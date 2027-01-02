@@ -39,7 +39,7 @@ export default function SupportPage() {
       <>
         <PageHeader
           title="Support contacts"
-          subtitle="Numbers the tablet shows when someone needs help or a referral."
+          subtitle="Numbers behind the Help button on the tablet's sign-in screen. Tablets pick up changes the next time they sync."
         />
         <SupportContactsLive />
       </>

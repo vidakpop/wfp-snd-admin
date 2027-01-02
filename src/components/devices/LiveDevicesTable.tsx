@@ -21,7 +21,6 @@
  * the installed version only.
  */
 import Link from "next/link";
-import { Badge, Card, CardHeader } from "@/components/ui";
 import { SyncBandBadge } from "@/components/devices/SyncBandBadge";
 import { formatUtcDate, orDash } from "@/components/data/format";
 import type { DeviceOut } from "@/lib/api";
@@ -156,31 +155,3 @@ export function sortDevicesBySeverity(devices: DeviceOut[]): DeviceOut[] {
     return a.tablet_device_id.localeCompare(b.tablet_device_id);
   });
 }
-
-/** Honest placeholder card for panels the live API does not expose yet. */
-export function RequiresEndpointCard({
-  title,
-  description,
-  endpoint,
-}: {
-  title: string;
-  description: string;
-  endpoint: string;
-}) {
-  return (
-    <Card>
-      <CardHeader title={title} description={description} />
-      <div className="px-5 py-4">
-        <p className="flex items-center gap-2 text-sm text-muted">
-          <Badge tone="gray">Coming soon</Badge>
-          Arrives with {endpoint}.
-        </p>
-        <p className="mt-2 text-xs text-muted">
-          Shown empty for now, it fills in automatically once the data is
-          available.
-        </p>
-      </div>
-    </Card>
-  );
-}
-

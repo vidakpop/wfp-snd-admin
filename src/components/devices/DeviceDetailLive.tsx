@@ -22,7 +22,6 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/ui";
-import { RequiresEndpointCard } from "@/components/devices/LiveDevicesTable";
 import { SyncBandBadge } from "@/components/devices/SyncBandBadge";
 import {
   getDevice,
@@ -223,22 +222,6 @@ function DeviceDetailLiveContent({
           label="Roster"
           value={orDash(device.roster_version)}
           hint="Roster package version on the device"
-        />
-      </div>
-
-      <div className="mb-6">
-        <RequiresEndpointCard
-          title="Sync history"
-          description="Confirmed server receipt per batch. Accepted + duplicates + quarantined = events received; resends are deduplicated by event_id and never double-counted."
-          endpoint="the sync history release"
-        />
-      </div>
-
-      <div className="mb-6">
-        <RequiresEndpointCard
-          title="Recent events, device clock vs server receipt"
-          description="Client timestamps come from the device clock (drift and out-of-order arrival are expected); received_at is the server's confirmed commit time."
-          endpoint="the event history release"
         />
       </div>
 
