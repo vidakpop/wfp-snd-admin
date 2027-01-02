@@ -213,16 +213,23 @@ function Picture({
   assetKey,
   alt,
   size,
+  whole = false,
 }: {
   assetKey: string | null | undefined;
   alt: string;
   size: CSSProperties;
+  /** Show all of it, as the course map does; the games fill their frame. */
+  whole?: boolean;
 }) {
   const { files, language } = usePreview();
   const file: ModuleAsset | null = fileFor(files, assetKey, language);
   return file ? (
     <span style={{ ...size, borderRadius: dp(12) }} className="block shrink-0 overflow-hidden bg-[#e7f1ec]">
-      <FileImage asset={file} alt={alt} />
+      <FileImage
+        asset={file}
+        alt={alt}
+        className={`h-full w-full ${whole ? "object-contain" : "object-cover"}`}
+      />
     </span>
   ) : (
     <Empty style={{ ...size, padding: dp(8), ...font(16) }}>No picture</Empty>
@@ -398,7 +405,7 @@ function Stage() {
             style={{ width: dp(460), borderRadius: dp(20), borderWidth: dp(2), padding: dp(16), gap: dp(12) }}
             className="flex flex-col border-[#7f9188] bg-white text-left"
           >
-            <Picture assetKey={cover?.expected_key} alt={module.title} size={{ width: "100%", height: dp(240) }} />
+            <Picture whole assetKey={cover?.expected_key} alt={module.title} size={{ width: "100%", height: dp(240) }} />
             <span style={font(18)} className="text-[#53675e]">Module {module.module_order}</span>
             <span style={font(24, 700)} className="text-[#18382f]">{module.title}</span>
           </div>

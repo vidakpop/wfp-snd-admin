@@ -46,6 +46,8 @@ const ACTION_LABELS: Record<string, string> = {
   COMMUNITY_CREATED: "Created a community",
   COMMUNITY_PATCHED: "Edited a community",
   DEVICE_ASSIGNED: "Assigned a device",
+  DEVICE_ENROLLED: "Approved a tablet",
+  DEVICE_ENROLMENT_REJECTED: "Turned a tablet away",
   DEVICE_REVOKED: "Revoked a device",
   DEVICE_RESTORED: "Restored a device",
   BULK_IMPORT: "Bulk import",

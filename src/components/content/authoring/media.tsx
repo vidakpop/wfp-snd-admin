@@ -19,6 +19,7 @@ import {
 } from "@/lib/api";
 import { notify } from "@/lib/notify";
 import { formatAssetSize, languageLabel } from "@/components/content/module-meta";
+import { withoutWhiteBackground } from "./clearBackground";
 import { GOV_LANGUAGES } from "./coverage";
 import { fileFor, keyState, type FilesByKey, type ItemState } from "./readiness";
 
@@ -180,6 +181,7 @@ export function FileField({
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [clearWhite, setClearWhite] = useState(true);
   const byLanguage = files.get(target.assetKey);
   // A picture serves every language, so it is never "missing in Swahili".
   const file =
@@ -219,8 +221,10 @@ export function FileField({
       async () => {
         const languages: AssetLanguage[] =
           kind === "image" ? GOV_LANGUAGES.map((l) => l.code) : [language];
+        const cleared =
+          kind === "image" && clearWhite ? await withoutWhiteBackground(picked) : null;
         for (const code of languages) {
-          await uploadAsset({ ...target, language: code, file: picked });
+          await uploadAsset({ ...target, language: code, file: cleared ?? picked });
         }
       },
     );
@@ -276,7 +280,11 @@ export function FileField({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {kind === "image" ? (
               <span className="size-12 shrink-0 overflow-hidden rounded-md bg-secondary">
-                <FileImage asset={file} alt={`${label} thumbnail`} />
+                <FileImage
+                  asset={file}
+                  alt={`${label} thumbnail`}
+                  className="h-full w-full object-contain"
+                />
               </span>
             ) : (
               <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -315,6 +323,18 @@ export function FileField({
         <p className="mt-1 text-sm text-muted-foreground">
           The tablet uses {others[0]!.label} until this is added.
         </p>
+      ) : null}
+      {kind === "image" && canWrite ? (
+        <label className="mt-1.5 flex w-fit items-center gap-2 text-sm text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={clearWhite}
+            disabled={busy}
+            onChange={(e) => setClearWhite(e.target.checked)}
+            className="size-4 accent-primary"
+          />
+          Remove a white background
+        </label>
       ) : null}
       {children}
       <input

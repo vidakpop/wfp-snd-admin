@@ -26,6 +26,7 @@ import {
   sortDevicesBySeverity,
 } from "@/components/devices/LiveDevicesTable";
 import { InventoryTable } from "@/components/devices/InventoryTable";
+import { WaitingTablets } from "@/components/devices/WaitingTablets";
 import { deviceBand, fleetStats, listDevices } from "@/lib/demo/devices";
 import { getDevices, type DeviceOut } from "@/lib/api";
 import { LiveSection } from "@/components/data/live-section";
@@ -57,13 +58,16 @@ export function DevicesLive() {
   const resource = useLiveResource<DeviceOut[]>(() => getDevices());
 
   return (
-    <LiveSection
-      resource={resource}
-      label="device inventory"
-      listHref="/devices"
-      renderLive={(devices) => <DevicesLiveContent devices={devices} />}
-      renderDemo={() => <DevicesDemoFallback />}
-    />
+    <>
+      <WaitingTablets />
+      <LiveSection
+        resource={resource}
+        label="device inventory"
+        listHref="/devices"
+        renderLive={(devices) => <DevicesLiveContent devices={devices} />}
+        renderDemo={() => <DevicesDemoFallback />}
+      />
+    </>
   );
 }
 
