@@ -9,8 +9,7 @@
  *   current_code       → custodian_code (current custody as last reported)
  *   since/recorded_via → NOT in the live API, columns omitted
  *   device.last_successful_sync → last_sync_at_utc (+ days_since_sync)
- *   rotation records / transfer workflow → NOT in the live API, honest
- *   placeholders instead of demo rows.
+ *   rotation records / transfer workflow → NOT in the live API, not shown
  */
 import Link from "next/link";
 import { Badge, Card, CardHeader, StatCard } from "@/components/ui";
