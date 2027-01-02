@@ -773,6 +773,48 @@ export const patchParticipant = (
 export const getDevices = (): Promise<DeviceOut[]> =>
   apiGet<DeviceOut[]>("/admin/devices");
 
+/** A tablet that asked to join and is waiting for an admin. */
+export interface DeviceEnrolment {
+  install_id: string;
+  /** Also shown on the tablet, to match the two. */
+  code: string;
+  hardware_id: string | null;
+  manufacturer: string | null;
+  model: string | null;
+  os_version: string | null;
+  apk_version: string | null;
+  requested_at_utc: string;
+  last_contact_at_utc: string;
+  /** False for a request left by an app that was since removed or closed. */
+  connected: boolean;
+  /** The id this tablet had before, when it is recognised. */
+  known_device_id: string | null;
+}
+
+/** Never cached: someone is standing at the tablet waiting for this list. */
+export const getDeviceEnrolments = (): Promise<DeviceEnrolment[]> =>
+  networkGet<DeviceEnrolment[]>("/admin/device-enrolments");
+
+export const approveDeviceEnrolment = (
+  installId: string,
+  body: {
+    facilitator_code: string;
+    tablet_device_id?: string | null;
+    asset_tag?: string | null;
+  },
+): Promise<DeviceOut> =>
+  apiPost<DeviceOut>(
+    `/admin/device-enrolments/${encodeURIComponent(installId)}/approve`,
+    body,
+  );
+
+export const rejectDeviceEnrolment = (
+  installId: string,
+): Promise<{ status: string }> =>
+  apiPost<{ status: string }>(
+    `/admin/device-enrolments/${encodeURIComponent(installId)}/reject`,
+  );
+
 export const getDevice = (tabletDeviceId: string): Promise<DeviceOut> =>
   apiGet<DeviceOut>(`/admin/devices/${encodeURIComponent(tabletDeviceId)}`);
 
