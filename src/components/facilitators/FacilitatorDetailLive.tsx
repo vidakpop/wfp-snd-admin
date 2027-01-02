@@ -17,7 +17,6 @@
  */
 import Link from "next/link";
 import { Badge, Card, CardHeader, PageHeader, StatCard } from "@/components/ui";
-import { RequiresEndpointCard } from "@/components/devices/LiveDevicesTable";
 import { SyncBandBadge } from "@/components/devices/SyncBandBadge";
 import { EntityDangerZone } from "@/components/data/entity-danger-zone";
 import { FacilitatorEditButton } from "@/components/facilitators/FacilitatorEditButton";
@@ -235,12 +234,6 @@ function FacilitatorDetailLiveContent({ detail }: { detail: FacilitatorDetail })
               </p>
             ) : null}
           </Card>
-
-          <RequiresEndpointCard
-            title="Session record"
-            description="Attendance, session completion checklist, content version and jingle play per delivered session."
-            endpoint="the analytics release"
-          />
         </div>
 
         <div className="space-y-4">

@@ -14,10 +14,7 @@
  */
 import Link from "next/link";
 import { Badge, Card, CardHeader, StatCard } from "@/components/ui";
-import {
-  RequiresEndpointCard,
-  liveBandCount,
-} from "@/components/devices/LiveDevicesTable";
+import { liveBandCount } from "@/components/devices/LiveDevicesTable";
 import { SyncBandBadge } from "@/components/devices/SyncBandBadge";
 import { RotationLogTable } from "@/components/devices/RotationLogTable";
 import {
@@ -227,20 +224,6 @@ function CustodyLiveContent({ household }: { household: DeviceOut[] }) {
           </p>
         ) : null}
       </Card>
-
-      <div className="mb-6">
-        <RequiresEndpointCard
-          title="Rotation log"
-          description="Outgoing and incoming custodian codes, returned condition, charging confirmation and exception status."
-          endpoint="the custody history release"
-        />
-      </div>
-
-      <RequiresEndpointCard
-        title="Record transfer"
-        description="Audited transfer workflow with condition, charging confirmation and exception handling."
-        endpoint="custody management"
-      />
     </>
   );
 }
